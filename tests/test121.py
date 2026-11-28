@@ -1,4 +1,4 @@
-# карточка «Далат» внизу утреннего экрана: превью зоны, крестик до завтра, тап — крупно
+# карточка «Далат» внизу утреннего экрана: превью зоны, переключатель «Далат», тап — крупно
 import json
 from playwright.sync_api import sync_playwright
 from paths import URL
@@ -22,10 +22,13 @@ with sync_playwright() as p:
     sc=pg.evaluate("()=>document.querySelector('#wmc .wmw').style.transform");assert 'scale(' in sc and 'translateY(-3600px)' in sc,sc
     # тап — крупно, ещё тап — закрыть
     pg.click('#wmc .wmp',position=dict(x=20,y=40));pg.wait_for_selector('#wmo');pg.click('#wmo',position=dict(x=3,y=3));assert pg.locator('#wmo').count()==0
-    # крестик: пропадает и не возвращается при перерисовке; на следующий день снова
-    pg.click('#wmc .wmx');assert pg.locator('#wmc').count()==0
-    pg.evaluate("()=>render()");pg.wait_for_timeout(300);assert pg.locator('#wmc').count()==0
-    pg.evaluate("()=>{localStorage.setItem(WM_KEY,JSON.stringify('2000-01-01'));render()}");pg.wait_for_selector('#wmc')
+    # переключатель вместо крестика: сворачивает и разворачивает, выбор помнится после перерисовки и перезагрузки
+    tg=pg.locator('#wmc .wmtg');assert pg.locator('#wmc .wmx').count()==0 and '▾ Далат' in tg.text_content() and tg.get_attribute('aria-expanded')=='true'
+    tg.click();assert pg.locator('#wmc .wmp').count()==0 and tg.is_visible() and '▸ Далат' in tg.text_content() and pg.locator('#wmo').count()==0
+    pg.evaluate("()=>render()");pg.wait_for_timeout(300);assert pg.locator('#wmc .wmp').count()==0 and pg.locator('#wmc .wmtg').count()==1
+    pg.reload();pg.wait_for_selector('#viewSeg button',state='attached');pg.wait_for_timeout(300);pg.evaluate("()=>{S.morningOnly=true;S.day.phase='morning';render()}");pg.wait_for_selector('#wmc .wmtg');assert pg.locator('#wmc .wmp').count()==0
+    pg.click('#wmc .wmtg');pg.wait_for_selector('#wmc .wmp');assert pg.locator('#wmc .wmp').count()==1
+    assert 'scale(' in pg.evaluate("()=>new Promise(r=>setTimeout(()=>r(document.querySelector('#wmc .wmw').style.transform),200))")
     # в Далате пусто → карточки нет
     pg.evaluate("""async()=>{const s=await mpStore('readwrite');s.delete('d1');s.delete('d2');await new Promise(r=>setTimeout(r,200));WMC=null;localStorage.removeItem(WM_KEY);render()}""");pg.wait_for_timeout(400)
     assert pg.locator('#wmc').count()==0

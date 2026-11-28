@@ -98,6 +98,7 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
 .ppop{position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:90;width:360px;max-height:78vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
 .ppop .ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-weight:800}
 .ppop .ph .px{border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.ppop .ptabs{display:flex;gap:4px;margin:2px 0 8px;background:var(--surface-2);border-radius:10px;padding:3px}.ppop .ptabs button{flex:1;border:0;background:none;color:var(--muted);font:inherit;font-weight:700;font-size:13px;border-radius:8px;padding:5px;cursor:pointer}.ppop .ptabs button.on{background:var(--surface);color:var(--ink)}.ppop .pa button[hidden]{display:none}
 .ppop .pa{display:flex;gap:14px;margin-bottom:6px}
 .ppop .pa button{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:2px 0}
 .prow{display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:10px;user-select:none;-webkit-user-select:none}

@@ -80,8 +80,6 @@ const ENVS={
       const dv=el("button","ib danger","🗑");dv.type="button";dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
     board(work?"Сейчас в работе":"План","status",STAT,inStat,(k)=>work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
-    if(!work){const ac=el("button","chipb on","＋ Колонка");ac.type="button";ac.id="addcol";ac.onclick=()=>{pushUndo();S.cols.push({id:"c-"+uid(),name:"Новая колонка"});save();render();
-      const ins=[...document.querySelectorAll('.col[data-board=status] .vn')].pop();if(ins){ins.focus();ins.select()}};host.appendChild(ac)}
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
     pcols.push(["","Без проекта","gray"]);
     board("Проекты","project",pcols,inProj,(k)=>({project:k,where:""}));

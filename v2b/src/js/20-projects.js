@@ -8,38 +8,55 @@ function projReorder(ids){const list=projList(),slots=list.map((p)=>S.projects.i
 /* цена проекта в шапке колонки; голое число — по разрядам, свой текст («1500 $») как есть */
 function priceBadge(id){const p=S.projects.find((x)=>x.id===id),v=p&&String(p.price||"").trim();if(!v)return null;
   const b=el("span","hprice",/^\d+$/.test(v)?(+v).toLocaleString("ru-RU"):v);b.title="Цена проекта: "+v;return b}
+/* свои колонки «Дел»: порядок, название, удаление (задачи возвращаются в «Нужно делать») */
+function colReorder(ids){S.cols=ids.map((id)=>S.cols.find((c)=>c.id===id))}
+function colDelete(c){S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col})}
+/* строки окна перетаскиваются за ручку ⋮⋮ */
+function rowDrag(g,r,ul,done){g.addEventListener("pointerdown",(ev)=>{if(ev.button!==0)return;ev.preventDefault();r.classList.add("drag");let moved=false;
+  const mv=(m)=>{const rows=[...ul.children].filter((c)=>c!==r);let before=null;
+    for(const c of rows){const b=c.getBoundingClientRect();if(m.clientY<b.top+b.height/2){before=c;break}}
+    const cur=r.nextSibling;if(before!==cur){ul.insertBefore(r,before);moved=true}};
+  const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);r.classList.remove("drag");if(moved)done()};
+  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})}
+function trashBtn(title,act){const dl=el("button","pe pdel","🗑");dl.type="button";dl.title=title;dl.setAttribute("aria-label",title);
+  dl.onclick=()=>{if(dl.dataset.arm!=="1"){dl.dataset.arm="1";dl.textContent="Точно?";setTimeout(()=>{dl.dataset.arm="";dl.textContent="🗑"},2500);return}act()};return dl}
 function projClose(){const p=document.getElementById("ppop");if(p)p.remove()}
 function projOpen(){
   if(document.getElementById("ppop")){projClose();return}
   const pop=el("div","ppop");pop.id="ppop";
-  const h=el("div","ph");h.appendChild(el("span",null,"Проекты · "+(UI.sys==="дела"?"Дела":"Работа")));
+  const dela=UI.sys==="дела";let tab="proj";S.cols=S.cols||[];
+  const h=el("div","ph");h.appendChild(el("span",null,"Проекты · "+(dela?"Дела":"Работа")));
   const x=el("button","px","×"),hide=el("button",null,"Скрыть все"),show=el("button",null,"Показать все"),pa=el("div","pa");
   [hide,show,x].forEach((b)=>b.type="button");x.setAttribute("aria-label","Закрыть");x.onclick=projClose;
   const addp=el("button",null,"＋ Проект");addp.type="button";addp.id="padd";
   addp.onclick=()=>{const cols=["blue","orange","violet","green","yellow","gray"];pushUndo();S.projects.push({id:"p-"+Math.random().toString(36).slice(2,9),name:"Новый проект",color:cols[S.projects.length%cols.length],type:UI.sys});logA("проект добавлен");save();draw();render();const ins=ul.querySelectorAll(".pnin");const l=ins[ins.length-1];if(l){l.focus();l.select()}};
-  h.appendChild(x);pop.appendChild(h);pa.append(addp,hide,show);pop.appendChild(pa);
+  const addc=el("button",null,"＋ Колонка");addc.type="button";addc.id="addcol";
+  addc.onclick=()=>{pushUndo();S.cols.push({id:"c-"+uid(),name:"Новая колонка"});logA("колонка добавлена");save();draw();render();const l=[...ul.querySelectorAll(".pnin")].pop();if(l){l.focus();l.select()}};
+  h.appendChild(x);pop.appendChild(h);
+  if(dela){const tabs=el("div","ptabs");[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=el("button",k===tab?"on":null,n);bt.type="button";bt.dataset.tab=k;
+    bt.onclick=()=>{tab=k;[...tabs.children].forEach((c)=>c.classList.toggle("on",c===bt));draw()};tabs.appendChild(bt)});pop.appendChild(tabs)}
+  pa.append(addp,addc,hide,show);pop.appendChild(pa);
   const ul=el("div","plist");pop.appendChild(ul);
-  const draw=()=>{ul.innerHTML="";projList().forEach((p)=>{
+  const drawCols=()=>{S.cols.forEach((c)=>{const r=el("div","prow");r.dataset.col=c.id;
+    const g=el("span","pg","⋮⋮");g.setAttribute("aria-hidden","true");
+    const n=el("input","pn pnin");n.type="text";n.value=c.name;n.maxLength=30;n.setAttribute("aria-label","Название колонки");n.style.background="var(--pc-gray-bg)";
+    n.onchange=()=>{const v=n.value.trim();if(!v){n.value=c.name;return}pushUndo();c.name=v;logA("колонка переименована: "+v);save();render()};
+    r.append(g,n,trashBtn("Удалить колонку: задачи вернутся в «Нужно делать»",()=>{pushUndo();colDelete(c);logA("колонка удалена: "+c.name);save();draw();render()}));ul.appendChild(r);
+    rowDrag(g,r,ul,()=>{pushUndo();colReorder([...ul.children].map((x)=>x.dataset.col));logA("порядок колонок изменён");save();render()})});
+    if(!S.cols.length)ul.appendChild(el("div","empty","Своих колонок пока нет. Они появляются на доске «План» перед «Жду»."))};
+  const draw=()=>{const cols=tab==="cols";addp.hidden=hide.hidden=show.hidden=cols;addc.hidden=!cols;ul.innerHTML="";if(cols){drawCols();return}projList().forEach((p)=>{
     const r=el("div","prow"+(p.hidden?" off":""));r.dataset.pid=p.id;
     const g=el("span","pg","⋮⋮");g.setAttribute("aria-hidden","true");
     const n=el("input","pn pnin");n.type="text";n.value=p.name;n.maxLength=40;n.setAttribute("aria-label","Название проекта");n.style.background="var(--pc-"+(p.color||"gray")+"-bg)";
     n.onchange=()=>{const x=n.value.trim();if(!x){n.value=p.name;return}pushUndo();p.name=x;logA("проект переименован: "+x);save();render()};
     const pr=el("input","pprice");pr.type="text";pr.value=p.price||"";pr.placeholder="цена";pr.maxLength=20;pr.setAttribute("aria-label","Цена проекта");pr.onchange=()=>{p.price=pr.value.trim();save();render()};
-    const dl=el("button","pe pdel","🗑");dl.type="button";dl.title="Удалить проект";dl.setAttribute("aria-label","Удалить проект");
-    dl.onclick=()=>{if(dl.dataset.arm!=="1"){dl.dataset.arm="1";dl.textContent="Точно?";setTimeout(()=>{dl.dataset.arm="";dl.textContent="🗑"},2500);return}
-      pushUndo();S.tasks.forEach((t)=>{if(t.project===p.id)t.project=""});S.projects=S.projects.filter((x)=>x!==p);logA("проект удалён: "+p.name);save();draw();render()};
+    const dl=trashBtn("Удалить проект",()=>{pushUndo();S.tasks.forEach((t)=>{if(t.project===p.id)t.project=""});S.projects=S.projects.filter((x)=>x!==p);logA("проект удалён: "+p.name);save();draw();render()});
     const e=el("button","pe");e.type="button";e.title=p.hidden?"Показать":"Скрыть";e.setAttribute("aria-label",e.title);
     e.innerHTML=p.hidden?'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9.5 6a14 14 0 0 1-3 3.4M6.3 7.6C4.3 9 3 11 2.5 12c1 1.5 4.5 6 9.5 6 1.4 0 2.7-.4 3.8-.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
       :'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M2.5 12C3.5 10.5 7 6 12 6s8.5 4.5 9.5 6c-1 1.5-4.5 6-9.5 6S3.5 13.5 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
     e.onclick=()=>{pushUndo();projHide(p,!p.hidden);logA("проект "+(p.hidden?"скрыт":"показан")+": "+p.name);save();draw();render()};
     r.append(g,n,pr,e,dl);ul.appendChild(r);
-    g.addEventListener("pointerdown",(ev)=>{if(ev.button!==0)return;ev.preventDefault();r.classList.add("drag");let moved=false;
-      const mv=(m)=>{const rows=[...ul.children].filter((c)=>c!==r);let before=null;
-        for(const c of rows){const b=c.getBoundingClientRect();if(m.clientY<b.top+b.height/2){before=c;break}}
-        const cur=r.nextSibling;if(before!==cur){ul.insertBefore(r,before);moved=true}};
-      const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);r.classList.remove("drag");
-        if(moved){pushUndo();projReorder([...ul.children].map((c)=>c.dataset.pid));logA("порядок проектов изменён");save();render()}};
-      addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})})};
+    rowDrag(g,r,ul,()=>{pushUndo();projReorder([...ul.children].map((c)=>c.dataset.pid));logA("порядок проектов изменён");save();render()})})};
   const all=(on)=>{pushUndo();projList().forEach((p)=>projHide(p,on));save();draw();render()};
   hide.onclick=()=>all(true);show.onclick=()=>all(false);
   ["keydown","keyup","keypress"].forEach((ev)=>pop.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Escape")projClose()}));

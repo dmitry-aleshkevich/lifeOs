@@ -1,4 +1,4 @@
-# реакция на «Отправить» в сценариях (тост + ✓ на кнопке); свои колонки в канбане «Дел»
+# реакция на «Отправить» в сценариях (тост + ✓ на кнопке); свои колонки в канбане «Дел» (редактор — вкладка окна «Проекты»)
 import json
 from playwright.sync_api import sync_playwright
 from paths import URL
@@ -18,10 +18,28 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1500);assert 'sent' not in (pg.locator('.scsec[data-sid=t-clean] [data-a=apply]').first.get_attribute('class') or '')
     # --- свои колонки ---
     pg.evaluate("""()=>{S.tasks=[];CORE.show=false;UI.view='tasks';UI.sys='дела';UI.env='kanban';[['a','backlog'],['b','backlog'],['c','today']].forEach(([id,w],i)=>S.tasks.push(Object.assign(task({name:id,min:20},{type:'дела',where:w,ord:i}),{id})));save();render()}""")
+    assert pg.locator('#addcol').count()==0   # кнопки под доской больше нет
+    pg.click('#pbtn');assert pg.locator('#addcol').is_hidden() and pg.locator('#padd').is_visible()
+    pg.click('.ptabs [data-tab=cols]');assert pg.locator('#padd').is_hidden() and pg.locator('#ppop .prow').count()==0 and 'нет' in pg.inner_text('#ppop .plist')
     pg.click('#addcol');pg.wait_for_timeout(200)
     assert pg.evaluate("()=>S.cols.length")==1 and pg.locator('.col[data-board=status] .vn').count()==1
-    pg.fill('.col[data-board=status] .vn','Дом');pg.keyboard.press('Enter');pg.wait_for_timeout(150)
-    assert pg.evaluate("()=>S.cols[0].name")=="Дом"
+    pg.keyboard.type('Дом');pg.keyboard.press('Tab');pg.wait_for_timeout(150)   # новое название сразу в фокусе и выделено
+    assert pg.evaluate("()=>S.cols[0].name")=="Дом" and pg.input_value('.col[data-board=status] .vn')=="Дом"
+    # второй столбец, порядок за ручку ⋮⋮
+    pg.click('#addcol');pg.keyboard.type('Дача');pg.keyboard.press('Tab');pg.wait_for_timeout(150)
+    names=lambda:pg.evaluate("()=>[...document.querySelectorAll('.col[data-board=status] .vn')].map(i=>i.value)")
+    assert names()==['Дом','Дача'],names()
+    g=pg.locator('#ppop .prow .pg').nth(1).bounding_box();top=pg.locator('#ppop .prow').nth(0).bounding_box()
+    pg.mouse.move(g['x']+g['width']/2,g['y']+g['height']/2);pg.mouse.down();pg.mouse.move(g['x']+g['width']/2,top['y']+3,steps=8);pg.mouse.up();pg.wait_for_timeout(200)
+    assert names()==['Дача','Дом'],names()
+    # удаление из окна: с подтверждением
+    dl=pg.locator('#ppop .prow').nth(0).locator('.pdel');dl.click();assert dl.inner_text()=='Точно?' and len(names())==2
+    dl.click();pg.wait_for_timeout(150);assert names()==['Дом'] and pg.locator('#ppop .prow').count()==1
+    # проекты на своей вкладке по-прежнему работают
+    pg.click('.ptabs [data-tab=proj]');assert pg.locator('#padd').is_visible() and pg.locator('#ppop .prow[data-pid]').count()==pg.evaluate("()=>projList().length")
+    # в «Работе» вкладок нет
+    pg.click('#ppop .px');pg.evaluate("()=>{UI.sys='работа';render()}");pg.click('#pbtn');assert pg.locator('.ptabs').count()==0 and pg.locator('#addcol').is_hidden()
+    pg.click('#ppop .px');pg.evaluate("()=>{UI.sys='дела';render()}")
     key="c:"+pg.evaluate("()=>S.cols[0].id")
     # перетаскиваем «a» из «Нужно делать» в «Дом»
     src=pg.locator('.card[data-cid=a]').first.bounding_box();dst=pg.locator(f'.col[data-board=status][data-key="{key}"]').bounding_box()
@@ -42,5 +60,5 @@ with sync_playwright() as p:
     pg.locator(f'.col[data-key="{key}"] [data-a=delcol]').click();pg.wait_for_timeout(200)
     assert pg.evaluate("()=>S.cols.length")==0 and pg.locator('.col[data-key=backlog] .card').count()==2,pg.locator('.col[data-key=backlog] .card').count()
     # перезагрузка: колонки помнятся
-    pg.click('#addcol');pg.reload();pg.wait_for_selector('#viewSeg button');assert pg.evaluate("()=>S.cols.length")==1
+    pg.click('#pbtn');pg.click('.ptabs [data-tab=cols]');pg.click('#addcol');pg.reload();pg.wait_for_selector('#viewSeg button');assert pg.evaluate("()=>S.cols.length")==1
     assert errs==[],errs;print("ERRORS:",errs)
