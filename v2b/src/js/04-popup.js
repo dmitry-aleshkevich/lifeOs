@@ -1,10 +1,21 @@
 /* ---------- всплывающее меню: ПКМ или долгое нажатие ---------- */
 function closePop(){document.querySelectorAll(".pop").forEach((n)=>n.remove())}
+/* пункт [название, действие] или [название, null, ()=>список]: список раскрывается при наведении рядом, на телефоне — по нажатию вместо меню */
 function popup(x,y,items){closePop();
-  const p=el("div","pop");
-  items.forEach((it)=>{if(it==="-"){p.appendChild(el("hr"));return}
-    const b=el("button",null,it[0]);b.type="button";b.onclick=(e)=>{e.stopPropagation();closePop();it[1]()};p.appendChild(b)});
-  document.body.appendChild(p);
+  const hover=window.matchMedia&&matchMedia("(hover:hover)").matches;let fly=null,tm=null;
+  const shut=()=>{if(fly){fly.remove();fly=null}},keep=()=>clearTimeout(tm);
+  const box=(list,main)=>{const p=el("div","pop");
+    list.forEach((it)=>{if(it==="-"){p.appendChild(el("hr"));return}
+      const b=el("button",null,it[0]);b.type="button";const more=it[2];if(more)b.className="has";
+      const open=()=>{if(fly&&fly.of===b)return;shut();fly=box(it[2](),false);fly.classList.add("flyout");fly.of=b;fly.onmouseenter=keep;document.body.appendChild(fly);
+        const r=p.getBoundingClientRect(),w=fly.offsetWidth,h=fly.offsetHeight;
+        let left=r.right-2;if(left+w>innerWidth-8)left=r.left-w+2;
+        fly.style.left=Math.max(8,left)+"px";fly.style.top=Math.max(8,Math.min(b.getBoundingClientRect().top-6,innerHeight-h-8))+"px"};
+      b.onclick=(e)=>{e.stopPropagation();if(more){if(hover)open();else popup(x,y,more());return}closePop();it[1]()};
+      if(main&&hover)b.onmouseenter=()=>{keep();if(more)open();else if(fly)tm=setTimeout(shut,250)};
+      p.appendChild(b)});
+    return p};
+  const p=box(items,true);document.body.appendChild(p);
   const w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px"}
 document.addEventListener("click",(e)=>{

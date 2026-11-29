@@ -4,7 +4,10 @@ const botItems=(sc,ver)=>S.tasks.filter((t)=>t.type==="сценарий"&&t.sc==
 /* ссылка сегодняшнего пункта на шаг сценария: из поля src (ставит scenApply), иначе по названию среди шагов версии */
 function botStep(items,vitems,used){return items.map((t)=>{let id=t.src&&vitems.some((v)=>v.id===t.src)?t.src:"";
   if(!id){const m=vitems.find((v)=>v.name===t.name&&!used.has(v.id));id=m?m.id:""}if(id)used.add(id);
-  return{id:t.id,stepId:id||null,name:t.name,min:t.min||0,done:!!t.done,spent:Math.round(t.spent||0)}})}
+  return Object.assign({id:t.id,stepId:id||null,name:t.name,min:t.min||0,done:!!t.done,spent:Math.round(t.spent||0)},botUndone(t))})}
+/* когда отметку пункта рутины сняли: бот по этому времени убирает свою (формат — INTEGRATION.md п. 0.07) */
+function botUndone(t){const m=S.day?(S.day.marks||(S.day.marks={})):{};
+  if(t.done){m[t.id]=0;return{}}if(m[t.id]===0)m[t.id]=NOW();return m[t.id]?{undoneAt:m[t.id]}:{}}
 /* общий таймер: идущий таймер пункта рутины, иначе последний на паузе (формат — INTEGRATION.md п. 0.05) */
 function botRun(rows){
   const c=rows.map((r)=>({r,t:byId(r.id)})).filter((x)=>x.t&&x.t.tm&&!x.t.done);

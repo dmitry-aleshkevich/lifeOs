@@ -90,12 +90,18 @@ function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!Array.isArray(S.log)){S.log=Array.isArray(v1.log)?v1.log.slice(-800):[];ch=true}
   if(!S.sleep||typeof S.sleep!=="object"){S.sleep=v1.sleep&&typeof v1.sleep==="object"?v1.sleep:{};ch=true}
   if(ch)save()}
-const CORE={show:read("lifeos.v2b.core")!==false};
-const saveCore=()=>{try{localStorage.setItem("lifeos.v2b.core",JSON.stringify(CORE.show))}catch{}};
+/* общий для всех устройств (S.coreShow уходит в облако); пока кнопку не нажимали — как было на этом устройстве */
+let CORE_OLD=read("lifeos.v2b.core")!==false;
+const CORE={get show(){return S&&typeof S.coreShow==="boolean"?S.coreShow:CORE_OLD},set show(v){CORE_OLD=!!v;if(S)S.coreShow=!!v}};
+const saveCore=()=>{try{localStorage.setItem("lifeos.v2b.core",JSON.stringify(CORE.show))}catch{}save()};
 /* блоки шаблона сами появляются в «Сегодня» каждый день: Зал, Обед, Ужин + Готовка «до» и Посуда «после». Это «ядро» (LifeCore) */
 function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===today&&!force)return false;
   const dow=fromISO(today).getDay();
-  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&(force||(t.tplDay||"")<today)&&!(t.tm&&t.tm.run)));
+  /* сегодняшний блок, в котором уже что-то сделано или идёт таймер, не пересобирается: иначе «Готовка» появилась бы второй раз */
+  const busy=new Set(S.tasks.filter((t)=>t.tpl&&t.tplDay===today&&(t.done||t.tm&&t.tm.run)).map((t)=>t.tpl));
+  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&((t.tplDay||"")<today||force&&!busy.has(t.tpl))&&!(t.tm&&t.tm.run)));
+  /* сделанные пред- и постзадачи убранного блока остаются сами по себе */
+  const ids=new Set(S.tasks.map((t)=>t.id));S.tasks.forEach((t)=>{if(t.tpl&&t.link&&!ids.has(t.link)){t.link="";t.rel=""}});
   S.plan.forEach((b)=>{if(!b.days.includes(dow))return;
     if(S.tasks.some((t)=>t.tpl===b.id&&t.tplDay===today&&!t.link))return;
     const mk=(name,min,at)=>task({name,min,at:at||"",due:today},{type:"дела",where:"today",tpl:b.id,tplDay:today,ord:S.tasks.length});

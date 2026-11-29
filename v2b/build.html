@@ -217,12 +217,13 @@ body.lassoing{user-select:none;-webkit-user-select:none}
  padding:8px 15px;border-radius:999px;cursor:pointer;min-height:38px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .fbtn[hidden]{display:none}
 .fbtn.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.pop{position:fixed;z-index:50;background:var(--surface);border:1px solid var(--line);border-radius:14px;
+.pop{position:fixed;z-index:65;background:var(--surface);border:1px solid var(--line);border-radius:14px;
  box-shadow:0 8px 28px rgba(0,0,0,.22);padding:6px;min-width:176px}
 .pop button{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:inherit;
  font-weight:700;font-size:14px;padding:10px 12px;border-radius:9px;cursor:pointer;white-space:pre}
 .pop button:hover{background:var(--surface-2)}
 .pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.pop.flyout{z-index:66;max-height:calc(100vh - 16px);overflow:auto}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));z-index:60;
  background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;display:flex;gap:12px;align-items:center}
 .toast button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:800;cursor:pointer}
@@ -237,13 +238,24 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 .npr input[type=time]{font:inherit;font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
 .npn{font-size:12px;color:var(--muted)}
 @media (max-width:480px){.card:not(.v)>.txt .nm{white-space:normal;line-height:1.25}#bar2 .fbtn{padding:8px 10px;font-size:12px}}
+/* телефон: «через…/опоздание» отдельной строкой под названием, иначе название сжимается в столбик по слогам */
+@media (max-width:480px){.card:not(.v)>.cdn{order:1;flex:0 0 100%;text-align:right;margin-top:-6px}.card:not(.v)>.panel{order:2}.card:not(.v)>.txt{min-width:0}}
 /* ---------- окружения ---------- */
 .kb::-webkit-scrollbar{height:8px}.kb::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .ghead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}
 .tl{position:relative;padding-left:52px}
 .tl .hr{position:relative;height:56px;border-top:1px solid var(--line)}
 .tl .hr span{position:absolute;z-index:4;left:-52px;top:-9px;font-size:11px;font-weight:800;color:var(--muted);width:44px;text-align:right}
-.tl .slot{position:absolute;left:0;right:0}
+.tl .slot{position:absolute;left:52px;right:0;container-type:inline-size}
+/* узкая колонка (несколько задач в одно время): только отметка и название, остальное — в раскрытой карточке */
+@container (max-width:170px){.tl .slot .card:not(.open){padding:4px 6px;gap:5px;flex-wrap:nowrap;overflow:hidden;border-radius:10px}
+ .tl .slot .card:not(.open)>.mins,.tl .slot .card:not(.open)>.more,.tl .slot .card:not(.open)>.x,.tl .slot .card:not(.open)>.cdn,.tl .slot .card:not(.open)>.txt .meta{display:none}
+ .tl .slot .card:not(.open)>.ck{width:16px;height:16px;min-width:16px;font-size:10px}
+ .tl .slot .card:not(.open)>.txt{flex:1 1 0;min-width:0;align-self:flex-start}
+ .tl .slot .card:not(.open)>.txt .nm{display:block;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@container (max-width:90px){.tl .slot .card:not(.open){flex-direction:column;align-items:flex-start;gap:2px}
+ .tl .slot .card:not(.open)>.txt{flex:0 0 auto;width:100%}
+ .tl .slot .card:not(.open)>.txt .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;font-size:10px}}
 .tl .slot .card{height:100%;margin:0;align-items:flex-start}
 .tl .slot .card .txt{align-self:center}
 .tl .now{position:absolute;left:-6px;right:0;height:2px;background:var(--accent);z-index:3}
@@ -2230,11 +2242,22 @@ document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState
 
 /* ---------- всплывающее меню: ПКМ или долгое нажатие ---------- */
 function closePop(){document.querySelectorAll(".pop").forEach((n)=>n.remove())}
+/* пункт [название, действие] или [название, null, ()=>список]: список раскрывается при наведении рядом, на телефоне — по нажатию вместо меню */
 function popup(x,y,items){closePop();
-  const p=el("div","pop");
-  items.forEach((it)=>{if(it==="-"){p.appendChild(el("hr"));return}
-    const b=el("button",null,it[0]);b.type="button";b.onclick=(e)=>{e.stopPropagation();closePop();it[1]()};p.appendChild(b)});
-  document.body.appendChild(p);
+  const hover=window.matchMedia&&matchMedia("(hover:hover)").matches;let fly=null,tm=null;
+  const shut=()=>{if(fly){fly.remove();fly=null}},keep=()=>clearTimeout(tm);
+  const box=(list,main)=>{const p=el("div","pop");
+    list.forEach((it)=>{if(it==="-"){p.appendChild(el("hr"));return}
+      const b=el("button",null,it[0]);b.type="button";const more=it[2];if(more)b.className="has";
+      const open=()=>{if(fly&&fly.of===b)return;shut();fly=box(it[2](),false);fly.classList.add("flyout");fly.of=b;fly.onmouseenter=keep;document.body.appendChild(fly);
+        const r=p.getBoundingClientRect(),w=fly.offsetWidth,h=fly.offsetHeight;
+        let left=r.right-2;if(left+w>innerWidth-8)left=r.left-w+2;
+        fly.style.left=Math.max(8,left)+"px";fly.style.top=Math.max(8,Math.min(b.getBoundingClientRect().top-6,innerHeight-h-8))+"px"};
+      b.onclick=(e)=>{e.stopPropagation();if(more){if(hover)open();else popup(x,y,more());return}closePop();it[1]()};
+      if(main&&hover)b.onmouseenter=()=>{keep();if(more)open();else if(fly)tm=setTimeout(shut,250)};
+      p.appendChild(b)});
+    return p};
+  const p=box(items,true);document.body.appendChild(p);
   const w=p.offsetWidth,h=p.offsetHeight;
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px"}
 document.addEventListener("click",(e)=>{
@@ -2931,7 +2954,7 @@ const ENVS={
         const used=new Set(grp.filter((g)=>g.top+g.h>i.top).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.top+i.h)});
       flush()}
     its.forEach((i)=>{const s=el("div","slot");s.style.top=i.top+"px";s.style.height=i.h+"px";s.dataset.th=i.top/PX;s.dataset.mn=i.t.min||30;
-      if(i.n>1){s.style.left=(i.c*100/i.n)+"%";s.style.right="auto";s.style.width="calc("+(100/i.n)+"% - 4px)"}
+      if(i.n>1){s.style.left="calc(52px + (100% - 52px) * "+(i.c/i.n)+")";s.style.right="auto";s.style.width="calc((100% - 52px) / "+i.n+" - 4px)"}
       s.appendChild(card(i.t,{noAt:true}));const rs=el("div","rs");rs.dataset.rid=i.t.id;s.appendChild(rs);wrap.appendChild(s)});
     wrap.style.height=((H1-H0+1)*PX)+"px";
     wrap.dataset.h0=H0;wrap.dataset.px=PX;wrap.dataset.h1=H1;
@@ -3047,7 +3070,7 @@ function dayRoll(){
     S.tasks.forEach((t)=>{if(cand(t)&&t.where==="today")t.carry=1});
     S.tasks.forEach((t)=>{if(cand(t)&&t.where!=="today"&&(t.where==="tomorrow"||t.due===iso)){t.where="today";if(t.due&&t.due<iso)t.due=iso}})}
   if(S.day.iso)S.tasks.filter((t)=>t.routine).forEach((t)=>Object.assign(t,{done:false,doneAt:0,spent:0,acc:0,sessions:0,tm:null,archived:false}));
-  S.day.iso=iso;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;
+  S.day.iso=iso;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};
   S.day.phase=S.morningOnly&&rItems("morning").length?"morning":"day";save();return true}
 function phaseCheck(){const p=S.day.phase;
   if(p==="morning"&&rItems("morning").every((t)=>t.done)){S.day.phase="day";wakeMark();save();confetti()}
@@ -3314,12 +3337,18 @@ function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!Array.isArray(S.log)){S.log=Array.isArray(v1.log)?v1.log.slice(-800):[];ch=true}
   if(!S.sleep||typeof S.sleep!=="object"){S.sleep=v1.sleep&&typeof v1.sleep==="object"?v1.sleep:{};ch=true}
   if(ch)save()}
-const CORE={show:read("lifeos.v2b.core")!==false};
-const saveCore=()=>{try{localStorage.setItem("lifeos.v2b.core",JSON.stringify(CORE.show))}catch{}};
+/* общий для всех устройств (S.coreShow уходит в облако); пока кнопку не нажимали — как было на этом устройстве */
+let CORE_OLD=read("lifeos.v2b.core")!==false;
+const CORE={get show(){return S&&typeof S.coreShow==="boolean"?S.coreShow:CORE_OLD},set show(v){CORE_OLD=!!v;if(S)S.coreShow=!!v}};
+const saveCore=()=>{try{localStorage.setItem("lifeos.v2b.core",JSON.stringify(CORE.show))}catch{}save()};
 /* блоки шаблона сами появляются в «Сегодня» каждый день: Зал, Обед, Ужин + Готовка «до» и Посуда «после». Это «ядро» (LifeCore) */
 function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===today&&!force)return false;
   const dow=fromISO(today).getDay();
-  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&(force||(t.tplDay||"")<today)&&!(t.tm&&t.tm.run)));
+  /* сегодняшний блок, в котором уже что-то сделано или идёт таймер, не пересобирается: иначе «Готовка» появилась бы второй раз */
+  const busy=new Set(S.tasks.filter((t)=>t.tpl&&t.tplDay===today&&(t.done||t.tm&&t.tm.run)).map((t)=>t.tpl));
+  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&((t.tplDay||"")<today||force&&!busy.has(t.tpl))&&!(t.tm&&t.tm.run)));
+  /* сделанные пред- и постзадачи убранного блока остаются сами по себе */
+  const ids=new Set(S.tasks.map((t)=>t.id));S.tasks.forEach((t)=>{if(t.tpl&&t.link&&!ids.has(t.link)){t.link="";t.rel=""}});
   S.plan.forEach((b)=>{if(!b.days.includes(dow))return;
     if(S.tasks.some((t)=>t.tpl===b.id&&t.tplDay===today&&!t.link))return;
     const mk=(name,min,at)=>task({name,min,at:at||"",due:today},{type:"дела",where:"today",tpl:b.id,tplDay:today,ord:S.tasks.length});
@@ -3814,7 +3843,10 @@ const botItems=(sc,ver)=>S.tasks.filter((t)=>t.type==="сценарий"&&t.sc==
 /* ссылка сегодняшнего пункта на шаг сценария: из поля src (ставит scenApply), иначе по названию среди шагов версии */
 function botStep(items,vitems,used){return items.map((t)=>{let id=t.src&&vitems.some((v)=>v.id===t.src)?t.src:"";
   if(!id){const m=vitems.find((v)=>v.name===t.name&&!used.has(v.id));id=m?m.id:""}if(id)used.add(id);
-  return{id:t.id,stepId:id||null,name:t.name,min:t.min||0,done:!!t.done,spent:Math.round(t.spent||0)}})}
+  return Object.assign({id:t.id,stepId:id||null,name:t.name,min:t.min||0,done:!!t.done,spent:Math.round(t.spent||0)},botUndone(t))})}
+/* когда отметку пункта рутины сняли: бот по этому времени убирает свою (формат — INTEGRATION.md п. 0.07) */
+function botUndone(t){const m=S.day?(S.day.marks||(S.day.marks={})):{};
+  if(t.done){m[t.id]=0;return{}}if(m[t.id]===0)m[t.id]=NOW();return m[t.id]?{undoneAt:m[t.id]}:{}}
 /* общий таймер: идущий таймер пункта рутины, иначе последний на паузе (формат — INTEGRATION.md п. 0.05) */
 function botRun(rows){
   const c=rows.map((r)=>({r,t:byId(r.id)})).filter((x)=>x.t&&x.t.tm&&!x.t.done);
@@ -3930,19 +3962,18 @@ function plusHour(t){pushUndo();let base=NOW();
 function toTomorrow(t){pushUndo();dueSync(t,dayOf(NOW()+864e5));logA("перенос на завтра "+nmq(t));save();render();note("Перенёс на завтра")}
 function taskMenu(t,x,y){
   const plain=t.type!=="сценарий"&&!t.routine,items=[];
-  const sub=(list)=>popup(x,y,list);
   if(plain){
-    items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",()=>{
+    items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",null,()=>{
       const cur=t.push?t.push.before:null,mark=(v)=>cur===v?"✓ ":"    ";
       const list=PUSH_OPTS.map((m)=>[mark(m)+pushLabel(m),()=>setPush(t,m)]);
-      list.push(["Своё число…",()=>{const v=askMin(10);if(v)setPush(t,v)}],"-",[mark(null)+"Без пуша",()=>setPush(t,null)]);sub(list)}]);
-    items.push(["⏰ Перенести ›",()=>sub([["На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)]])]);
+      list.push(["Своё число…",()=>{const v=askMin(10);if(v)setPush(t,v)}],"-",[mark(null)+"Без пуша",()=>setPush(t,null)]);return list}]);
+    items.push(["⏰ Перенести ›",null,()=>[["На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)]]]);
   }
   const setMin=(m)=>{pushUndo();t.min=m;save();render()};
-  if(!t.done)items.push(["⏱ Длительность: "+(t.min?t.min+" мин":"без времени")+" ›",()=>{
+  if(!t.done)items.push(["⏱ Длительность: "+(t.min?t.min+" мин":"без времени")+" ›",null,()=>{
     const list=[5,10,15,25,30,45,60].map((m)=>[(t.min===m?"✓ ":"    ")+m+" мин",()=>setMin(m)]);
     list.push(["Своё число…",()=>{const v=askMin(t.min||20);if(v)setMin(v)}],["Без времени",()=>setMin(0)]);
-    if(isCheck(t))list.push("-",["▶ Запустить секундомер",()=>{startT(t);render()}]);sub(list)}]);
+    if(isCheck(t))list.push("-",["▶ Запустить секундомер",()=>{startT(t);render()}]);return list}]);
   items.push([t.gcal?"📅 Обновить в Google Календаре":"📅 В Google Календарь",()=>toCalendar(t)],"-",["🗑 Удалить",()=>delTask(t)]);
   popup(x,y,items)}
 /* тонкая линия прогресса по нижнему краю карточки в списке: синяя идёт, серая пауза, красная — время вышло */

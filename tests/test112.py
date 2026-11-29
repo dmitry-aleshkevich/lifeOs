@@ -34,7 +34,9 @@ with sync_playwright() as p:
     pg.reload();pg.wait_for_selector('.tl .slot');assert round(hr(pg))==24    # запомнилось
     # без Shift колесо просто листает — масштаб не меняется
     pg.mouse.wheel(0,120);pg.wait_for_timeout(100);assert round(hr(pg))==24
-    # телефон: щипок
+    # телефон: щипок (в движке Safari касания из теста не создать: new Touch запрещён)
+    if b.browser_type.name=="webkit":
+        assert errs==[],errs;print("ERRORS:",errs);raise SystemExit
     pg2=b.new_context(viewport=dict(width=402,height=812),is_mobile=True,has_touch=True).new_page();pg2.on("pageerror",lambda e:errs.append(str(e)));setup(pg2,True)
     pg2.evaluate(PINCH,[80,200]);pg2.wait_for_timeout(200)
     assert hr(pg2)>56*1.8,hr(pg2)

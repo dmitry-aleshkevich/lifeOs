@@ -53,7 +53,7 @@ const ENVS={
         const used=new Set(grp.filter((g)=>g.top+g.h>i.top).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.top+i.h)});
       flush()}
     its.forEach((i)=>{const s=el("div","slot");s.style.top=i.top+"px";s.style.height=i.h+"px";s.dataset.th=i.top/PX;s.dataset.mn=i.t.min||30;
-      if(i.n>1){s.style.left=(i.c*100/i.n)+"%";s.style.right="auto";s.style.width="calc("+(100/i.n)+"% - 4px)"}
+      if(i.n>1){s.style.left="calc(52px + (100% - 52px) * "+(i.c/i.n)+")";s.style.right="auto";s.style.width="calc((100% - 52px) / "+i.n+" - 4px)"}
       s.appendChild(card(i.t,{noAt:true}));const rs=el("div","rs");rs.dataset.rid=i.t.id;s.appendChild(rs);wrap.appendChild(s)});
     wrap.style.height=((H1-H0+1)*PX)+"px";
     wrap.dataset.h0=H0;wrap.dataset.px=PX;wrap.dataset.h1=H1;

@@ -4,7 +4,16 @@
 .tl{position:relative;padding-left:52px}
 .tl .hr{position:relative;height:56px;border-top:1px solid var(--line)}
 .tl .hr span{position:absolute;z-index:4;left:-52px;top:-9px;font-size:11px;font-weight:800;color:var(--muted);width:44px;text-align:right}
-.tl .slot{position:absolute;left:0;right:0}
+.tl .slot{position:absolute;left:52px;right:0;container-type:inline-size}
+/* узкая колонка (несколько задач в одно время): только отметка и название, остальное — в раскрытой карточке */
+@container (max-width:170px){.tl .slot .card:not(.open){padding:4px 6px;gap:5px;flex-wrap:nowrap;overflow:hidden;border-radius:10px}
+ .tl .slot .card:not(.open)>.mins,.tl .slot .card:not(.open)>.more,.tl .slot .card:not(.open)>.x,.tl .slot .card:not(.open)>.cdn,.tl .slot .card:not(.open)>.txt .meta{display:none}
+ .tl .slot .card:not(.open)>.ck{width:16px;height:16px;min-width:16px;font-size:10px}
+ .tl .slot .card:not(.open)>.txt{flex:1 1 0;min-width:0;align-self:flex-start}
+ .tl .slot .card:not(.open)>.txt .nm{display:block;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@container (max-width:90px){.tl .slot .card:not(.open){flex-direction:column;align-items:flex-start;gap:2px}
+ .tl .slot .card:not(.open)>.txt{flex:0 0 auto;width:100%}
+ .tl .slot .card:not(.open)>.txt .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;font-size:10px}}
 .tl .slot .card{height:100%;margin:0;align-items:flex-start}
 .tl .slot .card .txt{align-self:center}
 .tl .now{position:absolute;left:-6px;right:0;height:2px;background:var(--accent);z-index:3}

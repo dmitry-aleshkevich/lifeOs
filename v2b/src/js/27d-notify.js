@@ -18,19 +18,18 @@ function plusHour(t){pushUndo();let base=NOW();
 function toTomorrow(t){pushUndo();dueSync(t,dayOf(NOW()+864e5));logA("перенос на завтра "+nmq(t));save();render();note("Перенёс на завтра")}
 function taskMenu(t,x,y){
   const plain=t.type!=="сценарий"&&!t.routine,items=[];
-  const sub=(list)=>popup(x,y,list);
   if(plain){
-    items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",()=>{
+    items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",null,()=>{
       const cur=t.push?t.push.before:null,mark=(v)=>cur===v?"✓ ":"    ";
       const list=PUSH_OPTS.map((m)=>[mark(m)+pushLabel(m),()=>setPush(t,m)]);
-      list.push(["Своё число…",()=>{const v=askMin(10);if(v)setPush(t,v)}],"-",[mark(null)+"Без пуша",()=>setPush(t,null)]);sub(list)}]);
-    items.push(["⏰ Перенести ›",()=>sub([["На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)]])]);
+      list.push(["Своё число…",()=>{const v=askMin(10);if(v)setPush(t,v)}],"-",[mark(null)+"Без пуша",()=>setPush(t,null)]);return list}]);
+    items.push(["⏰ Перенести ›",null,()=>[["На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)]]]);
   }
   const setMin=(m)=>{pushUndo();t.min=m;save();render()};
-  if(!t.done)items.push(["⏱ Длительность: "+(t.min?t.min+" мин":"без времени")+" ›",()=>{
+  if(!t.done)items.push(["⏱ Длительность: "+(t.min?t.min+" мин":"без времени")+" ›",null,()=>{
     const list=[5,10,15,25,30,45,60].map((m)=>[(t.min===m?"✓ ":"    ")+m+" мин",()=>setMin(m)]);
     list.push(["Своё число…",()=>{const v=askMin(t.min||20);if(v)setMin(v)}],["Без времени",()=>setMin(0)]);
-    if(isCheck(t))list.push("-",["▶ Запустить секундомер",()=>{startT(t);render()}]);sub(list)}]);
+    if(isCheck(t))list.push("-",["▶ Запустить секундомер",()=>{startT(t);render()}]);return list}]);
   items.push([t.gcal?"📅 Обновить в Google Календаре":"📅 В Google Календарь",()=>toCalendar(t)],"-",["🗑 Удалить",()=>delTask(t)]);
   popup(x,y,items)}
 /* тонкая линия прогресса по нижнему краю карточки в списке: синяя идёт, серая пауза, красная — время вышло */
