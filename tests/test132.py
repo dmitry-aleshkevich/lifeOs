@@ -19,7 +19,8 @@ with sync_playwright() as p:
         fab = pg.locator('.fab').bounding_box()
         for sel in ('.card .x', '.card .more'):
             r = pg.locator(sel).first.bounding_box()
-            assert r['x'] + r['width'] <= fab['x'], (w, sel, r, fab)
+            over = r['x'] < fab['x'] + fab['width'] and fab['x'] < r['x'] + r['width'] and r['y'] < fab['y'] + fab['height'] and fab['y'] < r['y'] + r['height']
+            assert not over and (r['x'] + r['width'] <= fab['x'] or fab['x'] + fab['width'] <= r['x']), (w, sel, r, fab)
         assert pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), w
     # канбан на всю ширину окна: не уезжает вбок, прокрученный до конца — крестик последней колонки свободен
     pg.evaluate("()=>{S.tasks=[task({name:'Готовая задача',min:15},{type:'дела',where:'today',done:true})];UI.env='kanban';save();render()}")
@@ -31,10 +32,11 @@ with sync_playwright() as p:
           const first=r(k.firstChild).left,head=r(document.querySelector('.ghead')).left;k.scrollLeft=1e5;
           const c=k.querySelector('.col[data-key=done] .card');
           return {first,head,left:r(k).left,right:r(k).right,x:r(c.querySelector('.x')).right,more:r(c.querySelector('.more')).right,
-            fab:r(document.querySelector('.fab')).left,noScroll:document.documentElement.scrollWidth<=innerWidth}}""")
-        assert m['noScroll'] and abs(m['left']) <= 1 and abs(m['right'] - w) <= 1, (w, m)
+            fab:r(document.querySelector('.fab')).left,fabr:r(document.querySelector('.fab')).right,noScroll:document.documentElement.scrollWidth<=innerWidth}}""")
+        side = pg.evaluate("()=>getComputedStyle(document.getElementById('bar1')).position==='fixed'")   # 4.0: доска между боковой панелью и правой колонкой
+        assert m['noScroll'] and (side and m['left'] >= 100 and m['right'] <= w or abs(m['left']) <= 1 and abs(m['right'] - w) <= 1), (w, m)
         assert abs(m['first'] - m['head']) <= 1, (w, m)
-        assert m['x'] <= m['fab'] and m['more'] <= m['fab'], (w, m)
+        assert (m['x'] <= m['fab'] and m['more'] <= m['fab']) or m['fabr'] <= m['left'] + 120, (w, m)   # кнопка правее карточек или в боковой панели
     assert errs == [], errs
     print("ERRORS:", errs)
     b.close()

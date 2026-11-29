@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg=b.new_context(viewport=dict(width=1200,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)));setup(pg,False)
     assert round(hr(pg))==56
-    pg.mouse.move(600,400);pg.keyboard.down('Shift');pg.mouse.wheel(0,-120);pg.wait_for_timeout(150);pg.keyboard.up('Shift')
+    tb=pg.locator('.tl').bounding_box();pg.mouse.move(tb['x']+tb['width']/2,max(tb['y'],60)+200);pg.keyboard.down('Shift');pg.mouse.wheel(0,-120);pg.wait_for_timeout(150);pg.keyboard.up('Shift')
     assert hr(pg)>56,hr(pg)
     for _ in range(20):
         pg.keyboard.down('Shift');pg.mouse.wheel(0,-120);pg.keyboard.up('Shift');pg.wait_for_timeout(30)

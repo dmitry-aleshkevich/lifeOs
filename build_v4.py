@@ -1,0 +1,27 @@
+# LifeOS 4.0: v4/src/manifest.txt (порядок файлов) -> v4/build.html (без облака, для тестов) и v4/index.html (с облаком, для сайта)
+import pathlib
+R = pathlib.Path(__file__).parent
+d = R / 'v4' / 'src'
+part, files = None, {'css': [], 'lib': [], 'js': []}
+for line in (d / 'manifest.txt').read_text('utf8').splitlines():
+    line = line.strip()
+    if not line or line.startswith('#'):
+        continue
+    if line.startswith('['):
+        part = line.strip('[]')
+        continue
+    files[part].append(d / line)
+missing = [str(f) for fs in files.values() for f in fs if not f.exists()]
+assert not missing, missing
+listed = {f.resolve() for f in files['js']}
+extra = [str(f.relative_to(d)) for f in d.rglob('*.js') if f.resolve() not in listed and f.parent.name != 'lib']
+assert not extra, 'файлы не в manifest.txt: %s' % extra
+rd = lambda p: p.read_text('utf8')
+s = rd(d / 'shell.html')
+s = s.replace('/*@CSS*/', ''.join(rd(f) for f in files['css'])).replace('/*@LIB*/', ''.join(rd(f) for f in files['lib'])).replace('/*@JS*/', ''.join(rd(f) for f in files['js']))
+(R / 'v4' / 'build.html').write_text(s, 'utf8')
+cloud = rd(R / 'v2b' / 'cloud.html')
+assert s.count('</head>') == 1 and s.count('<title>') == 1
+out = s.replace('</head>', cloud + '\n</head>').replace('<title>', '<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-512.png"><meta name="apple-mobile-web-app-title" content="LifeOS"><title>', 1)
+(R / 'v4' / 'index.html').write_text(out, 'utf8')
+print('built v4', len(s), len(out))

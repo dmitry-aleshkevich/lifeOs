@@ -16,7 +16,7 @@ with sync_playwright() as p:
     card=pg.locator('.tls .card[data-cid=s1]');cb=card.bounding_box()
     tl=pg.locator('.tl').bounding_box()
     ty=tl['y']+(15-8)*56+5   # около 15:00
-    pg.mouse.move(cb['x']+40,cb['y']+cb['height']/2);pg.mouse.down()
+    nb=card.locator('.nm').bounding_box();pg.mouse.move(nb['x']+nb['width']/2,nb['y']+nb['height']/2);pg.mouse.down()   # за название, не за кружок
     pg.mouse.move(cb['x']+30,cb['y']+60,steps=4)
     pg.mouse.move(tl['x']+300,ty+cb['height']/2,steps=8);pg.mouse.up();pg.wait_for_timeout(200)
     at=pg.evaluate("()=>byId('s1').at");assert at and at.endswith((':00',':15',':30',':45')) and 14<=int(at[:2])<=15,at

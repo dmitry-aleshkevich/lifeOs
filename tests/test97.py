@@ -11,7 +11,8 @@ with sync_playwright() as p:
     pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
     pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(400)
     # меню
-    assert pg.locator("#viewSeg button").all_inner_texts()==["Дела","Работа","Сценарии","Привычки","Итоги","Карта"]
+    nav=[x for x in pg.locator("#viewSeg button").all_inner_texts() if x!="Главная"]   # в 4.0 первой стоит «Главная»
+    assert nav==["Дела","Работа","Сценарии","Привычки","Итоги","Карта"],nav
     assert pg.locator("#envSeg button").count()==4 and pg.locator("#sysSeg").count()==0
     pg.click("#viewSeg button:has-text('Привычки')");assert pg.locator("#envSeg").is_hidden()
     pg.click("#viewSeg button:has-text('Сценарии')");assert pg.locator("#scenTabs button").count()==2
@@ -46,7 +47,7 @@ with sync_playwright() as p:
     assert pg.locator(".fbpop textarea").is_visible() and pg.locator(".fbpop .fbls").is_hidden()
     pg.click(".fbpast");assert pg.locator(".fbpop .fbls").is_visible()
     # меню: переключатели видов — отдельным рядом под основным; Enter добавляет запись, Shift+Enter — перенос
-    assert pg.evaluate("()=>document.getElementById('envSeg').getBoundingClientRect().top>document.getElementById('viewSeg').getBoundingClientRect().bottom-2")
+    assert pg.evaluate("()=>{const e=document.getElementById('envSeg').getBoundingClientRect(),v=document.getElementById('viewSeg').getBoundingClientRect();return e.top>v.bottom-2||e.left>=v.right}")   # ниже основного меню или правее боковой панели (4.0)
     pg.fill(".fbpop textarea","раз");pg.press(".fbpop textarea","Shift+Enter");pg.keyboard.type("два")
     assert pg.input_value(".fbpop textarea")=="раз\nдва"
     n0=pg.evaluate("()=>FBL.note.length");pg.press(".fbpop textarea","Enter");assert pg.evaluate("()=>FBL.note.length")==n0+1 and pg.input_value(".fbpop textarea")==""

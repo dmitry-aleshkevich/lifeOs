@@ -1,0 +1,112 @@
+/* ---------- три дела дня (PLAN-4.0.md §3): ★ главное и ◆ важные, у Дел и у Работы своя тройка ----------
+   Данные: у задачи pick:{day,star}. История: S.days[день][система]={picked,done,star,aw}. Отлично — 3 сделанных важных, «не зря» — 1. */
+const PICK_GOAL=3;
+const PK_SYS={"дела":"dela","работа":"work"};
+const isPick=(t,day)=>!!(t&&t.pick&&t.pick.day===(day||dayISO()));
+const isStar=(t,day)=>isPick(t,day)&&!!t.pick.star;
+const pickList=(type,day)=>{day=day||dayISO();return S.tasks.filter((t)=>t.type===type&&!t.archived&&!t.link&&isPick(t,day))
+  .sort((a,b)=>(b.pick.star?1:0)-(a.pick.star?1:0)||(a.pick.at||0)-(b.pick.at||0))};
+const pickDoneOn=(t,day)=>t.done&&t.doneAt&&dayOf(t.doneAt)===day;
+/* сколько важных сделано и выбрано за день */
+function pickStats(type,day){day=day||dayISO();const l=pickList(type,day);
+  return{picked:l.length,done:l.filter((t)=>pickDoneOn(t,day)).length,star:l.some((t)=>t.pick.star&&pickDoneOn(t,day))?1:0}}
+const pickLevel=(n)=>n>=PICK_GOAL?{k:"great",t:"Отличный день 🔥",h:"всё, что важно, сделано"}:n>0?{k:"ok",t:"День не зря ✓",h:"ещё "+(PICK_GOAL-n)+" — отличный день"}:{k:"none",t:"Пока пусто",h:"сделай одно важное — и день не зря"};
+
+/* пометить: mode "star" | "imp" | null (убрать). Сделанную важную не снять — она засчитана */
+function setPick(t,mode,quiet){
+  if(!t||t.type==="сценарий"||t.routine||t.link)return false;
+  const day=dayISO();
+  if(mode===null){if(pickDoneOn(t,day)&&isPick(t,day)){note("Сделанное важное уже засчитано");return false}
+    if(!quiet)pushUndo();delete t.pick;logA("убрано из важных "+nmq(t));if(!quiet){save();render()}return true}
+  if(!quiet)pushUndo();
+  if(mode==="star")S.tasks.forEach((x)=>{if(x!==t&&x.type===t.type&&isStar(x,day))x.pick.star=false});
+  t.pick={day,star:mode==="star",at:isPick(t,day)?t.pick.at:NOW()};
+  /* важное — значит на сегодня */
+  if(!t.done){if(t.type==="дела"){if(t.where!=="today")dueSync(t,day);if(t.where!=="today")t.where="today"}
+    else if(!["todo","doing","wait"].includes(t.status))t.status="todo"}
+  logA((mode==="star"?"★ главное ":"◆ важное ")+nmq(t));
+  if(!quiet){save();render()}return true}
+
+/* история дня: пишется вживую при каждом сохранении, вчерашние дни уже закрыты */
+function pickRecord(){if(!S)return;const day=dayISO();S.days=S.days||{};const d=S.days[day]||(S.days[day]={});
+  Object.entries(PK_SYS).forEach(([type,k])=>{const s=pickStats(type,day),o=d[k]||{};d[k]=Object.assign(o,s)})}
+const isWeekend=(day)=>{const w=fromISO(day).getDay();return w===0||w===6};
+/* серия «не зря»: дней подряд с хотя бы одним сделанным важным; сегодня, пока не сделано, серию не рвёт.
+   У работы суббота/воскресенье без выбранных и сделанных — отдых */
+function pickStreak(type,upto){const k=PK_SYS[type],days=S.days||{};let n=0,day=upto||dayISO();
+  const today=dayISO();
+  for(let i=0;i<400;i++){const s=day===today?pickStats(type,day):(days[day]&&days[day][k])||{picked:0,done:0};
+    if(s.done>0)n++;
+    else if(day===today){}
+    else if(type==="работа"&&isWeekend(day)&&!s.picked){}
+    else break;
+    day=addDays(day,-1)}
+  return n}
+function pickWeek(type){const out=[],k=PK_SYS[type];for(let i=6;i>=0;i--){const d=addDays(dayISO(),-i);
+  const s=i===0?pickStats(type,d):((S.days||{})[d]||{})[k]||{picked:0,done:0};out.push({day:d,done:s.done||0,picked:s.picked||0,rest:type==="работа"&&isWeekend(d)&&!s.picked&&!s.done})}return out}
+
+/* награды: 1 — «не зря», 3 — «отлично» с конфетти, раз в день на систему */
+function pickAward(t){if(!isPick(t))return;const day=dayISO(),k=PK_SYS[t.type];if(!k)return;
+  pickRecord();const d=S.days[day][k],n=d.done;d.aw=d.aw||0;
+  const name=t.type==="работа"?"по работе":"по делам";
+  if(n>=PICK_GOAL&&d.aw<PICK_GOAL){d.aw=PICK_GOAL;confetti();note("Отличный день "+name+" 🔥")}
+  else if(n>=1&&d.aw<1){d.aw=1;note("День не зря ✓ — первое важное "+name)}}
+const _markDonePick=markDone;
+markDone=function(t){const was=t.done;_markDonePick(t);if(!was)pickAward(t)};
+
+/* вчерашние несделанные важные: предложение перенести (один раз в день) */
+function pickCarry(type){const y=addDays(dayISO(),-1);
+  return S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&t.pick&&t.pick.day===y)}
+function pickCarryAll(type){pushUndo();pickCarry(type).forEach((t)=>setPick(t,t.pick.star&&!pickList(type).some((x)=>x.pick.star)?"star":"imp",true));save();render()}
+function pickCarryNo(type){S.day.pkNo=S.day.pkNo||{};S.day.pkNo[type]=1;save();render()}
+
+/* выбор задачи в пустую ячейку: список сегодняшних задач этой системы */
+function pickChoose(type,mode,x,y){const day=dayISO();
+  const cand=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&
+    (type==="дела"?t.where==="today"||t.due===day:["todo","doing","wait"].includes(t.status)));
+  const more=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&!cand.includes(t)).slice(0,12);
+  const it=cand.slice(0,12).map((t)=>[t.name,()=>setPick(t,mode)]);
+  if(more.length)it.push("-",[type==="дела"?"Из других дел ›":"Из проектов ›",null,()=>more.map((t)=>[t.name,()=>setPick(t,mode)])]);
+  if(!it.length)it.push(["Нет задач — добавь задачу на сегодня",()=>{}]);
+  popup(x,y,it)}
+
+/* полоска над списком и канбаном */
+function pickStrip(host,type){
+  type=type||UI.sys;const day=dayISO(),list=pickList(type,day),s=pickStats(type,day),lv=pickLevel(s.done),work=type==="работа";
+  const w=el("section","pk"+(work?" work":""));w.dataset.sys=type;
+  const top=el("div","pk-top"),bar=el("div","pk-bar");
+  for(let i=0;i<PICK_GOAL;i++)bar.appendChild(el("i",i<s.done?"on":null));
+  const lab=el("div","pk-lab");lab.append(el("b",null,lv.t),el("small",null,lv.h));
+  const st=el("div","pk-streak");st.title="Дней подряд «не зря»";st.append(el("b",null,String(pickStreak(type))),el("small",null,"дн. подряд"));
+  top.append(el("h4",null,"Три дела дня"),bar,lab,st);w.appendChild(top);
+  const row=el("div","pk-row");
+  const star=list.find((t)=>t.pick.star),rest=list.filter((t)=>t!==star);
+  const slot=(t,isS)=>{const b=el("button","pk-slot"+(t?(pickDoneOn(t,day)?" done":"")+(t.tm&&t.tm.run?" run":""):" empty")+(isS?" star":""));b.type="button";
+    if(t){b.dataset.pid=t.id;b.append(el("span","pk-ic",isS?"★":(pickDoneOn(t,day)?"✓":"◆")),el("span","pk-nm",t.name));b.title=t.name+(isS?" — главное":" — важное");
+      b.onclick=()=>{UI.open=t.id;render();const c=document.querySelector('#view .card[data-cid="'+t.id+'"]');if(c)c.scrollIntoView({block:"center",behavior:"smooth"})};
+      onMenu(b,(x,y)=>popup(x,y,[[isS?"◆ Сделать важным":"★ Сделать главным",()=>setPick(t,isS?"imp":"star")],["Убрать из важных",()=>setPick(t,null)],"-",["Открыть задачу",()=>b.click()]]))}
+    else{b.append(el("span","pk-ic",isS?"★":"+"),el("span","pk-nm",isS?"Выбрать главное":"Добавить важное"));
+      b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();pickChoose(type,isS?"star":"imp",r.left,r.bottom+6)}}
+    pkDrop(b,isS?"star":"imp");return b};
+  row.appendChild(slot(star,true));
+  rest.forEach((t)=>row.appendChild(slot(t,false)));
+  for(let i=rest.length;i<PICK_GOAL;i++)row.appendChild(slot(null,false));
+  if(rest.length>=PICK_GOAL)row.appendChild(slot(null,false));
+  w.appendChild(row);
+  const carry=pickCarry(type);
+  if(carry.length&&!(S.day.pkNo&&S.day.pkNo[type])){const c=el("div","pk-carry");
+    c.appendChild(el("span",null,"Вчера не сделано: "+carry.map((t)=>t.name).join(", ")));
+    const a=el("button","chipb on","Перенести в важные"),n=el("button","chipb","Нет");a.type=n.type="button";a.onclick=()=>pickCarryAll(type);n.onclick=()=>pickCarryNo(type);
+    c.append(a,n);w.appendChild(c)}
+  host.appendChild(w);return w}
+/* задачу можно бросить в ячейку полоски */
+function pkDrop(b,mode){b.addEventListener("dragover",(e)=>e.preventDefault());b.dataset.pkmode=mode}
+
+/* клавиши при наведении на карточку: S — главное, I — важное */
+let PK_HOVER=null;
+document.addEventListener("mouseover",(e)=>{const c=e.target.closest&&e.target.closest(".card[data-cid]");PK_HOVER=c?c.dataset.cid:null});
+document.addEventListener("keydown",(e)=>{
+  const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase(),t=PK_HOVER&&byId(PK_HOVER);if(!t)return;
+  if(k==="s"||k==="ы"){e.preventDefault();setPick(t,isStar(t)?"imp":"star")}
+  else if(k==="i"||k==="ш"){e.preventDefault();setPick(t,isPick(t)?null:"imp")}});
