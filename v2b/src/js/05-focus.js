@@ -35,6 +35,7 @@ const TO={on:read("lifeos.v2b.todayonly")===true};
 const saveTO=()=>{try{localStorage.setItem("lifeos.v2b.todayonly",JSON.stringify(TO.on))}catch{}};
 function paintFocusBtn(){
   {const tb=document.getElementById("tbtn");if(tb){tb.hidden=!(UI.env==="list"&&UI.sys==="дела");tb.classList.toggle("on",TO.on);tb.setAttribute("aria-pressed",TO.on)}}
+  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env!=="calendar");if(pl.hidden&&typeof planClose==="function")planClose()}}
   const b=document.getElementById("fbtn");b.hidden=UI.env!=="list";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);

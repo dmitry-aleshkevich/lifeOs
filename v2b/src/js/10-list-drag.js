@@ -102,7 +102,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   view.addEventListener("pointerdown",(e)=>{
     if((UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
     const li=e.target.closest(".card[data-cid]");if(!li)return;
-    if(e.target.closest("button,input,textarea,select,.panel,.rs"))return;
+    if(e.target.closest("button,input,textarea,select,.panel,.rs,.stuck"))return;
     const t=byId(li.dataset.cid);if(!t)return;
     const group=SEL.has(t.id)?S.tasks.filter((x)=>SEL.has(x.id)&&!(x.link&&SEL.has(x.link))):[t];
     DR={t,li,group,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,active:false,touch:e.pointerType!=="mouse",timer:null,tgt:null};
@@ -147,6 +147,6 @@ function rowWithKids(host,t,o={}){
   const mark=(c,txt)=>{const b=c.querySelector(":scope>.ck,:scope>.top>.ck");if(b&&!c.classList.contains("done")){b.classList.add("lnk");b.textContent=txt}};
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre"){c.classList.add("kpre");mark(c,"↓")}else mark(c,"↳");host.appendChild(c)};
   if(!FOLD.has("pre:"+t.id))kids.filter((k2)=>k2.rel==="pre").forEach(sub);
-  const c=card(t,o);if(kids.some((k2)=>k2.rel==="pre"?!FOLD.has("pre:"+t.id):!FOLD.has("post:"+t.id)))c.classList.add("fam");if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
+  const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}if(kids.some((k2)=>k2.rel==="pre"?!FOLD.has("pre:"+t.id):!FOLD.has("post:"+t.id)))c.classList.add("fam");if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
   if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c);
   if(!FOLD.has("post:"+t.id))kids.filter((k2)=>k2.rel!=="pre").forEach(sub)}

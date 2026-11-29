@@ -7,14 +7,14 @@ function dnbData(){
   if(UI.view&&UI.view!=="tasks")return null;
   const ph=S.day.phase;if(ph==="closed"||morningOn())return null;
   let nx=null;
-  mine().forEach((t)=>{if(t.tpl&&!CORE.show)return;const dl=startDelta(t);if(dl===null||dl>3*36e5||dl<-3*36e5)return;if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
+  mine().forEach((t)=>{if(t.tpl)return;const dl=startDelta(t);if(dl===null||dl>3*36e5||dl<-3*36e5)return;if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
   let ev=null;
   const items=rItems("evening");
   if(ph==="evening"||(ph==="day"&&isEvening()&&items.length)){
     const n=new Date(NOW()),e=new Date(n);e.setHours(24,0,0,0);let ms=e-n,lbl="🌙 До конца дня",over=false,late=ms<=36e5;
     if(n.getHours()<4){const since=n-new Date(n.getFullYear(),n.getMonth(),n.getDate(),0,0,0,0),G=30*6e4;   /* после полуночи: 30 минут до овертайма, потом секундомер */
       if(since<G){ms=G-since;lbl="🌙 До овертайма";late=true}else{ms=since-G;lbl="🌙 Овертайм";late=true;over=true}}
-    const left=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&(CORE.show||!t.tpl)).length;
+    const left=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&!t.tpl).length;
     ev={ms,lbl,over,late,go:ph==="day",sub:ph==="evening"?"Вечерняя рутина: ещё "+items.filter((t)=>!t.done).length:(left?"Успей закончить дела: ещё "+left:"Дела закрыты — можно на вечернюю рутину")}}
   return (nx||ev)?{nx,ev}:null}
 function paintDnb(){
