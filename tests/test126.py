@@ -1,7 +1,7 @@
 # отметки из бота (bot-checkins): приложение отмечает пункт утра по stepId, повтор не ломает, снятие отметки работает
 from playwright.sync_api import sync_playwright
 from paths import URL
-INIT="""window.__cb=null;window.claude={use:async(n)=>({collection:()=>({doc:()=>({onSnapshot:(cb)=>{window.__cb=cb},set:async()=>{}}),onSnapshot(){}})})};
+INIT="""window.__cb=null;window.claude={use:async(n)=>({collection:()=>({doc:(id)=>({onSnapshot:(cb)=>{if(id==='bot-checkins')window.__cb=cb},set:async()=>{}}),onSnapshot(){}})})};
 if(!localStorage.getItem('lifeos.v2b'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))"""
 with sync_playwright() as p:
     b=p.chromium.launch();pg=b.new_page();errs=[]

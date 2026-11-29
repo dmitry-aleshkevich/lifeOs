@@ -110,7 +110,7 @@ with sync_playwright() as p:
     # настройки: пока не трогали — документа нет; изменение пишет bot-pushcfg
     assert ev("()=>!('bot-pushcfg' in botDocs())")
     pg.click('#nbtn')
-    assert pg.locator('#npop .npr').count() == 4
+    assert pg.locator('#npop .npr').count() == 5
     assert pg.locator('#npop input[type=time][data-k=finance]').input_value() == '23:00'
     pg.fill('#npop input[type=time][data-k=finance]', '22:15')
     pg.locator('#npop input[type=time][data-k=finance]').dispatch_event('change')

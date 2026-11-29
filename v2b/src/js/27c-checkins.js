@@ -38,7 +38,21 @@ function botRunApply(r,today){
   const row=list.find((x)=>x.stepId===r.item)||list.find((x)=>x.id===r.item);const t=row&&byId(row.id);if(!t||t.done)return false;
   const at=+r.at||0;if(at<=(S.day.botRun||0)||rItems(r.kind).some((x)=>x.tm&&!x.done&&(x.tm.at||0)>=at))return false;
   S.day.botRun=at;timerApply(t,r);return true}
+/* «План дня» из бота (bot-plan-proposals, формат — INTEGRATION.md п. 6): принятые пункты становятся задачами в «Сегодня», каждый один раз */
+function planApply(d){
+  if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
+  const seen=S.planSeen||(S.planSeen={}),add=[];
+  d.proposals.slice().sort((a,b)=>((b&&b.at)||0)-((a&&a.at)||0)).forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{
+    if(!x||!x.id||!String(x.name||"").trim()||seen[x.id])return;seen[x.id]=NOW();
+    if(!byId(String(x.id)))add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at:/^\d\d:\d\d$/.test(x.time||"")?x.time:""},{type:"дела",where:"today"}))}));
+  const old=NOW()-30*864e5;let ch=add.length>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old){delete seen[k];ch=true}});
+  if(add.length){/* свежий план — сверху, главное дело первым */
+    const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
+    logA("план из бота: "+add.length)}
+  if(ch){save();render()}
+  if(add.length)note("План из бота добавлен: "+add.length)}
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
-    db.collection().doc("bot-checkins").onSnapshot((snap)=>{if(snap&&snap.exists)try{checkinsApply(snap.data())}catch{}})}catch{}}
+    const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);

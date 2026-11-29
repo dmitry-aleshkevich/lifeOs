@@ -466,8 +466,8 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
     resyncing = true;
     try {
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").eq("id", "bot-checkins").maybeSingle()).data;
-      if (c) subs.forEach(function (f) { f("UPDATE", c); });
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals"])).data;
+      (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }
   document.addEventListener("visibilitychange", resync);
@@ -4008,9 +4008,23 @@ function botRunApply(r,today){
   const row=list.find((x)=>x.stepId===r.item)||list.find((x)=>x.id===r.item);const t=row&&byId(row.id);if(!t||t.done)return false;
   const at=+r.at||0;if(at<=(S.day.botRun||0)||rItems(r.kind).some((x)=>x.tm&&!x.done&&(x.tm.at||0)>=at))return false;
   S.day.botRun=at;timerApply(t,r);return true}
+/* «План дня» из бота (bot-plan-proposals, формат — INTEGRATION.md п. 6): принятые пункты становятся задачами в «Сегодня», каждый один раз */
+function planApply(d){
+  if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
+  const seen=S.planSeen||(S.planSeen={}),add=[];
+  d.proposals.slice().sort((a,b)=>((b&&b.at)||0)-((a&&a.at)||0)).forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{
+    if(!x||!x.id||!String(x.name||"").trim()||seen[x.id])return;seen[x.id]=NOW();
+    if(!byId(String(x.id)))add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at:/^\d\d:\d\d$/.test(x.time||"")?x.time:""},{type:"дела",where:"today"}))}));
+  const old=NOW()-30*864e5;let ch=add.length>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old){delete seen[k];ch=true}});
+  if(add.length){/* свежий план — сверху, главное дело первым */
+    const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
+    logA("план из бота: "+add.length)}
+  if(ch){save();render()}
+  if(add.length)note("План из бота добавлен: "+add.length)}
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
-    db.collection().doc("bot-checkins").onSnapshot((snap)=>{if(snap&&snap.exists)try{checkinsApply(snap.data())}catch{}})}catch{}}
+    const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);
 /* ---------- меню задачи «⋯», перенос, пуши в Telegram и настройки уведомлений ---------- */
 const PUSH_OPTS=[0,5,15,30,60];
@@ -4060,7 +4074,7 @@ setInterval(()=>{if(S)lineTick()},500);
 document.addEventListener("click",()=>setTimeout(()=>{if(S)lineTick()},0));
 
 /* настройки уведомлений: время по Вьетнаму; пока не трогали — боты берут то же самое по умолчанию */
-const NOTIFY=[["morning","☀️ Утро","04:00","12:00","09:00"],["evening","🌙 Вечер","17:00","23:00","21:45"],
+const NOTIFY=[["morning","☀️ Утро","04:00","12:00","09:00"],["plan","📝 План дня","09:30","14:00","11:00"],["evening","🌙 Вечер","17:00","23:00","21:45"],
   ["finance","💰 Финансовый замер","12:00","23:30","23:00"],["subs","🔔 Подписки","05:00","22:00","10:00"]];
 function notifyCfg(){const o={};NOTIFY.forEach(([k,,,,def])=>{const c=(S.notify||{})[k]||{};o[k]={on:c.on!==false,time:c.time||def}});return o}
 function notifyClose(){const p=document.getElementById("npop");if(p)p.remove()}
@@ -4075,6 +4089,7 @@ function notifyOpen(){
     const put=()=>{let v=ti.value||cfg[k].time;if(v<min)v=min;if(v>max)v=max;ti.value=v;
       S.notify=Object.assign(notifyCfg(),{[k]:{on:cb.checked,time:v}});logA("уведомления: "+k+" "+(cb.checked?v:"выкл"));save()};
     cb.onchange=put;ti.onchange=put;r.append(cb,el("span",null,label),ti);pop.appendChild(r)});
+  pop.appendChild(el("div","npn","План дня бот начинает после утренней рутины, а если она не закрыта — в указанное время."));
   pop.appendChild(el("div","npn","Пуш о задаче включается в самой задаче: ⋯ → Пуш в Telegram."));
   ["keydown","keyup","keypress"].forEach((ev)=>pop.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Escape")notifyClose()}));
   pop.addEventListener("click",(e)=>e.stopPropagation());

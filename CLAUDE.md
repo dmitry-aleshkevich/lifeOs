@@ -29,7 +29,7 @@
 - **Тесты:** `python3 build_v2b.py && python3 build_pages.py`, затем `cd tests && ./run_tests.sh` (`RETRY=1` для мигающих). Тест облака — test123 (на `fake_sb.js`, без сети).
 - **Перед пушем:** обе сборки, зелёные тесты, commit и push в `main`.
 - Мигающие тесты: 40, 41, 43, 44, 52, 66 — перезапустить по одному.
-- Бот: контракт `INTEGRATION.md`; приложение пишет `os2`, `bot-morning`, `bot-plan` (`v2b/src/js/27b-bot.js`), бот пишет только `bot-checkins`/`bot-settings`. Формат меняем только добавлением полей и сначала в `INTEGRATION.md`. Секреты в репозиторий не писать.
+- Бот: контракт `INTEGRATION.md`; приложение пишет `os2`, `bot-morning`, `bot-plan` (`v2b/src/js/27b-bot.js`), бот пишет только `bot-checkins`/`bot-settings`/`bot-plan-proposals`. Формат меняем только добавлением полей и сначала в `INTEGRATION.md`. Секреты в репозиторий не писать.
 
 ## Команда «идём в новый чат»
 

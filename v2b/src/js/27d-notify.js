@@ -46,7 +46,7 @@ setInterval(()=>{if(S)lineTick()},500);
 document.addEventListener("click",()=>setTimeout(()=>{if(S)lineTick()},0));
 
 /* настройки уведомлений: время по Вьетнаму; пока не трогали — боты берут то же самое по умолчанию */
-const NOTIFY=[["morning","☀️ Утро","04:00","12:00","09:00"],["evening","🌙 Вечер","17:00","23:00","21:45"],
+const NOTIFY=[["morning","☀️ Утро","04:00","12:00","09:00"],["plan","📝 План дня","09:30","14:00","11:00"],["evening","🌙 Вечер","17:00","23:00","21:45"],
   ["finance","💰 Финансовый замер","12:00","23:30","23:00"],["subs","🔔 Подписки","05:00","22:00","10:00"]];
 function notifyCfg(){const o={};NOTIFY.forEach(([k,,,,def])=>{const c=(S.notify||{})[k]||{};o[k]={on:c.on!==false,time:c.time||def}});return o}
 function notifyClose(){const p=document.getElementById("npop");if(p)p.remove()}
@@ -61,6 +61,7 @@ function notifyOpen(){
     const put=()=>{let v=ti.value||cfg[k].time;if(v<min)v=min;if(v>max)v=max;ti.value=v;
       S.notify=Object.assign(notifyCfg(),{[k]:{on:cb.checked,time:v}});logA("уведомления: "+k+" "+(cb.checked?v:"выкл"));save()};
     cb.onchange=put;ti.onchange=put;r.append(cb,el("span",null,label),ti);pop.appendChild(r)});
+  pop.appendChild(el("div","npn","План дня бот начинает после утренней рутины, а если она не закрыта — в указанное время."));
   pop.appendChild(el("div","npn","Пуш о задаче включается в самой задаче: ⋯ → Пуш в Telegram."));
   ["keydown","keyup","keypress"].forEach((ev)=>pop.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Escape")notifyClose()}));
   pop.addEventListener("click",(e)=>e.stopPropagation());
