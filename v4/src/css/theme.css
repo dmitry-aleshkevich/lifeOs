@@ -54,9 +54,6 @@ button,input,textarea,select{font-family:inherit}
 .card.v{padding:var(--s3)}
 .card.v>.more{top:var(--s2);right:var(--s2);width:28px;height:28px;border:0;background:transparent;opacity:1;font-size:16px;color:var(--muted)}
 .card.v>.more:hover{background:var(--soft);color:var(--ink)}
-.card.v .top{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s3);align-items:start}
-.card.v .top>.txt{grid-column:2;padding-right:28px;min-width:0}
-.card.v .top>.mins{grid-column:2;justify-self:end;margin-top:var(--s2)}
 .card.v .nm{font-size:var(--fs-1);line-height:1.3}
 .kb .col h3{flex-wrap:nowrap;white-space:nowrap;gap:var(--s2)}.kb .col h3 .tag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 
@@ -235,8 +232,41 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .st4-lg{display:flex;gap:var(--s4);font-size:var(--fs-cap);color:var(--muted)}.st4-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .st4-row>.hbox{grid-column:auto}
 
-.card.v .txt>.pkm{float:left;margin-top:1px}
 .kb .col h3 .tag{flex:none}.kb .col h3 .clr{display:none}.kb .col h3:hover .clr{display:inline-block}
-.card.v .txt>.nm{display:inline}
 .card.is-work:has(>.mins.run),.card.is-work:has(>.top>.mins.run){border-color:var(--work)}
 .card.is-work .mins.run{background:var(--work)}.card.is-work .mins.run>.pi{color:var(--work)}.card.is-work .prog i{background:var(--work)}
+
+/* ---------- карточка канбана (4.0): 1) кружок · ★ название · ⋯  2) проект … кнопка времени; прогресс — линия по нижнему краю ---------- */
+.card.v{padding:var(--s3) var(--s3) var(--s3) var(--s4);min-height:0}
+.card.v .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s3);row-gap:var(--s2);align-items:center}
+.card.v .top>.txt{display:contents}
+.card.v .top>.ck{grid-column:1;grid-row:1;align-self:start;margin-top:1px}
+.card.v .top .nm{grid-column:2 / 4;grid-row:1;padding-right:28px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-1);line-height:1.3}
+.card.v .top .nm>.pkm{margin-right:6px}
+.card.v .top .meta{grid-column:2;grid-row:2;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);align-items:center}
+.card.v .top>.mins{grid-column:3;grid-row:2;margin:0;justify-self:end}
+.card.v .top:not(:has(.meta))>.mins{grid-column:2 / 4}
+.card.v .prog{position:absolute;left:var(--s4);right:var(--s4);bottom:0;height:3px;border-radius:2px;background:transparent;margin:0}
+.card.v .row2 .pmeta{display:none}
+.card.v .row2{min-height:0;margin-top:var(--s2)}
+.card.v .row2:not(:has(.cktag,.cdn,.r2r>*)){display:none}
+.card.v .top .meta{grid-column:1 / 3}
+.card.v .top .meta .chip{font-size:11px;padding:3px 8px}
+.card.v.done .prog{display:none}
+/* ★/◆ — отдельной ячейкой, не внутри названия (название правится и читается как текст) */
+.card.v .top{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:0}
+.card.v .top>.ck{margin-right:var(--s3)}
+.card.v .top .pkm{grid-column:2;grid-row:1;align-self:start;margin:1px 6px 0 0}
+.card.v .top .nm{grid-column:2 / 5}
+.card.v .top .pkm~.nm{grid-column:3 / 5}
+.card.v .top .meta{grid-column:1 / 4;padding-right:var(--s2)}
+.card.v .top>.mins{grid-column:4}
+.card.v .top:not(:has(.meta))>.mins{grid-column:1 / 5}
+/* финансы: Главная и Итоги */
+.fin-home{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:var(--s5);align-items:start}@media (max-width:900px){.fin-home{grid-template-columns:1fr}}
+.fin-left{display:flex;flex-direction:column;gap:var(--s3)}
+.fin-list{display:flex;flex-direction:column;gap:6px}
+.fin-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}@media (max-width:900px){.fin-3{grid-template-columns:1fr}}
+.fin-k{flex-wrap:wrap}.fin-k div{min-width:140px}
+.st4-fin{grid-column:auto}
+.hpick.work .mins.run{background:var(--work)}.hpick.work .mins.run>.pi{color:var(--work)}.hpick.work .hrw.run{border-color:var(--work)}

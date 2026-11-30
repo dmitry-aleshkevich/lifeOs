@@ -476,9 +476,6 @@ button,input,textarea,select{font-family:inherit}
 .card.v{padding:var(--s3)}
 .card.v>.more{top:var(--s2);right:var(--s2);width:28px;height:28px;border:0;background:transparent;opacity:1;font-size:16px;color:var(--muted)}
 .card.v>.more:hover{background:var(--soft);color:var(--ink)}
-.card.v .top{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s3);align-items:start}
-.card.v .top>.txt{grid-column:2;padding-right:28px;min-width:0}
-.card.v .top>.mins{grid-column:2;justify-self:end;margin-top:var(--s2)}
 .card.v .nm{font-size:var(--fs-1);line-height:1.3}
 .kb .col h3{flex-wrap:nowrap;white-space:nowrap;gap:var(--s2)}.kb .col h3 .tag{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 
@@ -657,11 +654,44 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .st4-lg{display:flex;gap:var(--s4);font-size:var(--fs-cap);color:var(--muted)}.st4-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .st4-row>.hbox{grid-column:auto}
 
-.card.v .txt>.pkm{float:left;margin-top:1px}
 .kb .col h3 .tag{flex:none}.kb .col h3 .clr{display:none}.kb .col h3:hover .clr{display:inline-block}
-.card.v .txt>.nm{display:inline}
 .card.is-work:has(>.mins.run),.card.is-work:has(>.top>.mins.run){border-color:var(--work)}
 .card.is-work .mins.run{background:var(--work)}.card.is-work .mins.run>.pi{color:var(--work)}.card.is-work .prog i{background:var(--work)}
+
+/* ---------- карточка канбана (4.0): 1) кружок · ★ название · ⋯  2) проект … кнопка времени; прогресс — линия по нижнему краю ---------- */
+.card.v{padding:var(--s3) var(--s3) var(--s3) var(--s4);min-height:0}
+.card.v .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:var(--s3);row-gap:var(--s2);align-items:center}
+.card.v .top>.txt{display:contents}
+.card.v .top>.ck{grid-column:1;grid-row:1;align-self:start;margin-top:1px}
+.card.v .top .nm{grid-column:2 / 4;grid-row:1;padding-right:28px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--fs-1);line-height:1.3}
+.card.v .top .nm>.pkm{margin-right:6px}
+.card.v .top .meta{grid-column:2;grid-row:2;margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);align-items:center}
+.card.v .top>.mins{grid-column:3;grid-row:2;margin:0;justify-self:end}
+.card.v .top:not(:has(.meta))>.mins{grid-column:2 / 4}
+.card.v .prog{position:absolute;left:var(--s4);right:var(--s4);bottom:0;height:3px;border-radius:2px;background:transparent;margin:0}
+.card.v .row2 .pmeta{display:none}
+.card.v .row2{min-height:0;margin-top:var(--s2)}
+.card.v .row2:not(:has(.cktag,.cdn,.r2r>*)){display:none}
+.card.v .top .meta{grid-column:1 / 3}
+.card.v .top .meta .chip{font-size:11px;padding:3px 8px}
+.card.v.done .prog{display:none}
+/* ★/◆ — отдельной ячейкой, не внутри названия (название правится и читается как текст) */
+.card.v .top{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:0}
+.card.v .top>.ck{margin-right:var(--s3)}
+.card.v .top .pkm{grid-column:2;grid-row:1;align-self:start;margin:1px 6px 0 0}
+.card.v .top .nm{grid-column:2 / 5}
+.card.v .top .pkm~.nm{grid-column:3 / 5}
+.card.v .top .meta{grid-column:1 / 4;padding-right:var(--s2)}
+.card.v .top>.mins{grid-column:4}
+.card.v .top:not(:has(.meta))>.mins{grid-column:1 / 5}
+/* финансы: Главная и Итоги */
+.fin-home{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2fr);gap:var(--s5);align-items:start}@media (max-width:900px){.fin-home{grid-template-columns:1fr}}
+.fin-left{display:flex;flex-direction:column;gap:var(--s3)}
+.fin-list{display:flex;flex-direction:column;gap:6px}
+.fin-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}@media (max-width:900px){.fin-3{grid-template-columns:1fr}}
+.fin-k{flex-wrap:wrap}.fin-k div{min-width:140px}
+.st4-fin{grid-column:auto}
+.hpick.work .mins.run{background:var(--work)}.hpick.work .mins.run>.pi{color:var(--work)}.hpick.work .hrw.run{border-color:var(--work)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -4519,43 +4549,65 @@ function ringChart(pct,label,sub,color,size){size=size||120;const C=2*Math.PI*46
     '<circle cx="60" cy="60" r="46" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,pct)).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 60 60)"/>':"")+
     '<text x="60" y="'+(sub?62:68)+'" text-anchor="middle" fill="var(--ink)" font-size="24" font-weight="700">'+label+'</text>'+(sub?'<text x="60" y="80" text-anchor="middle" fill="var(--muted)" font-size="10">'+sub+'</text>':"")+'</svg>';
   return w}
-/* ---------- финансы на Главной: документ bot-finance (пишет бот Finance после замера, формат — INTEGRATION.md п. 0.08).
-   Пока документа нет — блок объясняет, что данные появятся. Суммы скрыты, пока не нажали «глаз»; выбор помнится на устройстве ---------- */
+/* ---------- финансы: документ bot-finance (пишет бот Finance после замера, формат — INTEGRATION.md п. 0.08).
+   Главная — коротко: остаток, траты из плана и подписки на 3 дня вперёд, карманные траты. Итоги — всё, что есть.
+   Суммы скрыты, пока не нажали «глаз»; выбор помнится на устройстве ---------- */
 let FIN_DOC=null;
 const FIN={show:read("lifeos.v4.finshow")===true};
 const fmtN=(n)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const usd=(n)=>"$"+fmtN(n);
-function finBox(){
-  const b=hBox("Финансы",FIN_DOC&&FIN_DOC.day?"замер "+FIN_DOC.day.slice(8,10)+"."+FIN_DOC.day.slice(5,7):"","hfin");
-  const eye=el("button","eyeb",FIN.show?"🙈":"👁");eye.type="button";eye.title=FIN.show?"Скрыть суммы":"Показать суммы";eye.setAttribute("aria-label",eye.title);
+const usd=(n)=>(n<0?"−$":"$")+fmtN(Math.abs(n));
+const dm=(d)=>d.slice(8,10)+"."+d.slice(5,7);
+const finSoon=(list,days)=>{const t=dayISO(),end=addDays(t,days);return(list||[]).filter((x)=>x&&x.day>=t&&x.day<=end).sort((a,b)=>a.day<b.day?-1:1)};
+function finEye(b){const eye=el("button","eyeb",FIN.show?"🙈":"👁");eye.type="button";eye.title=FIN.show?"Скрыть суммы":"Показать суммы";eye.setAttribute("aria-label",eye.title);
   eye.onclick=(e)=>{e.stopPropagation();FIN.show=!FIN.show;try{localStorage.setItem("lifeos.v4.finshow",JSON.stringify(FIN.show))}catch{};render()};
-  b.querySelector(".hb-h").appendChild(eye);
-  onMenu(b,(x,y)=>popup(x,y,[[FIN.show?"Скрыть суммы":"Показать суммы",()=>eye.click()]]));
-  const d=FIN_DOC;
-  if(!d){b.appendChild(el("div","fin-empty","Здесь будут остатки, траты по дням и ближайшие подписки — как только бот Finance начнёт присылать их после вечернего замера."));return b}
-  const body=el("div","fin"+(FIN.show?"":" veil"));
-  const top=el("div","fin-top"),tot=el("div","fin-tot");tot.append(el("small",null,"На счетах"),el("div","fin-big",usd(d.totalUsd||0)));
+  b.querySelector(".hb-h").appendChild(eye);onMenu(b,(x,y)=>popup(x,y,[[FIN.show?"Скрыть суммы":"Показать суммы",()=>eye.click()]]));return eye}
+function finVeil(b,body,eye){body.classList.toggle("veil",!FIN.show);b.appendChild(body);
+  if(!FIN.show){const o=el("button","fin-show","👁 Показать");o.type="button";o.onclick=(e)=>{e.stopPropagation();eye.click()};b.appendChild(o)}}
+/* карманные траты: линия, среднее, лимит; выше лимита — красные точки */
+function finPocket(d,n,h){const pk=(d.pocket||[]).slice(-n),w=el("div","fin-ch");
+  w.appendChild(el("h5",null,"Карманные траты по дням, тыс. ₫"));
+  if(pk.length<2){w.appendChild(el("div","fin-empty","График появится после нескольких замеров."));return w}
+  const vals=pk.map((p)=>p.vnd/1000),avg=vals.reduce((a,x)=>a+x,0)/vals.length,lim=d.limitVnd?d.limitVnd/1000:0;
+  const lines=[{v:avg,color:"var(--muted)",label:"в среднем "+Math.round(avg)+"к"}];if(lim)lines.push({v:lim,color:"var(--danger)",label:"лимит "+Math.round(lim)+"к"});
+  const step=Math.ceil(pk.length/8);
+  w.appendChild(lineChart([{vals,color:"var(--accent)"}],{h,lines,labels:pk.map((p,i)=>i%step&&i!==pk.length-1?"":p.day.slice(8,10)),dots:(v)=>lim&&v>lim?"var(--danger)":null}));return w}
+function finList(title,items,empty){const w=el("div","fin-list");w.appendChild(el("h5",null,title));
+  if(!items.length){w.appendChild(el("div","fin-empty",empty));return w}
+  items.forEach((x)=>{const r=el("div","sub");r.append(el("span",null,dm(x.day)),el("b",null,x.name||x.note||""),el("em",null,x.amount));w.appendChild(r)});return w}
+/* Главная */
+function finBox(){
+  const d=FIN_DOC,b=hBox("Финансы",d&&d.day?"замер "+dm(d.day):"","hfin");
+  if(!d){b.appendChild(el("div","fin-empty","Здесь будут остаток, траты на 3 дня вперёд, подписки и карманные траты — как только бот Finance начнёт присылать их после вечернего замера."));return b}
+  const eye=finEye(b),body=el("div","fin fin-home");
+  const left=el("div","fin-left"),tot=el("div","fin-tot");tot.append(el("small",null,"Остаток"),el("div","fin-big",usd(d.totalUsd||0)));
   if(d.deltaWeekUsd){const k=el("div","kd "+(d.deltaWeekUsd>=0?"kup":"kdn"),(d.deltaWeekUsd>=0?"↑ ":"↓ ")+usd(Math.abs(d.deltaWeekUsd)));k.appendChild(el("span",null," за неделю"));tot.appendChild(k)}
-  top.appendChild(tot);
-  const ks=el("div","fin-k");[["Хватит на",d.runwayMonths?"~"+d.runwayMonths+" мес.":"—","при тратах как сейчас"],["Траты за месяц",d.monthSpentUsd!=null?usd(d.monthSpentUsd):"—",d.monthPlanUsd?"план "+usd(d.monthPlanUsd):""],["Доход за месяц",d.monthIncomeUsd!=null?usd(d.monthIncomeUsd):"—",d.incomeNote||""]]
-    .forEach(([a,v,c])=>{const x=el("div");x.append(el("small",null,a),el("b",null,v),el("em",null,c));ks.appendChild(x)});top.appendChild(ks);body.appendChild(top);
-  const row=el("div","fin-row"),ch=el("div","fin-ch");
-  const pk=(d.pocket||[]).slice(-14);
-  ch.appendChild(el("h5",null,"Карманные траты по дням, тыс. ₫"));
-  if(pk.length>1){const vals=pk.map((p)=>p.vnd/1000),avg=vals.reduce((a,x)=>a+x,0)/vals.length,lim=d.limitVnd?d.limitVnd/1000:0;
-    const lines=[{v:avg,color:"var(--muted)",label:"в среднем "+Math.round(avg)+"к"}];if(lim)lines.push({v:lim,color:"var(--danger)",label:"лимит "+Math.round(lim)+"к"});
-    ch.appendChild(lineChart([{vals,color:"var(--accent)"}],{h:120,lines,labels:pk.map((p,i)=>i%2&&i!==pk.length-1?"":p.day.slice(8,10)),dots:(v)=>lim&&v>lim?"var(--danger)":null}))}
-  else ch.appendChild(el("div","fin-empty","График появится после нескольких замеров."));
-  row.appendChild(ch);
+  left.append(tot,finList("Запланировано на 3 дня",finSoon(d.planned,3),"Ничего не запланировано"));
+  const subs=finSoon(d.subs,3);if(subs.length)left.appendChild(finList("Подписки на 3 дня",subs,""));
+  body.append(left,finPocket(d,14,140));finVeil(b,body,eye);return b}
+/* Итоги: всё, что есть в таблице */
+function finStatsBox(){
+  const d=FIN_DOC,b=hBox("Финансы",d&&d.day?"замер "+dm(d.day):"нет данных","hfin st4-fin");
+  if(!d){b.appendChild(el("div","fin-empty","Данные появятся, когда бот Finance начнёт присылать их после замера."));return b}
+  const eye=finEye(b),body=el("div","fin");
+  const ks=el("div","fin-k");
+  [["Остаток",usd(d.totalUsd||0),d.deltaWeekUsd?(d.deltaWeekUsd>=0?"↑ ":"↓ ")+usd(Math.abs(d.deltaWeekUsd))+" за неделю":""],
+   ["Хватит на",d.runwayMonths?"~"+d.runwayMonths+" мес.":"—","при тратах как сейчас"],
+   ["Траты за месяц",d.monthSpentUsd!=null?usd(d.monthSpentUsd):"—",d.monthPlanUsd?"план "+usd(d.monthPlanUsd)+" · "+Math.round(d.monthSpentUsd/d.monthPlanUsd*100)+"%":""],
+   ["Доход за месяц",d.monthIncomeUsd!=null?usd(d.monthIncomeUsd):"—",d.incomeNote||""],
+   ["Подписки в месяц",d.subsMonthUsd!=null?usd(d.subsMonthUsd):"—",(d.subs||[]).length?(d.subs.length+" списаний"):""]]
+    .forEach(([a,v,c])=>{const x=el("div");x.append(el("small",null,a),el("b",null,v),el("em",null,c));ks.appendChild(x)});
+  body.appendChild(ks);
+  const row=el("div","fin-row");row.appendChild(finPocket(d,30,170));
   const side=el("div","fin-side");side.appendChild(el("h5",null,"Счета"));
   (d.accounts||[]).forEach((a)=>{const r=el("div","acc");r.append(el("span",null,a.name),el("b",null,a.amount),el("em",null,a.usd!=null?usd(a.usd):""));side.appendChild(r)});
-  if((d.subs||[]).length){side.appendChild(el("h5",null,"Скоро спишется"));d.subs.slice(0,3).forEach((s)=>{const r=el("div","sub");r.append(el("span",null,s.day.slice(8,10)+"."+s.day.slice(5,7)),el("b",null,s.name),el("em",null,s.amount));side.appendChild(r)})}
-  row.appendChild(side);body.appendChild(row);b.appendChild(body);
-  if(!FIN.show){const o=el("button","fin-show","👁 Показать");o.type="button";o.onclick=(e)=>{e.stopPropagation();eye.click()};b.appendChild(o)}
-  return b}
+  row.appendChild(side);body.appendChild(row);
+  const lists=el("div","fin-3");
+  lists.append(finList("Запланированные траты",finSoon(d.planned,30),"Ничего не запланировано"),finList("Подписки",finSoon(d.subs,31),"В ближайший месяц списаний нет"),
+    finList("Доходы",(d.income||[]).slice(-6).reverse(),"Пока нет"));
+  body.appendChild(lists);finVeil(b,body,eye);return b}
 async function finInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
-    db.collection().doc("bot-finance").onSnapshot((snap)=>{if(snap&&snap.exists){FIN_DOC=snap.data();if(UI.view==="home")render()}})}catch{}}
+    db.collection().doc("bot-finance").onSnapshot((snap)=>{if(snap&&snap.exists){FIN_DOC=snap.data();if(UI.view==="home"||UI.view==="stats")render()}})}catch{}}
 if(window.claude)setTimeout(finInit,0);
 /* ---------- Главная (4.0): две тройки, «Мои дни», неделя, привычки, финансы. Таймер и баннеры — сверху, таймлайн — справа ---------- */
 const HOME_GREET=()=>{const h=new Date(NOW()).getHours();return h<4||h>=22?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер"};
@@ -4615,6 +4667,7 @@ function nowTask(){return S&&S.tasks.find((t)=>t.tm&&t.tm.run&&!t.done&&t.type!=
 function nowPaint(){
   const w=document.getElementById("nowbar");if(!w||!S)return;
   const t=nowTask(),show=!!t&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"))&&(!UI.view||UI.view==="tasks"||UI.view==="home");
+  w.hidden=true;return;   /* 4.0: Дмитрий 30.11 — большая полоса не нужна; код оставлен, если вернём */
   w.hidden=!show;if(!show){w.dataset.now="";return}
   const left=leftOf(t),sw=t.tm.sw,over=!sw&&left<0,spent=spentOf(t),tot=t.min*60000||1;
   if(w.dataset.now!==t.id||!w.querySelector(".nb-tm")){w.dataset.now=t.id;w.className="nowbar"+(t.type==="работа"?" work":"");w.innerHTML="";
@@ -4848,6 +4901,7 @@ function renderStats4(v){ensureExtras();
     {h:170,max:4.6,lines:[{v:3,color:"var(--done)",label:"отлично"}],labels:d14.map((d,i)=>i%2&&i!==13?"":String(fromISO(d).getDate())),dots:(v)=>v>=PICK_GOAL?"var(--done)":null}));
   const lg=el("div","st4-lg");[["дела","var(--accent)"],["работа","var(--work)"]].forEach(([n,c])=>{const s=el("span"),i=el("i");i.style.background=c;s.append(i,document.createTextNode(n));lg.appendChild(s)});ch.appendChild(lg);
   const row=el("div","st4-row");row.append(ch,hWeek());w.appendChild(row);
+  w.appendChild(finStatsBox());
   v.appendChild(w)}
 const _renderStatsOld=renderStats;
 renderStats=function(v){renderStats4(v);_renderStatsOld(v)};

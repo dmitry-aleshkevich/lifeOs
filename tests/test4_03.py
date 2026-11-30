@@ -3,7 +3,8 @@ from playwright.sync_api import sync_playwright
 from paths import URL
 FIN = """()=>{FIN_DOC={schema:1,day:'2026-12-01',totalUsd:888,deltaWeekUsd:41,runwayMonths:5,monthSpentUsd:312,monthPlanUsd:350,monthIncomeUsd:1611,incomeNote:'Таврида',limitVnd:250000,
   pocket:[...Array(14)].map((_,i)=>({day:'2026-11-'+String(17+i).padStart(2,'0'),vnd:[180,240,120,310,150,90,260,200,140,380,170,130,220,160][i]*1000})),
-  accounts:[{name:'Tinkoff',amount:'38 171 ₽',usd:477},{name:'VietBank',amount:'5 194 726 ₫',usd:197}],subs:[{day:'2026-12-03',name:'Tinder',amount:'85 000 ₫'}]};render()}"""
+  accounts:[{name:'Tinkoff',amount:'38 171 ₽',usd:477},{name:'VietBank',amount:'5 194 726 ₫',usd:197}],subs:[{day:'2026-12-03',name:'Tinder',amount:'85 000 ₫'},{day:'2026-12-10',name:'Google',amount:'132 000 ₫'}],
+  planned:[{day:'2026-12-04',name:'Аренда байка',amount:'1 500 000 ₫'},{day:'2026-12-20',name:'Подарок',amount:'$50'}]};render()}"""
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=1440, height=900)).new_page()
@@ -23,13 +24,11 @@ with sync_playwright() as p:
     pg.locator('.hpick:not(.work) .hgo').click()
     pg.locator('.pop button', has_text='Почта').click()
     assert ev("()=>isStar(byId('a'))") and pg.locator('.hpick:not(.work) .hrw').count() == 1
-    # таймер с Главной: полоса «Сейчас» сверху, «Готово» закрывает и засчитывает
+    # таймер с Главной: идёт на кнопке строки (большой полосы сверху нет), «Готово» — отметка в строке
     pg.locator('.hpick:not(.work) .hrw .mins').click()
-    assert pg.locator('#nowbar').is_visible() and 'Почта' in pg.inner_text('#nowbar')
-    pg.clock.run_for(65000)
-    assert pg.inner_text('#nowbar .nb-tm').startswith('18:'), pg.inner_text('#nowbar .nb-tm')
-    pg.click('#nowbar .nb-done')
-    assert ev("()=>byId('a').done") and pg.locator('#nowbar').is_hidden()
+    assert ev("()=>!!byId('a').tm.run") and pg.locator('#nowbar').is_hidden()
+    pg.locator('.hpick:not(.work) .hrw .ck').click()
+    assert ev("()=>byId('a').done")
     assert 'не зря' in pg.inner_text('.hpick:not(.work) .pk-lab').lower()
     assert pg.locator('.hmydays .wk:not(.work) .dc.today i.on').count() == 1
     assert pg.locator('.hweek svg').count() == 1 and pg.locator('.hhab').count() == 1
@@ -41,11 +40,15 @@ with sync_playwright() as p:
     assert pg.locator('.hfin .fin.veil').count() == 0 and '$888' in pg.inner_text('.hfin .fin-big')
     assert pg.locator('.hfin .ch svg circle').count() == 3   # три дня выше лимита 250к — красные точки
     assert ev("()=>localStorage.getItem('lifeos.v4.finshow')") == 'true'
+    home = pg.inner_text('.hfin')
+    assert 'Аренда байка' in home and 'Подарок' not in home and 'Tinder' in home and 'Google' not in home, home   # только 3 дня вперёд
     pg.reload(); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(500); ev(FIN)
     assert pg.locator('.hfin .fin.veil').count() == 0
     # Итоги: плитки и график «важные по дням»
     ev("()=>{UI.view='stats';render()}")
     assert pg.locator('.st4 .kpi').count() == 4 and pg.locator('.st4-ch svg path').count() >= 4
+    st = pg.inner_text('.st4-fin')
+    assert all(x in st for x in ('Подарок', 'Google', 'Tinkoff', 'Хватит на', 'Траты за месяц')), st
     # баннер «до задачи» на компьютере — полосой в потоке над содержимым, без пустых строк
     ev("()=>{const d=dayISO();S.tasks.push(Object.assign(task({name:'Звонок',min:15,at:'14:40'}),{id:'z',type:'дела',where:'today',due:d}));UI.view='tasks';UI.sys='дела';UI.env='list';render()}")
     pg.clock.run_for(1500)

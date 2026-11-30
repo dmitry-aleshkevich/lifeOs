@@ -20,6 +20,7 @@ function renderStats4(v){ensureExtras();
     {h:170,max:4.6,lines:[{v:3,color:"var(--done)",label:"отлично"}],labels:d14.map((d,i)=>i%2&&i!==13?"":String(fromISO(d).getDate())),dots:(v)=>v>=PICK_GOAL?"var(--done)":null}));
   const lg=el("div","st4-lg");[["дела","var(--accent)"],["работа","var(--work)"]].forEach(([n,c])=>{const s=el("span"),i=el("i");i.style.background=c;s.append(i,document.createTextNode(n));lg.appendChild(s)});ch.appendChild(lg);
   const row=el("div","st4-row");row.append(ch,hWeek());w.appendChild(row);
+  w.appendChild(finStatsBox());
   v.appendChild(w)}
 const _renderStatsOld=renderStats;
 renderStats=function(v){renderStats4(v);_renderStatsOld(v)};
