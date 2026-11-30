@@ -1,5 +1,7 @@
-/* ---------- правая колонка: таймлайн дня (дела и работа; «чужая» система серая, LifeCore пунктиром) ---------- */
-const RAIL={px:read("lifeos.v4.railpx")||56,auto:true};
+/* ---------- правая колонка: таймлайн дня с тем же управлением, что и вид «Таймлайн» ----------
+   Настоящие карточки задач: перетаскивание (и из списка/канбана), длительность за нижний край, выделение, ПКМ, раскрытие,
+   Shift+колесо — масштаб. Задачи «чужой» системы серые, LifeCore пунктиром. Перетаскивание и изменение длины — в ui/list-drag.js */
+const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0};
 const railMin=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");if(!m)return null;const v=+m[1]*60+ +m[2];return v<240?v+1440:v};
 const railHm=(v)=>String(Math.floor(v/60)%24).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
 /* задачи на сегодня со временем начала, а также та, у которой идёт таймер */
@@ -8,42 +10,77 @@ function railItems(){
   S.tasks.forEach((t)=>{
     if(t.archived||t.routine||t.type==="сценарий")return;
     const par=t.link?byId(t.link):null,ref=par||t;
-    const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status)&&(!ref.due||ref.due===day);
+    const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
+    const run=!!(t.tm&&t.tm.run&&!t.done);
     let a=railMin(t.at);
-    if(t.tm&&t.tm.run&&!t.done){const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=a===null?(m<240?m+1440:m):a}
-    else if(a===null||!on)return;
+    if(a===null){if(!run)return;const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=m<240?m+1440:m}
+    else if(!on&&!run)return;
     if(t.done&&(!t.doneAt||dayOf(t.doneAt)!==day))return;
     out.push({t,a,z:a+Math.max(t.min||15,10)})});
-  return out.sort((x,y)=>x.a-y.a)}
+  return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
+/* задача, положенная на таймлайн дня, становится сегодняшней */
+function railToday(t){const day=dayISO(),ref=t.link?byId(t.link)||t:t;
+  if(ref.type==="дела"){if(ref.due!==day||ref.where!=="today"){dueSync(ref,day);ref.where="today"}if(t!==ref)t.due=day}
+  else if(ref.type==="работа"){if(!["todo","doing","wait"].includes(ref.status))ref.status="todo";t.due=day;ref.due=day}
+  if(t.done){t.done=false;t.doneAt=0}}
+/* перетаскивание над правой колонкой: линия с временем под курсором и зона «убрать время» */
+function railTarget(d){
+  const r=document.getElementById("rail");if(!r||r.hidden)return false;
+  const box=r.getBoundingClientRect(),off=r.querySelector(".rl-off"),tip=r.querySelector(".rl-tip");
+  const inside=d.x>=box.left&&d.x<=box.right&&d.y>=box.top&&d.y<=box.bottom;
+  if(off){off.hidden=!d.group.some((t)=>t.at);off.classList.remove("on")}
+  d.ghost.classList.toggle("mini",inside);if(!inside){d.ghost.style.width=d.gw;if(tip)tip.hidden=true;return false}
+  /* над таймлайном «призрак» — узкая строка под курсором, чтобы не закрывать время */
+  d.ghost.style.width=(box.width-84)+"px";d.ghost.style.left=(box.left+62)+"px";d.ghost.style.top=(d.y+12)+"px";
+  document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".dropplus").forEach((c)=>c.classList.remove("dropplus"));
+  if(off&&!off.hidden){const o=off.getBoundingClientRect();if(d.y>=o.top&&d.y<=o.bottom){off.classList.add("on");d.tgt={tlOff:true};d.line.hidden=true;if(tip)tip.hidden=true;return true}}
+  const sc=r.querySelector(".rl-b"),wr=r.querySelector(".tl");if(!sc||!wr)return false;
+  const s=sc.getBoundingClientRect();
+  if(d.y<s.top+36)sc.scrollTop-=10;else if(d.y>s.bottom-36)sc.scrollTop+=10;
+  const w=wr.getBoundingClientRect(),H0=+wr.dataset.h0,PX=+wr.dataset.px,H1=+wr.dataset.h1;
+  const grab=d.li.dataset.rail?d.dy0:0;   /* из списка и канбана время берётся по курсору, внутри таймлайна — по верху блока (за что взял) */
+  let m=H0*60+(d.y-grab-w.top)/PX*60;m=Math.round(m/15)*15;m=Math.max(H0*60,Math.min(H1*60-15,m));
+  d.tgt={tl:m,rail:true};const y=w.top+(m-H0*60)/60*PX;
+  d.line.hidden=y<s.top-1||y>s.bottom;d.line.style.left=(w.left+46)+"px";d.line.style.width=(w.width-46)+"px";d.line.style.top=(y-1)+"px";
+  if(tip){tip.hidden=d.line.hidden;tip.textContent=railHm(m);tip.style.top=(y-box.top-10)+"px"}
+  return true}
+function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
   const show=matchMedia("(min-width:1100px)").matches&&((!UI.view||UI.view==="tasks")&&(UI.env==="list"||UI.env==="kanban")||UI.view==="home")&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
-  r.hidden=!show;document.body.classList.toggle("norail",!show);if(!show)return;
-  const keep=r.querySelector(".rl-b"),top=keep?keep.scrollTop:null;
+  r.hidden=!show;document.body.classList.toggle("norail",!show);if(!show){r.innerHTML="";return}
+  if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
+  const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
   const items=railItems(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0);
-  const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(23,...items.map((i)=>Math.ceil(i.z/60)));
-  const k=RAIL.px/60,mine=UI.view==="tasks"?UI.sys:null;
+  const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(24,...items.map((i)=>Math.ceil(i.z/60)));
+  const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
   const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"),el("small",null,mine==="дела"?"рабочие — серым":mine==="работа"?"дела — серым":"дела и работа"));r.appendChild(h);
-  const b=el("div","rl-b"),inn=el("div","rl-in");inn.style.height=((h1-h0)*60*k+12)+"px";b.appendChild(inn);r.appendChild(b);
-  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*60*k+6)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));inn.appendChild(l)}
-  if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k+6)+"px";inn.appendChild(n)}
+  const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
+  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
+  if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;wr.appendChild(n)}
   /* пересекающиеся встают рядом колонками */
   {let grp=[],end=-1;const flush=()=>{const n=Math.max(1,...grp.map((i)=>i.c+1));grp.forEach((i)=>{i.n=n})};
     items.forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}
       const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
   items.forEach(({t,a,z,c,n})=>{
-    const own=!mine||t.type===mine,hh=(z-a)*k;
-    const e=el("div","rl-ev "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
-    e.style.top=((a-h0*60)*k+7)+"px";if(n>1){e.style.left="calc(46px + (100% - 46px) * "+c/n+")";e.style.right="auto";e.style.width="calc((100% - 46px) / "+n+" - 3px)"}e.style.height=Math.max(hh-2,16)+"px";e.dataset.rid=t.id;e.title=t.name;
-    e.append(el("b",null,t.name||"Без названия"),el("small",null,railHm(a)+"–"+railHm(z)));
-    e.onclick=()=>{if(t.type!==UI.sys||UI.view!=="tasks"){UI.sys=t.type;UI.view="tasks"}UI.open=t.id;render();
-      const c=document.querySelector('.card[data-cid="'+t.id+'"]');if(c)c.scrollIntoView({block:"center",behavior:"smooth"})};
-    onMenu(e,(x,y)=>taskMenu(t,x,y));inn.appendChild(e)});
-  if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. «Спланировать» расставит задачи с длительностью."));
-  b.scrollTop=top!==null&&!RAIL.auto?top:Math.max(0,(nm-h0*60)*k-120);RAIL.auto=false;
-  /* Shift + колесо — масштаб, как у большого таймлайна */
+    const own=!mine||t.type===mine,hh=Math.max((z-a)*k-2,20);
+    const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
+    s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
+    if(n>1){s.style.left="calc(46px + (100% - 46px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - 46px) / "+n+" - 3px)"}
+    const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
+    const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));
+    s.appendChild(li);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
+  const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
+  const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);
+  if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. Перетащи задачу сюда или нажми «Спланировать»."));
+  b.scrollTop=RAIL.auto?Math.max(0,(nm-h0*60)*k-120):RAIL.top;RAIL.auto=false;
+  /* Shift + колесо — масштаб вокруг времени под курсором */
   b.addEventListener("wheel",(ev)=>{if(!ev.shiftKey)return;ev.preventDefault();const d=ev.deltaY||ev.deltaX;if(!d)return;
-    RAIL.px=Math.max(32,Math.min(140,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}railPaint()},{passive:false})}
+    const y=ev.clientY-b.getBoundingClientRect().top,at=(b.scrollTop+y)/RAIL.px;
+    RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}
+    railPaint();const nb=r.querySelector(".rl-b");if(nb){nb.scrollTop=at*RAIL.px-y;RAIL.top=nb.scrollTop}},{passive:false})}
+document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.pop,.toast")){UI.ropen=null;railPaint()}});
 addEventListener("resize",()=>{if(S)railPaint()});
-setInterval(()=>{if(S&&document.getElementById("rail")&&!document.getElementById("rail").hidden){const n=document.querySelector("#rail .rl-now");if(n){const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes();if(n.dataset.m!==String(nm)){n.dataset.m=nm;railPaint()}}}},30000);
+setInterval(()=>{const n=document.querySelector("#rail .rl-now");if(!S||!n)return;const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes()+(d.getHours()<4?1440:0);
+  if(n.dataset.m!==String(nm)&&!UI.ropen&&!document.querySelector("#rail input:focus,#rail textarea:focus"))railPaint()},15000);

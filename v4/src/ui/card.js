@@ -60,7 +60,8 @@ function cardBase(t,opt={}){
   if(t.push&&!t.done){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
   const kids=S.tasks.filter((x)=>x.link===t.id).length;
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
-    const f=el("button","ftog",shut?"▾":"▴");f.type="button";f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
+    const f=el("button","ftog");f.type="button";
+    f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg><span>'+(shut?"Показать":"Свернуть")+"</span>";f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
   if(t.desc){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
     const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";

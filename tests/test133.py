@@ -28,7 +28,7 @@ with sync_playwright() as p:
     assert [r[1] for r in rows] == ["Ролик про часы", "Позвонить маме", "Старая"], rows
     assert rows[0] == ["p-1-1", "Ролик про часы", 60, "", "today", False] and rows[1][3] == "18:00", rows
     # на экране тот же порядок, и бот видит их в bot-plan
-    names = pg.eval_on_selector_all('.card[data-cid] .nm', "a=>a.map(x=>x.textContent)")
+    names = pg.eval_on_selector_all('#view .card[data-cid] .nm', "a=>a.map(x=>x.textContent)")
     order = [n for n in names if n in ("Ролик про часы", "Позвонить маме", "Старая")]
     assert order == ["Ролик про часы", "Позвонить маме", "Старая"], names
     assert [x["name"] for x in pg.evaluate("()=>window.__db['bot-plan'].today")][:3] == order

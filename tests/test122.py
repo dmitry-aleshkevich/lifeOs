@@ -5,7 +5,7 @@ from paths import URL
 V1={"tasks":[{"id":"a","name":"Дело","where":"today"}],"routines":{"morning":[],"evening":[]}}
 with sync_playwright() as p:
     b=p.chromium.launch()
-    pg=b.new_context(viewport=dict(width=1300,height=900)).new_page();errs=[]
+    pg=b.new_context(viewport=dict(width=1900,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
     pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
@@ -42,6 +42,7 @@ with sync_playwright() as p:
     pg.click('#ppop .px');pg.evaluate("()=>{UI.sys='дела';render()}")
     key="c:"+pg.evaluate("()=>S.cols[0].id")
     # перетаскиваем «a» из «Нужно делать» в «Дом»
+    pg.locator(f'.col[data-board=status][data-key="{key}"]').scroll_into_view_if_needed()
     src=pg.locator('.card[data-cid=a]').first.bounding_box();dst=pg.locator(f'.col[data-board=status][data-key="{key}"]').bounding_box()
     pg.mouse.move(src['x']+60,src['y']+src['height']/2);pg.mouse.down();pg.mouse.move(src['x']+80,src['y']+30,steps=4);pg.mouse.move(dst['x']+dst['width']/2,dst['y']+dst['height']-30,steps=12);pg.mouse.up();pg.wait_for_timeout(300)
     assert pg.evaluate("()=>[byId('a').where,byId('a').col===S.cols[0].id]")==['backlog',True],pg.evaluate("()=>JSON.stringify(byId('a'))")
@@ -53,6 +54,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{UI.env='list';GF.backlog=true;render()}");assert 'Дом' in pg.inner_text('.card[data-cid=a]')
     # возвращаем в «Сегодня» — колонка сбрасывается
     pg.evaluate("()=>{UI.env='kanban';render()}")
+    pg.evaluate("()=>document.querySelectorAll('.kb').forEach(k=>k.scrollLeft=0)");pg.set_viewport_size(dict(width=1900,height=900));pg.wait_for_timeout(150)
     s=pg.locator('.card[data-cid=a]').first.bounding_box();d=pg.locator('.col[data-board=status][data-key=today]').bounding_box()
     pg.mouse.move(s['x']+60,s['y']+s['height']/2);pg.mouse.down();pg.mouse.move(s['x']+80,s['y']+30,steps=4);pg.mouse.move(d['x']+d['width']/2,d['y']+d['height']-30,steps=12);pg.mouse.up();pg.wait_for_timeout(300)
     assert pg.evaluate("()=>[byId('a').where,!byId('a').col]")==['today',True]

@@ -14,10 +14,10 @@ with sync_playwright() as p:
     names=pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&!t.link).map(t=>t.name).join('|')")
     assert names=="Зал 🏋️|Обед 🍽️|Ужин 🍽️",names   # среда: зал + обед-b + ужин
     assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&t.link).length")==4   # Готовка и Посуда на обед и ужин
-    assert pg.locator(".card[data-cid]:has-text('ядро')").count()==3
+    assert pg.locator("#view .card[data-cid]:has-text('ядро')").count()==3
     # фильтр LifeCore скрывает ядро
-    pg.click("#cbtn");assert pg.locator(".card:has-text('ядро')").count()==0 and pg.locator(".card[data-cid=a]").count()==1
-    pg.click("#cbtn");assert pg.locator(".card:has-text('ядро')").count()==3
+    pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==0 and pg.locator("#view .card[data-cid=a]").count()==1
+    pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==3
     # на следующий день блоки пересоздаются без дублей, невыполненные вчерашние убираются
     pg.evaluate("()=>{window.__off+=864e5;render()}");pg.wait_for_timeout(200)
     assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&!t.link).map(t=>t.tplDay).every(d=>d==='2026-11-26')")

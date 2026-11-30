@@ -5,7 +5,7 @@ document.addEventListener("contextmenu",(e)=>{
   if(!S||e.defaultPrevented||e.target.closest(".card,button,input,textarea,.pop,.rl-ev"))return;
   /* пустое место таймлайна: задача на это время */
   const tl=e.target.closest(".tl");
-  if(tl&&UI.env==="timeline"){e.preventDefault();const r=tl.getBoundingClientRect(),h0=+tl.dataset.h0,px=+tl.dataset.px;
+  if(tl&&(tl.closest("#rail")||UI.env==="timeline")){e.preventDefault();const r=tl.getBoundingClientRect(),h0=+tl.dataset.h0,px=+tl.dataset.px;
     let m=Math.round((h0*60+(e.clientY-r.top)/px*60)/15)*15;m=Math.max(0,Math.min(23*60+45,m));const at=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
     popup(e.clientX,e.clientY,[["＋ Задача на "+at,()=>newAt(dayISO(),at)],["✨ Спланировать отсюда",()=>planOpen()]]);return}
   /* день календаря */

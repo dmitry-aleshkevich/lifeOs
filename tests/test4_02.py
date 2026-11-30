@@ -24,23 +24,24 @@ with sync_playwright() as p:
     assert pg.locator('.versw a[href="../"]').count() == 1
     # правый таймлайн: свои цветные, рабочие серые; пересечения — рядом
     assert pg.locator('#rail').is_visible()
-    assert 'off' in pg.get_attribute('#rail .rl-ev[data-rid=w]', 'class') and 'dela' in pg.get_attribute('#rail .rl-ev[data-rid=a]', 'class')
-    ra, rb = pg.locator('#rail .rl-ev[data-rid=a]').bounding_box(), pg.locator('#rail .rl-ev[data-rid=b]').bounding_box()
+    assert 'off' in pg.get_attribute('#rail .slot[data-rid=w]', 'class') and 'dela' in pg.get_attribute('#rail .slot[data-rid=a]', 'class')
+    ra, rb = pg.locator('#rail .slot[data-rid=a]').bounding_box(), pg.locator('#rail .slot[data-rid=b]').bounding_box()
     assert ra['x'] + ra['width'] <= rb['x'] + 1, (ra, rb)
     ev("()=>{UI.sys='работа';UI.env='kanban';render()}")
-    assert 'work' in pg.get_attribute('#rail .rl-ev[data-rid=w]', 'class') and 'off' in pg.get_attribute('#rail .rl-ev[data-rid=a]', 'class')
+    assert 'work' in pg.get_attribute('#rail .slot[data-rid=w]', 'class') and 'off' in pg.get_attribute('#rail .slot[data-rid=a]', 'class')
     # масштаб: Shift + колесо
     px = ev("()=>RAIL.px")
     bb = pg.locator('#rail .rl-b').bounding_box()
     pg.mouse.move(bb['x'] + 100, bb['y'] + 200)
     pg.keyboard.down('Shift'); pg.mouse.wheel(0, -120); pg.keyboard.up('Shift')
     assert ev("()=>RAIL.px") > px
-    # ПКМ по событию — меню задачи; клик — открывает задачу в её системе
-    pg.locator('#rail .rl-ev[data-rid=a]').click(button='right')
+    # ПКМ по задаче — меню задачи; клик раскрывает её прямо в таймлайне
+    pg.locator('#rail .card[data-cid=a]').click(button='right', position=dict(x=40, y=8))
     assert pg.locator('.pop button', has_text='Главное сегодня').count() == 1
     pg.keyboard.press('Escape'); pg.mouse.click(700, 5)
-    pg.locator('#rail .rl-ev[data-rid=a]').click()
-    assert ev("()=>[UI.sys,UI.open]") == ['дела', 'a']
+    pg.locator('#rail .card[data-cid=a]').click(position=dict(x=60, y=8))
+    assert ev("()=>UI.ropen") == 'a' and pg.locator('#rail .panel').count() == 1
+    pg.mouse.click(700, 5)
     # таймлайн и календарь — без правой колонки (у них своя раскладка по времени)
     for env in ('timeline', 'calendar'):
         ev("e=>{UI.env=e;render()}", env)

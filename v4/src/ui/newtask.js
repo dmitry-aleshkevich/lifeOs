@@ -72,10 +72,10 @@ function qaBox(pos){
 
 function card(t,opt={}){
   const li=cardBase(t,opt);
-  const nm=li.querySelector(".nm");if(nm)nm.onclick=(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size)return;e.stopPropagation();editName(nm,t)};
+  const nm=li.querySelector(".nm");if(nm)nm.onclick=(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size||(opt.rail&&UI.ropen!==t.id))return;e.stopPropagation();editName(nm,t)};
   if(SEL.has(t.id))li.classList.add("sel");
   li.addEventListener("click",(e)=>{if(e.target.closest("button,input,textarea,.panel"))return;
-    LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
+    LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}if(opt.rail){UI.ropen=UI.ropen===t.id?null:t.id}else UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
   li.dataset.cid=t.id;if(t.link)li.dataset.sub="1";
   if(!opt.noAt){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
@@ -94,8 +94,9 @@ function card(t,opt={}){
   li.addEventListener("contextmenu",(e)=>{if(e.target.closest("button,input,textarea,.panel")||!matchMedia("(hover:hover)").matches)return;
     e.preventDefault();e.stopPropagation();taskMenu(t,e.clientX,e.clientY)});
   lineSync(li,opt.v?null:t);
-  if(CKS.has(t.id)&&t.check&&t.check.length&&UI.open!==t.id)li.appendChild(ckList(t));
-  if(UI.open===t.id){li.classList.add("open");li.appendChild(panel(t))}
+  const isOpen=opt.rail?UI.ropen===t.id:UI.open===t.id;
+  if(!opt.rail&&CKS.has(t.id)&&t.check&&t.check.length&&!isOpen)li.appendChild(ckList(t));
+  if(isOpen){li.classList.add("open");li.appendChild(panel(t))}
   return li}
 
 /* общий канбан: используют «Дела/Работа» и редактор сценариев; различаются только фильтром, колонками и записью при броске */

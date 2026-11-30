@@ -17,7 +17,8 @@ with sync_playwright() as p:
     pg.wait_for_selector('.scol .card[data-cid=p1]')
     c=pg.locator('.scol .card[data-cid=p1]').bounding_box();tg=pg.locator('.scol').nth(1).bounding_box()
     pg.keyboard.down('Alt')
-    pg.mouse.move(c['x']+60,c['y']+c['height']/2);pg.mouse.down();pg.mouse.move(c['x']+80,c['y']+40,steps=3)
+    nb=pg.locator('.scol .card[data-cid=p1] .nm').bounding_box()   # за название: ниже стоит кнопка «Свернуть»
+    pg.mouse.move(nb['x']+nb['width']/2,nb['y']+nb['height']/2);pg.mouse.down();pg.mouse.move(c['x']+80,c['y']+10,steps=3)
     pg.mouse.move(tg['x']+tg['width']/2,tg['y']+90,steps=8);pg.mouse.up();pg.keyboard.up('Alt');pg.wait_for_timeout(250)
     r=pg.evaluate("()=>[S.tasks.filter(t=>t.sv==='std').length,S.tasks.filter(t=>t.sv==='v2').map(t=>[t.name,t.desc,!!t.link,t.rel||''])]")
     assert r[0]==2,r

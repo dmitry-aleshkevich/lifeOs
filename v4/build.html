@@ -509,17 +509,38 @@ button,input,textarea,select{font-family:inherit}
 .rl-in{position:relative}
 .rl-hr{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .rl-hr span{position:absolute;top:-8px;left:0;font-size:11px;color:var(--muted);background:var(--surface-2);padding-right:6px;font-variant-numeric:tabular-nums}
-.rl-ev{position:absolute;left:46px;right:0;border-radius:var(--r-field);padding:4px 10px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;cursor:pointer;
-  background:color-mix(in srgb,var(--accent) 17%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-.rl-ev b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-.rl-ev small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.rl-ev.short{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--s2);border-radius:var(--r-chip);padding:0 var(--s2)}
-.rl-ev.work{background:color-mix(in srgb,var(--work) 18%,transparent);border-color:color-mix(in srgb,var(--work) 44%,transparent)}
-.rl-ev.core{background:transparent;border:1px dashed var(--ring)}
-.rl-ev.off{background:#ffffff08;border:1px solid #ffffff0d;color:#6f7775}.rl-ev.off small{color:#5b6361}
-.rl-ev.done b{text-decoration:line-through;opacity:.7}
-.rl-ev.run{box-shadow:0 0 0 2px var(--accent)}
-.rl-ev:hover{filter:brightness(1.15)}
+/* карточки в правом таймлайне: настоящие задачи в компактном виде */
+#rail .tl{padding-left:0;position:relative}
+#rail .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
+#rail .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
+  background:color-mix(in srgb,var(--accent) 17%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
+#rail .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
+#rail .tl .slot.core .card{background:var(--surface-2);border:1px dashed var(--ring)}
+#rail .tl .slot.off .card{background:#ffffff08;border-color:#ffffff0d;color:#7a8380}#rail .tl .slot.off .card .ck{opacity:.5}
+#rail .tl .slot.run .card{box-shadow:0 0 0 2px var(--accent)}
+#rail .tl .slot.short .card{border-radius:var(--r-chip);padding-top:0;padding-bottom:0}
+#rail .tl .slot .card::after{content:none}
+#rail .tl .slot .card.sel{outline:2px solid var(--accent);outline-offset:-2px}
+#rail .tl .slot .card .ck{width:16px;height:16px;min-width:16px;font-size:9px;border-width:1.5px}
+#rail .tl .slot .card .txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:center}
+#rail .tl .slot .card .nm{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rail .tl .slot.short .card .txt{flex-direction:row;align-items:center;gap:6px}#rail .tl .slot.short .card .nm{flex:1 1 0;min-width:0;font-size:11.5px}
+.rl-time{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+#rail .tl .slot .card .meta,#rail .tl .slot .card .cdn,#rail .tl .slot .card>.plus,#rail .tl .slot .card>.tline,#rail .tl .slot .card>.x{display:none}
+#rail .tl .slot .card>.mins{display:none}#rail .tl .slot.run .card>.mins,#rail .tl .slot:hover:not(.short) .card>.mins{display:inline-flex;min-height:26px;height:26px;padding:0 8px 0 2px;font-size:11.5px;gap:4px}
+#rail .tl .slot .card>.mins::before,#rail .tl .slot .card>.mins>.pi{width:20px;height:20px}
+#rail .tl .slot .card>.more{display:none;width:20px;height:20px;font-size:13px;margin:0}#rail .tl .slot:hover .card>.more{display:block}
+#rail .tl .slot .card.open{position:relative;height:auto;overflow:visible;flex-wrap:wrap;background:var(--surface);border-color:var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+#rail .tl .slot:has(.card.open){z-index:8;height:auto!important;left:0!important;width:100%!important}
+#rail .tl .slot .card.open .meta{display:flex}#rail .tl .slot .card.open>.mins,#rail .tl .slot .card.open>.more{display:inline-flex}
+#rail .tl .slot .rs{position:absolute;left:0;right:0;bottom:-3px;height:9px;cursor:ns-resize;z-index:3}
+#rail .tl .slot .rs:hover::after,#rail .tl .slot .rs.on::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;border-radius:2px;background:var(--accent)}
+#rail .tl .slot:has(.card.open) .rs{display:none}
+#rail .tl .slot{cursor:grab}body.drag #rail .tl .slot{cursor:grabbing}
+.rl-off{margin-top:var(--s2);border:1.5px dashed var(--ring);border-radius:var(--r-card);padding:var(--s3);text-align:center;color:var(--muted);font-weight:700;font-size:var(--fs-2)}
+.rl-off[hidden],.rl-tip[hidden]{display:none}.rl-off.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.rl-tip{position:absolute;left:var(--s3);background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums;pointer-events:none;z-index:9}
+.card.ghost .rl-time{display:none}
 .rl-now{position:absolute;left:40px;right:0;height:2px;background:var(--accent);z-index:2;pointer-events:none}
 .rl-now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .rl-empty{color:var(--muted);font-size:var(--fs-2);margin-top:var(--s4)}
@@ -725,6 +746,25 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .ftog:hover{background:var(--surface-3)}
 .card>.plus.arr{display:none}
 @media (hover:none){.sgap .sg-a{display:none}.sgap .sg-p{display:grid;border-style:solid;opacity:.7}}
+
+/* кнопка свернуть/показать подзадачи — с подписью, чтобы её было видно */
+.ftog{display:inline-flex;align-items:center;gap:4px;width:auto;height:24px;padding:0 9px 0 6px;border:1px solid var(--line);border-radius:var(--r-pill);font-size:11.5px;font-weight:700}
+.ftog:hover{border-color:var(--ring)}
+/* колонки канбана не уже 300 px: лучше горизонтальная прокрутка, чем сжатые проекты */
+@media (min-width:481px){.kb .col:not([data-board=scen]){flex:1 0 300px;min-width:300px;max-width:420px}}
+/* узкие колонки на таймлайне: в короткой задаче место отдаём названию */
+#rail .tl .slot.short.narrow .rl-time{display:none}
+.card.ghost.mini{display:flex!important;flex-wrap:nowrap;align-items:center;gap:var(--s2);min-height:0;height:34px;padding:0 var(--s3);overflow:hidden;opacity:.92}
+.card.ghost.mini .meta,.card.ghost.mini>.mins,.card.ghost.mini .cdn,.card.ghost.mini>.sgap{display:none!important}
+.card.ghost.mini .ck{width:16px;height:16px;min-width:16px;font-size:9px}
+.card.ghost.mini .txt{flex:1;min-width:0}.card.ghost.mini .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+/* кнопка времени не закрывает название в узкой колонке и не всплывает во время перетаскивания */
+#rail .tl .slot.narrow:not(.run):hover .card:not(.open)>.mins{display:none}
+body.drag #rail .tl .slot:not(.run) .card>.mins,body.drag #rail .tl .slot .card>.more{display:none}
+/* то же для карточки из канбана: у неё всё лежит в .top, оставляем кружок и название */
+.card.ghost.mini>.top{display:flex;align-items:center;gap:var(--s2);flex:1;min-width:0;margin:0}
+.card.ghost.mini .mins,.card.ghost.mini .prog,.card.ghost.mini .more,.card.ghost.mini .row2{display:none!important}
+.card.ghost.mini .nm{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -2471,7 +2511,8 @@ function cardBase(t,opt={}){
   if(t.push&&!t.done){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
   const kids=S.tasks.filter((x)=>x.link===t.id).length;
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
-    const f=el("button","ftog",shut?"▾":"▴");f.type="button";f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
+    const f=el("button","ftog");f.type="button";
+    f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg><span>'+(shut?"Показать":"Свернуть")+"</span>";f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
   if(t.desc){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
     const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";
@@ -2671,7 +2712,8 @@ let LASTT="";
 const SEL=new Set();let lastSel="";
 function toggleSel(t){logA((SEL.has(t.id)?"снято выделение ":"выделена ")+nmq(t));if(SEL.has(t.id))SEL.delete(t.id);else SEL.add(t.id);lastSel=t.id;render()}
 function rangeSel(t){
-  const ids=[...document.querySelectorAll("#view .card[data-cid]")].map((c)=>c.dataset.cid),a=ids.indexOf(lastSel),b=ids.indexOf(t.id);
+  const host=[...document.querySelectorAll("#view,#rail")].find((h)=>{const q=h.querySelector('.card[data-cid="'+t.id+'"]'),p=h.querySelector('.card[data-cid="'+lastSel+'"]');return q&&p})||document.getElementById("view");
+  const ids=[...host.querySelectorAll(".card[data-cid]")].map((c)=>c.dataset.cid),a=ids.indexOf(lastSel),b=ids.indexOf(t.id);
   if(a<0||b<0){toggleSel(t);return}
   ids.slice(Math.min(a,b),Math.max(a,b)+1).forEach((i)=>SEL.add(i));render()}
 function delSel(){
@@ -2918,10 +2960,10 @@ function qaBox(pos){
 
 function card(t,opt={}){
   const li=cardBase(t,opt);
-  const nm=li.querySelector(".nm");if(nm)nm.onclick=(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size)return;e.stopPropagation();editName(nm,t)};
+  const nm=li.querySelector(".nm");if(nm)nm.onclick=(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size||(opt.rail&&UI.ropen!==t.id))return;e.stopPropagation();editName(nm,t)};
   if(SEL.has(t.id))li.classList.add("sel");
   li.addEventListener("click",(e)=>{if(e.target.closest("button,input,textarea,.panel"))return;
-    LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
+    LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}if(opt.rail){UI.ropen=UI.ropen===t.id?null:t.id}else UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
   li.dataset.cid=t.id;if(t.link)li.dataset.sub="1";
   if(!opt.noAt){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
@@ -2940,8 +2982,9 @@ function card(t,opt={}){
   li.addEventListener("contextmenu",(e)=>{if(e.target.closest("button,input,textarea,.panel")||!matchMedia("(hover:hover)").matches)return;
     e.preventDefault();e.stopPropagation();taskMenu(t,e.clientX,e.clientY)});
   lineSync(li,opt.v?null:t);
-  if(CKS.has(t.id)&&t.check&&t.check.length&&UI.open!==t.id)li.appendChild(ckList(t));
-  if(UI.open===t.id){li.classList.add("open");li.appendChild(panel(t))}
+  const isOpen=opt.rail?UI.ropen===t.id:UI.open===t.id;
+  if(!opt.rail&&CKS.has(t.id)&&t.check&&t.check.length&&!isOpen)li.appendChild(ckList(t));
+  if(isOpen){li.classList.add("open");li.appendChild(panel(t))}
   return li}
 
 /* общий канбан: используют «Дела/Работа» и редактор сценариев; различаются только фильтром, колонками и записью при броске */
@@ -3031,11 +3074,15 @@ function dropList(d,t,o,after,head,w){
 /* ---------- перетаскивание порядка в «Списке» ---------- */
 let DR=null,swallow=false;
 document.addEventListener("click",(e)=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
+document.addEventListener("selectstart",(e)=>{if(DR)e.preventDefault()});
 function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");if(d.group.length>1)document.querySelectorAll(".card.sel").forEach((c)=>c.classList.add("dragging"));document.body.classList.add("drag");
-  const r=d.li.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;
-  const g=d.li.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";g.querySelectorAll(".panel,.plus,.x,.more,.tline").forEach((n)=>n.remove());if(d.group.length>1){const bd=el("span","gcount",String(d.group.length));g.appendChild(bd)}document.body.appendChild(g);d.ghost=g;
+  const r=d.li.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.dy0=d.sy-r.top;
+  const g=d.li.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";d.gw=g.style.width;g.querySelectorAll(".panel,.plus,.x,.more,.tline").forEach((n)=>n.remove());if(d.group.length>1){const bd=el("span","gcount",String(d.group.length));g.appendChild(bd)}document.body.appendChild(g);d.ghost=g;
   const ln=el("div","dropline");ln.hidden=true;document.body.appendChild(ln);d.line=ln;
-  const loop=()=>{if(!DR||!DR.active)return;if(DR.y<70)scrollBy(0,-14);else if(DR.y>innerHeight-70)scrollBy(0,14);dragMove();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+  const loop=()=>{if(!DR||!DR.active)return;if(DR.y<70)scrollBy(0,-14);else if(DR.y>innerHeight-70)scrollBy(0,14);
+    /* доска шире экрана: у её края она сама листается вбок */
+    let edge=null;document.querySelectorAll("#view .kb").forEach((k)=>{const r=k.getBoundingClientRect();if(DR.y<r.top||DR.y>r.bottom||DR.x<r.left||DR.x>r.right||k.scrollWidth<=k.clientWidth)return;
+      const side=DR.x<r.left+60?-1:DR.x>r.right-60?1:0;if(!side)return;edge=k;if(DR.edge!==k){DR.edge=k;DR.edgeT=performance.now()}else if(performance.now()-DR.edgeT>250)k.scrollLeft+=14*side});if(!edge)DR.edge=null;dragMove();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function plusAt(d){
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
   for(const g of document.querySelectorAll("#view .sgap")){const r=g.getBoundingClientRect();if(!r.width)continue;
@@ -3059,6 +3106,7 @@ function adopt(t,card,rel,batch){
 function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
+  if(typeof railTarget==="function"&&railTarget(d))return;
   {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");
@@ -3102,11 +3150,12 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
-  if(cancel||!d.tgt)return;
+  if(typeof railDragDone==="function")railDragDone();
+  if(cancel||!d.tgt){if(typeof railPaint==="function")railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
-    else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa})}
+    else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa;if(d.tgt.rail)railToday(t)})}
     else if(d.tgt.tlOff){G.forEach((t)=>{logA("снято время "+nmq(t));t.at="";delete t.aa})}
     else if(d.tgt.cal){const z=d.tgt.cal;G.forEach((t)=>{logA("перенос "+nmq(t)+" → "+(z.dataset.date||"склад"));t.link="";t.rel="";dueSync(t,z.dataset.date||"")})}
     else{
@@ -3121,24 +3170,25 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   save();render()}
 (function(){
   const view=document.getElementById("view");let RS=null;
-  view.addEventListener("pointerdown",(e)=>{const h=e.target.closest&&e.target.closest(".rs");if(!h)return;
+  const hosts=[view,document.getElementById("rail")].filter(Boolean);
+  hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{const h=e.target.closest&&e.target.closest(".rs");if(!h)return;
     const t=byId(h.dataset.rid),slot=h.closest(".slot"),wr=h.closest(".tl");if(!t||!slot||!wr)return;
     e.preventDefault();e.stopPropagation();try{h.setPointerCapture(e.pointerId)}catch{}
-    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30};h.classList.add("on")},true);
+    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30,floor:wr.closest("#rail")?18:50};h.classList.add("on");document.body.classList.add("rsz")},true));
   window.addEventListener("pointermove",(e)=>{if(!RS)return;
-    const m=Math.max(15,Math.round((RS.min+(e.clientY-RS.y)/RS.px*60)/15)*15);RS.cur=m;RS.slot.style.height=Math.max(50,m/60*RS.px)+"px"});
-  const rsEnd=(ok)=>{if(!RS)return;const r=RS;RS=null;r.h.classList.remove("on");
+    const m=Math.max(15,Math.round((RS.min+(e.clientY-RS.y)/RS.px*60)/15)*15);RS.cur=m;RS.slot.style.height=Math.max(RS.floor,m/60*RS.px)+"px"});
+  const rsEnd=(ok)=>{if(!RS)return;const r=RS;RS=null;r.h.classList.remove("on");document.body.classList.remove("rsz");
     swallow=true;setTimeout(()=>{swallow=false},60);
     if(ok&&r.cur!==r.min){pushUndo();logA("длительность "+nmq(r.t)+" → "+r.cur+" мин");r.t.min=r.cur;save()}render()};
   window.addEventListener("pointerup",()=>rsEnd(true));window.addEventListener("pointercancel",()=>rsEnd(false));
-  view.addEventListener("pointerdown",(e)=>{
-    if((UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
+  hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{
+    if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
     const li=e.target.closest(".card[data-cid]");if(!li)return;
     if(e.target.closest("button,input,textarea,select,.panel,.rs,.stuck"))return;
     const t=byId(li.dataset.cid);if(!t)return;
     const group=SEL.has(t.id)?S.tasks.filter((x)=>SEL.has(x.id)&&!(x.link&&SEL.has(x.link))):[t];
     DR={t,li,group,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,active:false,touch:e.pointerType!=="mouse",timer:null,tgt:null};
-    if(DR.touch)DR.timer=setTimeout(()=>{if(DR&&!DR.active)dragStart()},350)});
+    if(DR.touch)DR.timer=setTimeout(()=>{if(DR&&!DR.active)dragStart()},350)}));
   document.addEventListener("pointermove",(e)=>{
     if(!DR)return;DR.x=e.clientX;DR.y=e.clientY;
     if(!DR.active){const dd=Math.hypot(DR.x-DR.sx,DR.y-DR.sy);
@@ -3152,21 +3202,23 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
 
 (function(){
   const view=document.getElementById("view");
-  view.addEventListener("contextmenu",(e)=>{const li=e.target.closest(".card[data-cid]");if(!li||!e.ctrlKey||e.target.closest(".mins"))return;
-    const t=byId(li.dataset.cid);if(t){e.preventDefault();toggleSel(t)}});
+  [view,document.getElementById("rail")].filter(Boolean).forEach((h)=>h.addEventListener("contextmenu",(e)=>{const li=e.target.closest(".card[data-cid]");if(!li||!e.ctrlKey||e.target.closest(".mins"))return;
+    const t=byId(li.dataset.cid);if(t){e.preventDefault();e.stopPropagation();toggleSel(t)}},true));
   let L=null;
   document.addEventListener("pointerdown",(e)=>{
-    if(e.pointerType!=="mouse"||e.button!==0||(UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
+    const rail=e.target.closest&&e.target.closest("#rail .rl-b");
+    if(e.pointerType!=="mouse"||e.button!==0||(!rail&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
     if(e.target.closest(".card,button,input,textarea,select,.ghead,h3,.qa,.rhead,.evb,.panel,.radd,#fbdock,#ppop,#fab,#selbar,.seg,.pop,details,label"))return;
-    L={x:e.clientX,y:e.clientY,on:false,base:(e.shiftKey||e.metaKey||e.ctrlKey)?new Set(SEL):new Set(),box:null}});
+    L={x:e.clientX,y:e.clientY,rail:!!rail,on:false,base:(e.shiftKey||e.metaKey||e.ctrlKey)?new Set(SEL):new Set(),box:null}});
   document.addEventListener("pointermove",(e)=>{
     if(!L)return;
     if(!L.on){if(Math.hypot(e.clientX-L.x,e.clientY-L.y)<6)return;L.on=true;document.body.classList.add("lassoing");L.box=el("div","lasso");document.body.appendChild(L.box)}
     const x1=Math.min(L.x,e.clientX),y1=Math.min(L.y,e.clientY),x2=Math.max(L.x,e.clientX),y2=Math.max(L.y,e.clientY);
     Object.assign(L.box.style,{left:x1+"px",top:y1+"px",width:(x2-x1)+"px",height:(y2-y1)+"px"});
     SEL.clear();L.base.forEach((i)=>SEL.add(i));
-    view.querySelectorAll(".card[data-cid]").forEach((c)=>{const r=c.getBoundingClientRect(),hit=r.right>x1&&r.left<x2&&r.bottom>y1&&r.top<y2;
-      if(hit)SEL.add(c.dataset.cid);c.classList.toggle("sel",SEL.has(c.dataset.cid))})});
+    const all=[...document.querySelectorAll("#view .card[data-cid],#rail .card[data-cid]")];
+    all.filter((c)=>!!c.closest("#rail")===L.rail).forEach((c)=>{const r=c.getBoundingClientRect();if(r.right>x1&&r.left<x2&&r.bottom>y1&&r.top<y2)SEL.add(c.dataset.cid)});
+    all.forEach((c)=>c.classList.toggle("sel",SEL.has(c.dataset.cid)))});
   document.addEventListener("pointerup",()=>{
     if(!L)return;const on=L.on;if(L.box)L.box.remove();document.body.classList.remove("lassoing");L=null;
     if(on){swallow=true;setTimeout(()=>{swallow=false},60);logA("выделено рамкой: "+SEL.size);render()}else if(SEL.size){SEL.clear();render()}})})();
@@ -4736,7 +4788,7 @@ document.addEventListener("contextmenu",(e)=>{
   if(!S||e.defaultPrevented||e.target.closest(".card,button,input,textarea,.pop,.rl-ev"))return;
   /* пустое место таймлайна: задача на это время */
   const tl=e.target.closest(".tl");
-  if(tl&&UI.env==="timeline"){e.preventDefault();const r=tl.getBoundingClientRect(),h0=+tl.dataset.h0,px=+tl.dataset.px;
+  if(tl&&(tl.closest("#rail")||UI.env==="timeline")){e.preventDefault();const r=tl.getBoundingClientRect(),h0=+tl.dataset.h0,px=+tl.dataset.px;
     let m=Math.round((h0*60+(e.clientY-r.top)/px*60)/15)*15;m=Math.max(0,Math.min(23*60+45,m));const at=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
     popup(e.clientX,e.clientY,[["＋ Задача на "+at,()=>newAt(dayISO(),at)],["✨ Спланировать отсюда",()=>planOpen()]]);return}
   /* день календаря */
@@ -4760,8 +4812,10 @@ document.addEventListener("keydown",(e)=>{
   const k=e.key.toLowerCase();
   if((k==="n"||k==="т")&&(!UI.view||UI.view==="tasks")){const q=document.querySelector('#view .qa input');if(q){e.preventDefault();q.focus();q.scrollIntoView({block:"center"})}}
   else if(k===" "&&typeof PK_HOVER!=="undefined"&&PK_HOVER){const t=byId(PK_HOVER);if(t&&!t.done&&!isCheck(t)){e.preventDefault();toggleT(t);render()}}});
-/* ---------- правая колонка: таймлайн дня (дела и работа; «чужая» система серая, LifeCore пунктиром) ---------- */
-const RAIL={px:read("lifeos.v4.railpx")||56,auto:true};
+/* ---------- правая колонка: таймлайн дня с тем же управлением, что и вид «Таймлайн» ----------
+   Настоящие карточки задач: перетаскивание (и из списка/канбана), длительность за нижний край, выделение, ПКМ, раскрытие,
+   Shift+колесо — масштаб. Задачи «чужой» системы серые, LifeCore пунктиром. Перетаскивание и изменение длины — в ui/list-drag.js */
+const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0};
 const railMin=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");if(!m)return null;const v=+m[1]*60+ +m[2];return v<240?v+1440:v};
 const railHm=(v)=>String(Math.floor(v/60)%24).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
 /* задачи на сегодня со временем начала, а также та, у которой идёт таймер */
@@ -4770,45 +4824,80 @@ function railItems(){
   S.tasks.forEach((t)=>{
     if(t.archived||t.routine||t.type==="сценарий")return;
     const par=t.link?byId(t.link):null,ref=par||t;
-    const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status)&&(!ref.due||ref.due===day);
+    const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
+    const run=!!(t.tm&&t.tm.run&&!t.done);
     let a=railMin(t.at);
-    if(t.tm&&t.tm.run&&!t.done){const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=a===null?(m<240?m+1440:m):a}
-    else if(a===null||!on)return;
+    if(a===null){if(!run)return;const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=m<240?m+1440:m}
+    else if(!on&&!run)return;
     if(t.done&&(!t.doneAt||dayOf(t.doneAt)!==day))return;
     out.push({t,a,z:a+Math.max(t.min||15,10)})});
-  return out.sort((x,y)=>x.a-y.a)}
+  return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
+/* задача, положенная на таймлайн дня, становится сегодняшней */
+function railToday(t){const day=dayISO(),ref=t.link?byId(t.link)||t:t;
+  if(ref.type==="дела"){if(ref.due!==day||ref.where!=="today"){dueSync(ref,day);ref.where="today"}if(t!==ref)t.due=day}
+  else if(ref.type==="работа"){if(!["todo","doing","wait"].includes(ref.status))ref.status="todo";t.due=day;ref.due=day}
+  if(t.done){t.done=false;t.doneAt=0}}
+/* перетаскивание над правой колонкой: линия с временем под курсором и зона «убрать время» */
+function railTarget(d){
+  const r=document.getElementById("rail");if(!r||r.hidden)return false;
+  const box=r.getBoundingClientRect(),off=r.querySelector(".rl-off"),tip=r.querySelector(".rl-tip");
+  const inside=d.x>=box.left&&d.x<=box.right&&d.y>=box.top&&d.y<=box.bottom;
+  if(off){off.hidden=!d.group.some((t)=>t.at);off.classList.remove("on")}
+  d.ghost.classList.toggle("mini",inside);if(!inside){d.ghost.style.width=d.gw;if(tip)tip.hidden=true;return false}
+  /* над таймлайном «призрак» — узкая строка под курсором, чтобы не закрывать время */
+  d.ghost.style.width=(box.width-84)+"px";d.ghost.style.left=(box.left+62)+"px";d.ghost.style.top=(d.y+12)+"px";
+  document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".dropplus").forEach((c)=>c.classList.remove("dropplus"));
+  if(off&&!off.hidden){const o=off.getBoundingClientRect();if(d.y>=o.top&&d.y<=o.bottom){off.classList.add("on");d.tgt={tlOff:true};d.line.hidden=true;if(tip)tip.hidden=true;return true}}
+  const sc=r.querySelector(".rl-b"),wr=r.querySelector(".tl");if(!sc||!wr)return false;
+  const s=sc.getBoundingClientRect();
+  if(d.y<s.top+36)sc.scrollTop-=10;else if(d.y>s.bottom-36)sc.scrollTop+=10;
+  const w=wr.getBoundingClientRect(),H0=+wr.dataset.h0,PX=+wr.dataset.px,H1=+wr.dataset.h1;
+  const grab=d.li.dataset.rail?d.dy0:0;   /* из списка и канбана время берётся по курсору, внутри таймлайна — по верху блока (за что взял) */
+  let m=H0*60+(d.y-grab-w.top)/PX*60;m=Math.round(m/15)*15;m=Math.max(H0*60,Math.min(H1*60-15,m));
+  d.tgt={tl:m,rail:true};const y=w.top+(m-H0*60)/60*PX;
+  d.line.hidden=y<s.top-1||y>s.bottom;d.line.style.left=(w.left+46)+"px";d.line.style.width=(w.width-46)+"px";d.line.style.top=(y-1)+"px";
+  if(tip){tip.hidden=d.line.hidden;tip.textContent=railHm(m);tip.style.top=(y-box.top-10)+"px"}
+  return true}
+function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
   const show=matchMedia("(min-width:1100px)").matches&&((!UI.view||UI.view==="tasks")&&(UI.env==="list"||UI.env==="kanban")||UI.view==="home")&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
-  r.hidden=!show;document.body.classList.toggle("norail",!show);if(!show)return;
-  const keep=r.querySelector(".rl-b"),top=keep?keep.scrollTop:null;
+  r.hidden=!show;document.body.classList.toggle("norail",!show);if(!show){r.innerHTML="";return}
+  if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
+  const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
   const items=railItems(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0);
-  const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(23,...items.map((i)=>Math.ceil(i.z/60)));
-  const k=RAIL.px/60,mine=UI.view==="tasks"?UI.sys:null;
+  const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(24,...items.map((i)=>Math.ceil(i.z/60)));
+  const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
   const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"),el("small",null,mine==="дела"?"рабочие — серым":mine==="работа"?"дела — серым":"дела и работа"));r.appendChild(h);
-  const b=el("div","rl-b"),inn=el("div","rl-in");inn.style.height=((h1-h0)*60*k+12)+"px";b.appendChild(inn);r.appendChild(b);
-  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*60*k+6)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));inn.appendChild(l)}
-  if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k+6)+"px";inn.appendChild(n)}
+  const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
+  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
+  if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;wr.appendChild(n)}
   /* пересекающиеся встают рядом колонками */
   {let grp=[],end=-1;const flush=()=>{const n=Math.max(1,...grp.map((i)=>i.c+1));grp.forEach((i)=>{i.n=n})};
     items.forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}
       const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
   items.forEach(({t,a,z,c,n})=>{
-    const own=!mine||t.type===mine,hh=(z-a)*k;
-    const e=el("div","rl-ev "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
-    e.style.top=((a-h0*60)*k+7)+"px";if(n>1){e.style.left="calc(46px + (100% - 46px) * "+c/n+")";e.style.right="auto";e.style.width="calc((100% - 46px) / "+n+" - 3px)"}e.style.height=Math.max(hh-2,16)+"px";e.dataset.rid=t.id;e.title=t.name;
-    e.append(el("b",null,t.name||"Без названия"),el("small",null,railHm(a)+"–"+railHm(z)));
-    e.onclick=()=>{if(t.type!==UI.sys||UI.view!=="tasks"){UI.sys=t.type;UI.view="tasks"}UI.open=t.id;render();
-      const c=document.querySelector('.card[data-cid="'+t.id+'"]');if(c)c.scrollIntoView({block:"center",behavior:"smooth"})};
-    onMenu(e,(x,y)=>taskMenu(t,x,y));inn.appendChild(e)});
-  if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. «Спланировать» расставит задачи с длительностью."));
-  b.scrollTop=top!==null&&!RAIL.auto?top:Math.max(0,(nm-h0*60)*k-120);RAIL.auto=false;
-  /* Shift + колесо — масштаб, как у большого таймлайна */
+    const own=!mine||t.type===mine,hh=Math.max((z-a)*k-2,20);
+    const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
+    s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
+    if(n>1){s.style.left="calc(46px + (100% - 46px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - 46px) / "+n+" - 3px)"}
+    const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
+    const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));
+    s.appendChild(li);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
+  const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
+  const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);
+  if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. Перетащи задачу сюда или нажми «Спланировать»."));
+  b.scrollTop=RAIL.auto?Math.max(0,(nm-h0*60)*k-120):RAIL.top;RAIL.auto=false;
+  /* Shift + колесо — масштаб вокруг времени под курсором */
   b.addEventListener("wheel",(ev)=>{if(!ev.shiftKey)return;ev.preventDefault();const d=ev.deltaY||ev.deltaX;if(!d)return;
-    RAIL.px=Math.max(32,Math.min(140,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}railPaint()},{passive:false})}
+    const y=ev.clientY-b.getBoundingClientRect().top,at=(b.scrollTop+y)/RAIL.px;
+    RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}
+    railPaint();const nb=r.querySelector(".rl-b");if(nb){nb.scrollTop=at*RAIL.px-y;RAIL.top=nb.scrollTop}},{passive:false})}
+document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.pop,.toast")){UI.ropen=null;railPaint()}});
 addEventListener("resize",()=>{if(S)railPaint()});
-setInterval(()=>{if(S&&document.getElementById("rail")&&!document.getElementById("rail").hidden){const n=document.querySelector("#rail .rl-now");if(n){const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes();if(n.dataset.m!==String(nm)){n.dataset.m=nm;railPaint()}}}},30000);
+setInterval(()=>{const n=document.querySelector("#rail .rl-now");if(!S||!n)return;const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes()+(d.getHours()<4?1440:0);
+  if(n.dataset.m!==String(nm)&&!UI.ropen&&!document.querySelector("#rail input:focus,#rail textarea:focus"))railPaint()},15000);
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

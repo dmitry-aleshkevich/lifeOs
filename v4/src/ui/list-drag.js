@@ -1,11 +1,15 @@
 /* ---------- перетаскивание порядка в «Списке» ---------- */
 let DR=null,swallow=false;
 document.addEventListener("click",(e)=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
+document.addEventListener("selectstart",(e)=>{if(DR)e.preventDefault()});
 function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");if(d.group.length>1)document.querySelectorAll(".card.sel").forEach((c)=>c.classList.add("dragging"));document.body.classList.add("drag");
-  const r=d.li.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;
-  const g=d.li.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";g.querySelectorAll(".panel,.plus,.x,.more,.tline").forEach((n)=>n.remove());if(d.group.length>1){const bd=el("span","gcount",String(d.group.length));g.appendChild(bd)}document.body.appendChild(g);d.ghost=g;
+  const r=d.li.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.dy0=d.sy-r.top;
+  const g=d.li.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";d.gw=g.style.width;g.querySelectorAll(".panel,.plus,.x,.more,.tline").forEach((n)=>n.remove());if(d.group.length>1){const bd=el("span","gcount",String(d.group.length));g.appendChild(bd)}document.body.appendChild(g);d.ghost=g;
   const ln=el("div","dropline");ln.hidden=true;document.body.appendChild(ln);d.line=ln;
-  const loop=()=>{if(!DR||!DR.active)return;if(DR.y<70)scrollBy(0,-14);else if(DR.y>innerHeight-70)scrollBy(0,14);dragMove();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+  const loop=()=>{if(!DR||!DR.active)return;if(DR.y<70)scrollBy(0,-14);else if(DR.y>innerHeight-70)scrollBy(0,14);
+    /* доска шире экрана: у её края она сама листается вбок */
+    let edge=null;document.querySelectorAll("#view .kb").forEach((k)=>{const r=k.getBoundingClientRect();if(DR.y<r.top||DR.y>r.bottom||DR.x<r.left||DR.x>r.right||k.scrollWidth<=k.clientWidth)return;
+      const side=DR.x<r.left+60?-1:DR.x>r.right-60?1:0;if(!side)return;edge=k;if(DR.edge!==k){DR.edge=k;DR.edgeT=performance.now()}else if(performance.now()-DR.edgeT>250)k.scrollLeft+=14*side});if(!edge)DR.edge=null;dragMove();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function plusAt(d){
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
   for(const g of document.querySelectorAll("#view .sgap")){const r=g.getBoundingClientRect();if(!r.width)continue;
@@ -29,6 +33,7 @@ function adopt(t,card,rel,batch){
 function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
+  if(typeof railTarget==="function"&&railTarget(d))return;
   {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");
@@ -72,11 +77,12 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
-  if(cancel||!d.tgt)return;
+  if(typeof railDragDone==="function")railDragDone();
+  if(cancel||!d.tgt){if(typeof railPaint==="function")railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
-    else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa})}
+    else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa;if(d.tgt.rail)railToday(t)})}
     else if(d.tgt.tlOff){G.forEach((t)=>{logA("снято время "+nmq(t));t.at="";delete t.aa})}
     else if(d.tgt.cal){const z=d.tgt.cal;G.forEach((t)=>{logA("перенос "+nmq(t)+" → "+(z.dataset.date||"склад"));t.link="";t.rel="";dueSync(t,z.dataset.date||"")})}
     else{
@@ -91,24 +97,25 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   save();render()}
 (function(){
   const view=document.getElementById("view");let RS=null;
-  view.addEventListener("pointerdown",(e)=>{const h=e.target.closest&&e.target.closest(".rs");if(!h)return;
+  const hosts=[view,document.getElementById("rail")].filter(Boolean);
+  hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{const h=e.target.closest&&e.target.closest(".rs");if(!h)return;
     const t=byId(h.dataset.rid),slot=h.closest(".slot"),wr=h.closest(".tl");if(!t||!slot||!wr)return;
     e.preventDefault();e.stopPropagation();try{h.setPointerCapture(e.pointerId)}catch{}
-    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30};h.classList.add("on")},true);
+    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30,floor:wr.closest("#rail")?18:50};h.classList.add("on");document.body.classList.add("rsz")},true));
   window.addEventListener("pointermove",(e)=>{if(!RS)return;
-    const m=Math.max(15,Math.round((RS.min+(e.clientY-RS.y)/RS.px*60)/15)*15);RS.cur=m;RS.slot.style.height=Math.max(50,m/60*RS.px)+"px"});
-  const rsEnd=(ok)=>{if(!RS)return;const r=RS;RS=null;r.h.classList.remove("on");
+    const m=Math.max(15,Math.round((RS.min+(e.clientY-RS.y)/RS.px*60)/15)*15);RS.cur=m;RS.slot.style.height=Math.max(RS.floor,m/60*RS.px)+"px"});
+  const rsEnd=(ok)=>{if(!RS)return;const r=RS;RS=null;r.h.classList.remove("on");document.body.classList.remove("rsz");
     swallow=true;setTimeout(()=>{swallow=false},60);
     if(ok&&r.cur!==r.min){pushUndo();logA("длительность "+nmq(r.t)+" → "+r.cur+" мин");r.t.min=r.cur;save()}render()};
   window.addEventListener("pointerup",()=>rsEnd(true));window.addEventListener("pointercancel",()=>rsEnd(false));
-  view.addEventListener("pointerdown",(e)=>{
-    if((UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
+  hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{
+    if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
     const li=e.target.closest(".card[data-cid]");if(!li)return;
     if(e.target.closest("button,input,textarea,select,.panel,.rs,.stuck"))return;
     const t=byId(li.dataset.cid);if(!t)return;
     const group=SEL.has(t.id)?S.tasks.filter((x)=>SEL.has(x.id)&&!(x.link&&SEL.has(x.link))):[t];
     DR={t,li,group,sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,active:false,touch:e.pointerType!=="mouse",timer:null,tgt:null};
-    if(DR.touch)DR.timer=setTimeout(()=>{if(DR&&!DR.active)dragStart()},350)});
+    if(DR.touch)DR.timer=setTimeout(()=>{if(DR&&!DR.active)dragStart()},350)}));
   document.addEventListener("pointermove",(e)=>{
     if(!DR)return;DR.x=e.clientX;DR.y=e.clientY;
     if(!DR.active){const dd=Math.hypot(DR.x-DR.sx,DR.y-DR.sy);
@@ -122,21 +129,23 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
 
 (function(){
   const view=document.getElementById("view");
-  view.addEventListener("contextmenu",(e)=>{const li=e.target.closest(".card[data-cid]");if(!li||!e.ctrlKey||e.target.closest(".mins"))return;
-    const t=byId(li.dataset.cid);if(t){e.preventDefault();toggleSel(t)}});
+  [view,document.getElementById("rail")].filter(Boolean).forEach((h)=>h.addEventListener("contextmenu",(e)=>{const li=e.target.closest(".card[data-cid]");if(!li||!e.ctrlKey||e.target.closest(".mins"))return;
+    const t=byId(li.dataset.cid);if(t){e.preventDefault();e.stopPropagation();toggleSel(t)}},true));
   let L=null;
   document.addEventListener("pointerdown",(e)=>{
-    if(e.pointerType!=="mouse"||e.button!==0||(UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
+    const rail=e.target.closest&&e.target.closest("#rail .rl-b");
+    if(e.pointerType!=="mouse"||e.button!==0||(!rail&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
     if(e.target.closest(".card,button,input,textarea,select,.ghead,h3,.qa,.rhead,.evb,.panel,.radd,#fbdock,#ppop,#fab,#selbar,.seg,.pop,details,label"))return;
-    L={x:e.clientX,y:e.clientY,on:false,base:(e.shiftKey||e.metaKey||e.ctrlKey)?new Set(SEL):new Set(),box:null}});
+    L={x:e.clientX,y:e.clientY,rail:!!rail,on:false,base:(e.shiftKey||e.metaKey||e.ctrlKey)?new Set(SEL):new Set(),box:null}});
   document.addEventListener("pointermove",(e)=>{
     if(!L)return;
     if(!L.on){if(Math.hypot(e.clientX-L.x,e.clientY-L.y)<6)return;L.on=true;document.body.classList.add("lassoing");L.box=el("div","lasso");document.body.appendChild(L.box)}
     const x1=Math.min(L.x,e.clientX),y1=Math.min(L.y,e.clientY),x2=Math.max(L.x,e.clientX),y2=Math.max(L.y,e.clientY);
     Object.assign(L.box.style,{left:x1+"px",top:y1+"px",width:(x2-x1)+"px",height:(y2-y1)+"px"});
     SEL.clear();L.base.forEach((i)=>SEL.add(i));
-    view.querySelectorAll(".card[data-cid]").forEach((c)=>{const r=c.getBoundingClientRect(),hit=r.right>x1&&r.left<x2&&r.bottom>y1&&r.top<y2;
-      if(hit)SEL.add(c.dataset.cid);c.classList.toggle("sel",SEL.has(c.dataset.cid))})});
+    const all=[...document.querySelectorAll("#view .card[data-cid],#rail .card[data-cid]")];
+    all.filter((c)=>!!c.closest("#rail")===L.rail).forEach((c)=>{const r=c.getBoundingClientRect();if(r.right>x1&&r.left<x2&&r.bottom>y1&&r.top<y2)SEL.add(c.dataset.cid)});
+    all.forEach((c)=>c.classList.toggle("sel",SEL.has(c.dataset.cid)))});
   document.addEventListener("pointerup",()=>{
     if(!L)return;const on=L.on;if(L.box)L.box.remove();document.body.classList.remove("lassoing");L=null;
     if(on){swallow=true;setTimeout(()=>{swallow=false},60);logA("выделено рамкой: "+SEL.size);render()}else if(SEL.size){SEL.clear();render()}})})();
