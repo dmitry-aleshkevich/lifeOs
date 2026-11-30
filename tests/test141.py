@@ -7,7 +7,7 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=d
 HIT = """()=>{const w=document.getElementById('dnb');if(!w||getComputedStyle(w).display==='none')return [];const a=w.getBoundingClientRect();
   return ['.versw','h1','#viewSeg'].filter(s=>{const b=document.querySelector(s).getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top})}"""
 with sync_playwright() as p:
-    b = p.webkit.launch()
+    b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=402, height=812), is_mobile=True, has_touch=True).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))

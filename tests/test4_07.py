@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=true;S.planGen=dayISO();S.tasks=[];UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}"""
 with sync_playwright() as p:
-    b = p.webkit.launch()
+    b = p.chromium.launch()
     for w, h in ((402, 812), (375, 700), (1150, 800)):
         pg = b.new_context(viewport=dict(width=w, height=h)).new_page()
         errs = []
@@ -14,6 +14,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('#viewSeg button')
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(1500)
+        pg.add_style_tag(content="*{font-family:Arial,'Liberation Sans'!important}")   # одинаковые метрики шрифта на Mac и на GitHub
         lab = pg.locator('.pk-lab').bounding_box()
         assert lab['width'] >= 160 and lab['height'] <= 70, (w, lab)
         if w < 500:
