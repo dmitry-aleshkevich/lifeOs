@@ -247,6 +247,41 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 /* телефон: скрытое в баннере скрыто, свёрнутый баннер — внизу слева, чтобы не перекрывать название и выбор версии */
 #dnb[hidden],#dnb [hidden]{display:none!important}
 @media(max-width:480px){#dnb.min{top:auto;right:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+/* ---------- редактор пушей ---------- */
+#npop{left:50%;right:auto;top:max(16px,7vh);transform:translateX(-50%);width:min(400px,calc(100vw - 20px));max-height:calc(100vh - max(16px,7vh) - 16px);overflow-y:auto;overscroll-behavior:contain;border-radius:24px;padding:16px;gap:12px;z-index:80;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+#npop .nph b{font-size:17px}
+.pw-tabs{display:flex;gap:2px;background:var(--surface-2);border-radius:999px;padding:4px;flex:none}
+.pw-tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:800;border-radius:999px;min-height:34px;cursor:pointer}
+.pw-tabs button.on{background:var(--ink);color:var(--bg)}
+.pw-body{display:flex;flex-direction:column;gap:6px}
+.pw-cap{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 4px 2px}
+.pw-empty{font-size:13px;color:var(--muted);padding:4px}
+.pw-row{display:flex;align-items:center;gap:10px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:6px 12px;min-height:52px;color:var(--ink);font:inherit;text-align:left;width:100%;box-sizing:border-box}
+button.pw-row{cursor:pointer}button.pw-row:hover{border-color:var(--accent)}
+.pw-row.off .pw-t,.pw-row.off .pw-n b{text-decoration:line-through;opacity:.55}.pw-row.past .pw-t,.pw-row.past .pw-ic,.pw-row.past .pw-n b{opacity:.55}
+.pw-t{font-weight:800;font-variant-numeric:tabular-nums;width:42px;flex:none;font-size:14px}
+.pw-ic{width:20px;text-align:center;flex:none}
+.pw-n{flex:1 1 0;min-width:0;display:flex;flex-direction:column}.pw-n b{font-size:14px;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.pw-n small{font-size:11.5px;color:var(--muted);font-weight:500}
+#npop .npr .pw-n{flex:1 1 0}#npop .npr .pw-ic{flex:none}
+button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.pw-tag{font-size:11px;font-weight:800;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:999px;padding:3px 8px;white-space:nowrap;flex:none}
+.pw-edit,.pw-form{display:flex;flex-direction:column;gap:10px;border-radius:16px;padding:12px}
+.pw-edit{background:var(--surface-2);border:1px solid var(--accent)}.pw-form{border:1.5px dashed var(--line)}
+.pw-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pw-grow{flex:1}
+.pw-time,.pw-text,.pw-date{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;min-height:36px;box-sizing:border-box;color-scheme:inherit}
+.pw-time{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;flex:none}.pw-time.big{font-size:18px;min-height:42px}
+.pw-text{width:100%;min-height:42px;font-size:15px}
+.pw-chip{border:0;border-radius:999px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;min-height:32px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.pw-edit .pw-chip{background:var(--bg)}.pw-chip.on,.pw-edit .pw-chip.on{background:var(--ink);color:var(--bg)}
+.pw-line.pw-days{flex-wrap:nowrap;gap:4px}.pw-days .pw-chip{flex:1;min-width:0;padding:0}
+.pw-btn{border:0;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:13.5px;font-weight:800;min-height:40px;padding:0 16px;cursor:pointer}
+.pw-btn.ghost{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.pw-x{border:0;background:transparent;color:var(--muted);font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:4px 6px;flex:none}
+.pw-err{font-size:13px;font-weight:700;color:var(--danger,#e5484d)}
+#npop input.pw-sw{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--ink) 16%,transparent);position:relative;flex:none;cursor:pointer;margin:0}
+#npop input.pw-sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .12s}
+#npop input.pw-sw:checked{background:var(--accent)}#npop input.pw-sw:checked::after{left:19px}
 /* ---------- окружения ---------- */
 .kb::-webkit-scrollbar{height:8px}.kb::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .ghead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}
@@ -4031,7 +4066,7 @@ function botDocs(){
   const evening={items:ev&&ev.versions[0]?botItems(ev,ev.versions[0]):[],today:{day:day,items:botStep(rItems("evening"),ev&&ev.versions[0]?botItems(ev,ev.versions[0]):[],new Set())}};
   morning.today.run=botRun(morning.today.items);evening.today.run=botRun(evening.today.items);
   const pl=(w)=>S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.link&&!t.archived&&t.where===w).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0,done:!!t.done}));
-  const cfg=S.notify?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg())}:{};
+  const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
   return Object.assign(cfg,{"bot-morning":{schema:1,updatedAt:now,tz:"Asia/Ho_Chi_Minh",defaults:{morning:{1:"fast",2:"home",3:"fast",4:"home",5:"fast",6:"home",0:"home"}},morning:morning,evening:evening},
     "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day)}})}
 async function botPush(){
@@ -4144,28 +4179,9 @@ setInterval(()=>{if(S)lineTick()},500);
 document.addEventListener("click",()=>setTimeout(()=>{if(S)lineTick()},0));
 
 /* настройки уведомлений: время по Вьетнаму; пока не трогали — боты берут то же самое по умолчанию */
-const NOTIFY=[["morning","☀️ Утро","04:00","12:00","09:00"],["plan","📝 План дня","09:30","14:00","11:00"],["evening","🌙 Вечер","17:00","23:00","21:45"],
-  ["finance","💰 Финансовый замер","12:00","23:30","23:00"],["subs","🔔 Подписки","05:00","22:00","10:00"]];
+const NOTIFY=[["morning","☀️ Утро","04:00","14:00","09:00"],["plan","📝 План дня","09:30","14:00","11:00"],["evening","🌙 Вечер","17:00","03:59","21:45"],
+  ["finance","💰 Финансовый замер","12:00","03:00","23:00"],["subs","🔔 Подписки","05:00","22:00","10:00"]];
 function notifyCfg(){const o={};NOTIFY.forEach(([k,,,,def])=>{const c=(S.notify||{})[k]||{};o[k]={on:c.on!==false,time:c.time||def}});return o}
-function notifyClose(){const p=document.getElementById("npop");if(p)p.remove()}
-function notifyOpen(){
-  if(document.getElementById("npop")){notifyClose();return}
-  const pop=el("div","npop");pop.id="npop";
-  const h=el("div","nph");h.appendChild(el("b","","Уведомления в Telegram"));
-  const x=el("button","fbx","×");x.type="button";x.setAttribute("aria-label","Закрыть");x.onclick=notifyClose;h.appendChild(x);pop.appendChild(h);
-  const cfg=notifyCfg();
-  NOTIFY.forEach(([k,label,min,max])=>{const r=el("label","npr"),cb=el("input"),ti=el("input");
-    cb.type="checkbox";cb.checked=cfg[k].on;cb.dataset.k=k;ti.type="time";ti.value=cfg[k].time;ti.min=min;ti.max=max;ti.dataset.k=k;ti.title="С "+min+" до "+max;
-    const put=()=>{let v=ti.value||cfg[k].time;if(v<min)v=min;if(v>max)v=max;ti.value=v;
-      S.notify=Object.assign(notifyCfg(),{[k]:{on:cb.checked,time:v}});logA("уведомления: "+k+" "+(cb.checked?v:"выкл"));save()};
-    cb.onchange=put;ti.onchange=put;r.append(cb,el("span",null,label),ti);pop.appendChild(r)});
-  pop.appendChild(el("div","npn","План дня бот начинает после утренней рутины, а если она не закрыта — в указанное время."));
-  pop.appendChild(el("div","npn","Пуш о задаче включается в самой задаче: ⋯ → Пуш в Telegram."));
-  ["keydown","keyup","keypress"].forEach((ev)=>pop.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Escape")notifyClose()}));
-  pop.addEventListener("click",(e)=>e.stopPropagation());
-  document.body.appendChild(pop)}
-document.getElementById("nbtn").onclick=(e)=>{e.stopPropagation();notifyOpen()};
-document.addEventListener("pointerdown",(e)=>{if(document.getElementById("npop")&&!e.target.closest("#npop,#nbtn"))notifyClose()});
 /* ---------- «Спланировать»: задачи на сегодня с длительностью, но без времени, встают в свободные окна с этой минуты до 23:00 ---------- */
 const PL_END=23*60,PL_GAP=10,PL_STEP=5;
 const hm2m=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");return m?+m[1]*60+ +m[2]:null};
@@ -4248,6 +4264,165 @@ function stuckBox(t,n){
   const ok=el("button","chipb on","Добавить"),no=el("button","chipb","Не сейчас");ok.type=no.type="button";ok.onclick=add;
   no.onclick=()=>{pushUndo();stuckLater(t);UI.stuck=null;logA("маленький шаг отложен "+nmq(t));save();render()};
   r.append(inp,ok,no);w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
+/* ---------- редактор пушей (кнопка 🔔): «Ближайшие» · «Расписание» · «Свои». Формат для ботов — INTEGRATION.md п. 0.06 и 0.10 ----------
+   Время до 04:00 — это ночь после выбранного дня, поэтому «минуты дня» бывают больше суток. */
+const PUSH_ICO={morning:"☀️",plan:"📝",evening:"🌙",finance:"💰",subs:"🔔"};
+const PUSH_NOTE={morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
+const PUSH_WD=["пн","вт","ср","чт","пт","сб","вс"];
+const PW={tab:"soon",edit:null,form:null,err:""};
+const pwDay=(d,n)=>{const [y,m,x]=d.split("-").map(Number),r=new Date(y,m-1,x+n),p=(v)=>String(v).padStart(2,"0");return r.getFullYear()+"-"+p(r.getMonth()+1)+"-"+p(r.getDate())};
+const pwWeekday=(d)=>{const [y,m,x]=d.split("-").map(Number);return new Date(y,m-1,x).getDay()||7};
+const pwOk=(v)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");
+const pwMin=(v)=>{const [h,m]=v.split(":").map(Number),r=h*60+m;return r<240?r+1440:r};
+const pwNow=()=>{const d=new Date(NOW()),r=d.getHours()*60+d.getMinutes();return r<240?r+1440:r};
+/* допустимые часы пуша; у вечера и замера промежуток переходит через полночь */
+function pwFits(k,v){const row=NOTIFY.find((x)=>x[0]===k);if(!row)return true;const [,,min,max]=row;return min<=max?v>=min&&v<=max:v>=min||v<=max}
+function pwClamp(k,v){if(pwFits(k,v))return v;const [,,min,max]=NOTIFY.find((x)=>x[0]===k),m=(s)=>{const [h,x]=s.split(":").map(Number);return h*60+x},d=(a,b)=>Math.min(Math.abs(m(a)-m(b)),1440-Math.abs(m(a)-m(b)));return d(v,min)<=d(v,max)?min:max}
+
+const pushOnce=()=>Array.isArray(S.pushOnce)?S.pushOnce:[];
+const pushMine=()=>Array.isArray(S.pushMine)?S.pushMine:[];
+const onceOf=(key,day)=>pushOnce().find((x)=>x.key===key&&x.day===day);
+function setOnce(key,day,patch){S.pushOnce=pushOnce().filter((x)=>!(x.key===key&&x.day===day));if(patch)S.pushOnce.push(Object.assign({key,day},patch))}
+const occursOn=(c,day)=>c.repeat==="once"?day===c.day:day>=c.day&&(c.repeat==="daily"||(c.days||[]).includes(pwWeekday(day)));
+/* то, что уходит боту: без старых разовых изменений и давно прошедших одноразовых напоминаний */
+function pushExtra(){const today=dayISO(),y=pwDay(today,-1),old=pwDay(today,-7),o={};
+  const once=pushOnce().filter((x)=>x.day>=y),mine=pushMine().filter((c)=>!(c.repeat==="once"&&c.day<old)).slice(0,100);
+  if(S.pushOnce)o.once=once;if(S.pushMine)o.custom=mine;return o}
+
+/* что придёт в указанный день: пуши ботов, свои напоминания и пуши задач */
+function pushDay(day){
+  const out=[],cfg=notifyCfg(),isToday=day===dayISO();
+  /* прошедшие утро и вечер остаются в списке, пока их ещё можно перенести на сегодня: бот пришлёт их заново */
+  const put=(e)=>{if(!isToday||e.min>=pwNow()){out.push(e);return}
+    const row=(e.key==="morning"||e.key==="evening")&&NOTIFY.find((x)=>x[0]===e.key);if(row&&pwNow()<pwMin(row[3]))out.push(Object.assign(e,{past:true}))};
+  NOTIFY.forEach(([k,label])=>{const base=cfg[k],o=onceOf(k,day);if(!base.on&&!(o&&o.time))return;
+    const time=o&&o.time?o.time:base.time;
+    put({key:k,kind:"sys",day,icon:PUSH_ICO[k],name:label.replace(/^\S+\s/,""),time,usual:base.on?base.time:"",once:!!(o&&o.time),off:!!(o&&o.off),min:pwMin(time)})});
+  pushMine().forEach((c)=>{if(!c.on||!occursOn(c,day))return;const o=onceOf("c:"+c.id,day),time=o&&o.time?o.time:c.time;
+    put({key:"c:"+c.id,kind:"mine",id:c.id,day,icon:"💬",name:c.text,time,usual:c.time,repeat:c.repeat,once:!!(o&&o.time),off:!!(o&&o.off),min:pwMin(time)})});
+  S.tasks.forEach((t)=>{if(!t.push||!t.at||t.done||t.archived||t.routine||(t.type!=="дела"&&t.type!=="работа"))return;
+    const d=t.due||(t.where==="today"?dayISO():t.where==="tomorrow"?pwDay(dayISO(),1):"");if(d!==day)return;
+    const m=pwMin(t.at.padStart(5,"0"))-(+t.push.before||0),p=(v)=>String(v).padStart(2,"0");
+    put({key:"t:"+t.id,kind:"task",id:t.id,day,icon:"✅",name:t.name,time:p(Math.floor(m/60)%24)+":"+p(m%60),min:m})});
+  return out.sort((a,b)=>a.min-b.min)}
+
+function pwSave(text){logA(text);PW.edit=null;PW.err="";save();pwDraw()}
+const pwEl=(tag,cls,text)=>el(tag,cls,text);
+function pwBtn(cls,text,fn){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
+function pwTime(value,cls){const i=el("input",cls||"pw-time");i.type="time";i.value=value;return i}
+const pwDayName=(day)=>{const t=dayISO(),[y,m,d]=day.split("-").map(Number),w=PUSH_WD[pwWeekday(day)-1];
+  return(day===t?"Сегодня":day===pwDay(t,1)?"Завтра":"")+", "+w+" "+d};
+
+function pwRow(e){
+  const r=pwBtn("pw-row"+(e.off?" off":"")+(e.past?" past":""),null,()=>{
+    if(e.kind==="task"){const t=byId(e.id);notifyClose();if(t){UI.sys=t.type;UI.view="tasks";UI.env="list";UI.open=t.id;render()}return}
+    PW.edit={key:e.key,day:e.day,time:e.time,scope:"once"};PW.err="";pwDraw()});
+  r.dataset.key=e.key;r.dataset.day=e.day;
+  const n=pwEl("span","pw-n");n.appendChild(pwEl("b",null,e.name));
+  const sub=e.kind==="task"?"пуш задачи — открыть":e.off?"в этот день не придёт":e.past?"время прошло — можно перенести позже":e.once&&e.usual?"обычно "+e.usual:e.kind==="mine"?"своё напоминание":"";
+  if(sub)n.appendChild(pwEl("small",null,sub));
+  r.append(pwEl("span","pw-t",e.time),pwEl("span","pw-ic",e.icon),n);
+  const tag=e.off?"пропущено":e.once?(e.day===dayISO()?"только сегодня":"только на этот день"):"";
+  if(tag)r.appendChild(pwEl("span","pw-tag",tag));
+  return r}
+function pwEditor(e){
+  const ed=PW.edit,box=pwEl("div","pw-edit");box.dataset.key=e.key;
+  const head=pwEl("div","pw-line");const n=pwEl("span","pw-n");n.appendChild(pwEl("b",null,e.name));if(e.usual)n.appendChild(pwEl("small",null,"обычно "+e.usual));
+  head.append(pwEl("span","pw-ic",e.icon),n,pwBtn("pw-x","×",()=>{PW.edit=null;PW.err="";pwDraw()}));box.appendChild(head);
+  const single=e.kind==="mine"&&e.repeat==="once",line=pwEl("div","pw-line"),ti=pwTime(ed.time,"pw-time big");
+  ti.oninput=ti.onchange=()=>{ed.time=ti.value};line.appendChild(ti);
+  if(!single){[["once",e.day===dayISO()?"Только сегодня":e.day===pwDay(dayISO(),1)?"Только завтра":"Только в этот день"],["always","Всегда"]].forEach(([v,t])=>{
+    const c=pwBtn("pw-chip"+(ed.scope===v?" on":""),t,()=>{ed.scope=v;pwDraw()});c.dataset.scope=v;line.appendChild(c)})}
+  box.appendChild(line);
+  if(PW.err)box.appendChild(pwEl("div","pw-err",PW.err));
+  const foot=pwEl("div","pw-line");
+  if(e.off||e.once)foot.appendChild(pwBtn("pw-btn ghost","Вернуть как обычно",()=>{setOnce(e.key,e.day,null);pwSave("пуш «"+e.name+"»: как обычно")}));
+  if(!e.off&&!e.past)foot.appendChild(pwBtn("pw-btn ghost","Пропустить",()=>{setOnce(e.key,e.day,{off:true});pwSave("пуш «"+e.name+"»: пропустить "+e.day)}));
+  foot.appendChild(pwEl("span","pw-grow"));
+  foot.appendChild(pwBtn("pw-btn","Сохранить",()=>{
+    const v=ed.time;if(!pwOk(v)){PW.err="Укажи время";return pwDraw()}
+    if(e.kind==="sys"&&!pwFits(e.key,v)){const row=NOTIFY.find((x)=>x[0]===e.key);PW.err="Для этого пуша время от "+row[2]+" до "+row[3];return pwDraw()}
+    const once=single||ed.scope==="once";
+    if(once&&e.day===dayISO()&&pwMin(v)<pwNow()){PW.err="Это время сегодня уже прошло";return pwDraw()}
+    if(single){const c=pushMine().find((x)=>x.id===e.id);if(c)c.time=v;setOnce(e.key,e.day,null)}
+    else if(once)setOnce(e.key,e.day,e.usual===v?null:{time:v});
+    else{if(e.kind==="sys")S.notify=Object.assign(notifyCfg(),{[e.key]:{on:true,time:v}});else{const c=pushMine().find((x)=>x.id===e.id);if(c)c.time=v}setOnce(e.key,e.day,null)}
+    pwSave("пуш «"+e.name+"» → "+v+(once?" ("+e.day+")":" всегда"))}));
+  box.appendChild(foot);return box}
+function pwSoon(body){
+  [dayISO(),pwDay(dayISO(),1)].forEach((day)=>{body.appendChild(pwEl("div","pw-cap",pwDayName(day)));const list=pushDay(day);
+    if(!list.length)body.appendChild(pwEl("div","pw-empty",day===dayISO()?"Сегодня больше ничего не придёт":"Ничего не запланировано"));
+    list.forEach((e)=>body.appendChild(PW.edit&&PW.edit.key===e.key&&PW.edit.day===e.day?pwEditor(e):pwRow(e)))})}
+
+function pwPlan(body){
+  const cfg=notifyCfg();
+  NOTIFY.forEach(([k,label,min,max])=>{
+    if(k==="morning")body.appendChild(pwEl("div","pw-cap","Бот «Утро»"));if(k==="finance")body.appendChild(pwEl("div","pw-cap","Бот «Finance»"));
+    const r=el("label","npr pw-row"),cb=el("input"),ti=pwTime(cfg[k].time);
+    cb.type="checkbox";cb.className="pw-sw";cb.checked=cfg[k].on;cb.dataset.k=k;ti.dataset.k=k;ti.title="С "+min+" до "+max;
+    const put=()=>{const v=pwClamp(k,pwOk(ti.value)?ti.value:cfg[k].time);ti.value=v;
+      S.notify=Object.assign(notifyCfg(),{[k]:{on:cb.checked,time:v}});logA("уведомления: "+k+" "+(cb.checked?v:"выкл"));save()};
+    cb.onchange=put;ti.onchange=put;
+    const n=pwEl("span","pw-n");n.append(pwEl("b",null,label.replace(/^\S+\s/,"")),pwEl("small",null,PUSH_NOTE[k]));
+    r.append(cb,pwEl("span","pw-ic",PUSH_ICO[k]),n,ti);body.appendChild(r)});
+  body.appendChild(pwEl("div","npn","Разовое изменение на сегодня или завтра — во вкладке «Ближайшие». Пуш о задаче включается в самой задаче: ⋯ → Пуш в Telegram."))}
+
+const pwBlank=()=>({id:null,text:"",time:"",day:pwDay(dayISO(),1),repeat:"once",days:[],pick:false});
+const pwWhen=(c)=>c.repeat==="daily"?"каждый день":c.repeat==="days"?(c.days||[]).map((n)=>PUSH_WD[n-1]).join(" · "):
+  c.day===dayISO()?"сегодня":c.day===pwDay(dayISO(),1)?"завтра":c.day.split("-").reverse().slice(0,2).join(".")+(c.day<dayISO()?" · прошло":"");
+function pwSubmit(){
+  const f=PW.form,text=f.text.trim(),fail=(m)=>{PW.err=m;pwDraw()};
+  if(!text)return fail("Напиши текст напоминания");if(!pwOk(f.time))return fail("Укажи время");
+  if(f.repeat==="days"&&!f.days.length)return fail("Выбери дни недели");
+  const day=f.day<dayISO()&&f.repeat==="once"?"":f.day;if(!day)return fail("Этот день уже прошёл");
+  if(f.repeat==="once"&&day===dayISO()&&pwMin(f.time)<pwNow())return fail("Это время сегодня уже прошло");
+  if(!f.id&&pushMine().length>=100)return fail("Больше 100 напоминаний нельзя");
+  const c={id:f.id||("p"+Math.random().toString(36).slice(2,10)),text:text.slice(0,500),time:f.time,repeat:f.repeat,day,days:f.repeat==="days"?f.days.slice().sort():[],on:true};
+  S.pushMine=pushMine().some((x)=>x.id===c.id)?pushMine().map((x)=>x.id===c.id?c:x):pushMine().concat(c);
+  S.pushOnce=pushOnce().filter((x)=>x.key!=="c:"+c.id);PW.form=pwBlank();pwSave((f.id?"напоминание изменено: ":"напоминание: ")+c.time+" "+c.text.slice(0,30))}
+function pwMine(body){
+  const f=PW.form||(PW.form=pwBlank()),box=pwEl("div","pw-form");
+  const text=el("input","pw-text");text.type="text";text.placeholder="Что написать в Telegram";text.maxLength=500;text.value=f.text;text.oninput=()=>{f.text=text.value};
+  text.onkeydown=(e)=>{if(e.key==="Enter")pwSubmit()};box.appendChild(text);
+  const l1=pwEl("div","pw-line"),ti=pwTime(f.time,"pw-time big");ti.oninput=ti.onchange=()=>{f.time=ti.value};l1.appendChild(ti);
+  const today=dayISO(),tom=pwDay(today,1),custom=f.pick||(f.day!==today&&f.day!==tom);
+  [["Сегодня",today],["Завтра",tom]].forEach(([t,d])=>l1.appendChild(pwBtn("pw-chip"+(!custom&&f.day===d?" on":""),t,()=>{f.day=d;f.pick=false;pwDraw()})));
+  l1.appendChild(pwBtn("pw-chip"+(custom?" on":""),"Дата…",()=>{f.pick=true;pwDraw()}));box.appendChild(l1);
+  if(custom){const di=el("input","pw-date");di.type="date";di.value=f.day;di.min=today;di.onchange=()=>{if(di.value)f.day=di.value};box.appendChild(di)}
+  const l2=pwEl("div","pw-line");[["once","Один раз"],["daily","Каждый день"],["days","По дням"]].forEach(([v,t])=>{
+    const c=pwBtn("pw-chip"+(f.repeat===v?" on":""),t,()=>{f.repeat=v;pwDraw()});c.dataset.rep=v;l2.appendChild(c)});box.appendChild(l2);
+  if(f.repeat==="days"){const l3=pwEl("div","pw-line pw-days");PUSH_WD.forEach((t,i)=>{const n=i+1,c=pwBtn("pw-chip"+(f.days.includes(n)?" on":""),t,()=>{
+      f.days=f.days.includes(n)?f.days.filter((x)=>x!==n):f.days.concat(n);pwDraw()});c.dataset.wd=n;l3.appendChild(c)});box.appendChild(l3)}
+  if(PW.err)box.appendChild(pwEl("div","pw-err",PW.err));
+  const l4=pwEl("div","pw-line");l4.appendChild(pwBtn("pw-btn pw-grow pw-add",f.id?"Сохранить":"Добавить напоминание",pwSubmit));
+  if(f.id)l4.appendChild(pwBtn("pw-btn ghost","Отмена",()=>{PW.form=pwBlank();PW.err="";pwDraw()}));
+  box.appendChild(l4);body.appendChild(box);
+  const list=pushMine().filter((c)=>!(c.repeat==="once"&&c.day<pwDay(dayISO(),-7))).slice().sort((a,b)=>pwMin(a.time)-pwMin(b.time));
+  if(list.length)body.appendChild(pwEl("div","pw-cap","Уже есть"));
+  list.forEach((c)=>{const r=pwEl("div","pw-row pw-mine"+(c.on?"":" off"));r.dataset.id=c.id;
+    const n=pwBtn("pw-n pw-open",null,()=>{PW.form=Object.assign(pwBlank(),c,{days:(c.days||[]).slice()});PW.err="";pwDraw()});n.title="Изменить";n.append(pwEl("b",null,c.text),pwEl("small",null,pwWhen(c)));
+    const cb=el("input","pw-sw");cb.type="checkbox";cb.checked=c.on;cb.setAttribute("aria-label","Включено");cb.onchange=()=>{c.on=cb.checked;pwSave("напоминание "+(c.on?"включено":"выключено")+": "+c.text.slice(0,30))};
+    const x=pwBtn("pw-x pw-del","✕",()=>{if(x.textContent!=="Точно?"){x.textContent="Точно?";return}S.pushMine=pushMine().filter((y)=>y.id!==c.id);S.pushOnce=pushOnce().filter((y)=>y.key!=="c:"+c.id);
+      if(PW.form&&PW.form.id===c.id)PW.form=pwBlank();pwSave("напоминание удалено: "+c.text.slice(0,30))});x.title="Удалить";
+    r.append(pwEl("span","pw-t",c.time),n,cb,x);body.appendChild(r)})}
+
+function pwDraw(){
+  const pop=document.getElementById("npop");if(!pop)return;const top=pop.scrollTop;pop.innerHTML="";
+  const h=pwEl("div","nph");h.appendChild(pwEl("b","","Пуши в Telegram"));
+  const x=pwBtn("fbx","×",notifyClose);x.setAttribute("aria-label","Закрыть");h.appendChild(x);pop.appendChild(h);
+  const tabs=pwEl("div","pw-tabs");[["soon","Ближайшие"],["plan","Расписание"],["mine","Свои"]].forEach(([k,t])=>{
+    const b=pwBtn(PW.tab===k?"on":"",t,()=>{PW.tab=k;PW.edit=null;PW.err="";pwDraw()});b.dataset.tab=k;tabs.appendChild(b)});pop.appendChild(tabs);
+  const body=pwEl("div","pw-body");pop.appendChild(body);({soon:pwSoon,plan:pwPlan,mine:pwMine})[PW.tab](body);pop.scrollTop=top}
+function notifyClose(){const p=document.getElementById("npop");if(p)p.remove()}
+function notifyOpen(){
+  if(document.getElementById("npop")){notifyClose();return}
+  PW.tab="soon";PW.edit=null;PW.err="";PW.form=null;
+  const pop=el("div","npop");pop.id="npop";
+  ["keydown","keyup","keypress"].forEach((ev)=>pop.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="keydown"&&e.key==="Escape")notifyClose()}));
+  pop.addEventListener("click",(e)=>e.stopPropagation());
+  document.body.appendChild(pop);pwDraw()}
+document.getElementById("nbtn").onclick=(e)=>{e.stopPropagation();notifyOpen()};
+document.addEventListener("pointerdown",(e)=>{if(document.getElementById("npop")&&!e.target.closest("#npop,#nbtn"))notifyClose()});
 const VIEWS={habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap};
 function boot(){
   const v1=read(V1);

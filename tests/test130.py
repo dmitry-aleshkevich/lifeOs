@@ -110,6 +110,7 @@ with sync_playwright() as p:
     # настройки: пока не трогали — документа нет; изменение пишет bot-pushcfg
     assert ev("()=>!('bot-pushcfg' in botDocs())")
     pg.click('#nbtn')
+    pg.click('#npop [data-tab=plan]')
     assert pg.locator('#npop .npr').count() == 5
     assert pg.locator('#npop input[type=time][data-k=finance]').input_value() == '23:00'
     pg.fill('#npop input[type=time][data-k=finance]', '22:15')
@@ -118,7 +119,7 @@ with sync_playwright() as p:
     cfg = ev("()=>botDocs()['bot-pushcfg']")
     assert cfg["finance"] == {"on": True, "time": "22:15"} and cfg["evening"]["on"] is False and cfg["morning"] == {"on": True, "time": "09:00"}, cfg
     # время вне допустимых границ подрезается
-    pg.fill('#npop input[type=time][data-k=finance]', '03:00')
+    pg.fill('#npop input[type=time][data-k=finance]', '11:00')
     pg.locator('#npop input[type=time][data-k=finance]').dispatch_event('change')
     assert ev("()=>botDocs()['bot-pushcfg'].finance.time") == '12:00'
     pg.click('#npop .fbx')

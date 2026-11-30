@@ -53,6 +53,7 @@ with sync_playwright() as p:
     # настройки: время плана дня уходит боту
     pg.evaluate("()=>{S.morningOnly=false;UI.view='tasks';render()}")
     pg.click('#nbtn')
+    pg.click('#npop [data-tab=plan]')
     ti = pg.locator('#npop input[type=time][data-k=plan]')
     assert ti.input_value() == "11:00"
     ti.fill('12:30')
