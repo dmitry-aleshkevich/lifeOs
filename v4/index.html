@@ -4478,6 +4478,15 @@ function botVer(mo,rows){const sel=mo.versions.find((v)=>v.id===(S.day&&S.day.sc
     return[rows.filter((t)=>t.src&&s.some((x)=>x.id===t.src)).length,hit.length,hit.length-s.length,
       hit.filter((x)=>s.find((y)=>y.id===x.stepId).min===x.min).length,v.id===def?1:0]};
   return mo.versions.map((v)=>({v,k:score(v)})).sort((a,b)=>{const i=a.k.findIndex((n,j)=>n!==b.k[j]);return i<0?0:b.k[i]-a.k[i]})[0]?.v}
+/* строка меню на Mac: сегодняшние задачи со временем, три дела дня и таймеры (формат — INTEGRATION.md п. 0.09) */
+function botMenu(day){
+  const tasks=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.routine&&!t.archived).map((t)=>{
+    const ref=(t.link&&byId(t.link))||t,on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
+    const pick=t.pick&&t.pick.day===day?(t.pick.star?"star":"imp"):null,run=t.tm&&!t.done?timerOf(t):null;
+    const closed=!!(t.done&&t.doneAt&&dayOf(t.doneAt)===day);
+    if((t.done&&!closed)||!(run||pick||(on&&t.at)))return null;
+    return{id:t.id,name:String(t.name||"").slice(0,120),type:t.type,day:t.due||day,time:t.at||"",min:t.min||0,done:!!t.done,pick,run}}).filter(Boolean);
+  return{day,tasks:tasks.slice(0,80)}}
 function botDocs(){
   if(!Array.isArray(S.scen))scenInit();
   const mo=(S.scen||[]).find((s)=>s.kind==="morning"),ev=(S.scen||[]).find((s)=>s.kind==="evening"),now=Date.now(),day=S.day&&S.day.iso||dayISO();
@@ -4489,7 +4498,7 @@ function botDocs(){
   const pl=(w)=>S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.link&&!t.archived&&t.where===w).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0,done:!!t.done}));
   const cfg=S.notify?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg())}:{};
   return Object.assign(cfg,{"bot-morning":{schema:1,updatedAt:now,tz:"Asia/Ho_Chi_Minh",defaults:{morning:{1:"fast",2:"home",3:"fast",4:"home",5:"fast",6:"home",0:"home"}},morning:morning,evening:evening},
-    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day)}})}
+    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day)}})}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
