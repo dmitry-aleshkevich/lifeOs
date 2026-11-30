@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from paths import URL
 with sync_playwright() as p:
     b = p.chromium.launch()
-    pg = b.new_context(viewport=dict(width=1300, height=900)).new_page()
+    pg = b.new_context(viewport=dict(width=1300, height=1300)).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
@@ -36,9 +36,12 @@ with sync_playwright() as p:
     pg.locator('.card[data-cid=P] .ftog').click()
     assert pg.locator('.card[data-cid=pre1]').count() == 1
     # перетащить отдельную задачу на стрелку — она становится шагом в этом месте
-    s = pg.locator('.card[data-cid=free] .nm').bounding_box(); t = pg.locator('#view .sgap').last.bounding_box()
-    pg.mouse.move(s['x'] + 10, s['y'] + 8); pg.mouse.down(); pg.mouse.move(s['x'] + 30, s['y'] - 30, steps=4)
-    pg.mouse.move(t['x'] + t['width'] / 2, t['y'] + t['height'] / 2, steps=10); pg.mouse.up(); pg.wait_for_timeout(200)
+    pg.mouse.move(5, 5); pg.locator('#view .sgap').first.scroll_into_view_if_needed(); pg.wait_for_timeout(100)
+    assert pg.evaluate("()=>document.querySelector('.card[data-cid=free]').getBoundingClientRect().bottom<innerHeight"), 'карточка вне экрана'
+    s = pg.locator('.card[data-cid=free] .nm').bounding_box()
+    pg.mouse.move(s['x'] + 10, s['y'] + 8); pg.mouse.down(); pg.mouse.move(s['x'] + 30, s['y'] - 20, steps=5); pg.wait_for_timeout(150)
+    t = pg.locator('#view .sgap').last.bounding_box()   # место стрелки — уже во время перетаскивания
+    pg.mouse.move(t['x'] + t['width'] / 2, t['y'] + t['height'] / 2, steps=12); pg.wait_for_timeout(150); pg.mouse.up(); pg.wait_for_timeout(200)
     assert ev("()=>[byId('free').link,byId('free').rel]") == ['P', 'post'], ev("()=>JSON.stringify(byId('free'))")
     assert errs == [], errs
     print("ERRORS:", errs)
