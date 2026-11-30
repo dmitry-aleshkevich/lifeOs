@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     pg.evaluate("""l=>{S.morningOnly=false;S.day.phase='day';S.tasks=[];const m=(id,n,d)=>Object.assign(task({name:n,min:20,desc:d},{type:'дела',where:'today',ord:S.tasks.length}),{id});
       S.tasks.push(m('lg','Длинное',l),m('sh','Короткое','коротко'));UI.sys='дела';UI.env='list';UI.view='tasks';save();render()}""",LONG)
-    for env in ['list','kanban']:
+    for env in (['list'] if '/v4/' in pg.url else ['list','kanban']):   # в канбане 4.0 описание — значком (test4_08)
         pg.evaluate("e=>{UI.env=e;render()}",env);pg.wait_for_timeout(200)
         vis=lambda i:pg.evaluate("i=>{const g=document.querySelector('.dtag[data-did='+i+']');return !!g&&!g.hidden}",i)
         assert vis('lg') and not vis('sh'),env

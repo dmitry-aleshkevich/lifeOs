@@ -51,19 +51,21 @@ function cardBase(t,opt={}){
   if(typeof isPick==="function"&&isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
     if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=st?"Главное дело дня":"Важное дело дня"}
   li.classList.add(t.type==="работа"?"is-work":"is-dela");
+  const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
   if(t.carry&&!t.done&&t.where==="today")meta.appendChild(el("span","carrytag","со вчера"));
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
   if(p&&!opt.noProject){const c=el("span","chip pc-"+p.color,p.name);meta.appendChild(c)}
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
   if(t.tpl&&!t.link)meta.appendChild(el("span","chip pc-gray","⚙ ядро"));
-  if(t.push&&!t.done){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
+  if(t.push&&!t.done&&!quiet){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
   const kids=S.tasks.filter((x)=>x.link===t.id).length;
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
     const f=el("button","ftog");f.type="button";
-    f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg><span>'+(shut?"Показать":"Свернуть")+"</span>";f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
+    f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg>';f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
-  if(t.desc){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
+  if(quiet){const w=cardInds(t,li);if(w)meta.appendChild(w)}
+  if(t.desc&&!quiet){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
     const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";
     g.onclick=(e)=>{e.stopPropagation();if(DESCX.has(t.id))DESCX.delete(t.id);else DESCX.add(t.id);saveDescx();render()};meta.appendChild(g)}
   if(meta.children.length)txt.appendChild(meta);
@@ -74,10 +76,10 @@ function cardBase(t,opt={}){
     li.appendChild(top);
     if(t.min){const pr=el("div","prog"),i=el("i");
       i.style.width=Math.min(100,Math.round((spentOf(t)/60000)/t.min*100))+"%";pr.appendChild(i);li.appendChild(pr)}
-    if(!(t.min||checkTxt(t)||atSpan(t,opt)))return li;
+    if(!(t.min||(checkTxt(t)&&!quiet)||atSpan(t,opt)))return li;
     const r2=el("div","row2");
     r2.appendChild(el("span","pmeta",t.min?Math.round(spentOf(t)/60000)+" из "+t.min+" мин":""));
-    if(checkTxt(t))r2.appendChild(ckTag(t));
+    if(checkTxt(t)&&!quiet)r2.appendChild(ckTag(t));
     const right=el("div","r2r");
     {const a=atSpan(t,opt);if(a)right.appendChild(a)}
     r2.appendChild(right);

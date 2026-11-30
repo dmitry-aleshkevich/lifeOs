@@ -29,7 +29,9 @@ function parseWhen(txt){
  function parseQuick(txt){
   const w=parseWhen(txt);let name=w.rest,at=w.at,min=0,pid="";
   name=name.replace(/(^|\s)(\d{1,2}):(\d{2})(?=\s|$)/,(m,a,h,mi)=>{at=String(h).padStart(2,"0")+":"+mi;return a});
-  name=name.replace(/(^|\s)(\d+)\s*(мин|м|m|ч|h)(?=\s|$)/i,(m,a,n,u)=>{min=(+n)*(/^(ч|h)$/i.test(u)?60:1);return a});
+  /* длительность: «2 часа», «1 час 30 минут», «10 мин»; «в 10 часов» — это не длительность */
+  [[/(^|\s)(в\s+)?(\d+)\s*(часов|часа|час|ч|h)(?=[\s,.!?)]|$)/i,60],[/(^|\s)(в\s+)?(\d+)\s*(минуты|минуту|минута|минут|мин|м|m)(?=[\s,.!?)]|$)/i,1]].forEach(([re,k])=>{
+    name=name.replace(re,(m,a,v,n)=>{if(v)return m;min+=(+n)*k;return a})});
   name=name.replace(/(^|\s)#(\S+)/,(m,a,w)=>{const pj=S.projects.find((x)=>x.type===UI.sys&&x.name.toLowerCase().startsWith(w.toLowerCase()));if(pj)pid=pj.id;return pj?a:m});
   return {name:name.replace(/\s+/g," ").trim(),at,min,pid,due:w.due}}
 function addQuick(pos,start){

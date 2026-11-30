@@ -147,7 +147,7 @@ button,input,textarea,select{font-family:inherit}
 .card.picked{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
 
 /* календарь на компьютере: неделя влезает в ширину контента, склад под календарём, пока экран не очень широкий */
-@media (min-width:1100px){.cal.week{grid-template-columns:repeat(7,minmax(0,1fr))}.cal.week .day{padding:6px}}
+@media (min-width:1100px){.cal.week{grid-template-columns:repeat(7,minmax(124px,1fr))}.cal.week .day{padding:6px}}
 @media (min-width:1100px) and (max-width:1599px){.calwrap{grid-template-columns:minmax(0,1fr)}}
 
 /* ---------- баг · заметка · экспорт: одна кнопка, веер при наведении ---------- */
@@ -365,4 +365,55 @@ body.drag #rail .tl .slot:not(.run) .card>.mins,body.drag #rail .tl .slot .card>
 @media (max-width:600px){
   #bar2>.fbtn{flex:1 1 auto;justify-content:center;text-align:center}
   #bar2>#nbtn,#bar2>#pbtn{flex:0 0 44px;padding:0}
+}
+
+/* свернуть/показать — круглая кнопка со стрелкой, без подписи */
+.ftog{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border-radius:50%}
+/* канбан: значки под названием и выпадашка с подробностями */
+.inds{display:inline-flex;align-items:center;gap:0}
+.ind{display:grid;place-items:center;width:24px;height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.ind:hover,.ind.on{background:var(--soft);color:var(--ink)}
+.ind-cal{color:#5b6361}.ind-cal.set{color:var(--accent)}.ind-cal.set:hover{color:var(--accent)}
+.ind.bellm{font-size:inherit}
+.tmore{position:fixed;z-index:70;box-sizing:border-box;background:var(--surface-3);border:1px solid #ffffff1f;border-radius:var(--r-field);padding:6px 8px 6px var(--s3);box-shadow:0 14px 34px rgba(0,0,0,.6);color:var(--ink);font-size:var(--fs-2)}
+.tm-r{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:36px}
+.tm-sub{min-height:30px;border-top:1px solid #ffffff10;color:#c9cfce;padding-right:4px;cursor:pointer}
+.tm-l{display:flex;align-items:center;gap:var(--s2);min-width:0}.tm-l svg{flex:none;color:var(--muted)}
+.tm-l em{font-style:normal;font-weight:600;overflow-wrap:anywhere}.tm-when em{color:var(--muted)}.tm-when.set em{color:var(--ink)}.tm-when.set .tm-l svg{color:var(--accent)}
+.tm-desc{align-items:flex-start;padding-top:6px;padding-bottom:6px}.tm-desc .tm-l{align-items:flex-start}.tm-desc em{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+.tm-two{display:flex;gap:6px;flex:none}.tm-when .tm-l{flex:none}.tm-when em{white-space:nowrap}
+.tm-b{flex:none;height:28px;padding:0 var(--s3);border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.tm-b.ghost{background:#ffffff17;color:var(--ink)}.tm-b:hover{filter:brightness(1.1)}
+body.drag .tmore{display:none}
+.card.ghost .inds{display:none}
+/* таймлайн дня: кнопка «скрыть» в шапке и узкая полоска, когда скрыт (выбор общий для всех экранов) */
+.rl-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:2px}.rl-h b{grid-area:1/1;white-space:nowrap}.rl-h small{grid-area:2/1}.rl-h .rl-shut{grid-area:1/2/3/3}
+.rl-shut{display:grid;place-items:center;width:28px;height:28px;flex:none;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;margin-right:calc(-1 * var(--s1))}
+.rl-shut:hover{background:var(--soft);color:var(--ink)}
+@media (min-width:1100px){
+  body.railshut{--rail-w:44px}
+  body.railshut #rail{padding:0;overflow:hidden;border-radius:22px}
+  .rl-open{flex:1;display:flex;flex-direction:column;align-items:center;gap:var(--s3);padding:var(--s4) 0;border:0;background:transparent;color:var(--muted);font:inherit;font-size:var(--fs-2);font-weight:700;cursor:pointer}
+  .rl-open:hover{background:var(--soft);color:var(--ink)}
+  .rl-open span{writing-mode:vertical-rl}
+}
+/* значки в строке с проектом; не помещаются — все вместе уходят строкой ниже, к кнопке времени */
+.card.v .top .meta:has(.inds){column-gap:var(--s1);row-gap:2px}
+.card.v .ind{width:20px}
+.card.v .top>.mins{align-self:end}
+/* рядом с таймлайном дня календарю и большому таймлайну тесно: названия в две-три строки, кнопка времени — кружком */
+@media (min-width:1100px){
+  .cal.week .card{padding:var(--s2) 6px;gap:6px;align-items:flex-start}
+  .cal.week .card .ck{width:16px;height:16px;min-width:16px;font-size:9px;border-width:1.5px}
+  .cal.week .card .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;white-space:normal;overflow:hidden;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;font-size:12.5px;line-height:1.25}
+  .cal.week .card>.more{position:absolute;top:2px;right:2px;margin:0}
+  .tls .card .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden}
+}
+@media (min-width:1100px) and (max-width:1699px){
+  .tlw:not(.shut){grid-template-columns:minmax(0,1fr) 240px}
+  .tls .card:not(.open):not(.run)>.mins{padding:0;width:32px;min-width:32px;justify-content:center;font-size:0;gap:0}
+}
+@container (max-width:250px){
+  #view .tl .slot .card:not(.open):not(.run)>.mins{padding:0;width:28px;min-width:28px;justify-content:center;font-size:0;gap:0}
+  #view .tl .slot .card:not(.open) .meta{display:none}
 }

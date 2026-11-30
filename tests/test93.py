@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # перетащить «Без даты» на 28 ноября
     def drag(sel,tsel):
         a=pg.locator(sel).bounding_box();t=pg.locator(tsel).bounding_box()
-        pg.mouse.move(a["x"]+60,a["y"]+a["height"]/2);pg.mouse.down();pg.mouse.move(a["x"]+30,a["y"]+30,steps=4);pg.mouse.move(t["x"]+t["width"]/2,t["y"]+t["height"]/2,steps=8);pg.mouse.up();pg.wait_for_timeout(150)
+        pg.mouse.move(a["x"]+min(60,a["width"]/2),a["y"]+min(10,a["height"]/2));pg.mouse.down();pg.mouse.move(a["x"]+30,a["y"]+30,steps=4);pg.mouse.move(t["x"]+t["width"]/2,t["y"]+t["height"]/2,steps=8);pg.mouse.up();pg.wait_for_timeout(150)
     drag(".store .card[data-cid=b] .nm",".day[data-date='2026-11-28']")
     assert pg.evaluate("()=>byId('b').due")=="2026-11-28" and pg.evaluate("()=>byId('b').where")=="backlog"
     assert pg.locator(".store .card[data-cid=b]").count()==0

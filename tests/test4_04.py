@@ -16,8 +16,8 @@ with sync_playwright() as p:
       S.projects=[{id:'pr',name:'Проект',color:'blue',type:'работа'}];
       S.tasks=[Object.assign(task({name:'Дело',min:20}),{id:'a',type:'дела',where:'today'}),Object.assign(task({name:'Монтаж',min:60}),{id:'w',type:'работа',project:'pr'})];
       UI.view='tasks';UI.sys='дела';UI.env='timeline';save();render()}""")
-    tl = pg.locator('.tl').bounding_box()
-    y = tl['y'] + (15 - 8) * ev("()=>+document.querySelector('.tl').dataset.px") + 2
+    tl = pg.locator('#view .tl').bounding_box()
+    y = tl['y'] + (15 - 8) * ev("()=>+document.querySelector('#view .tl').dataset.px") + 2
     pg.mouse.click(tl['x'] + tl['width'] - 40, y, button='right')
     item = pg.locator('.pop button', has_text='Задача на 15:00')
     assert item.count() == 1, pg.inner_text('.pop') if pg.locator('.pop').count() else 'нет меню'

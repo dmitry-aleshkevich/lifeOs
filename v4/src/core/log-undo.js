@@ -24,7 +24,10 @@ function editName(span,t,isNew,next){
   const inp=el("input","nmi");inp.type="text";inp.value=t.name;span.replaceWith(inp);inp.focus();inp.select();
   let done=false;const fin=(ok)=>{if(done)return;done=true;const v=inp.value.trim();
     if(isNew&&(!ok||!v||v===t.name)){S.tasks=S.tasks.filter((x)=>x!==t);undo.pop();save();if(document.activeElement&&document.activeElement!==inp&&document.activeElement.classList.contains("nmi"))document.querySelectorAll('.card[data-cid="'+t.id+'"]').forEach((n)=>n.remove());else render();return}
-    if(ok&&v&&v!==t.name){logA("переименована "+nmq(t)+" → «"+v.slice(0,40)+"»");pushUndo();t.name=v;save()}render()};
+    if(ok&&v&&v!==t.name){logA("переименована "+nmq(t)+" → «"+v.slice(0,40)+"»");pushUndo();
+      const q=isNew?parseQuick(v):null;t.name=q&&q.name?q.name:v;
+      if(q&&q.name){if(q.min)t.min=q.min;if(q.at){t.at=q.at;delete t.aa}if(q.pid)t.project=q.pid;if(q.due)dueSync(t,q.due)}
+      save()}render()};
   inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();fin(true);if(next&&S.tasks.includes(t))next()}else if(e.key==="Escape"){e.stopPropagation();fin(false)}};
   /* в цепочке «+ Задача» клик мимо сначала срабатывает сам, потом поле закрывается — клик не пропадает */
   inp.onblur=()=>{if(!next||!PDOWN)return fin(true);

@@ -8,6 +8,7 @@ function render(){
     b.innerHTML=ENV_ICO[k]+'<span class="sr">'+ENVS[k].name+'</span>';b.onclick=()=>{logA("окружение: "+ENVS[k].name);UI.env=k;setEnvBy(UI.sys,k);render()};es.appendChild(b)});
   const hn=document.getElementById("hint");hn.textContent=HINTS[UI.env];hn.hidden=!onT;
   paintFocusBtn();paintCoreBtn();
+  if(typeof moreClose==="function")moreClose();
   const v=document.getElementById("view");const sx=[...v.querySelectorAll(".kb")].map((k)=>k.scrollLeft),sy=scrollY;v.innerHTML="";
   const ph=S&&S.day&&S.day.phase;document.body.classList.toggle("lock",lockedPhase());const xv=!!(S&&UI.view&&UI.view!=="tasks"&&VIEWS[UI.view]);document.body.classList.toggle("xview",xv);
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening")eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{if(typeof pickStrip==="function"&&UI.sys!=="сценарий")pickStrip(v);ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();

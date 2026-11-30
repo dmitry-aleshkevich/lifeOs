@@ -50,5 +50,6 @@ features/nowbar.js
 features/important.js
 features/ux.js
 features/rail.js
+features/cardmore.js
 screens/stats4.js
 core/boot.js

@@ -42,12 +42,12 @@ with sync_playwright() as p:
     pg.locator('#rail .card[data-cid=a]').click(position=dict(x=60, y=8))
     assert ev("()=>UI.ropen") == 'a' and pg.locator('#rail .panel').count() == 1
     pg.mouse.click(700, 5)
-    # таймлайн и календарь — без правой колонки (у них своя раскладка по времени)
+    # колонка есть и на остальных экранах (test4_09)
     for env in ('timeline', 'calendar'):
         ev("e=>{UI.env=e;render()}", env)
-        assert pg.locator('#rail').is_hidden(), env
+        assert pg.locator('#rail').is_visible(), env
     ev("()=>{UI.view='habits';render()}")
-    assert pg.locator('#rail').is_hidden()
+    assert pg.locator('#rail').is_visible()
     # одна кнопка: три спрятаны, при наведении видны; «Заметка» открывает окно внизу
     ev("()=>{UI.view='tasks';UI.env='list';render()}")
     op = lambda k: ev("k=>getComputedStyle(document.querySelector('#fab [data-kind='+k+']')).opacity", k)

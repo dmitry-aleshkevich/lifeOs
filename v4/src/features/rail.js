@@ -1,7 +1,10 @@
 /* ---------- правая колонка: таймлайн дня с тем же управлением, что и вид «Таймлайн» ----------
    Настоящие карточки задач: перетаскивание (и из списка/канбана), длительность за нижний край, выделение, ПКМ, раскрытие,
    Shift+колесо — масштаб. Задачи «чужой» системы серые, LifeCore пунктиром. Перетаскивание и изменение длины — в ui/list-drag.js */
-const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0};
+const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0,shut:!!read("lifeos.v4.railshut")};
+function railToggle(){RAIL.shut=!RAIL.shut;RAIL.auto=!RAIL.shut;try{localStorage.setItem("lifeos.v4.railshut",JSON.stringify(RAIL.shut))}catch{}
+  logA("таймлайн справа: "+(RAIL.shut?"скрыт":"открыт"));render()}
+const railChev=(d)=>'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
 const railMin=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");if(!m)return null;const v=+m[1]*60+ +m[2];return v<240?v+1440:v};
 const railHm=(v)=>String(Math.floor(v/60)%24).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
 /* задачи на сегодня со временем начала, а также та, у которой идёт таймер */
@@ -25,7 +28,7 @@ function railToday(t){const day=dayISO(),ref=t.link?byId(t.link)||t:t;
   if(t.done){t.done=false;t.doneAt=0}}
 /* перетаскивание над правой колонкой: линия с временем под курсором и зона «убрать время» */
 function railTarget(d){
-  const r=document.getElementById("rail");if(!r||r.hidden)return false;
+  const r=document.getElementById("rail");if(!r||r.hidden||RAIL.shut)return false;
   const box=r.getBoundingClientRect(),off=r.querySelector(".rl-off"),tip=r.querySelector(".rl-tip");
   const inside=d.x>=box.left&&d.x<=box.right&&d.y>=box.top&&d.y<=box.bottom;
   if(off){off.hidden=!d.group.some((t)=>t.at);off.classList.remove("on")}
@@ -47,8 +50,10 @@ function railTarget(d){
 function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
-  const show=matchMedia("(min-width:1100px)").matches&&((!UI.view||UI.view==="tasks")&&(UI.env==="list"||UI.env==="kanban")||UI.view==="home")&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
-  r.hidden=!show;document.body.classList.toggle("norail",!show);if(!show){r.innerHTML="";return}
+  const show=matchMedia("(min-width:1100px)").matches&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
+  r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&RAIL.shut);if(!show){r.innerHTML="";return}
+  if(RAIL.shut){r.innerHTML="";const o=el("button","rl-open");o.type="button";o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
+    o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
   if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
   const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
   const items=railItems(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0);
@@ -56,6 +61,7 @@ function railPaint(){
   const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
   const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"),el("small",null,mine==="дела"?"рабочие — серым":mine==="работа"?"дела — серым":"дела и работа"));r.appendChild(h);
+  {const x=el("button","rl-shut");x.type="button";x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
   if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;wr.appendChild(n)}
