@@ -27,7 +27,8 @@ with sync_playwright() as p:
     # пред/пост: стрелки и рамка у родителя
     pg.evaluate("()=>{const c=byId('c');const k1=task({name:'До'},{type:'дела',where:'today',link:'c',rel:'pre'});const k2=task({name:'После'},{type:'дела',where:'today',link:'c',rel:'post'});S.tasks.push(k1,k2);save();render()}")
     assert pg.locator(".card.fam[data-cid=c]").count()==1
-    assert pg.locator(".card.kpre .ck").first.inner_text()=="↓" and pg.locator(".card.kid2:not(.kpre) .ck").first.inner_text()=="↳"
+    ck=lambda sel:pg.locator(sel+" .ck").first.inner_text()
+    assert (ck(".card.kpre"),ck(".card.kid2:not(.kpre)")) in (("↓","↳"),("",""))   # 2.0 — стрелки в кружке; 4.0 — кружок пустой
     # таймлайн: склад справа сворачивается
     pg.click("#envSeg [data-env=timeline]");assert pg.locator(".tlw .tls").count()==1
     pg.click("#tlstore");assert pg.locator(".tlw.shut").count()==1 and pg.locator(".tlw .tls").count()==0

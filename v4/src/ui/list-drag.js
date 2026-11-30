@@ -144,7 +144,8 @@ const gToggle=(k)=>{GF[k]=!gOpen(k);try{localStorage.setItem("lifeos.v2b.gopen",
 const saveFold=()=>{try{localStorage.setItem("lifeos.v2b.fold",JSON.stringify([...FOLD]))}catch{}};
 function rowWithKids(host,t,o={}){
   const kids=S.tasks.filter((x)=>x.link===t.id);
-  const mark=(c,txt)=>{const b=c.querySelector(":scope>.ck,:scope>.top>.ck");if(b&&!c.classList.contains("done")){b.classList.add("lnk");b.textContent=txt}};
+  /* 4.0: кружок подзадачи пустой — значок в кружке только у главного/важного; связь видна по кнопке-переключателю ⌃/⌄ у родителя */
+  const mark=()=>{};
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre"){c.classList.add("kpre");mark(c,"↓")}else mark(c,"↳");host.appendChild(c)};
   if(!FOLD.has("pre:"+t.id))kids.filter((k2)=>k2.rel==="pre").forEach(sub);
   const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}if(kids.some((k2)=>k2.rel==="pre"?!FOLD.has("pre:"+t.id):!FOLD.has("post:"+t.id)))c.classList.add("fam");if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");

@@ -701,6 +701,13 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .hrw{position:relative}
 .card.picked{border-color:var(--line)}.card.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
 .card.done.pk-star{background:var(--surface)}
+/* пред- и подзадачи: кружок пустой; связь — отступ, тонкая рамка семьи (не оранжевая, чтобы не путать с главным) и кнопка ⌃/⌄ у родителя */
+.card.fam{outline:1px solid var(--ring);outline-offset:2px}
+.card.kid2:not(.v){margin-left:var(--s6)}
+.card.kid2::before{color:var(--muted)}
+.card>.plus.arr{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:900}
+.card>.plus.arr:hover{border-color:var(--ring);background:var(--surface-3)}
+.tl .now{pointer-events:none}
 </style>
 </head>
 <body>
@@ -3147,7 +3154,8 @@ const gToggle=(k)=>{GF[k]=!gOpen(k);try{localStorage.setItem("lifeos.v2b.gopen",
 const saveFold=()=>{try{localStorage.setItem("lifeos.v2b.fold",JSON.stringify([...FOLD]))}catch{}};
 function rowWithKids(host,t,o={}){
   const kids=S.tasks.filter((x)=>x.link===t.id);
-  const mark=(c,txt)=>{const b=c.querySelector(":scope>.ck,:scope>.top>.ck");if(b&&!c.classList.contains("done")){b.classList.add("lnk");b.textContent=txt}};
+  /* 4.0: кружок подзадачи пустой — значок в кружке только у главного/важного; связь видна по кнопке-переключателю ⌃/⌄ у родителя */
+  const mark=()=>{};
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre"){c.classList.add("kpre");mark(c,"↓")}else mark(c,"↳");host.appendChild(c)};
   if(!FOLD.has("pre:"+t.id))kids.filter((k2)=>k2.rel==="pre").forEach(sub);
   const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}if(kids.some((k2)=>k2.rel==="pre"?!FOLD.has("pre:"+t.id):!FOLD.has("post:"+t.id)))c.classList.add("fam");if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
