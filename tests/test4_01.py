@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.locator('.card[data-cid=a]').first.click(button='right')
     pg.locator('.pop button', has_text='Главное сегодня').click()
     assert pick('a') == ['2026-12-02', True]
-    assert pg.locator('.card[data-cid=a] .pkm.star').count() == 1 and pg.locator('.pk-slot.star .pk-nm').inner_text() == 'a'
+    assert pg.locator('.card.pk-star[data-cid=a] .ck.pkc').first.inner_text() == '★' and pg.locator('.pk-slot.star .pk-nm').inner_text() == 'a'
     # вторая ★ в той же системе: прежняя становится ◆
     ev("()=>setPick(byId('b'),'star')")
     assert pick('a') == ['2026-12-02', False] and pick('b') == ['2026-12-02', True]

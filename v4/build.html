@@ -692,6 +692,15 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .fin-k{flex-wrap:wrap}.fin-k div{min-width:140px}
 .st4-fin{grid-column:auto}
 .hpick.work .mins.run{background:var(--work)}.hpick.work .mins.run>.pi{color:var(--work)}.hpick.work .hrw.run{border-color:var(--work)}
+/* ---------- главное и важное (вариант Дмитрия 30.11): значок в кружке + подсветка главного, уголок важного ---------- */
+.card,.hrw{--pkc:var(--accent)}.card.is-work,.hpick.work .hrw{--pkc:var(--work)}
+.ck.pkc{border-color:var(--pkc);color:var(--pkc);font-size:11px;font-weight:900;line-height:1}
+.pk-imp .ck.pkc{border-color:color-mix(in srgb,var(--pkc) 60%,transparent)}
+.card.pk-star,.hrw.pk-star{background:linear-gradient(135deg,color-mix(in srgb,var(--pkc) 16%,transparent),var(--surface) 60%);border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
+.card.pk-imp::after,.hrw.pk-imp::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:16px solid var(--pkc);border-left:16px solid transparent;border-top-right-radius:var(--r-card);pointer-events:none}
+.hrw{position:relative}
+.card.picked{border-color:var(--line)}.card.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
+.card.done.pk-star{background:var(--surface)}
 </style>
 </head>
 <body>
@@ -2425,7 +2434,9 @@ function cardBase(t,opt={}){
   ck.onclick=(e)=>{e.stopPropagation();pushUndo();if(t.done){t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
-  if(typeof isPick==="function"&&isPick(t)){const k=el("span","pkm"+(t.pick.star?" star":""),t.pick.star?"★":"◆");k.title=t.pick.star?"Главное дело дня":"Важное дело дня";txt.prepend(k);li.classList.add("picked")}
+  /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */
+  if(typeof isPick==="function"&&isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
+    if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=st?"Главное дело дня":"Важное дело дня"}
   li.classList.add(t.type==="работа"?"is-work":"is-dela");
   const meta=el("div","meta"); const p=proj(t.project);
   if(t.carry&&!t.done&&t.where==="today")meta.appendChild(el("span","carrytag","со вчера"));
@@ -4500,7 +4511,7 @@ function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));cons
 function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
   const ck=el("button","ck",done?"✓":"");ck.type="button";ck.setAttribute("aria-label","Отметить");
   ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
-  const tx=el("div","hr-tx"),nm=el("b",null,"");nm.append(el("span","pkm"+(t.pick.star?" star":""),t.pick.star?"★":"◆"),document.createTextNode(t.name));
+  const tx=el("div","hr-tx"),nm=el("b",null,"");nm.textContent=t.name;if(!done){ck.classList.add("pkc");ck.textContent=t.pick.star?"★":"◆"}r.classList.add(t.pick.star?"pk-star":"pk-imp");
   const meta=[];const p=S.projects.find((x)=>x.id===t.project);if(p)meta.push(p.name);if(t.at)meta.push(t.at);if(done&&t.doneAt)meta.push("сделано в "+clock(t.doneAt));
   tx.append(nm,el("small",null,meta.join(" · ")));
   tx.onclick=()=>{UI.sys=t.type;UI.view="tasks";UI.open=t.id;render()};

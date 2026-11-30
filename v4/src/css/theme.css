@@ -270,3 +270,12 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .fin-k{flex-wrap:wrap}.fin-k div{min-width:140px}
 .st4-fin{grid-column:auto}
 .hpick.work .mins.run{background:var(--work)}.hpick.work .mins.run>.pi{color:var(--work)}.hpick.work .hrw.run{border-color:var(--work)}
+/* ---------- главное и важное (вариант Дмитрия 30.11): значок в кружке + подсветка главного, уголок важного ---------- */
+.card,.hrw{--pkc:var(--accent)}.card.is-work,.hpick.work .hrw{--pkc:var(--work)}
+.ck.pkc{border-color:var(--pkc);color:var(--pkc);font-size:11px;font-weight:900;line-height:1}
+.pk-imp .ck.pkc{border-color:color-mix(in srgb,var(--pkc) 60%,transparent)}
+.card.pk-star,.hrw.pk-star{background:linear-gradient(135deg,color-mix(in srgb,var(--pkc) 16%,transparent),var(--surface) 60%);border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
+.card.pk-imp::after,.hrw.pk-imp::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:16px solid var(--pkc);border-left:16px solid transparent;border-top-right-radius:var(--r-card);pointer-events:none}
+.hrw{position:relative}
+.card.picked{border-color:var(--line)}.card.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
+.card.done.pk-star{background:var(--surface)}

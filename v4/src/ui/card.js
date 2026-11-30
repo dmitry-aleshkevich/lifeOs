@@ -47,7 +47,9 @@ function cardBase(t,opt={}){
   ck.onclick=(e)=>{e.stopPropagation();pushUndo();if(t.done){t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
-  if(typeof isPick==="function"&&isPick(t)){const k=el("span","pkm"+(t.pick.star?" star":""),t.pick.star?"★":"◆");k.title=t.pick.star?"Главное дело дня":"Важное дело дня";txt.prepend(k);li.classList.add("picked")}
+  /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */
+  if(typeof isPick==="function"&&isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
+    if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=st?"Главное дело дня":"Важное дело дня"}
   li.classList.add(t.type==="работа"?"is-work":"is-dela");
   const meta=el("div","meta"); const p=proj(t.project);
   if(t.carry&&!t.done&&t.where==="today")meta.appendChild(el("span","carrytag","со вчера"));
