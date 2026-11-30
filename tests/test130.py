@@ -111,7 +111,7 @@ with sync_playwright() as p:
     assert ev("()=>!('bot-pushcfg' in botDocs())")
     pg.click('#nbtn')
     pg.click('#npop [data-tab=plan]')
-    assert pg.locator('#npop .npr').count() == 5
+    assert pg.locator('#npop .npr').count() == 6
     assert pg.locator('#npop input[type=time][data-k=finance]').input_value() == '23:00'
     pg.fill('#npop input[type=time][data-k=finance]', '22:15')
     pg.locator('#npop input[type=time][data-k=finance]').dispatch_event('change')

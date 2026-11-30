@@ -61,7 +61,7 @@
     resyncing = true;
     try {
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals"])).data;
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }

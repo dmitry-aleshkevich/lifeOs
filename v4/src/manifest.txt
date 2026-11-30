@@ -41,12 +41,14 @@ sync/bot.js
 sync/checkins.js
 features/notify.js
 features/pushes.js
+features/daily.js
 features/planday.js
 features/stuck.js
 # новое в 4.0 — перед boot
 ui/charts.js
 features/finance.js
 screens/home.js
+screens/home-daily.js
 features/nowbar.js
 features/important.js
 features/ux.js

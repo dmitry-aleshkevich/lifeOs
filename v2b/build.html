@@ -3425,7 +3425,7 @@ function paintCoreBtn(){const b=document.getElementById("cbtn");if(!b)return;
 /* ---------- журнал времени (для «Итогов») и сон ---------- */
 function logT(t,ms){if(!S.log)S.log=[];S.log.push({d:dayISO(),ms:Math.max(0,Math.round(ms)),p:t.routine?"_routine":(t.project||""),f:0});if(S.log.length>800)S.log.splice(0,S.log.length-800)}
 function logDone(t){if(!S.log)S.log=[];S.log.push({d:dayISO(),ms:0,p:t.routine?"_routine":(t.project||""),f:1})}
-const habitApplies=(h,iso)=>!h.days||!h.days.length||h.days.includes(fromISO(iso).getDay());
+const habitApplies=(h,iso)=>h.daily?!!dailyText(iso,h.daily):!h.days||!h.days.length||h.days.includes(fromISO(iso).getDay());
 const habitDone=(hid,iso)=>((S.habitLog||{})[iso]||[]).includes(hid);
 function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso]}
 function autoHabit(kind,iso){const h=(S.habits||[]).find((x)=>x.auto===kind);if(h)setHabit(h.id,iso,true)}
@@ -3454,12 +3454,14 @@ function renderHabits(v){ensureExtras();
   S.habits.forEach((h,hi)=>{
     const wrap=el("div","hwrap");wrap.dataset.hid=h.id;
     const r=el("div","hrow");const nm=el("div","hname");
-    if(habEdit){const inp=el("input","hin");inp.type="text";inp.value=h.name;inp.maxLength=40;inp.setAttribute("aria-label","Название привычки");
+    if(habEdit&&!h.daily){const inp=el("input","hin");inp.type="text";inp.value=h.name;inp.maxLength=40;inp.setAttribute("aria-label","Название привычки");
       inp.onchange=()=>{const x=inp.value.trim();if(x){h.name=x;save()}else inp.value=h.name};nm.appendChild(inp)}
+    else if(h.daily){const x=dailyText(today,h.daily);nm.appendChild(el("span",null,h.name));nm.appendChild(el("span","auto",x?"сегодня: "+x:"ответа на сегодня нет"))}
     else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length)nm.appendChild(el("span","auto",PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / ")))}
     r.appendChild(nm);
     days.forEach((d)=>{const b=el("button","dot","✓");b.type="button";const on=habitDone(h.id,d),ap=habitApplies(h,d);
       b.classList.toggle("on",on);b.classList.toggle("off",!ap&&!on);b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
+      if(h.daily){const x=dailyText(d,h.daily);b.title=x?fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()]+": "+x:"Ответа в этот день нет";if(!x)b.disabled=true}
       b.onclick=()=>{setHabit(h.id,d,!on);save();render()};r.appendChild(b)});
     const st=el("div","hend");
     if(habEdit){
@@ -3467,10 +3469,10 @@ function renderHabits(v){ensureExtras();
       const dn=el("button","ib","↓");dn.type="button";dn.disabled=hi===S.habits.length-1;dn.setAttribute("aria-label","Ниже");dn.onclick=()=>{[S.habits[hi+1],S.habits[hi]]=[S.habits[hi],S.habits[hi+1]];save();render()};
       const x=el("button","ib danger",habArm===h.id?"Удалить?":"🗑");x.type="button";x.setAttribute("aria-label","Удалить привычку");
       x.onclick=()=>{if(habArm!==h.id){habArm=h.id;render();return}S.habits=S.habits.filter((q)=>q!==h);habArm=null;save();render()};
-      st.append(up,dn,x)}
+      st.append(up,dn);if(!h.daily)st.append(x)}
     else{const n=streakOf(h);st.className="hend streak"+(n>=3?" hot":"");st.textContent=n?n+" дн":"—"}
     r.appendChild(st);wrap.appendChild(r);
-    if(habEdit){const dr=el("div","hdays");dr.appendChild(el("span","muted","Дни:"));
+    if(habEdit&&!h.daily){const dr=el("div","hdays");dr.appendChild(el("span","muted","Дни:"));
       PLAN_DAYS.forEach((d)=>{const b=el("button","chipb"+((!h.days||!h.days.length||h.days.includes(d))?" on":""),WD[d]);b.type="button";b.dataset.day=d;
         b.onclick=()=>{const cur=new Set(h.days&&h.days.length?h.days:PLAN_ALL);cur.has(d)?cur.delete(d):cur.add(d);
           if(cur.size===0||cur.size===7)delete h.days;else h.days=PLAN_DAYS.filter((x)=>cur.has(x));save();render()};dr.appendChild(b)});
@@ -4014,7 +4016,7 @@ function planApply(d){
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
-    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply)}catch{}}
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-daily",dailyApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);
 /* ---------- меню задачи «⋯», перенос, пуши в Telegram и настройки уведомлений ---------- */
 const PUSH_OPTS=[0,5,15,30,60];
@@ -4063,7 +4065,7 @@ setInterval(()=>{if(S)lineTick()},500);
 document.addEventListener("click",()=>setTimeout(()=>{if(S)lineTick()},0));
 
 /* настройки уведомлений: время по Вьетнаму; пока не трогали — боты берут то же самое по умолчанию */
-const NOTIFY=[["morning","☀️ Утро","04:00","14:00","09:00"],["plan","📝 План дня","09:30","14:00","11:00"],["evening","🌙 Вечер","17:00","03:59","21:45"],
+const NOTIFY=[["morning","☀️ Утро","04:00","14:00","09:00"],["two","💭 Два вопроса","04:00","14:00","10:30"],["plan","📝 План дня","09:30","14:00","11:00"],["evening","🌙 Вечер","17:00","03:59","21:45"],
   ["finance","💰 Финансовый замер","12:00","03:00","23:00"],["subs","🔔 Подписки","05:00","22:00","10:00"]];
 function notifyCfg(){const o={};NOTIFY.forEach(([k,,,,def])=>{const c=(S.notify||{})[k]||{};o[k]={on:c.on!==false,time:c.time||def}});return o}
 /* ---------- «Спланировать»: задачи на сегодня с длительностью, но без времени, встают в свободные окна с этой минуты до 23:00 ---------- */
@@ -4150,8 +4152,8 @@ function stuckBox(t,n){
   r.append(inp,ok,no);w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
 /* ---------- редактор пушей (кнопка 🔔): «Ближайшие» · «Расписание» · «Свои». Формат для ботов — INTEGRATION.md п. 0.06 и 0.10 ----------
    Время до 04:00 — это ночь после выбранного дня, поэтому «минуты дня» бывают больше суток. */
-const PUSH_ICO={morning:"☀️",plan:"📝",evening:"🌙",finance:"💰",subs:"🔔"};
-const PUSH_NOTE={morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
+const PUSH_ICO={two:"💭",morning:"☀️",plan:"📝",evening:"🌙",finance:"💰",subs:"🔔"};
+const PUSH_NOTE={two:"после утра или в это время",morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
 const PUSH_WD=["пн","вт","ср","чт","пт","сб","вс"];
 const PW={tab:"soon",edit:null,form:null,err:""};
 const pwDay=(d,n)=>{const [y,m,x]=d.split("-").map(Number),r=new Date(y,m-1,x+n),p=(v)=>String(v).padStart(2,"0");return r.getFullYear()+"-"+p(r.getMonth()+1)+"-"+p(r.getDate())};
@@ -4307,6 +4309,28 @@ function notifyOpen(){
   document.body.appendChild(pop);pwDraw()}
 document.getElementById("nbtn").onclick=(e)=>{e.stopPropagation();notifyOpen()};
 document.addEventListener("pointerdown",(e)=>{if(document.getElementById("npop")&&!e.target.closest("#npop,#nbtn"))notifyClose()});
+/* ---------- два вопроса дня: ответы из бота (bot-daily) и две привычки с меняющимся содержанием (INTEGRATION.md п. 0.11) ----------
+   S.daily[день][cool|dumb] = {text, at, hide?}; отметка — обычная отметка привычки q-cool / q-dumb. */
+const DQ={cool:{id:"q-cool",name:"Делать крутое",ask:"Что лучшее ты можешь сегодня для себя сделать?"},
+  dumb:{id:"q-dumb",name:"Не делать тупое",ask:"Что самое тупое ты можешь сегодня сделать?"}};
+const dailyOf=(day,k)=>(((S.daily||{})[day]||{})[k])||null;
+const dailyText=(day,k)=>{const x=dailyOf(day,k);return x&&x.text||""};
+/* две постоянные привычки появляются вместе с первым ответом и стоят первыми */
+function dailyHabits(){
+  const missing=Object.keys(DQ).filter((k)=>!S.habits.some((h)=>h.daily===k));if(!missing.length)return;
+  const mine=Object.keys(DQ).map((k)=>S.habits.find((h)=>h.daily===k)||{id:DQ[k].id,name:DQ[k].name,daily:k});
+  S.habits=mine.concat(S.habits.filter((h)=>!h.daily))}
+function dailyPut(day,k,patch){S.daily=S.daily||{};const d=S.daily[day]||(S.daily[day]={});d[k]=Object.assign({text:"",at:0},d[k],patch);return d[k]}
+function dailySet(day,k,text,at){
+  ensureExtras();const x=dailyPut(day,k,{text:String(text||"").replace(/\s+/g," ").trim().slice(0,200),at:at||NOW()});delete x.hide;
+  if(x.text)dailyHabits();else setHabit(DQ[k].id,day,false)}
+/* ответы бота: берётся только более новый, чем уже есть */
+function dailyApply(doc){
+  if(!doc||!doc.days||!S||!S.day)return;let ch=false;
+  Object.entries(doc.days).forEach(([day,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
+    Object.keys(DQ).forEach((k)=>{const x=v&&v[k];if(!x||!(+x.at>0)||typeof x.text!=="string"||!x.text.trim())return;
+      const mine=dailyOf(day,k);if(mine&&mine.at>=+x.at)return;dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true})});
+  if(ch){save();render()}}
 const VIEWS={habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap};
 function boot(){
   const v1=read(V1);

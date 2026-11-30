@@ -55,5 +55,5 @@ function planApply(d){
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
-    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply)}catch{}}
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-daily",dailyApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);

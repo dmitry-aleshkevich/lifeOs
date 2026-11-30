@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # сегодня после 21:50: прошедший вечер (его ещё можно перенести) и замер; завтра — по порядку, с пушем задачи
     assert rows('2026-11-30') == [['evening', '21:45'], ['finance', '23:00']], rows('2026-11-30')
     assert 'можно перенести' in pg.inner_text('#npop .pw-row[data-key=evening][data-day="2026-11-30"]')
-    assert rows('2026-12-01') == [['morning', '09:00'], ['subs', '10:00'], ['plan', '11:00'], ['t:s', '11:50'], ['evening', '21:45'], ['finance', '23:00']], rows('2026-12-01')
+    assert rows('2026-12-01') == [['morning', '09:00'], ['subs', '10:00'], ['two', '10:30'], ['plan', '11:00'], ['t:s', '11:50'], ['evening', '21:45'], ['finance', '23:00']], rows('2026-12-01')
     # подъём завтра в 10
     pg.click('#npop .pw-row[data-key=morning][data-day="2026-12-01"]')
     assert pg.locator('#npop .pw-edit [data-scope=once].on').count() == 1

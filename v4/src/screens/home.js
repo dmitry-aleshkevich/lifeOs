@@ -48,6 +48,7 @@ function hHabits(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitAppli
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
 function renderHome(v){ensureExtras();
   const g=el("div","hgreet");g.append(el("small",null,WD[fromISO(dayISO()).getDay()]+", "+fromISO(dayISO()).getDate()+" "+MONN[fromISO(dayISO()).getMonth()]),el("h2",null,HOME_GREET()));v.appendChild(g);
+  {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
   grid.append(hPicks("дела"),hPicks("работа"),finBox(),hDays(),hWeek(),hHabits());
   v.appendChild(grid)}

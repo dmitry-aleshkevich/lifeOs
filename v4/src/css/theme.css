@@ -452,3 +452,16 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 #npop input.pw-sw{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--ink) 16%,transparent);position:relative;flex:none;cursor:pointer;margin:0}
 #npop input.pw-sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .12s}
 #npop input.pw-sw:checked{background:var(--accent)}#npop input.pw-sw:checked::after{left:19px}
+
+/* ---------- Главная: два вопроса дня ---------- */
+.qd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--s3);margin:0 0 var(--s4)}
+.qd-c{--c:var(--done);display:flex;align-items:center;gap:var(--s3);min-width:0;border-radius:20px;padding:var(--s3) var(--s3) var(--s3) var(--s4);background:var(--surface-2);border:1px solid color-mix(in srgb,var(--c) 45%,var(--line))}
+.qd-c.dumb{--c:var(--danger)}.qd-c.empty{border-style:dashed}
+.qd-ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--c);background:transparent;flex:none;display:grid;place-items:center;padding:0;font-family:inherit;font-size:15px;font-weight:900;line-height:1;color:#08201d;cursor:pointer}
+.qd-c.done .qd-ck{background:var(--done);border-color:var(--done)}
+.qd-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.qd-t small{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--c)}
+.qd-t b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;cursor:text}.qd-c.done .qd-t b{text-decoration:line-through;opacity:.6}
+.qd-q{font-size:var(--fs-2);color:var(--muted)}
+.qd-in{width:100%;box-sizing:border-box;min-height:36px;margin-top:2px;padding:0 var(--s3);border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.qd-x{align-self:flex-start;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;line-height:1;padding:4px 6px;cursor:pointer;flex:none}.qd-x:hover{color:var(--ink)}

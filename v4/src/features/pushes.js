@@ -1,7 +1,7 @@
 /* ---------- редактор пушей (кнопка 🔔): «Ближайшие» · «Расписание» · «Свои». Формат для ботов — INTEGRATION.md п. 0.06 и 0.10 ----------
    Время до 04:00 — это ночь после выбранного дня, поэтому «минуты дня» бывают больше суток. */
-const PUSH_ICO={morning:"☀️",plan:"📝",evening:"🌙",finance:"💰",subs:"🔔"};
-const PUSH_NOTE={morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
+const PUSH_ICO={two:"💭",morning:"☀️",plan:"📝",evening:"🌙",finance:"💰",subs:"🔔"};
+const PUSH_NOTE={two:"после утра или в это время",morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
 const PUSH_WD=["пн","вт","ср","чт","пт","сб","вс"];
 const PW={tab:"soon",edit:null,form:null,err:""};
 const pwDay=(d,n)=>{const [y,m,x]=d.split("-").map(Number),r=new Date(y,m-1,x+n),p=(v)=>String(v).padStart(2,"0");return r.getFullYear()+"-"+p(r.getMonth()+1)+"-"+p(r.getDate())};
