@@ -49,6 +49,7 @@ with sync_playwright() as p:
     assert pg.locator(f'.col[data-key="{key}"] .card[data-cid=a]').count()==1 and pg.locator('.col[data-key=backlog] .card[data-cid=a]').count()==0 and pg.locator('.col[data-key=backlog] .card[data-cid=b]').count()==1
     # «+ Задача» в колонке «Дом»
     pg.locator(f'.col[data-key="{key}"] [data-a=addtask]').click();pg.keyboard.type('Новая');pg.keyboard.press('Enter');pg.wait_for_timeout(200)
+    pg.keyboard.press('Escape');pg.wait_for_timeout(200)   # после Enter открывается следующая новая задача — закрываем
     assert pg.evaluate("()=>S.tasks.filter(t=>t.col===S.cols[0].id).length")==2
     # в список: задача остаётся в «Нужно делать» с меткой колонки
     pg.evaluate("()=>{UI.env='list';GF.backlog=true;render()}");assert 'Дом' in pg.inner_text('.card[data-cid=a]')

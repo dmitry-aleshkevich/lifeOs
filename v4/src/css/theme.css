@@ -343,3 +343,26 @@ body.drag #rail .tl .slot:not(.run) .card>.mins,body.drag #rail .tl .slot .card>
 .card.ghost.mini>.top{display:flex;align-items:center;gap:var(--s2);flex:1;min-width:0;margin:0}
 .card.ghost.mini .mins,.card.ghost.mini .prog,.card.ghost.mini .more,.card.ghost.mini .row2{display:none!important}
 .card.ghost.mini .nm{flex:1;min-width:0}
+
+/* «Три дела дня»: если подписи тесно, она переносится строкой ниже, а не встаёт столбиком */
+.pk-top{flex-wrap:wrap}.pk-lab{flex:1 1 180px}
+@media (max-width:600px){
+  .pk{padding:var(--s4) var(--s3) var(--s3)}
+  .pk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s3);padding:0 var(--s1)}
+  .pk-top h4{grid-area:1/1}.pk-streak{grid-area:1/2}.pk-bar{grid-area:2/1/auto/-1;max-width:none}.pk-lab{grid-area:3/1/auto/-1}
+}
+/* меню сверху на телефоне и планшете: семь равных пунктов, значок над подписью */
+@media (max-width:1099px){
+  #viewSeg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:var(--s1);overflow:visible;border-radius:22px}
+  #viewSeg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:52px;padding:6px 0;border-radius:18px;font-size:10px;letter-spacing:-.1px;line-height:1.2;white-space:nowrap}
+  #viewSeg button svg{width:20px;height:20px;flex:none}
+}
+@media (max-width:480px){
+  #viewSeg{padding:var(--s1) 2px}
+  #viewSeg button{font-size:9.5px;font-weight:600;letter-spacing:-.25px}
+}
+/* кнопки под видами: ряды ровные по краям */
+@media (max-width:600px){
+  #bar2>.fbtn{flex:1 1 auto;justify-content:center;text-align:center}
+  #bar2>#nbtn,#bar2>#pbtn{flex:0 0 44px;padding:0}
+}

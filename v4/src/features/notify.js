@@ -2,7 +2,7 @@
 const PUSH_OPTS=[0,5,15,30,60];
 const pushLabel=(m)=>m?"за "+(m<60?m+" мин":m%60?m+" мин":m/60+" ч"):"в момент начала";
 /* задача-чек: есть время начала, но нет длительности — таймер не нужен, только отметка */
-const isCheck=(t)=>t.type!=="сценарий"&&!t.routine&&!t.min&&!!t.at&&!t.tm&&!t.done;
+const isCheck=(t)=>t.type!=="сценарий"&&!t.routine&&!t.min&&!!t.at&&!t.tm&&!t.done&&!t.link&&!S.tasks.some((k)=>k.link===t.id);
 const askMin=(def)=>{const v=parseInt(prompt("Минут:",String(def)),10);return v>0?v:null};
 function setPush(t,m){pushUndo();if(m===null)delete t.push;else t.push={before:m};
   logA("пуш "+(m===null?"выключен":pushLabel(m))+" "+nmq(t));

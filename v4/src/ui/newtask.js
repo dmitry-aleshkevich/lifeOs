@@ -122,8 +122,8 @@ function kbBoard(host,o){
     items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
       const add=el("button","add","+ Задача");add.type="button";add.dataset.a="addtask";
-      add.onclick=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
-        const nm=document.querySelector('[data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true)};
+      const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
+          const nm=document.querySelector('#view [data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true,addNew)};add.onclick=addNew;
       c.appendChild(add)}
     if(o.colFoot)o.colFoot(c,k);
     kb.appendChild(c)});

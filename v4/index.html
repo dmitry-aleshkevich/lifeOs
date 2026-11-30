@@ -244,6 +244,9 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 @media (max-width:480px){.card:not(.v)>.txt .nm{white-space:normal;line-height:1.25}#bar2 .fbtn{padding:8px 10px;font-size:12px}}
 /* телефон: «через…/опоздание» отдельной строкой под названием, иначе название сжимается в столбик по слогам */
 @media (max-width:480px){.card:not(.v)>.cdn{order:1;flex:0 0 100%;text-align:right;margin-top:-6px}.card:not(.v)>.panel{order:2}.card:not(.v)>.txt{min-width:0}}
+/* телефон: скрытое в баннере скрыто, свёрнутый баннер — внизу слева, чтобы не перекрывать название и выбор версии */
+#dnb[hidden],#dnb [hidden]{display:none!important}
+@media(max-width:480px){#dnb.min{top:auto;right:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
 /* ---------- окружения ---------- */
 .kb::-webkit-scrollbar{height:8px}.kb::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .ghead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}
@@ -765,6 +768,29 @@ body.drag #rail .tl .slot:not(.run) .card>.mins,body.drag #rail .tl .slot .card>
 .card.ghost.mini>.top{display:flex;align-items:center;gap:var(--s2);flex:1;min-width:0;margin:0}
 .card.ghost.mini .mins,.card.ghost.mini .prog,.card.ghost.mini .more,.card.ghost.mini .row2{display:none!important}
 .card.ghost.mini .nm{flex:1;min-width:0}
+
+/* «Три дела дня»: если подписи тесно, она переносится строкой ниже, а не встаёт столбиком */
+.pk-top{flex-wrap:wrap}.pk-lab{flex:1 1 180px}
+@media (max-width:600px){
+  .pk{padding:var(--s4) var(--s3) var(--s3)}
+  .pk-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--s2) var(--s3);padding:0 var(--s1)}
+  .pk-top h4{grid-area:1/1}.pk-streak{grid-area:1/2}.pk-bar{grid-area:2/1/auto/-1;max-width:none}.pk-lab{grid-area:3/1/auto/-1}
+}
+/* меню сверху на телефоне и планшете: семь равных пунктов, значок над подписью */
+@media (max-width:1099px){
+  #viewSeg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding:var(--s1);overflow:visible;border-radius:22px}
+  #viewSeg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:52px;padding:6px 0;border-radius:18px;font-size:10px;letter-spacing:-.1px;line-height:1.2;white-space:nowrap}
+  #viewSeg button svg{width:20px;height:20px;flex:none}
+}
+@media (max-width:480px){
+  #viewSeg{padding:var(--s1) 2px}
+  #viewSeg button{font-size:9.5px;font-weight:600;letter-spacing:-.25px}
+}
+/* кнопки под видами: ряды ровные по краям */
+@media (max-width:600px){
+  #bar2>.fbtn{flex:1 1 auto;justify-content:center;text-align:center}
+  #bar2>#nbtn,#bar2>#pbtn{flex:0 0 44px;padding:0}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -2865,13 +2891,22 @@ document.addEventListener("keydown",(e)=>{
 function note(text){const o=document.getElementById("note2");if(o)o.remove();
   const n=el("div","toast",text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 function delTask(t){logA("удалена "+nmq(t));pushUndo();S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;save();render()}
-function editName(span,t,isNew){
+let PDOWN=false;
+addEventListener("pointerdown",()=>{PDOWN=true},true);["pointerup","pointercancel"].forEach((n)=>addEventListener(n,()=>{PDOWN=false},true));
+function editName(span,t,isNew,next){
   const inp=el("input","nmi");inp.type="text";inp.value=t.name;span.replaceWith(inp);inp.focus();inp.select();
   let done=false;const fin=(ok)=>{if(done)return;done=true;const v=inp.value.trim();
-    if(isNew&&(!ok||!v||v===t.name)){S.tasks=S.tasks.filter((x)=>x!==t);undo.pop();save();render();return}
+    if(isNew&&(!ok||!v||v===t.name)){S.tasks=S.tasks.filter((x)=>x!==t);undo.pop();save();if(document.activeElement&&document.activeElement!==inp&&document.activeElement.classList.contains("nmi"))document.querySelectorAll('.card[data-cid="'+t.id+'"]').forEach((n)=>n.remove());else render();return}
     if(ok&&v&&v!==t.name){logA("переименована "+nmq(t)+" → «"+v.slice(0,40)+"»");pushUndo();t.name=v;save()}render()};
-  inp.onkeydown=(e)=>{if(e.key==="Enter")fin(true);else if(e.key==="Escape"){e.stopPropagation();fin(false)}};
-  inp.onblur=()=>fin(true);inp.onclick=(e)=>e.stopPropagation()}
+  inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();fin(true);if(next&&S.tasks.includes(t))next()}else if(e.key==="Escape"){e.stopPropagation();fin(false)}};
+  /* в цепочке «+ Задача» клик мимо сначала срабатывает сам, потом поле закрывается — клик не пропадает */
+  inp.onblur=()=>{if(!next||!PDOWN)return fin(true);
+    const up=()=>{removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);setTimeout(()=>fin(true),0)};addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)};inp.onclick=(e)=>e.stopPropagation()}
+/* клик мимо поля с набранным текстом — то же, что Enter (срабатывает после самого клика, чтобы он не пропал) */
+document.addEventListener("pointerdown",(e)=>{
+  const a=document.activeElement;if(!a||!a.commit||(a.closest(".subqa")||a).contains(e.target)||(e.target.closest&&e.target.closest(".pop")))return;
+  const off=()=>{removeEventListener("pointerup",up,true);removeEventListener("pointercancel",off,true)},up=()=>{off();setTimeout(a.commit,0)};
+  addEventListener("pointerup",up,true);addEventListener("pointercancel",off,true)},true);
 function subBox(t){
   const sb=UI.sub,w=el("div","qa subqa "+sb.rel);w.dataset.rel=sb.rel;
   const si=el("input","sub-new");si.type="text";si.placeholder=(sb.rel==="pre"?"Перед этой: ":"После этой: ")+"новая задача";si.value=sb.txt||"";
@@ -2885,6 +2920,7 @@ function subBox(t){
     const it=[5,10,15,25,30,45,60].map((m)=>[(sb.dur===m?"✓ ":"    ")+m+" мин",()=>pick(m)]);
     it.push("-",["Своё число…",()=>{const v=parseInt(prompt("Минут:","20"),10);if(v>0)pick(v)}],["Без времени (секундомер)",()=>pick(0)]);
     popup(x,y,it)});
+  si.commit=()=>{const v=si.value.trim(),cur=UI.sub;si.value="";if(v)addSub(t,sb.rel,v,sb.dur,false);UI.sub=cur===sb?null:cur;render()};
   w.append(si,pl);setTimeout(()=>si.focus(),0);return w}
 function addSub(t,rel,txt,dur,start){
   const q=parseQuick(txt);if(!q.name)return;
@@ -2940,7 +2976,8 @@ function panel(t){
     const x=el("button","clx","✕");x.type="button";x.setAttribute("aria-label","Удалить пункт");x.onclick=()=>{pushUndo();t.check.splice(i,1);save();render()};
     row.append(cb,tx,x);cl.appendChild(row)});
   const nw=el("input","cl-new");nw.type="text";nw.placeholder="Новый пункт чек-листа";
-  nw.onkeydown=(e)=>{if(e.key==="Enter"&&nw.value.trim()){pushUndo();t.check.push({text:nw.value.trim(),done:false});save();UI.focusNew=t.id;render()}};
+  const addItem=(stay)=>{const v=nw.value.trim();if(!v)return;nw.value="";pushUndo();t.check.push({text:v,done:false});save();if(stay)UI.focusNew=t.id;render()};
+  nw.onkeydown=(e)=>{if(e.key==="Enter")addItem(true)};nw.commit=()=>addItem(false);
   cl.appendChild(nw);p.appendChild(cl);
   // подвал: дата и время; удаление и календарь — в меню «⋯»
   const r3=el("div","row pfoot");
@@ -3126,8 +3163,8 @@ function kbBoard(host,o){
     items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
       const add=el("button","add","+ Задача");add.type="button";add.dataset.a="addtask";
-      add.onclick=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
-        const nm=document.querySelector('[data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true)};
+      const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
+          const nm=document.querySelector('#view [data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true,addNew)};add.onclick=addNew;
       c.appendChild(add)}
     if(o.colFoot)o.colFoot(c,k);
     kb.appendChild(c)});
@@ -3551,7 +3588,8 @@ function seg(host,items,cur,pick){
 }
 function chainSync(){
   const kids={},pd=(n)=>String(n).padStart(2,"0"),mn=(t,d)=>t.min>0?t.min:d,pm=(a)=>{if(!/^\d{1,2}:\d\d$/.test(String(a||"")))return null;const [h,m]=String(a).split(":").map(Number);return h*60+m};
-  S.tasks.forEach((t)=>{if(t.link&&(t.rel==="pre"||t.rel==="post"))(kids[t.link]=kids[t.link]||[]).push(t)});
+  S.tasks.forEach((t)=>{if(t.aa&&!t.link){t.at="";delete t.aa}   /* вынули из цепочки — авто-время больше не нужно */
+    if(t.link&&(t.rel==="pre"||t.rel==="post"))(kids[t.link]=kids[t.link]||[]).push(t)});
   const walk=(a,seen)=>{if(seen.has(a.id))return;seen.add(a.id);const ks=kids[a.id];if(!ks)return;
     const st=pm(a.at),has=st!==null,end=has?st+mn(a,30):0;
     const put=(k,v)=>{if(k.aa||!k.at){if(has&&v>=0&&v<1440){k.at=pd(Math.floor(v/60))+":"+pd(v%60);k.aa=1;if(a.due)k.due=a.due;return true}if(k.aa){k.at="";delete k.aa}}return false};
@@ -4461,7 +4499,7 @@ if(window.claude)setTimeout(checkinsInit,0);
 const PUSH_OPTS=[0,5,15,30,60];
 const pushLabel=(m)=>m?"за "+(m<60?m+" мин":m%60?m+" мин":m/60+" ч"):"в момент начала";
 /* задача-чек: есть время начала, но нет длительности — таймер не нужен, только отметка */
-const isCheck=(t)=>t.type!=="сценарий"&&!t.routine&&!t.min&&!!t.at&&!t.tm&&!t.done;
+const isCheck=(t)=>t.type!=="сценарий"&&!t.routine&&!t.min&&!!t.at&&!t.tm&&!t.done&&!t.link&&!S.tasks.some((k)=>k.link===t.id);
 const askMin=(def)=>{const v=parseInt(prompt("Минут:",String(def)),10);return v>0?v:null};
 function setPush(t,m){pushUndo();if(m===null)delete t.push;else t.push={before:m};
   logA("пуш "+(m===null?"выключен":pushLabel(m))+" "+nmq(t));

@@ -201,3 +201,6 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 @media (max-width:480px){.card:not(.v)>.txt .nm{white-space:normal;line-height:1.25}#bar2 .fbtn{padding:8px 10px;font-size:12px}}
 /* телефон: «через…/опоздание» отдельной строкой под названием, иначе название сжимается в столбик по слогам */
 @media (max-width:480px){.card:not(.v)>.cdn{order:1;flex:0 0 100%;text-align:right;margin-top:-6px}.card:not(.v)>.panel{order:2}.card:not(.v)>.txt{min-width:0}}
+/* телефон: скрытое в баннере скрыто, свёрнутый баннер — внизу слева, чтобы не перекрывать название и выбор версии */
+#dnb[hidden],#dnb [hidden]{display:none!important}
+@media(max-width:480px){#dnb.min{top:auto;right:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}

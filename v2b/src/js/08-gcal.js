@@ -39,7 +39,8 @@ function panel(t){
     const x=el("button","clx","✕");x.type="button";x.setAttribute("aria-label","Удалить пункт");x.onclick=()=>{pushUndo();t.check.splice(i,1);save();render()};
     row.append(cb,tx,x);cl.appendChild(row)});
   const nw=el("input","cl-new");nw.type="text";nw.placeholder="Новый пункт чек-листа";
-  nw.onkeydown=(e)=>{if(e.key==="Enter"&&nw.value.trim()){pushUndo();t.check.push({text:nw.value.trim(),done:false});save();UI.focusNew=t.id;render()}};
+  const addItem=(stay)=>{const v=nw.value.trim();if(!v)return;nw.value="";pushUndo();t.check.push({text:v,done:false});save();if(stay)UI.focusNew=t.id;render()};
+  nw.onkeydown=(e)=>{if(e.key==="Enter")addItem(true)};nw.commit=()=>addItem(false);
   cl.appendChild(nw);p.appendChild(cl);
   // подвал: дата и время; удаление и календарь — в меню «⋯»
   const r3=el("div","row pfoot");

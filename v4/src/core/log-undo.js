@@ -18,13 +18,22 @@ document.addEventListener("keydown",(e)=>{
 function note(text){const o=document.getElementById("note2");if(o)o.remove();
   const n=el("div","toast",text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 function delTask(t){logA("удалена "+nmq(t));pushUndo();S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;save();render()}
-function editName(span,t,isNew){
+let PDOWN=false;
+addEventListener("pointerdown",()=>{PDOWN=true},true);["pointerup","pointercancel"].forEach((n)=>addEventListener(n,()=>{PDOWN=false},true));
+function editName(span,t,isNew,next){
   const inp=el("input","nmi");inp.type="text";inp.value=t.name;span.replaceWith(inp);inp.focus();inp.select();
   let done=false;const fin=(ok)=>{if(done)return;done=true;const v=inp.value.trim();
-    if(isNew&&(!ok||!v||v===t.name)){S.tasks=S.tasks.filter((x)=>x!==t);undo.pop();save();render();return}
+    if(isNew&&(!ok||!v||v===t.name)){S.tasks=S.tasks.filter((x)=>x!==t);undo.pop();save();if(document.activeElement&&document.activeElement!==inp&&document.activeElement.classList.contains("nmi"))document.querySelectorAll('.card[data-cid="'+t.id+'"]').forEach((n)=>n.remove());else render();return}
     if(ok&&v&&v!==t.name){logA("переименована "+nmq(t)+" → «"+v.slice(0,40)+"»");pushUndo();t.name=v;save()}render()};
-  inp.onkeydown=(e)=>{if(e.key==="Enter")fin(true);else if(e.key==="Escape"){e.stopPropagation();fin(false)}};
-  inp.onblur=()=>fin(true);inp.onclick=(e)=>e.stopPropagation()}
+  inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();fin(true);if(next&&S.tasks.includes(t))next()}else if(e.key==="Escape"){e.stopPropagation();fin(false)}};
+  /* в цепочке «+ Задача» клик мимо сначала срабатывает сам, потом поле закрывается — клик не пропадает */
+  inp.onblur=()=>{if(!next||!PDOWN)return fin(true);
+    const up=()=>{removeEventListener("pointerup",up,true);removeEventListener("pointercancel",up,true);setTimeout(()=>fin(true),0)};addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)};inp.onclick=(e)=>e.stopPropagation()}
+/* клик мимо поля с набранным текстом — то же, что Enter (срабатывает после самого клика, чтобы он не пропал) */
+document.addEventListener("pointerdown",(e)=>{
+  const a=document.activeElement;if(!a||!a.commit||(a.closest(".subqa")||a).contains(e.target)||(e.target.closest&&e.target.closest(".pop")))return;
+  const off=()=>{removeEventListener("pointerup",up,true);removeEventListener("pointercancel",off,true)},up=()=>{off();setTimeout(a.commit,0)};
+  addEventListener("pointerup",up,true);addEventListener("pointercancel",off,true)},true);
 function subBox(t){
   const sb=UI.sub,w=el("div","qa subqa "+sb.rel);w.dataset.rel=sb.rel;
   const si=el("input","sub-new");si.type="text";si.placeholder=(sb.rel==="pre"?"Перед этой: ":"После этой: ")+"новая задача";si.value=sb.txt||"";
@@ -38,6 +47,7 @@ function subBox(t){
     const it=[5,10,15,25,30,45,60].map((m)=>[(sb.dur===m?"✓ ":"    ")+m+" мин",()=>pick(m)]);
     it.push("-",["Своё число…",()=>{const v=parseInt(prompt("Минут:","20"),10);if(v>0)pick(v)}],["Без времени (секундомер)",()=>pick(0)]);
     popup(x,y,it)});
+  si.commit=()=>{const v=si.value.trim(),cur=UI.sub;si.value="";if(v)addSub(t,sb.rel,v,sb.dur,false);UI.sub=cur===sb?null:cur;render()};
   w.append(si,pl);setTimeout(()=>si.focus(),0);return w}
 function addSub(t,rel,txt,dur,start){
   const q=parseQuick(txt);if(!q.name)return;
