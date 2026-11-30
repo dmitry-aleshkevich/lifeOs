@@ -286,3 +286,20 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .card>.plus.arr{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:900}
 .card>.plus.arr:hover{border-color:var(--ring);background:var(--surface-3)}
 .tl .now{pointer-events:none}
+
+/* ---------- пред- и подзадачи (вариант 1, 30.11): стрелка между карточками = место для «+», свернуть — значок в задаче ---------- */
+.card.kid2::before{content:none}
+.card.kid2,.card.kid2:not(.kpre),.card.kid2.kpre{margin-left:0;margin-top:0;margin-bottom:var(--s2)}
+.card.fam{outline:none;border-color:color-mix(in srgb,var(--ink) 16%,transparent)}
+.card.fam.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
+.sgap{display:flex;align-items:center;justify-content:center;width:100%;height:24px;margin:calc(-1 * var(--s2)) 0 0;border:0;background:none;color:var(--muted);cursor:pointer;padding:0;position:relative}
+.sgap .sg-a{font-size:14px;font-weight:900;line-height:1}
+.sgap .sg-p{display:none;width:22px;height:22px;border-radius:50%;place-items:center;border:1px dashed var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:14px;font-weight:800}
+.sgap:hover .sg-a,body.drag .sgap .sg-a,.sgap:focus-visible .sg-a{display:none}
+.sgap:hover .sg-p,body.drag .sgap .sg-p,.sgap:focus-visible .sg-p{display:grid}
+.sgap.dropplus .sg-p{background:var(--accent);color:#fff;transform:scale(1.25)}
+.sgap+.card{margin-top:0}
+.ftog{display:inline-grid;place-items:center;width:28px;height:22px;border-radius:7px;border:0;background:var(--soft);color:var(--ink);font-size:12px;font-weight:900;cursor:pointer;padding:0}
+.ftog:hover{background:var(--surface-3)}
+.card>.plus.arr{display:none}
+@media (hover:none){.sgap .sg-a{display:none}.sgap .sg-p{display:grid;border-style:solid;opacity:.7}}

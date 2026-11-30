@@ -81,6 +81,7 @@ function card(t,opt={}){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
     [["pre","pl-top","Добавить задачу перед этой"],["post","pl-bot","Добавить задачу после этой"]].forEach(([rel,cls,tt])=>{
       const has=kidsOf.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
+      if(has)return;   /* 4.0: свернуть — значок ▴/▾ в строке задачи, вставить шаг — «+» на стрелке между карточками */
       const b=el("button","plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");b.type="button";
       b.title=has?(FOLD.has(key)?"Показать":"Скрыть")+(rel==="pre"?" предзадачи":" подзадачи"):tt;b.setAttribute("aria-label",b.title);
       b.onclick=(e)=>{e.stopPropagation();

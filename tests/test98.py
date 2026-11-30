@@ -21,8 +21,9 @@ with sync_playwright() as p:
     # выполненный родитель: кнопка скрыть/показать видна и работает
     pg.evaluate("()=>{S.tasks.forEach(t=>{t.type='дела';t.where='today';t.status=''});S.tasks.find(t=>t.name==='Парент').done=true;UI.sys='дела';UI.env='list';render()}")
     c=pg.locator(".card[data-cid]:has(.nm:text-is('Парент'))");c.hover()
-    assert c.locator(".plus.arr").count()>=1
-    c.locator(".plus.arr").first.click();pg.wait_for_timeout(100)
+    tg=c.locator(".plus.arr,.ftog")   # 2.0 — кнопка на границе, 4.0 — значок ▴ в строке задачи
+    assert tg.count()>=1
+    tg.first.click();pg.wait_for_timeout(100)
     assert pg.locator(".card:has(.nm:text-is('Пред'))").count()==0
     assert errs==[],errs
     print("ERRORS:",errs)

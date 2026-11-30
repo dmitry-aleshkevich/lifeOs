@@ -708,6 +708,23 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .card>.plus.arr{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:12px;font-weight:900}
 .card>.plus.arr:hover{border-color:var(--ring);background:var(--surface-3)}
 .tl .now{pointer-events:none}
+
+/* ---------- пред- и подзадачи (вариант 1, 30.11): стрелка между карточками = место для «+», свернуть — значок в задаче ---------- */
+.card.kid2::before{content:none}
+.card.kid2,.card.kid2:not(.kpre),.card.kid2.kpre{margin-left:0;margin-top:0;margin-bottom:var(--s2)}
+.card.fam{outline:none;border-color:color-mix(in srgb,var(--ink) 16%,transparent)}
+.card.fam.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
+.sgap{display:flex;align-items:center;justify-content:center;width:100%;height:24px;margin:calc(-1 * var(--s2)) 0 0;border:0;background:none;color:var(--muted);cursor:pointer;padding:0;position:relative}
+.sgap .sg-a{font-size:14px;font-weight:900;line-height:1}
+.sgap .sg-p{display:none;width:22px;height:22px;border-radius:50%;place-items:center;border:1px dashed var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:14px;font-weight:800}
+.sgap:hover .sg-a,body.drag .sgap .sg-a,.sgap:focus-visible .sg-a{display:none}
+.sgap:hover .sg-p,body.drag .sgap .sg-p,.sgap:focus-visible .sg-p{display:grid}
+.sgap.dropplus .sg-p{background:var(--accent);color:#fff;transform:scale(1.25)}
+.sgap+.card{margin-top:0}
+.ftog{display:inline-grid;place-items:center;width:28px;height:22px;border-radius:7px;border:0;background:var(--soft);color:var(--ink);font-size:12px;font-weight:900;cursor:pointer;padding:0}
+.ftog:hover{background:var(--surface-3)}
+.card>.plus.arr{display:none}
+@media (hover:none){.sgap .sg-a{display:none}.sgap .sg-p{display:grid;border-style:solid;opacity:.7}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -2569,7 +2586,9 @@ function cardBase(t,opt={}){
   if(t.tpl&&!t.link)meta.appendChild(el("span","chip pc-gray","⚙ ядро"));
   if(t.push&&!t.done){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
   const kids=S.tasks.filter((x)=>x.link===t.id).length;
-  if(kids)meta.appendChild(el("span","subn",kids+" подзадач"+(kids===1?"а":"и")));
+  if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
+    const f=el("button","ftog",shut?"▾":"▴");f.type="button";f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
+    f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
   if(t.desc){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
     const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";
     g.onclick=(e)=>{e.stopPropagation();if(DESCX.has(t.id))DESCX.delete(t.id);else DESCX.add(t.id);saveDescx();render()};meta.appendChild(g)}
@@ -3024,6 +3043,7 @@ function card(t,opt={}){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
     [["pre","pl-top","Добавить задачу перед этой"],["post","pl-bot","Добавить задачу после этой"]].forEach(([rel,cls,tt])=>{
       const has=kidsOf.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
+      if(has)return;   /* 4.0: свернуть — значок ▴/▾ в строке задачи, вставить шаг — «+» на стрелке между карточками */
       const b=el("button","plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");b.type="button";
       b.title=has?(FOLD.has(key)?"Показать":"Скрыть")+(rel==="pre"?" предзадачи":" подзадачи"):tt;b.setAttribute("aria-label",b.title);
       b.onclick=(e)=>{e.stopPropagation();
@@ -3133,7 +3153,9 @@ function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");if(
   const ln=el("div","dropline");ln.hidden=true;document.body.appendChild(ln);d.line=ln;
   const loop=()=>{if(!DR||!DR.active)return;if(DR.y<70)scrollBy(0,-14);else if(DR.y>innerHeight-70)scrollBy(0,14);dragMove();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function plusAt(d){
-  document.querySelectorAll(".plus.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  for(const g of document.querySelectorAll("#view .sgap")){const r=g.getBoundingClientRect();if(!r.width)continue;
+    if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top-4&&d.y<=r.bottom+4){const c=document.querySelector('#view .card[data-cid="'+g.dataset.aid+'"]');if(c&&!c.classList.contains("dragging")){g.classList.add("dropplus");return {b:g,c,rel:g.dataset.rel}}}}
   for(const b of document.querySelectorAll("#view .card .plus")){
     const c=b.closest(".card");if(c.classList.contains("dragging")||!c.dataset.cid)continue;
     const r=b.getBoundingClientRect();if(!r.width)continue;
@@ -3195,7 +3217,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   document.querySelectorAll(".card.dragging").forEach((c)=>c.classList.remove("dragging"));document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
-  document.querySelectorAll(".plus.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
   if(cancel||!d.tgt)return;
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
   try{
@@ -3270,13 +3292,18 @@ const gToggle=(k)=>{GF[k]=!gOpen(k);try{localStorage.setItem("lifeos.v2b.gopen",
 const saveFold=()=>{try{localStorage.setItem("lifeos.v2b.fold",JSON.stringify([...FOLD]))}catch{}};
 function rowWithKids(host,t,o={}){
   const kids=S.tasks.filter((x)=>x.link===t.id);
-  /* 4.0: кружок подзадачи пустой — значок в кружке только у главного/важного; связь видна по кнопке-переключателю ⌃/⌄ у родителя */
-  const mark=()=>{};
-  const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre"){c.classList.add("kpre");mark(c,"↓")}else mark(c,"↳");host.appendChild(c)};
-  if(!FOLD.has("pre:"+t.id))kids.filter((k2)=>k2.rel==="pre").forEach(sub);
-  const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}if(kids.some((k2)=>k2.rel==="pre"?!FOLD.has("pre:"+t.id):!FOLD.has("post:"+t.id)))c.classList.add("fam");if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
-  if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c);
-  if(!FOLD.has("post:"+t.id))kids.filter((k2)=>k2.rel!=="pre").forEach(sub)}
+  const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"),post=FOLD.has("post:"+t.id)?[]:kids.filter((k2)=>k2.rel!=="pre");
+  const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre")c.classList.add("kpre");host.appendChild(c)};
+  /* стрелка между соседями цепочки; новый шаг встаёт ровно сюда: после верхнего шага «до» или перед нижним шагом «после» */
+  const gap=(up,down)=>{const a=down.link&&down.rel!=="pre"?down:up,rel=a===down?"pre":"post";
+    const g=el("button","sgap");g.type="button";g.dataset.aid=a.id;g.dataset.rel=rel;g.title="Добавить сюда";g.setAttribute("aria-label",g.title);
+    g.append(el("span","sg-a","↓"),el("span","sg-p","+"));
+    g.onclick=(e)=>{e.stopPropagation();UI.sub={id:a.id,rel,dur:0,txt:""};render()};host.appendChild(g)};
+  const seq=[...pre,t,...post];
+  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}
+    if(pre.length||post.length)c.classList.add("fam");
+    if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
+    if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)})}
 /* ---------- окружения: фильтр, раскладка, чего не хватает ---------- */
 /* дата сегодня/завтра кладёт «Дела»-задачу в группу «Сегодня»/«Завтра»; дальше — в «Дела» (backlog) */
 function dueCtx(key){const today=dayISO(),tm=dayOf(NOW()+864e5);

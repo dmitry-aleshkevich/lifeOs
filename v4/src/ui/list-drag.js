@@ -7,7 +7,9 @@ function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");if(
   const ln=el("div","dropline");ln.hidden=true;document.body.appendChild(ln);d.line=ln;
   const loop=()=>{if(!DR||!DR.active)return;if(DR.y<70)scrollBy(0,-14);else if(DR.y>innerHeight-70)scrollBy(0,14);dragMove();requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 function plusAt(d){
-  document.querySelectorAll(".plus.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  for(const g of document.querySelectorAll("#view .sgap")){const r=g.getBoundingClientRect();if(!r.width)continue;
+    if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top-4&&d.y<=r.bottom+4){const c=document.querySelector('#view .card[data-cid="'+g.dataset.aid+'"]');if(c&&!c.classList.contains("dragging")){g.classList.add("dropplus");return {b:g,c,rel:g.dataset.rel}}}}
   for(const b of document.querySelectorAll("#view .card .plus")){
     const c=b.closest(".card");if(c.classList.contains("dragging")||!c.dataset.cid)continue;
     const r=b.getBoundingClientRect();if(!r.width)continue;
@@ -69,7 +71,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   document.querySelectorAll(".card.dragging").forEach((c)=>c.classList.remove("dragging"));document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
-  document.querySelectorAll(".plus.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
   if(cancel||!d.tgt)return;
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
   try{
@@ -144,10 +146,15 @@ const gToggle=(k)=>{GF[k]=!gOpen(k);try{localStorage.setItem("lifeos.v2b.gopen",
 const saveFold=()=>{try{localStorage.setItem("lifeos.v2b.fold",JSON.stringify([...FOLD]))}catch{}};
 function rowWithKids(host,t,o={}){
   const kids=S.tasks.filter((x)=>x.link===t.id);
-  /* 4.0: кружок подзадачи пустой — значок в кружке только у главного/важного; связь видна по кнопке-переключателю ⌃/⌄ у родителя */
-  const mark=()=>{};
-  const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre"){c.classList.add("kpre");mark(c,"↓")}else mark(c,"↳");host.appendChild(c)};
-  if(!FOLD.has("pre:"+t.id))kids.filter((k2)=>k2.rel==="pre").forEach(sub);
-  const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}if(kids.some((k2)=>k2.rel==="pre"?!FOLD.has("pre:"+t.id):!FOLD.has("post:"+t.id)))c.classList.add("fam");if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
-  if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c);
-  if(!FOLD.has("post:"+t.id))kids.filter((k2)=>k2.rel!=="pre").forEach(sub)}
+  const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"),post=FOLD.has("post:"+t.id)?[]:kids.filter((k2)=>k2.rel!=="pre");
+  const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre")c.classList.add("kpre");host.appendChild(c)};
+  /* стрелка между соседями цепочки; новый шаг встаёт ровно сюда: после верхнего шага «до» или перед нижним шагом «после» */
+  const gap=(up,down)=>{const a=down.link&&down.rel!=="pre"?down:up,rel=a===down?"pre":"post";
+    const g=el("button","sgap");g.type="button";g.dataset.aid=a.id;g.dataset.rel=rel;g.title="Добавить сюда";g.setAttribute("aria-label",g.title);
+    g.append(el("span","sg-a","↓"),el("span","sg-p","+"));
+    g.onclick=(e)=>{e.stopPropagation();UI.sub={id:a.id,rel,dur:0,txt:""};render()};host.appendChild(g)};
+  const seq=[...pre,t,...post];
+  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}
+    if(pre.length||post.length)c.classList.add("fam");
+    if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
+    if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)})}
