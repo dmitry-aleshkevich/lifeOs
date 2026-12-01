@@ -18,6 +18,10 @@ function setPick(t,mode,quiet){
   const day=dayISO();
   if(mode===null){if(pickDoneOn(t,day)&&isPick(t,day)){note("Сделанное важное уже засчитано");return false}
     if(!quiet)pushUndo();delete t.pick;logA("убрано из важных "+nmq(t));if(!quiet){save();render()}return true}
+  if(mode){   /* главное одно, важных не больше двух: добавить третье важное нельзя, только заменить */
+    const all=S.tasks.filter((x)=>x.type===t.type&&isPick(x,day)),others=all.filter((x)=>x!==t),oldStar=others.find((x)=>x.pick.star);
+    const before=all.filter((x)=>!x.pick.star).length,after=others.filter((x)=>!x.pick.star).length+(mode==="imp"?1:0)+(mode==="star"&&oldStar?1:0);
+    if(after>2&&after>before){if(!quiet)note("Важных не больше двух — замени одно из них");return false}}
   if(!quiet)pushUndo();
   if(mode==="star")S.tasks.forEach((x)=>{if(x!==t&&x.type===t.type&&isStar(x,day))x.pick.star=false});
   t.pick={day,star:mode==="star",at:isPick(t,day)?t.pick.at:NOW()};
@@ -90,8 +94,7 @@ function pickStrip(host,type){
     pkDrop(b,isS?"star":"imp");return b};
   row.appendChild(slot(star,true));
   rest.forEach((t)=>row.appendChild(slot(t,false)));
-  for(let i=rest.length;i<PICK_GOAL;i++)row.appendChild(slot(null,false));
-  if(rest.length>=PICK_GOAL)row.appendChild(slot(null,false));
+  for(let i=rest.length;i<2;i++)row.appendChild(slot(null,false));
   w.appendChild(row);
   const carry=pickCarry(type);
   if(carry.length&&!(S.day.pkNo&&S.day.pkNo[type])){const c=el("div","pk-carry");

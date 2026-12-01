@@ -7,15 +7,20 @@ const isEvening=()=>hourNow()>=21||hourNow()<4;
 function dayRoll(){
   S.day=S.day||{iso:"",evening:false};const iso=dayISO();
   if(S.day.iso===iso){if(!S.day.phase){S.day.phase=S.day.evening?"evening":(S.morningOnly&&rItems("morning").length&&!rItems("morning").every((t)=>t.done)&&hourNow()<14&&S.day.skipMorning!==iso?"morning":"day");save()}return false}
+  const wasOpen=!!S.day.iso&&S.day.phase!=="closed";
+  if(S.day.iso){   /* таймеры, забытые с вечера: пауза, засчитывается не больше запланированного (без длительности — 10 минут) */
+    S.tasks.forEach((t)=>{const m=t.tm;if(!m||!m.run||t.routine)return;
+      const cap=Math.max(0,(t.min||10)*60000-(t.acc||0));m.seg=Math.max(m.seg,NOW()-cap);pauseT(t);m.left=Math.max(0,m.left||0)});
+    if(wasOpen){S.days=S.days||{};(S.days[S.day.iso]=S.days[S.day.iso]||{}).auto=1}}   /* вчерашний день закрылся сам */
   if(S.day.iso){   /* новый день: «Завтра» и задачи с сегодняшней датой — в «Сегодня»; невыполненные со вчера остаются в «Сегодня» с красной пометкой */
     const cand=(t)=>t.type==="дела"&&!t.routine&&!t.tpl&&!t.link&&!t.done&&!t.archived;
     S.tasks.forEach((t)=>{if(cand(t)&&t.where==="today")t.carry=1});
     S.tasks.forEach((t)=>{if(cand(t)&&t.where!=="today"&&(t.where==="tomorrow"||t.due===iso)){t.where="today";if(t.due&&t.due<iso)t.due=iso}})}
   if(S.day.iso)S.tasks.filter((t)=>t.routine).forEach((t)=>Object.assign(t,{done:false,doneAt:0,spent:0,acc:0,sessions:0,tm:null,archived:false}));
-  S.day.iso=iso;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};
+  S.day.iso=iso;S.day.back=wasOpen;S.day.mdone=0;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};
   S.day.phase=S.morningOnly&&rItems("morning").length?"morning":"day";save();return true}
 function phaseCheck(){const p=S.day.phase;
-  if(p==="morning"&&rItems("morning").every((t)=>t.done)){S.day.phase="day";wakeMark();save();confetti()}
+  if(p==="morning"&&rItems("morning").every((t)=>t.done)){if(!S.day.mdone){S.day.mdone=1;save();confetti()}}
   else if(p==="evening"&&rItems("evening").every((t)=>t.done)){S.day.phase="closed";bedMark();save();confetti()}}
 const lockedPhase=()=>!!(S&&S.day&&(S.day.phase==="evening"||S.day.phase==="closed"||(S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length)));
 function confetti(){window.__confetti=(window.__confetti||0)+1;
@@ -34,10 +39,27 @@ function qrBox(){const box=el("div","qr");
     box.innerHTML='<svg viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" role="img" aria-label="QR-код"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
   catch{box.textContent="QR не получился"}return box}
 function morningOn(){return !!(S.morningOnly&&S.day&&S.day.phase==="morning"&&rItems("morning").length)}
+/* «Минимальное утро»: три пункта для плохого дня — отдельная версия утреннего сценария (один раз при первом показе экрана) */
+function minMorningInit(){scenInit();if(S.minSeed)return;S.minSeed=1;
+  const sc=S.scen.find((x)=>x.kind==="morning");
+  if(sc&&!sc.versions.some((x)=>x.id==="min")){sc.versions.push({id:"min",name:"Минимальное утро"});
+    [["Почистить зубы 🪥",3],["Попить воды 💧",0],["Лицо в лёд 🥶",2]].forEach(([n,m])=>S.tasks.push(task({name:n,min:m},{type:"сценарий",sc:sc.id,sv:"min",where:"",ord:S.tasks.length})))}
+  save()}
+/* утро (4.0): 1 — рутина (одна из версий или «Минимальное утро»), 2 — одно главное и два важных, кнопка «Приступить ко дню» */
+function morningStart(){S.day.phase="day";wakeMark();save();render()}
 function morningScreen(v){
-  const w=el("div","mscr");const h=el("div","mh");h.appendChild(el("h2",null,"Доброе утро ☀️"));
-  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=()=>{S.day.skipMorning=S.day.iso;S.day.phase="day";wakeMark();save();render()};h.appendChild(sk);w.appendChild(h);
-  w.appendChild(qrBox());scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);v.appendChild(w)}
+  minMorningInit();
+  const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(el("h2",null,back?"С возвращением":"Доброе утро ☀️"));
+  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=morningStart;h.appendChild(sk);w.appendChild(h);
+  if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
+  w.appendChild(el("div","hub-step","1. Утро"));
+  scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
+  w.appendChild(el("div","hub-step","2. Важное на сегодня: одно главное и два важных"));
+  pickStrip(w,"дела");
+  if(isWeekend(S.day.iso)&&!UI.hubWork){const b=el("button","chipb","Работа ▾");b.type="button";b.id="hubwork";b.onclick=()=>{UI.hubWork=true;render()};w.appendChild(b)}
+  else pickStrip(w,"работа");
+  const go=el("button","hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.type="button";go.id="mgo";go.onclick=morningStart;w.appendChild(go);
+  w.appendChild(qrBox());v.appendChild(w)}
 function eveningScreen(v){
   const w=el("div","mscr");const h=el("div","mh");h.appendChild(el("h2",null,"Вечер 🌙"));
   const bk=el("button","chipb","Назад");bk.type="button";bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};h.appendChild(bk);w.appendChild(h);

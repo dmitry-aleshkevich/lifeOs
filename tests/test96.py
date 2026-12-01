@@ -49,7 +49,7 @@ with sync_playwright() as p:
     assert pg.evaluate("()=>S.tasks.some(t=>t.name==='Убор'&&t.type==='дела')")
     # выбор версии на утреннем экране
     pg.evaluate("()=>{S.morningOnly=true;S.day.phase='morning';render()}")
-    assert pg.locator("#scchips [data-ver]").count()==3
+    assert pg.locator("#scchips [data-ver]").count()==3+pg.evaluate("()=>typeof morningStart==='function'")  # в 4.0 добавляется «Минимальное утро»
     pg.click("#scchips [data-ver=fast]");assert pg.evaluate("()=>S.tasks.filter(t=>t.routine==='morning'&&!t.link).map(t=>t.name).join()").startswith("Умыться")
     assert errs==[],errs
     print("ERRORS:",errs)

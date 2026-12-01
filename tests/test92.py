@@ -20,6 +20,9 @@ with sync_playwright() as p:
     pg.click(".card[data-cid=m1] .ck, .card[data-cid=m1] [data-done], .card[data-cid=m1] .circle") if False else pg.evaluate("()=>{complete(byId('m1'));}")
     assert pg.locator(".mscr").count()==1 and pg.evaluate("()=>window.__confetti||0")==0
     pg.evaluate("()=>{complete(byId('m2'))}");pg.wait_for_timeout(100)
+    if pg.evaluate("()=>typeof morningStart==='function'"):  # 4.0: когда всё сделано, день начинает кнопка «Приступить ко дню»
+        assert pg.evaluate("()=>window.__confetti")==1 and pg.locator(".mscr").count()==1 and pg.evaluate("()=>S.day.phase")=="morning"
+        pg.click("#mgo");pg.wait_for_timeout(100)
     assert pg.evaluate("()=>window.__confetti")==1 and pg.locator(".mscr").count()==0 and pg.locator(".card[data-cid=a]").count()==1
     assert pg.evaluate("()=>S.day.phase")=="day"
     # вечер: баннер только после 21:00
