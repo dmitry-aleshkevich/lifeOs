@@ -65,7 +65,7 @@ ENVS.week={name:"Неделя",render(host){
   const wrap=el("div","wkv"),main=el("div","wkmain");
   const head=el("div","wkrow wkhead");head.appendChild(el("div","wkax"));
   days.forEach((d,i)=>{const mins=evs.filter((e)=>e.date===d).reduce((a,e)=>a+(e.t.min||30),0),cap=wkIsWeekend(d)?0:WK.cap,p=cap?Math.min(100,Math.round(mins/cap*100)):0;
-    const c=el("div","wkh"+(d===td?" today":"")+(d<td?" past":""));c.dataset.date=d;
+    const c=el("div","wkday"+(d===td?" today":"")+(d<td?" past":""));c.dataset.date=d;
     c.append(el("b",null,WK_DOW[i]+" "+fromISO(d).getDate()));
     const ms=el("div","wkm"),bar2=el("i",mins>cap&&cap?"over":null);bar2.style.width=(cap?p:mins?100:0)+"%";ms.appendChild(bar2);c.appendChild(ms);
     c.appendChild(el("small",null,mins?wkFmtH(mins)+(cap?" из "+wkFmtH(cap):"")+" ч":cap?"свободно":"выходной"));head.appendChild(c)});

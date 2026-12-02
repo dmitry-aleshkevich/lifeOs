@@ -433,17 +433,19 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
 .wkv{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:var(--s4);align-items:start}
 @media(max-width:1000px){.wkv{grid-template-columns:1fr}}
 .wkmain{min-width:0;overflow-x:auto}
-.wkrow{display:grid;grid-template-columns:34px repeat(7,minmax(112px,1fr));gap:4px}
+.wkrow{display:grid;grid-template-columns:34px repeat(7,minmax(92px,1fr));gap:4px}
 .wkhead{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px}
-.wkh{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-field);padding:var(--s2) var(--s3)}
-.wkh.today{border-color:var(--accent)}.wkh.past{opacity:.6}
-.wkh small{color:var(--muted);font-size:11px}
+.wkday{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-field);padding:var(--s2) var(--s3)}
+.wkday.today{border-color:var(--accent)}.wkday.past{opacity:.6}
+.wkday{padding:var(--s2) 8px;min-width:0}.wkday b{display:block}.wkday small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wkm{height:3px;border-radius:2px;background:var(--soft);margin:5px 0 3px}.wkm i{display:block;height:3px;border-radius:2px;background:var(--done)}.wkm i.over{background:var(--danger)}
 .wkax{position:relative}.wkax span{position:absolute;right:4px;font-size:11px;color:var(--muted);transform:translateY(-7px);font-variant-numeric:tabular-nums}
 .wkc.tl{position:relative;padding-left:0;background-color:var(--surface-2);border-radius:var(--r-field);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
 .wkc.today{background-color:var(--surface)}.wkc.we{opacity:.92}
 .wkc.over,.wkstore.over{outline:2px dashed var(--accent);outline-offset:-2px}
 .wkv .tl .slot{left:2px;right:2px}
+.wkax span:first-child{transform:none}
+.wkstore{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
 .wknow{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:2;pointer-events:none}
 .wkstore .wkgh{font-size:var(--fs-cap);color:var(--muted);margin:10px 4px 6px}
 .wkstore .card .rl-time{margin-left:6px}
@@ -5369,7 +5371,7 @@ ENVS.week={name:"Неделя",render(host){
   const wrap=el("div","wkv"),main=el("div","wkmain");
   const head=el("div","wkrow wkhead");head.appendChild(el("div","wkax"));
   days.forEach((d,i)=>{const mins=evs.filter((e)=>e.date===d).reduce((a,e)=>a+(e.t.min||30),0),cap=wkIsWeekend(d)?0:WK.cap,p=cap?Math.min(100,Math.round(mins/cap*100)):0;
-    const c=el("div","wkh"+(d===td?" today":"")+(d<td?" past":""));c.dataset.date=d;
+    const c=el("div","wkday"+(d===td?" today":"")+(d<td?" past":""));c.dataset.date=d;
     c.append(el("b",null,WK_DOW[i]+" "+fromISO(d).getDate()));
     const ms=el("div","wkm"),bar2=el("i",mins>cap&&cap?"over":null);bar2.style.width=(cap?p:mins?100:0)+"%";ms.appendChild(bar2);c.appendChild(ms);
     c.appendChild(el("small",null,mins?wkFmtH(mins)+(cap?" из "+wkFmtH(cap):"")+" ч":cap?"свободно":"выходной"));head.appendChild(c)});

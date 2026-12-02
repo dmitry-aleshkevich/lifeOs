@@ -23,11 +23,11 @@ with sync_playwright() as p:
     ev(SEED); pg.clock.run_for(300)
     assert pg.locator('#envSeg [data-env=week]').count() == 1 and pg.locator('#envSeg [data-env=timeline]').count() == 0
     # семь колонок, понедельник 30.11 — воскресенье 6.12, сегодня подсвечено, правой колонки дня нет
-    assert pg.locator('.wkc').count() == 7 and pg.locator('.wkh').count() == 7 and pg.locator('#rail').is_hidden()
-    assert ev("()=>[...document.querySelectorAll('.wkc')].map(c=>c.dataset.date)[0]") == '2026-11-30' and pg.locator('.wkh.today').get_attribute('data-date') == '2026-12-02'
+    assert pg.locator('.wkc').count() == 7 and pg.locator('.wkday').count() == 7 and pg.locator('#rail').is_hidden()
+    assert ev("()=>[...document.querySelectorAll('.wkc')].map(c=>c.dataset.date)[0]") == '2026-11-30' and pg.locator('.wkday.today').get_attribute('data-date') == '2026-12-02'
     assert pg.locator('.wkc[data-date="2026-12-02"] .slot[data-rid=Зал]').count() == 1
     assert 'off' in pg.get_attribute('.wkc[data-date="2026-12-03"] .slot[data-rid=Созвон]', 'class')   # рабочее в Делах серое
-    assert 'Зал' in ev("()=>document.querySelector('.wkh.today small').textContent+''") or '1' in pg.locator('.wkh.today small').inner_text()
+    assert 'Зал' in ev("()=>document.querySelector('.wkday.today small').textContent+''") or '1' in pg.locator('.wkday.today small').inner_text()
     # сток: без времени, с датой на этой неделе; бэклог скрыт
     st = ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)")
     assert set(st) == {'Вода', 'Почта', 'Байк'}, st   # в Делах — только Дела
