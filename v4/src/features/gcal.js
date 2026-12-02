@@ -64,7 +64,7 @@ function panel(t){
     const f1=new Date(vy,vmn,1),off=(f1.getDay()+6)%7,tk=dayISO();
     for(let i=0;i<42;i++){const d=new Date(vy,vmn,1-off+i),k=kOf(d);
       const c=el("button","dd"+(d.getMonth()!==vmn?" o":"")+(k===DT.due?" s":"")+(k===tk?" tdy":""),String(d.getDate()));c.type="button";c.dataset.k=k;
-      c.onclick=()=>{DT.due=k;DT.vm=k.slice(0,7);DT.busy=null;render()};gr.appendChild(c)}
+      c.onclick=()=>{DT.due=k;DT.chosen=true;DT.vm=k.slice(0,7);DT.busy=null;render()};gr.appendChild(c)}
     calw.appendChild(gr);
     // занятые слоты из Google Calendar (только если уже есть токен, окно входа не открываем)
     const busy=DT.busy&&DT.busy.k===DT.due?DT.busy.a:[];

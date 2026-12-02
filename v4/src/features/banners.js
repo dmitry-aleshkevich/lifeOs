@@ -1,13 +1,13 @@
 /* плавающее окно «Дальше / Вечер» (как баннер в v1): тикает, сворачивается в пилюлю «–», на телефоне — полоска сверху */
-const DNB={min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})()};
-const saveDnb=()=>{try{localStorage.setItem("lifeos.v2b.dnb",JSON.stringify({day:dayISO(),min:DNB.min}))}catch{}};
+const DNB={min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})(),off:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.off)})()};
+const saveDnb=()=>{try{localStorage.setItem("lifeos.v2b.dnb",JSON.stringify({day:dayISO(),min:DNB.min,off:DNB.off}))}catch{}};
 const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60,p=(n)=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(s2):p(m)+":"+p(s2)};
 function dnbData(){
-  if(!S||!S.day)return null;
+  if(!S||!S.day||DNB.off)return null;   /* «×» — убрать окно до завтра */
   if(UI.view&&UI.view!=="tasks")return null;
   const ph=S.day.phase;if(ph==="closed"||morningOn())return null;
   let nx=null;
-  mine().forEach((t)=>{if(t.tpl)return;const dl=startDelta(t);if(dl===null||dl>36e5||dl<-3*36e5)return;   /* 4.0: «до задачи» — за час, опоздание — до 3 часов */if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
+  mine().forEach((t)=>{if(t.tpl)return;const dl=startDelta(t);if(dl===null||dl>36e5||dl<-3*36e5||(dl<0&&t.nolate))return;   /* 4.0: «до задачи» — за час, опоздание — до 3 часов */if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
   let ev=null;
   const items=rItems("evening");
   if(ph==="evening"||(ph==="day"&&isEvening()&&items.length)){
@@ -20,10 +20,11 @@ function dnbData(){
 function paintDnb(){
   let w=document.getElementById("dnb");
   if(!w){w=el("div","dnb");w.id="dnb";w.hidden=true;
-    w.innerHTML='<button class="dx" type="button" aria-label="Свернуть">–</button><div class="dm" hidden></div>'
+    w.innerHTML='<button class="dx" type="button" aria-label="Свернуть">–</button><button class="dc" type="button" aria-label="Убрать до завтра" title="Убрать до завтра">×</button><div class="dm" hidden></div>'
       +'<div class="dr rn" hidden><div class="dl"></div><div class="dt"></div></div>'
       +'<div class="dr re" hidden><div class="dl">🌙 До конца дня</div><div class="dt"></div><div class="ds"></div></div>';
     w.querySelector(".dx").onclick=(e)=>{e.stopPropagation();DNB.min=true;saveDnb();paintDnb()};
+    w.querySelector(".dc").onclick=(e)=>{e.stopPropagation();DNB.off=true;saveDnb();paintDnb()};
     w.onclick=()=>{if(DNB.min){DNB.min=false;saveDnb();paintDnb()}};
     document.body.appendChild(w)}
   const d=dnbData();

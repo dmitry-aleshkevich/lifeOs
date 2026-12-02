@@ -449,6 +449,15 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
 .wknow{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:2;pointer-events:none}
 .wkstore .wkgh{font-size:var(--fs-cap);color:var(--muted);margin:10px 4px 6px}
 .wkstore .card .rl-time{margin-left:6px}
+
+.hdrow{display:flex;justify-content:flex-end;margin:0 0 var(--s2)}
+#dnb .dc{position:absolute;right:34px;top:6px;width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:rgba(255,255,255,.7);font-size:16px;line-height:1;cursor:pointer}#dnb.min .dc{display:none}
+@media(max-width:700px){#dnb:not(.min) .dc{position:static;order:9;color:var(--muted)}}
+.fsf{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s5);padding:24px;text-align:center}
+.fsf .fx{position:absolute;right:20px;top:16px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+.fsf .fn{font-size:clamp(24px,4vw,44px);font-weight:700;max-width:900px;overflow-wrap:anywhere}
+.fsf .ft{font-size:clamp(64px,14vw,160px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}.fsf.over .ft{color:var(--danger)}
+.fsf .fb{display:flex;gap:var(--s3)}
 /* ================= LifeOS 4.0: дизайн-система (PLAN-4.0.md §2а) =================
    Всё, что меняет вид, — здесь: токены сверху, дальше раскладка и компоненты.
    Сетка 4 px. Радиусы по правилу вложенности: блок 28 = карточка 16 + отступ 12. */
@@ -2633,14 +2642,17 @@ function untilInfo(t){
   if(mins>180||mins<-720)return null;
   if(mins>0)return {txt:"через "+fm(mins),late:false};
   if(mins===0)return {txt:"сейчас",late:false};
-  return {txt:"опоздание "+fm(-mins),late:true}}
+  if(t.nolate)return null;
+  return {txt:"⚠ "+fm(-mins),late:true}}
 function atSpan(t,opt){
   if(opt&&opt.noAt)return null;
   const u=untilInfo(t);if(!u)return null;
-  const sp=el("span","at cdn"+(u.late?" late":""),u.txt);sp.dataset.cd=t.id;sp.title="До времени начала ("+t.at+")";return sp}
+  const sp=el("span","at cdn"+(u.late?" late":""),u.txt);sp.dataset.cd=t.id;sp.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала ("+t.at+")";
+  if(u.late)sp.onclick=(e)=>{e.stopPropagation();const r=sp.getBoundingClientRect();popup(r.left,r.bottom+4,[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
+  return sp}
 function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
-  if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late)})}
+  if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
 function pillBtn(t,cls,title){const pl=el("button","mins"+cls,"");pl.type="button";if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){
@@ -2778,7 +2790,8 @@ function popup(x,y,items){closePop();
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px"}
 document.addEventListener("click",(e)=>{
   closePop();
-  if(UI.dt&&document.contains(e.target)&&!e.target.closest(".card")){UI.dt=null;render();return}
+  if(UI.dt&&document.contains(e.target)&&!e.target.closest(".card")){const D=UI.dtd,tk=D&&D.chosen&&byId(D.id);if(tk){pushUndo();dueSync(tk,D.due);tk.at=D.at||tk.at||"";delete tk.aa;save()}   /* выбрал день и кликнул мимо — день сохраняется */
+    UI.dt=null;UI.dtd=null;render();return}
   if(UI.sub&&document.contains(e.target)&&!e.target.closest(".subqa,.plus,.pop,.toast")){UI.sub=null;render();return}
   if(!UI.open||!document.contains(e.target))return;
   if(e.target.closest(".card,.pop,.toast,.qa,.bar,.head,.foot"))return;
@@ -3015,7 +3028,7 @@ function panel(t){
     const f1=new Date(vy,vmn,1),off=(f1.getDay()+6)%7,tk=dayISO();
     for(let i=0;i<42;i++){const d=new Date(vy,vmn,1-off+i),k=kOf(d);
       const c=el("button","dd"+(d.getMonth()!==vmn?" o":"")+(k===DT.due?" s":"")+(k===tk?" tdy":""),String(d.getDate()));c.type="button";c.dataset.k=k;
-      c.onclick=()=>{DT.due=k;DT.vm=k.slice(0,7);DT.busy=null;render()};gr.appendChild(c)}
+      c.onclick=()=>{DT.due=k;DT.chosen=true;DT.vm=k.slice(0,7);DT.busy=null;render()};gr.appendChild(c)}
     calw.appendChild(gr);
     // занятые слоты из Google Calendar (только если уже есть токен, окно входа не открываем)
     const busy=DT.busy&&DT.busy.k===DT.due?DT.busy.a:[];
@@ -3454,6 +3467,9 @@ const tlPx=()=>{const v=+read("lifeos.v2b.tlpx");return v>=24&&v<=160?v:56};
   view.addEventListener("touchend",(e)=>{if(e.touches.length<2)done()});
   view.addEventListener("touchcancel",done);
 })();
+/* показ завершённых в списке Дел: запоминается на устройстве */
+const HD={hide:!!read("lifeos.v4.hidedone")};
+function hdToggle(){HD.hide=!HD.hide;try{localStorage.setItem("lifeos.v4.hidedone",HD.hide?"1":"")}catch{}render()}
 const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
@@ -3472,13 +3488,15 @@ const ENVS={
         items.forEach((t)=>rowWithKids(host,t))});
       if(!q.all.length)host.appendChild(el("div","empty","Закинь задачи из проектов на канбан в «В работу» — они появятся здесь."));
       host.appendChild(qaBox("bottom"));return}
+    {const hb=el("button","chipb"+(HD.hide?"":" on"),HD.hide?"Завершённые скрыты":"Завершённые видны");hb.type="button";hb.id="hdtog";hb.title="Показать или скрыть выполненные задачи в списке";hb.onclick=hdToggle;
+      const hr=el("div","hdrow");hr.appendChild(hb);host.appendChild(hr)}
     if(CORE.show)routineGroup(host,"morning");
     const groups=[["today","Сегодня"],["tomorrow","Завтра"],["backlog","Дела"],["wait","Жду"],["","Без места"]];
     let any=false;
     const onlyToday=TO.on&&UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&(t.where||"")===k);
+      const items=mine().filter((t)=>!t.link&&(t.where||"")===k&&!(HD.hide&&t.done));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead fold");h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
@@ -3707,15 +3725,15 @@ function routineGroup(host,k,force){
     const nm=document.querySelector('[data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true)};
   host.appendChild(add)}
 /* плавающее окно «Дальше / Вечер» (как баннер в v1): тикает, сворачивается в пилюлю «–», на телефоне — полоска сверху */
-const DNB={min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})()};
-const saveDnb=()=>{try{localStorage.setItem("lifeos.v2b.dnb",JSON.stringify({day:dayISO(),min:DNB.min}))}catch{}};
+const DNB={min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})(),off:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.off)})()};
+const saveDnb=()=>{try{localStorage.setItem("lifeos.v2b.dnb",JSON.stringify({day:dayISO(),min:DNB.min,off:DNB.off}))}catch{}};
 const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60,p=(n)=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(s2):p(m)+":"+p(s2)};
 function dnbData(){
-  if(!S||!S.day)return null;
+  if(!S||!S.day||DNB.off)return null;   /* «×» — убрать окно до завтра */
   if(UI.view&&UI.view!=="tasks")return null;
   const ph=S.day.phase;if(ph==="closed"||morningOn())return null;
   let nx=null;
-  mine().forEach((t)=>{if(t.tpl)return;const dl=startDelta(t);if(dl===null||dl>36e5||dl<-3*36e5)return;   /* 4.0: «до задачи» — за час, опоздание — до 3 часов */if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
+  mine().forEach((t)=>{if(t.tpl)return;const dl=startDelta(t);if(dl===null||dl>36e5||dl<-3*36e5||(dl<0&&t.nolate))return;   /* 4.0: «до задачи» — за час, опоздание — до 3 часов */if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
   let ev=null;
   const items=rItems("evening");
   if(ph==="evening"||(ph==="day"&&isEvening()&&items.length)){
@@ -3728,10 +3746,11 @@ function dnbData(){
 function paintDnb(){
   let w=document.getElementById("dnb");
   if(!w){w=el("div","dnb");w.id="dnb";w.hidden=true;
-    w.innerHTML='<button class="dx" type="button" aria-label="Свернуть">–</button><div class="dm" hidden></div>'
+    w.innerHTML='<button class="dx" type="button" aria-label="Свернуть">–</button><button class="dc" type="button" aria-label="Убрать до завтра" title="Убрать до завтра">×</button><div class="dm" hidden></div>'
       +'<div class="dr rn" hidden><div class="dl"></div><div class="dt"></div></div>'
       +'<div class="dr re" hidden><div class="dl">🌙 До конца дня</div><div class="dt"></div><div class="ds"></div></div>';
     w.querySelector(".dx").onclick=(e)=>{e.stopPropagation();DNB.min=true;saveDnb();paintDnb()};
+    w.querySelector(".dc").onclick=(e)=>{e.stopPropagation();DNB.off=true;saveDnb();paintDnb()};
     w.onclick=()=>{if(DNB.min){DNB.min=false;saveDnb();paintDnb()}};
     document.body.appendChild(w)}
   const d=dnbData();
@@ -5410,6 +5429,24 @@ ENV_ICO.week=_I('<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y=
 function wkZoom(f){WK.px=Math.max(24,Math.min(120,Math.round(WK.px*f)));try{localStorage.setItem("lifeos.v4.wkpx",String(WK.px))}catch{}render()}
 document.addEventListener("wheel",(e)=>{if(!e.shiftKey||UI.env!=="week"||!e.target.closest||!e.target.closest(".wkbody"))return;e.preventDefault();const d=e.deltaY||e.deltaX;if(!d)return;
   WK.px=Math.max(24,Math.min(120,Math.round(WK.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.wkpx",String(WK.px))}catch{}render()},{passive:false});
+/* ---------- фокус на весь экран: старт задачи раскрывает её (только название и таймер), крестик возвращает обычный вид ---------- */
+/* под автотестами (Playwright) окно не открывается, если не включено явно: localStorage lifeos.v4.fs=on; пользователь может выключить: lifeos.v4.fs=off */
+const FSON=(()=>{try{const v=localStorage.getItem("lifeos.v4.fs");if(v)return v==="on"}catch{}return !navigator.webdriver})();
+const FS={id:null};
+function fsPaint(){
+  let w=document.getElementById("fsf");const t=FS.id&&byId(FS.id);
+  if(!t||t.done||!t.tm||t.archived){if(w)w.remove();FS.id=null;return}
+  if(!w){w=el("div","fsf");w.id="fsf";w.innerHTML='<button class="fx" type="button" aria-label="Закрыть" title="Закрыть — вернуться к списку">×</button><div class="fn"></div><div class="ft"></div><div class="fb"></div>';
+    w.querySelector(".fx").onclick=()=>{FS.id=null;fsPaint()};document.body.appendChild(w)}
+  w.querySelector(".fn").textContent=t.name||"Задача";
+  w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",leftOf(t)<0&&!t.tm.sw);
+  const b=w.querySelector(".fb");const run=!!t.tm.run;
+  if(b.dataset.run!==String(run)){b.dataset.run=String(run);b.innerHTML="";
+    const p=el("button","chipb",run?"❚❚ Пауза":"▶ Продолжить");p.type="button";p.id="fspause";p.onclick=()=>{toggleT(t);fsPaint()};
+    const d=el("button","chipb on","✓ Готово");d.type="button";d.id="fsdone";d.onclick=()=>{complete(t);FS.id=null;fsPaint()};b.append(p,d)}}
+(function(){const st=startT;startT=function(t){st(t);if(FSON&&t&&!t.done){FS.id=t.id;fsPaint()}}})();
+setInterval(()=>{if(FS.id)fsPaint()},500);
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&FS.id){FS.id=null;fsPaint()}});
 /* ---------- канбан: значки под названием, подробности — в выпадашке по наведению на них ---------- */
 const IND_ICO={cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',desc:'<path d="M4 7h16M4 12h16M4 17h10"/>',

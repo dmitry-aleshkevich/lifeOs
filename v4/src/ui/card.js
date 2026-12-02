@@ -31,14 +31,17 @@ function untilInfo(t){
   if(mins>180||mins<-720)return null;
   if(mins>0)return {txt:"через "+fm(mins),late:false};
   if(mins===0)return {txt:"сейчас",late:false};
-  return {txt:"опоздание "+fm(-mins),late:true}}
+  if(t.nolate)return null;
+  return {txt:"⚠ "+fm(-mins),late:true}}
 function atSpan(t,opt){
   if(opt&&opt.noAt)return null;
   const u=untilInfo(t);if(!u)return null;
-  const sp=el("span","at cdn"+(u.late?" late":""),u.txt);sp.dataset.cd=t.id;sp.title="До времени начала ("+t.at+")";return sp}
+  const sp=el("span","at cdn"+(u.late?" late":""),u.txt);sp.dataset.cd=t.id;sp.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала ("+t.at+")";
+  if(u.late)sp.onclick=(e)=>{e.stopPropagation();const r=sp.getBoundingClientRect();popup(r.left,r.bottom+4,[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
+  return sp}
 function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
-  if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late)})}
+  if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
 function pillBtn(t,cls,title){const pl=el("button","mins"+cls,"");pl.type="button";if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){

@@ -43,3 +43,12 @@
 .wknow{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:2;pointer-events:none}
 .wkstore .wkgh{font-size:var(--fs-cap);color:var(--muted);margin:10px 4px 6px}
 .wkstore .card .rl-time{margin-left:6px}
+
+.hdrow{display:flex;justify-content:flex-end;margin:0 0 var(--s2)}
+#dnb .dc{position:absolute;right:34px;top:6px;width:24px;height:24px;border-radius:7px;border:0;background:transparent;color:rgba(255,255,255,.7);font-size:16px;line-height:1;cursor:pointer}#dnb.min .dc{display:none}
+@media(max-width:700px){#dnb:not(.min) .dc{position:static;order:9;color:var(--muted)}}
+.fsf{position:fixed;inset:0;z-index:300;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s5);padding:24px;text-align:center}
+.fsf .fx{position:absolute;right:20px;top:16px;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:26px;line-height:1;cursor:pointer}
+.fsf .fn{font-size:clamp(24px,4vw,44px);font-weight:700;max-width:900px;overflow-wrap:anywhere}
+.fsf .ft{font-size:clamp(64px,14vw,160px);font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}.fsf.over .ft{color:var(--danger)}
+.fsf .fb{display:flex;gap:var(--s3)}

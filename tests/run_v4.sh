@@ -7,6 +7,7 @@ cp *.py run_tests.sh "$T"/
 for f in "$T"/test*.py "$T"/smoke_iphone.py; do
   sed "${SEDI[@]}" -e 's#/v2b/build.html#/v4/build.html#g' -e 's#URL+"/index.html"#URL+"/v4/index.html"#g' -e 's#URL + "/index.html"#URL + "/v4/index.html"#g' "$f"
 done
+sed "${SEDI[@]}" -e 's/опоздание /⚠ /g' "$T"/test109.py   # в 4.0 «опоздание» — значок ⚠
 # в 4.0 одиночный вид «Таймлайн» заменён видом «Неделя» (test4_13): тесты старого вида на 4.0 не гоняем
 SKIP="$SKIP test97.py test112.py test115.py"; export SKIP
 cd "$T"; export LO_ROOT="$ROOT"

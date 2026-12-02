@@ -1,3 +1,6 @@
+/* показ завершённых в списке Дел: запоминается на устройстве */
+const HD={hide:!!read("lifeos.v4.hidedone")};
+function hdToggle(){HD.hide=!HD.hide;try{localStorage.setItem("lifeos.v4.hidedone",HD.hide?"1":"")}catch{}render()}
 const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
@@ -16,13 +19,15 @@ const ENVS={
         items.forEach((t)=>rowWithKids(host,t))});
       if(!q.all.length)host.appendChild(el("div","empty","Закинь задачи из проектов на канбан в «В работу» — они появятся здесь."));
       host.appendChild(qaBox("bottom"));return}
+    {const hb=el("button","chipb"+(HD.hide?"":" on"),HD.hide?"Завершённые скрыты":"Завершённые видны");hb.type="button";hb.id="hdtog";hb.title="Показать или скрыть выполненные задачи в списке";hb.onclick=hdToggle;
+      const hr=el("div","hdrow");hr.appendChild(hb);host.appendChild(hr)}
     if(CORE.show)routineGroup(host,"morning");
     const groups=[["today","Сегодня"],["tomorrow","Завтра"],["backlog","Дела"],["wait","Жду"],["","Без места"]];
     let any=false;
     const onlyToday=TO.on&&UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&(t.where||"")===k);
+      const items=mine().filter((t)=>!t.link&&(t.where||"")===k&&!(HD.hide&&t.done));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead fold");h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
