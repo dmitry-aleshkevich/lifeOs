@@ -17,7 +17,7 @@ function wkEvents(days){const set=new Set(days),out=[];
   return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
 /* сток: без времени начала; по умолчанию — с датой в этой неделе (сегодня, завтра, на неделе), «весь бэклог» — все открытые */
 function wkStock(days){const set=new Set(days);
-  return S.tasks.filter((t)=>wkOk(t)&&!t.tpl&&!t.link&&!t.done&&!t.at&&(WK.all||set.has(wkDate(t))))
+  return S.tasks.filter((t)=>wkOk(t)&&t.type===UI.sys&&!t.tpl&&!t.link&&!t.done&&!t.at&&(WK.all||set.has(wkDate(t))))
     .sort((x,y)=>(wkDate(x)||"9").localeCompare(wkDate(y)||"9")||(x.ord||0)-(y.ord||0))}
 /* время и день для задачи, брошенной на колонку недели */
 function weekPlace(t,date){const ref=(t.link&&byId(t.link))||t;
@@ -58,8 +58,10 @@ ENVS.week={name:"Неделя",render(host){
   pv.type=nx.type=tb.type="button";pv.id="wkprev";nx.id="wknext";tb.id="wktoday";pv.onclick=()=>wkNav(-1);nx.onclick=()=>wkNav(1);tb.onclick=()=>{WK.a=wkMonday(td);render()};
   const pl=el("button","chipb on","✨ Спланировать сток");pl.type="button";pl.id="wkplan";pl.title="Задачи с длительностью без времени встанут в свободные окна недели";pl.onclick=weekPlan;
   const all=el("button","chipb"+(WK.all?" on":""),"Весь бэклог");all.type="button";all.id="wkall";all.onclick=()=>{WK.all=!WK.all;render()};
-  bar.append(pv,el("b","caltitle",title),nx,tb,el("span","wkgap"),all,pl);host.appendChild(bar);
-  const h0=Math.min(7,...evs.map((e)=>Math.floor(e.a/60))),h1=Math.max(23,...evs.map((e)=>Math.ceil(e.z/60))),PX=WK.px,k=PX/60;
+  const zo=el("button","chipb","−"),zi=el("button","chipb","+");zo.type=zi.type="button";zo.id="wkzo";zi.id="wkzi";zo.title="Отдалить";zi.title="Приблизить";
+  zo.onclick=()=>wkZoom(1/1.25);zi.onclick=()=>wkZoom(1.25);
+  bar.append(pv,el("b","caltitle",title),nx,tb,el("span","wkgap"),zo,zi,all,pl);host.appendChild(bar);
+  const h0=Math.min(9,...evs.map((e)=>Math.floor(e.a/60))),h1=Math.max(28,...evs.map((e)=>Math.ceil(e.z/60))),PX=WK.px,k=PX/60;
   const wrap=el("div","wkv"),main=el("div","wkmain");
   const head=el("div","wkrow wkhead");head.appendChild(el("div","wkax"));
   days.forEach((d,i)=>{const mins=evs.filter((e)=>e.date===d).reduce((a,e)=>a+(e.t.min||30),0),cap=wkIsWeekend(d)?0:WK.cap,p=cap?Math.min(100,Math.round(mins/cap*100)):0;
@@ -90,14 +92,15 @@ ENVS.week={name:"Неделя",render(host){
   const st=el("div","store wkstore");st.dataset.store="1";
   const sh=el("div","ghead");sh.append(el("span",null,"Сток"),el("span",null,String(stock.length)));st.appendChild(sh);
   if(!stock.length)st.appendChild(el("div","empty",WK.all?"Всё расставлено.":"Всё на часах. «Весь бэклог» — задачи без даты."));
-  [mine,mine==="дела"?"работа":"дела"].forEach((ty)=>{const g=stock.filter((t)=>t.type===ty);if(!g.length)return;
-    st.appendChild(el("div","wkgh",(ty==="дела"?"Дела":"Работа")+" · "+g.length));
-    g.forEach((t)=>{const c=card(t,{noAt:true});const d=wkDate(t);if(d&&d!==td){const nmb=c.querySelector(".txt");if(nmb)nmb.appendChild(el("small","rl-time",dm(d)))}st.appendChild(c)})});
+  if(stock.length)st.appendChild(el("div","wkgh",(mine==="дела"?"Дела":"Работа")+" · "+stock.length));
+  stock.forEach((t)=>{if(t.link)return;const n0=st.children.length;rowWithKids(st,t,{noAt:true});const c=st.children[n0],d=wkDate(t);
+    if(c&&d&&d!==td){const nmb=c.querySelector(".txt");if(nmb)nmb.appendChild(el("small","rl-time",dm(d)))}});
   wrap.appendChild(st);host.appendChild(wrap);
 }};
 HINTS.week="Семь дней по часам, справа сток. Перетащи задачу из стока на день и час; тяни нижний край — длительность; на сток вернёшь — время снимется.";
 ENV_ICO.week=_I('<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>');
 /* прежний «Таймлайн» дня заменён неделей: сохранённый выбор переносим */
 (function(){if(UI.env==="timeline")UI.env="week";Object.keys(ENVBY).forEach((k)=>{if(ENVBY[k]==="timeline")ENVBY[k]="week"})})();
+function wkZoom(f){WK.px=Math.max(24,Math.min(120,Math.round(WK.px*f)));try{localStorage.setItem("lifeos.v4.wkpx",String(WK.px))}catch{}render()}
 document.addEventListener("wheel",(e)=>{if(!e.shiftKey||UI.env!=="week"||!e.target.closest||!e.target.closest(".wkbody"))return;e.preventDefault();const d=e.deltaY||e.deltaX;if(!d)return;
   WK.px=Math.max(24,Math.min(120,Math.round(WK.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.wkpx",String(WK.px))}catch{}render()},{passive:false});

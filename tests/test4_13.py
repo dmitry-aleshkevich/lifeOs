@@ -30,7 +30,19 @@ with sync_playwright() as p:
     assert 'Зал' in ev("()=>document.querySelector('.wkh.today small').textContent+''") or '1' in pg.locator('.wkh.today small').inner_text()
     # сток: без времени, с датой на этой неделе; бэклог скрыт
     st = ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)")
-    assert set(st) == {'Вода', 'Почта', 'Ролик', 'Байк'}, st
+    assert set(st) == {'Вода', 'Почта', 'Байк'}, st   # в Делах — только Дела
+    ev("()=>{UI.sys='работа';render()}"); assert set(ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)")) == {'Ролик'}
+    ev("()=>{UI.sys='дела';render()}")
+    assert ev("()=>[+document.querySelector('.wkbody').dataset.h0,+document.querySelector('.wkbody').dataset.h1]") == [9, 28]
+    px0 = ev("()=>WK.px"); pg.click('#wkzi'); assert ev("()=>WK.px") > px0; pg.click('#wkzo')
+    # подзадачи: под родителем в стоке, можно скрыть и раскрыть
+    ev("()=>{S.tasks.push(Object.assign(task({name:'Шаг',min:5}),{id:'Шаг',type:'дела',where:'today',link:'Вода',rel:'post'}));render()}")
+    assert ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)").index('Шаг') == ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)").index('Вода') + 1
+    pg.locator('.wkstore .card[data-cid=Вода] .ftog').click(); pg.clock.run_for(100)
+    assert pg.locator('.wkstore .card[data-cid=Шаг]').count() == 0
+    pg.locator('.wkstore .card[data-cid=Вода] .ftog').click(); pg.clock.run_for(100)
+    assert pg.locator('.wkstore .card[data-cid=Шаг]').count() == 1
+    ev("()=>{S.tasks=S.tasks.filter(x=>x.id!=='Шаг');render()}")
     pg.click('#wkall'); st = ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)"); assert 'Давно' in st
     pg.click('#wkall')
     # из стока на четверг ~12:00
@@ -42,9 +54,11 @@ with sync_playwright() as p:
     assert r[0] in ('12:00', '11:45', '12:15') and r[1] == '2026-12-03', r
     assert pg.locator('.wkc[data-date="2026-12-03"] .slot[data-rid=Вода]').count() == 1 and pg.locator('.wkstore .card[data-cid=Вода]').count() == 0
     # рабочая задача: статус остаётся рабочим, ставится дата
+    ev("()=>{UI.sys='работа';render()}")
     c = pg.locator('.wkstore .card[data-cid=Ролик]').bounding_box(); col = pg.locator('.wkc[data-date="2026-12-04"]').bounding_box()
     drag(pg, (c['x'] + 60, c['y'] + 14), (col['x'] + col['width'] / 2, col['y'] + (14 - body['h0']) * body['px']))
     assert ev("()=>{const t=byId('Ролик');return [t.due,t.status,!!t.at]}") == ['2026-12-04', 'todo', True]
+    ev("()=>{UI.sys='дела';render()}")
     # блок переносится между днями; назад в сток — время снимается
     s = pg.locator('.slot[data-rid=Вода] .card').bounding_box(); col = pg.locator('.wkc[data-date="2026-12-01"]').bounding_box()
     drag(pg, (s['x'] + 30, s['y'] + 8), (col['x'] + col['width'] / 2, col['y'] + (15 - body['h0']) * body['px']))
@@ -58,7 +72,7 @@ with sync_playwright() as p:
     assert ev("()=>byId('Зал').min") == 120
     # «Спланировать сток»: задачи с длительностью встают в окна 09–19, Работа не на выходные, занятое не трогают
     ev("()=>{byId('Вода').at='';byId('Байк').due='2026-12-05'}"); pg.clock.run_for(200); pg.click('#wkplan'); pg.clock.run_for(300)
-    plan = ev("()=>['Вода','Почта','Ролик','Байк'].map(id=>{const t=byId(id);return [id,t.at,t.due]})")
+    plan = ev("()=>['Вода','Почта','Байк'].map(id=>{const t=byId(id);return [id,t.at,t.due]})")
     assert all(x[1] for x in plan), plan
     assert all(('09:00' <= x[1] <= '19:00') for x in plan), plan
     assert ev("()=>{const t=byId('Ролик');return ![0,6].includes(new Date(t.due+'T12:00').getDay())}")
