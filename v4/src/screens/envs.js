@@ -27,7 +27,7 @@ const ENVS={
     const onlyToday=TO.on&&UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&(t.where||"")===k&&!(HD.hide&&t.done));
+      const items=mine().filter((t)=>!t.link&&!t.archived&&(t.where||"")===k&&!(HD.hide&&t.done));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead fold");h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);

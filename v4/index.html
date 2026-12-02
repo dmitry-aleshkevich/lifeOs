@@ -549,7 +549,8 @@ button,input,textarea,select{font-family:inherit}
 .rl-hr span{position:absolute;top:-8px;left:0;font-size:11px;color:var(--muted);background:var(--surface-2);padding-right:6px;font-variant-numeric:tabular-nums}
 /* карточки в правом таймлайне: настоящие задачи в компактном виде */
 :is(#rail,.wkv) .tl{padding-left:0;position:relative}
-:is(#rail,.wkv) .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
+#rail .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
+.wkv .tl .slot{position:absolute;left:2px;right:2px;container-type:normal}
 :is(#rail,.wkv) .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
   background:color-mix(in srgb,var(--accent) 17%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
 :is(#rail,.wkv) .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
@@ -3612,7 +3613,7 @@ const ENVS={
     const onlyToday=TO.on&&UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&(t.where||"")===k&&!(HD.hide&&t.done));
+      const items=mine().filter((t)=>!t.link&&!t.archived&&(t.where||"")===k&&!(HD.hide&&t.done));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead fold");h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
