@@ -81,7 +81,7 @@ function card(t,opt={}){
   li.dataset.cid=t.id;if(t.link)li.dataset.sub="1";
   if(!opt.noAt){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
-    [["pre","pl-top","Добавить задачу перед этой"],["post","pl-bot","Добавить задачу после этой"]].forEach(([rel,cls,tt])=>{
+    [["post","pl-bot",t.link?"Добавить шаг после этого":"Добавить подзадачу"]].forEach(([rel,cls,tt])=>{
       const has=kidsOf.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
       if(has)return;   /* 4.0: свернуть — значок ▴/▾ в строке задачи, вставить шаг — «+» на стрелке между карточками */
       const b=el("button","plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");b.type="button";

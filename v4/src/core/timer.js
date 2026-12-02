@@ -19,7 +19,8 @@ function beeps(){
       g.gain.setValueAtTime(0.0001,t0+i*0.5);g.gain.exponentialRampToValueAtTime(0.35,t0+i*0.5+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.5+0.4);
       o.connect(g);g.connect(AC.destination);o.start(t0+i*0.5);o.stop(t0+i*0.5+0.45)}}catch{}}
 function pauseT(t){const m=t.tm;if(!m||!m.run)return;m.left=m.end-NOW();t.acc=(t.acc||0)+(NOW()-m.seg);logT(t,NOW()-m.seg);m.run=false;m.at=NOW();if(t.type==="работа"&&t.status==="doing")t.status="wait"}
-function startT(t){audio();
+function startT(t){if(t.box){const k=S.tasks.find((x)=>x.link===t.id&&!x.done);if(k)return startT(k)}   /* оболочка запускает свой первый невыполненный шаг */
+  audio();
   S.tasks.forEach((x)=>{if(x!==t&&x.tm&&x.tm.run)pauseT(x)});
   if(!t.tm){const sw=!t.min;t.tm={run:true,sw,end:NOW()+(sw?0:t.min*60000),left:0,seg:NOW(),rang:false}}
   else if(!t.tm.run){t.tm.run=true;t.tm.end=NOW()+t.tm.left;t.tm.seg=NOW()}
@@ -34,7 +35,12 @@ function markDone(t){
   if(t.tm){if(t.tm.run)pauseT(t);t.tm=null}
   delete t.carry;t.spent=t.acc||0;t.acc=0;t.done=true;t.doneAt=NOW();if(t.type==="работа")t.status="done";logDone(t);if(t.routine&&S&&S.day)phaseCheck()}
 function complete(t){
-  logA("готово "+nmq(t));markDone(t);save();render();
+  logA("готово "+nmq(t));const wasRun=!!(t.tm&&t.tm.run);
+  if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});
+  markDone(t);
+  {const par=t.link?byId(t.link):null;   /* закрыт шаг оболочки: идущий таймер переходит к следующему, последний закрывает оболочку */
+    if(par&&par.box){const nx=S.tasks.find((x)=>x.link===par.id&&!x.done);if(nx){if(wasRun)startT(nx)}else markDone(par)}}
+  save();render();
   if(F.on)nextInFocus(t);else nextInRoutine(t)}
 function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
   const m=Math.floor(s/60),r=s%60;if(m<60)return m+":"+String(r).padStart(2,"0")+" мин";return Math.floor(m/60)+" ч "+String(m%60).padStart(2,"0")+" мин"}

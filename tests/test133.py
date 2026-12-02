@@ -55,7 +55,7 @@ with sync_playwright() as p:
     pg.click('#nbtn')
     pg.click('#npop [data-tab=plan]')
     ti = pg.locator('#npop input[type=time][data-k=plan]')
-    assert ti.input_value() == "11:00"
+    assert ti.input_value() == "11:30"
     ti.fill('12:30')
     ti.dispatch_event('change')
     pg.clock.run_for(3000)

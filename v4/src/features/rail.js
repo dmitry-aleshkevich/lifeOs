@@ -11,7 +11,7 @@ const railHm=(v)=>String(Math.floor(v/60)%24).padStart(2,"0")+":"+String(v%60).p
 function railItems(){
   const day=dayISO(),out=[];
   S.tasks.forEach((t)=>{
-    if(t.archived||t.routine||t.type==="сценарий")return;
+    if(t.archived||t.routine||t.type==="сценарий"||boxKid(t))return;
     const par=t.link?byId(t.link):null,ref=par||t;
     const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
     const run=!!(t.tm&&t.tm.run&&!t.done);
@@ -50,14 +50,14 @@ function railTarget(d){
 function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
-  const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
+  const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&RAIL.shut);if(!show){r.innerHTML="";return}
   if(RAIL.shut){r.innerHTML="";const o=el("button","rl-open");o.type="button";o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
   if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
   const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
   const items=railItems(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0);
-  const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(24,...items.map((i)=>Math.ceil(i.z/60)));
+  const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(28,...items.map((i)=>Math.ceil(i.z/60)));
   const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
   const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"),el("small",null,mine==="дела"?"рабочие — серым":mine==="работа"?"дела — серым":"дела и работа"));r.appendChild(h);
@@ -71,12 +71,12 @@ function railPaint(){
       const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
   items.forEach(({t,a,z,c,n})=>{
     const own=!mine||t.type===mine,hh=Math.max((z-a)*k-2,20);
-    const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
+    const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+((t.tm&&t.tm.run)||boxRun(t)?" run":""));
     s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
     if(n>1){s.style.left="calc(46px + (100% - 46px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - 46px) / "+n+" - 3px)"}
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
     const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));
-    s.appendChild(li);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
+    s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
   const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);
   if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. Перетащи задачу сюда или нажми «Спланировать»."));
@@ -86,7 +86,7 @@ function railPaint(){
     const y=ev.clientY-b.getBoundingClientRect().top,at=(b.scrollTop+y)/RAIL.px;
     RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}
     railPaint();const nb=r.querySelector(".rl-b");if(nb){nb.scrollTop=at*RAIL.px-y;RAIL.top=nb.scrollTop}},{passive:false})}
-document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.wkv .card,.pop,.toast")){UI.ropen=null;if(UI.env==="week")render();else railPaint()}});
+document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.wkv .card,.pop,.toast")){UI.ropen=null;if(UI.env==="week"||document.querySelector(".dtv"))render();else railPaint()}});
 addEventListener("resize",()=>{if(S)railPaint()});
 setInterval(()=>{const n=document.querySelector("#rail .rl-now");if(!S||!n)return;const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes()+(d.getHours()<4?1440:0);
   if(n.dataset.m!==String(nm)&&!UI.ropen&&!document.querySelector("#rail input:focus,#rail textarea:focus"))railPaint()},15000);

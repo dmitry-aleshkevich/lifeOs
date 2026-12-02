@@ -34,7 +34,7 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
   if(typeof railTarget==="function"&&railTarget(d))return;
-  if(UI.view!=="scen"&&UI.env==="week"){weekTarget(d);return}
+  if((UI.view!=="scen"&&UI.env==="week")||(UI.view==="scen"&&UI.scenTab==="plan")){weekTarget(d);return}
   {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");

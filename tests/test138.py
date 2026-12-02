@@ -46,7 +46,7 @@ with sync_playwright() as p:
     t = times()
     span_a = [int(x[:2]) * 60 + int(x[3:]) for x in got["a"].split("–")]
     to_min = lambda s: int(s[:2]) * 60 + int(s[3:])
-    assert span_a[1] - span_a[0] == 40 and to_min(t["a"]) == span_a[0] + 20 and to_min(t["cook"]) == span_a[0], (t, got)  # готовка вплотную перед задачей
+    assert span_a[1] - span_a[0] == 40 and to_min(t["a"]) == span_a[0] and to_min(t["cook"]) == span_a[0], (t, got)  # готовка вплотную перед задачей
     assert t["b"] == got["b"][:5] and t["w"] == got["w"][:5] and t["long"] == "" and t["tom"] == "" and t["wp"] == "" and t["call"] == "15:00" and t["lunch"] == "16:15"
     assert pg.evaluate("()=>byId('b').due===dayISO()")
     # повторно: расставленное не двигается

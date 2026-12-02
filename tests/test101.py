@@ -1,4 +1,4 @@
-# цепочка до/после: время пре- и пост-задач считается от якоря
+# оболочка: время шагов (бывших пред- и пост-задач) считается подряд от начала оболочки
 import json
 from playwright.sync_api import sync_playwright
 from paths import URL
@@ -12,12 +12,15 @@ with sync_playwright() as p:
     g=lambda i:pg.evaluate("i=>byId(i).at",i)
     pg.evaluate("""()=>{S.tasks=[];const m=(id,n,min,o)=>Object.assign(task({name:n,min},{type:'дела',where:'today',ord:S.tasks.length}),{id},o||{});
       S.tasks.push(m('c','Готовка',20,{link:'o',rel:'pre'}),m('o','Обед',30,{at:'15:00'}),m('d','Посуда',10,{link:'o',rel:'post'}));save();render()}""")
-    assert (g('c'),g('o'),g('d'))==("14:40","15:00","15:30"),(g('c'),g('d'))
+    # 4.0: «до»/«после» стали шагами оболочки: Готовка, Обед (своё время задачи), Посуда идут подряд от начала оболочки
+    ks=lambda:pg.evaluate("()=>S.tasks.filter(t=>t.link==='o').map(t=>[t.name,t.at||''])")
+    assert g('o')=="14:40" and ks()==[['Готовка','14:40'],['Обед','15:00'],['Посуда','15:30']],(g('o'),ks())
+    assert pg.evaluate("()=>byId('o').min")==60 and pg.evaluate("()=>byId('o').box")==1   # длительность — сумма шагов
     pg.evaluate("()=>{byId('o').at='16:00';save()}")
-    assert (g('c'),g('d'))==("15:40","16:30")   # цепочка поехала вместе
-    pg.evaluate("()=>{byId('d').at='17:00';delete byId('d').aa;byId('o').at='15:00';save()}")
-    assert (g('c'),g('d'))==("14:40","17:00")   # своё время у задачи не трогается
+    assert [x[1] for x in ks()]==["16:00","16:20","16:50"]   # шаги поехали вместе
+    pg.evaluate("()=>{const d=S.tasks.find(t=>t.name==='Посуда');d.at='17:00';delete d.aa;byId('o').at='15:00';save()}")
+    assert [x[1] for x in ks()]==["15:00","15:20","17:00"]   # своё время шага не трогается
     pg.evaluate("()=>{byId('o').at='';save()}")
-    assert g('c')=="" and g('d')=="17:00"
+    assert ks()[0][1]=="" and ks()[2][1]=="17:00"
     assert errs==[],errs
     print("ERRORS:",errs)

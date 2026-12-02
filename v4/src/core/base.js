@@ -33,5 +33,13 @@ const COLS={
   status:[["","Не начато"],["todo","В работу"],["doing","В работе"],["wait","Жду"],["done","Готово"]],
 };
 const proj=(id)=>{const p=S.projects.find((x)=>x.id===id)||null;return p&&p.type===UI.sys&&(UI.sys==="работа"||!/^работа$/i.test(p.name))?p:null};
-const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&(CORE.show||!t.tpl));   /* рутины живут в своих группах «Утро»/«Вечер» */
+/* шаг оболочки: рисуется внутри блока родителя, а не отдельной задачей на таймлайне */
+const boxKid=(t)=>{if(!t.link)return false;const p=byId(t.link);if(!(p&&p.box))return false;
+  return !(t.tm&&t.tm.run&&!/^\d{1,2}:\d\d$/.test(String(p.at||"")))};   /* идущий шаг оболочки без времени показываем сам */
+const boxRun=(t)=>!!(t.box&&S.tasks.some((k)=>k.link===t.id&&k.tm&&k.tm.run&&!k.done));
+/* шаги оболочки: тонкие полоски внутри блока родителя */
+function boxSegs(slot,t,k){if(!t.box)return;let cur=0;
+  S.tasks.filter((x)=>x.link===t.id).forEach((x)=>{const m=x.min>0?x.min:10,g=el("div","kseg"+(x.done?" done":"")+(x.tm&&x.tm.run?" run":""));
+    g.style.top=(cur*k)+"px";g.style.height=(m*k)+"px";g.title=x.name+" · "+m+" мин";g.appendChild(el("span",null,x.name));slot.appendChild(g);cur+=m})}
+const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&!t.tplVer&&(CORE.show||!t.tpl));   /* рутины живут в своих группах «Утро»/«Вечер» */
 

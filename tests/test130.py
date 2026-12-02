@@ -112,12 +112,12 @@ with sync_playwright() as p:
     pg.click('#nbtn')
     pg.click('#npop [data-tab=plan]')
     assert pg.locator('#npop .npr').count() == 6
-    assert pg.locator('#npop input[type=time][data-k=finance]').input_value() == '23:00'
+    assert pg.locator('#npop input[type=time][data-k=finance]').input_value() == '01:15'
     pg.fill('#npop input[type=time][data-k=finance]', '22:15')
     pg.locator('#npop input[type=time][data-k=finance]').dispatch_event('change')
     pg.locator('#npop input[type=checkbox][data-k=evening]').uncheck()
     cfg = ev("()=>botDocs()['bot-pushcfg']")
-    assert cfg["finance"] == {"on": True, "time": "22:15"} and cfg["evening"]["on"] is False and cfg["morning"] == {"on": True, "time": "09:00"}, cfg
+    assert cfg["finance"] == {"on": True, "time": "22:15"} and cfg["evening"]["on"] is False and cfg["morning"] == {"on": True, "time": "10:00"}, cfg
     # время вне допустимых границ подрезается
     pg.fill('#npop input[type=time][data-k=finance]', '11:00')
     pg.locator('#npop input[type=time][data-k=finance]').dispatch_event('change')

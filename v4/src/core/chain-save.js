@@ -1,9 +1,36 @@
+/* Подзадачи — «оболочка»: задача с подзадачами (box) = последовательные шаги; её длительность — сумма шагов, шаги идут подряд от её начала.
+   Прежние пред- и пост-задачи превращаются в обычные подзадачи: «до» первыми, собственное время задачи — средним шагом, «после» последними. */
+const kidMin=(k)=>k.min>0?k.min:10;
+function subNorm(){
+  const parents=S.tasks.filter((t)=>!t.link&&!t.routine&&t.type!=="сценарий"&&S.tasks.some((k)=>k.link===t.id));
+  parents.forEach((P)=>{
+    let ks=S.tasks.filter((k)=>k.link===P.id);
+    if(!P.box){
+      const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel!=="pre");
+      const M=task({name:P.name,min:P.min>0?P.min:10},{type:P.type,where:P.where,project:P.project,status:P.status,tpl:P.tpl||"",tplDay:P.tplDay||"",link:P.id,rel:"post",archived:P.archived,tplVer:P.tplVer||"",due:P.due});
+      M.done=P.done;M.doneAt=P.doneAt;M.spent=P.spent;M.acc=P.acc;M.sessions=P.sessions;M.tm=P.tm;P.tm=null;P.spent=0;P.acc=0;
+      if(P.done)ks.forEach((k)=>{k.done=true;k.doneAt=k.doneAt||P.doneAt});
+      const pm=(a)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(String(a||""));return m?+m[1]*60+ +m[2]:null};
+      const st=pm(P.at);if(st!==null&&pre.length){const v=Math.max(0,st-pre.reduce((a,k)=>a+kidMin(k),0));P.at=String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0")}
+      S.tasks=S.tasks.filter((k)=>k.link!==P.id);
+      const i=S.tasks.indexOf(P);S.tasks.splice(i+1,0,...[...pre,M,...post].map((k)=>{k.rel="post";if(k.aa){k.at="";delete k.aa}return k}));
+      P.box=1;ks=S.tasks.filter((k)=>k.link===P.id)}
+    /* новая «предзадача» у оболочки встаёт первой, но это тоже обычный шаг */
+    const first=ks.find((k)=>k.rel!=="pre");
+    ks.filter((k)=>k.rel==="pre").forEach((k)=>{k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
+    ks=S.tasks.filter((k)=>k.link===P.id);
+    P.min=ks.reduce((a,k)=>a+kidMin(k),0);
+    if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW()}}
+    else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0}})
+  /* оболочка без подзадач снова обычная задача */
+  S.tasks.forEach((t)=>{if(t.box&&!S.tasks.some((k)=>k.link===t.id)){delete t.box;if(!(t.min>0))t.min=30}})}
 function chainSync(){
+  try{subNorm()}catch(e){console.error(e)}
   const kids={},pd=(n)=>String(n).padStart(2,"0"),mn=(t,d)=>t.min>0?t.min:d,pm=(a)=>{if(!/^\d{1,2}:\d\d$/.test(String(a||"")))return null;const [h,m]=String(a).split(":").map(Number);return h*60+m};
   S.tasks.forEach((t)=>{if(t.aa&&!t.link){t.at="";delete t.aa}   /* вынули из цепочки — авто-время больше не нужно */
     if(t.link&&(t.rel==="pre"||t.rel==="post"))(kids[t.link]=kids[t.link]||[]).push(t)});
   const walk=(a,seen)=>{if(seen.has(a.id))return;seen.add(a.id);const ks=kids[a.id];if(!ks)return;
-    const st=pm(a.at),has=st!==null,end=has?st+mn(a,30):0;
+    const st=pm(a.at),has=st!==null,end=has?(a.box?st:st+mn(a,30)):0;
     const put=(k,v)=>{if(k.aa||!k.at){if(has&&v>=0&&v<1440){k.at=pd(Math.floor(v/60))+":"+pd(v%60);k.aa=1;if(a.due)k.due=a.due;return true}if(k.aa){k.at="";delete k.aa}}return false};
     let cur=st;const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel==="post");
     for(let i=pre.length-1;i>=0;i--){const k=pre[i];if(has&&!(k.aa||!k.at)&&pm(k.at)!==null)cur=pm(k.at);else{cur-=mn(k,15);put(k,cur)}walk(k,seen)}

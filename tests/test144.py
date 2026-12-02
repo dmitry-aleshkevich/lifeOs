@@ -15,6 +15,7 @@ with sync_playwright() as p:
     ev("""()=>{S.morningOnly=false;S.day.phase='day';S.tasks=[Object.assign(task({name:'Созвон',min:15,at:'12:00'}),{id:'s',type:'дела',where:'tomorrow',due:'2026-12-01',push:{before:10}})];save();render()}""")
     cfg = lambda: ev("()=>botDocs()['bot-pushcfg']||null")
     assert cfg() is None
+    ev("()=>{S.notify={morning:{time:'09:00'},two:{time:'10:30'},plan:{time:'11:00'},evening:{time:'21:45'},finance:{time:'23:00'},subs:{time:'10:00'}};render()}")   # сценарий теста — прежнее расписание
     pg.click('#nbtn')
     rows = lambda day: pg.locator('#npop .pw-row[data-day="%s"]' % day).evaluate_all("l=>l.map(r=>[r.dataset.key,r.querySelector('.pw-t').textContent])")
     # сегодня после 21:50: прошедший вечер (его ещё можно перенести) и замер; завтра — по порядку, с пушем задачи

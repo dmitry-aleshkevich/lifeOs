@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.click('#habedit')
     # время вопросов в редакторе пушей
     ev("()=>{UI.view='tasks';render();notifyOpen()}"); pg.click('#npop [data-tab=plan]')
-    assert pg.locator('#npop input[type=time][data-k=two]').input_value() == '10:30'
+    assert pg.locator('#npop input[type=time][data-k=two]').input_value() == '11:00'
     assert errs == [], errs
     print("ERRORS:", errs)
     b.close()

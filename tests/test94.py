@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{window.__off=new Date(2026,10,25,12).getTime()-Date.now();S.tasks=S.tasks.filter(t=>!t.tpl);S.planGen='';render()}");pg.wait_for_timeout(200)
     names=pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&!t.link).map(t=>t.name).join('|')")
     assert names=="Зал 🏋️|Обед 🍽️|Ужин 🍽️",names   # среда: зал + обед-b + ужин
-    assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&t.link).length")==4   # Готовка и Посуда на обед и ужин
+    assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&t.link).length")==6   # шаги Готовка, Обед/Ужин, Посуда на обед и ужин
     assert pg.locator("#view .card[data-cid]:has-text('ядро')").count()==3
     # фильтр LifeCore скрывает ядро
     pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==0 and pg.locator("#view .card[data-cid=a]").count()==1

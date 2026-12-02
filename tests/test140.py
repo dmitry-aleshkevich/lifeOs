@@ -50,11 +50,11 @@ with sync_playwright() as p:
     # …и новая подзадача тоже
     ev("()=>{UI.open=null;UI.sub={id:'rc',rel:'post',dur:0,txt:''};render()}"); pg.clock.run_for(200)
     pg.keyboard.type('Шаг после'); away()
-    assert ev("()=>S.tasks.filter(t=>t.link==='rc').map(t=>t.name)") == ['Шаг после'], names()
+    assert ev("()=>S.tasks.filter(t=>t.link==='rc').map(t=>t.name)") == ['Ролик часы', 'Шаг после'], names()   # 4.0: свои минуты задачи стали шагом
     assert ev("()=>UI.sub") is None and pg.locator('#view .sub-new').count() == 0
     # пустое поле подзадачи клик мимо просто закрывает
     ev("()=>{UI.sub={id:'rc',rel:'pre',dur:0,txt:''};render()}"); pg.clock.run_for(200); away()
-    assert pg.locator('#view .sub-new').count() == 0 and len(names()) == 5, names()
+    assert pg.locator('#view .sub-new').count() == 0 and len(names()) == 6, names()
     # 3–4. задачи из цепочки без длительности сохраняют кнопку времени
     ev("""()=>{const d=dayISO();S.tasks=[];const add=(id,f,o)=>S.tasks.push(Object.assign(task(Object.assign({name:id},f)),{id,type:'дела',where:'today',due:d},o||{}));
       add('par',{at:'19:00'});add('kid',{},{link:'par',rel:'post'});add('call',{at:'15:00'});UI.sys='дела';UI.env='list';save();render()}""")

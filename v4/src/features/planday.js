@@ -26,7 +26,7 @@ function planDay(){
   const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&!t.archived&&!t.routine&&!t.link&&!t.tpl&&!t.tm&&!t.at&&t.min>0&&planIsToday(t,day));
   list.sort((a,b)=>(a.type==="работа")-(b.type==="работа"));
   const put=[],miss=[];
-  list.forEach((t)=>{const pre=planKids(t,"pre"),post=planKids(t,"post"),len=pre+t.min+post,s=planSlot(busy,from,len);
+  list.forEach((t)=>{const pre=t.box?0:planKids(t,"pre"),post=t.box?0:planKids(t,"post"),len=pre+t.min+post,s=planSlot(busy,from,len);
     if(s===null){miss.push(t);return}
     put.push({id:t.id,name:t.name,from:s,to:s+len,at:m2hm(s+pre)});busy.push([s,s+len]);busy.sort((a,b)=>a[0]-b[0])});
   return{day,put,miss}}

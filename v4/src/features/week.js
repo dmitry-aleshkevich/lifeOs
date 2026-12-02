@@ -11,7 +11,7 @@ function wkDate(t){const ref=(t.link&&byId(t.link))||t,td=dayISO(),d=t.due||ref.
   if(["todo","doing","wait"].includes(ref.status)&&(!d||d<td))return td;return d}
 const wkOk=(t)=>!t.archived&&!t.routine&&t.type!=="сценарий"&&(t.type==="дела"||t.type==="работа");
 function wkEvents(days){const set=new Set(days),out=[];
-  S.tasks.forEach((t)=>{if(!wkOk(t))return;const a=railMin(t.at);if(a===null)return;
+  S.tasks.forEach((t)=>{if(!wkOk(t)||boxKid(t))return;const a=railMin(t.at);if(a===null)return;
     const date=t.done&&t.doneAt?dayOf(t.doneAt):wkDate(t);if(!set.has(date))return;
     out.push({t,date,a,z:a+Math.max(t.min||15,10)})});
   return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
@@ -20,7 +20,9 @@ function wkStock(days){const set=new Set(days);
   return S.tasks.filter((t)=>wkOk(t)&&t.type===UI.sys&&!t.tpl&&!t.link&&!t.done&&!t.at&&(WK.all||set.has(wkDate(t))))
     .sort((x,y)=>(wkDate(x)||"9").localeCompare(wkDate(y)||"9")||(x.ord||0)-(y.ord||0))}
 /* время и день для задачи, брошенной на колонку недели */
-function weekPlace(t,date){const ref=(t.link&&byId(t.link))||t;
+function weekPlace(t,date){
+  if(String(date).startsWith("tpl:")){const id=String(date).slice(4);[t,...S.tasks.filter((k)=>k.link===t.id)].forEach((x)=>{x.tplVer=id});return}   /* колонка версии дня: только время, день не трогаем */
+  const ref=(t.link&&byId(t.link))||t;
   if(ref.type==="дела")dueSync(ref,date);else{ref.due=date;if(!["todo","doing","wait"].includes(ref.status))ref.status="todo"}
   if(t!==ref)t.due=date;if(t.done){t.done=false;t.doneAt=0}}
 const wkFmtH=(m)=>{const h=Math.round(m/6)/10;return String(h).replace(".",",")};
@@ -49,6 +51,17 @@ function weekTarget(d){
     let m=H0*60+(d.y-grab-r.top)/PX*60;m=Math.round(m/15)*15;m=Math.max(H0*60,Math.min(H1*60-15,m));
     col.classList.add("over");d.tgt={wk:{date:col.dataset.date,m}};
     d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(r.top+(m-H0*60)/60*PX-1)+"px";return}}
+/* заполняет колонку-день карточками: одна механика и для «Недели», и для версий дня в «Шаблонах» */
+function wkFillCol(col,its,h0,PX,mine){const k=PX/60;
+    {let grp=[],end=-1;const flush=()=>{const n=Math.max(1,...grp.map((i)=>i.c+1));grp.forEach((i)=>{i.n=n})};
+      its.forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
+    its.forEach(({t,a,z,c,n})=>{const own=t.type===mine,hh=Math.max((z-a)*k-2,20);
+      const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+((t.tm&&t.tm.run)||boxRun(t)?" run":""));
+      s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
+      if(n>1){s.style.left=(c/n*100)+"%";s.style.width="calc("+(100/n)+"% - 3px)"}
+      const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
+      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));
+      s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);col.appendChild(s)})}
 ENVS.week={name:"Неделя",render(host){
   if(!WK.a)WK.a=wkMonday(dayISO());
   const td=dayISO(),days=[...Array(7)].map((_,i)=>addDays(WK.a,i)),mine=UI.sys,evs=wkEvents(days),stock=wkStock(days);
@@ -76,16 +89,7 @@ ENVS.week={name:"Неделя",render(host){
   days.forEach((d)=>{const col=el("div","tl wkc"+(d===td?" today":"")+(wkIsWeekend(d)?" we":""));col.dataset.date=d;col.dataset.h0=h0;col.dataset.h1=h1;col.dataset.px=PX;
     col.style.height=((h1-h0)*PX)+"px";col.style.backgroundSize="100% "+PX+"px";
     if(d===td&&nmin>=h0*60&&nmin<=h1*60){const n=el("div","wknow");n.style.top=((nmin-h0*60)*k)+"px";col.appendChild(n)}
-    const its=evs.filter((e)=>e.date===d);
-    {let grp=[],end=-1;const flush=()=>{const n=Math.max(1,...grp.map((i)=>i.c+1));grp.forEach((i)=>{i.n=n})};
-      its.forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
-    its.forEach(({t,a,z,c,n})=>{const own=t.type===mine,hh=Math.max((z-a)*k-2,20);
-      const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
-      s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
-      if(n>1){s.style.left=(c/n*100)+"%";s.style.width="calc("+(100/n)+"% - 3px)"}
-      const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
-      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));
-      s.appendChild(li);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);col.appendChild(s)});
+    wkFillCol(col,evs.filter((e)=>e.date===d),h0,PX,mine);
     body.appendChild(col)});
   main.appendChild(body);wrap.appendChild(main);
   /* сток справа: Дела и Работа отдельно, своя система — первой */

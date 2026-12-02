@@ -13,11 +13,11 @@ with sync_playwright() as p:
     pg.clock.run_for(2000)
     pg.evaluate("()=>{S.tasks=[];S.plan=planDefault();S.planGen='';planSync();save();render()}")
     rows = lambda: pg.evaluate("()=>S.tasks.filter(t=>t.tpl==='p-dinner').map(t=>[t.name.split(' ')[0],t.tplDay,!!t.done,!t.link?'root':(byId(t.link)?'kid':'orphan')])")
-    assert len(rows()) == 3
+    assert len(rows()) == 4   # 4.0: Ужин + шаги Готовка, Ужин (своё время), Посуда
     # готовку сделали, потом поправили шаблон
-    pg.evaluate("()=>{markDone(S.tasks.find(t=>t.tpl==='p-dinner'&&t.rel==='pre'));planSync(true);render()}")
+    pg.evaluate("()=>{markDone(S.tasks.find(t=>t.tpl==='p-dinner'&&t.link&&t.name.startsWith('Готовка')));planSync(true);render()}")
     r = rows()
-    assert sorted(x[0] for x in r) == sorted(["Готовка", "Ужин", "Посуда"]), r
+    assert sorted(x[0] for x in r) == sorted(["Готовка", "Ужин", "Ужин", "Посуда"]), r
     assert all(x[3] != "orphan" for x in r), r
     # нетронутый блок обновляется по шаблону
     pg.evaluate("()=>{S.plan.find(b=>b.id==='p-lunch-b').name='Ланч';planSync(true)}")
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>render()")
     r = rows()
     assert all(x[3] != "orphan" for x in r), r
-    assert len([x for x in r if x[1] == "2026-12-01"]) == 3 and [x for x in r if x[1] == "2026-11-30"] == [["Готовка", "2026-11-30", True, "root"]], r
+    assert len([x for x in r if x[1] == "2026-12-01"]) == 4 and [x for x in r if x[1] == "2026-11-30"] == [["Готовка", "2026-11-30", True, "root"]], r
     assert errs == [], errs
     print("ERRORS:", errs)
     b.close()

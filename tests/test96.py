@@ -37,7 +37,7 @@ with sync_playwright() as p:
     # перетаскивание задачи в другую версию
     pg.locator(".scsec[data-sid=morning] .col[data-ver=home] .card .nm >> nth=0").scroll_into_view_if_needed();pg.evaluate("()=>scrollBy(0,-150)");pg.wait_for_timeout(100)
     a=pg.locator(".scsec[data-sid=morning] .col[data-ver=home] .card .nm >> nth=0").bounding_box();t2=pg.locator(".scsec[data-sid=morning] .col[data-ver=fast]").bounding_box()
-    pg.mouse.move(a["x"]+20,a["y"]+10);pg.mouse.down();pg.mouse.move(a["x"]+40,a["y"]+40,steps=4);pg.mouse.move(t2["x"]+t2["width"]/2,t2["y"]+60,steps=8);pg.mouse.up();pg.wait_for_timeout(150)
+    pg.mouse.move(a["x"]+20,a["y"]+a["height"]/2);pg.mouse.down();pg.mouse.move(a["x"]+40,a["y"]+40,steps=4);pg.mouse.move(t2["x"]+t2["width"]/2,t2["y"]+t2["height"]-8,steps=8);pg.mouse.up();pg.wait_for_timeout(150)
     assert pg.evaluate("()=>S.tasks.some(t=>t.type==='сценарий'&&t.name==='Душ'&&t.sv==='fast')")
     # подсказка в «Новой задаче»
     pg.click("#viewSeg button:has-text('Дела')");pg.fill(".qa[data-pos=top] input","Убо")

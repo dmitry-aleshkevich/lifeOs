@@ -16,20 +16,21 @@ with sync_playwright() as p:
       S.tasks=[];add('pre1',{link:'P',rel:'pre'});add('P');add('post1',{link:'P',rel:'post'});add('free');
       UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}""")
     order = lambda: ev("()=>[...document.querySelectorAll('#view .card[data-cid], #view .sgap')].map(e=>e.dataset.cid||'↓')")
-    assert order()[:5] == ['pre1', '↓', 'P', '↓', 'post1'], order()
+    # 4.0: подзадачи — оболочка: задача сверху, шаги идут под ней (бывшая «до» — первый шаг, свои минуты — средний)
+    o0 = order(); assert o0[0] == 'P' and o0[2] == 'pre1' and o0[6] == 'post1' and ev("()=>byId('P').box") == 1, o0
     # кружки пустые, у задачи нет кнопок на границах, подписи «N подзадач» нет
     assert pg.locator('.card[data-cid=pre1] .ck').first.inner_text() == '' and pg.locator('.card[data-cid=P] > .plus').count() == 0
     assert 'подзадач' not in pg.inner_text('.card[data-cid=P]')
     # «+» на стрелке между P и post1 → новый шаг встаёт между ними
-    g = pg.locator('#view .sgap').nth(1)
+    g = pg.locator('#view .sgap').nth(2)
     g.hover(); assert g.locator('.sg-p').is_visible() and g.locator('.sg-a').is_hidden()
     g.click(); pg.wait_for_timeout(60); pg.keyboard.type('Между'); pg.keyboard.press('Enter'); pg.wait_for_timeout(60); pg.keyboard.press('Escape')
     ids = ev("()=>S.tasks.filter(t=>t.link==='P').map(t=>[t.name,t.rel])")
-    assert ['Между', 'post'] in ids and order()[:7] == ['pre1', '↓', 'P', '↓', order()[4], '↓', 'post1'], (ids, order())
-    assert ev("id=>byId(id).name", order()[4]) == 'Между'
+    assert ['Между', 'post'] in ids and order()[:9][0] == 'P' and order()[:9][6] == order()[6] and order()[8] == 'post1', (ids, order())
+    assert ev("id=>byId(id).name", order()[6]) == 'Между'
     # «+» на верхней стрелке → шаг «до» сразу после pre1
     pg.locator('#view .sgap').first.click(); pg.wait_for_timeout(60); pg.keyboard.type('Тоже до'); pg.keyboard.press('Enter'); pg.wait_for_timeout(60); pg.keyboard.press('Escape')
-    assert ev("()=>S.tasks.filter(t=>t.link==='P'&&t.rel==='pre').map(t=>t.name)") == ['pre1', 'Тоже до']
+    assert ev("()=>S.tasks.filter(t=>t.link==='P').map(t=>t.name)")[:2] == ['Тоже до', 'pre1']   # встал первым шагом
     # свернуть и раскрыть значком в задаче
     pg.locator('.card[data-cid=P] .ftog').click()
     assert pg.locator('.card[data-cid=pre1]').count() == 0 and pg.locator('#view .sgap').count() == 0 and 'stack' in pg.get_attribute('.card[data-cid=P]', 'class')
