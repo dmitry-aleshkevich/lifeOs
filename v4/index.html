@@ -428,6 +428,25 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
 .mscr.hub .muted{color:var(--muted);margin:4px 0 0}
 .mscr.hub .hub-go{display:block;width:100%;margin-top:20px;min-height:48px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--fs-card);cursor:pointer}
 .mscr.hub .hub-go.ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* неделя */
+.wkbar .wkgap{flex:1}
+.wkv{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:var(--s4);align-items:start}
+@media(max-width:1000px){.wkv{grid-template-columns:1fr}}
+.wkmain{min-width:0;overflow-x:auto}
+.wkrow{display:grid;grid-template-columns:34px repeat(7,minmax(112px,1fr));gap:4px}
+.wkhead{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:4px}
+.wkh{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-field);padding:var(--s2) var(--s3)}
+.wkh.today{border-color:var(--accent)}.wkh.past{opacity:.6}
+.wkh small{color:var(--muted);font-size:11px}
+.wkm{height:3px;border-radius:2px;background:var(--soft);margin:5px 0 3px}.wkm i{display:block;height:3px;border-radius:2px;background:var(--done)}.wkm i.over{background:var(--danger)}
+.wkax{position:relative}.wkax span{position:absolute;right:4px;font-size:11px;color:var(--muted);transform:translateY(-7px);font-variant-numeric:tabular-nums}
+.wkc.tl{position:relative;padding-left:0;background-color:var(--surface-2);border-radius:var(--r-field);background-image:linear-gradient(var(--line) 1px,transparent 1px)}
+.wkc.today{background-color:var(--surface)}.wkc.we{opacity:.92}
+.wkc.over,.wkstore.over{outline:2px dashed var(--accent);outline-offset:-2px}
+.wkv .tl .slot{left:2px;right:2px}
+.wknow{position:absolute;left:0;right:0;height:2px;background:var(--accent);z-index:2;pointer-events:none}
+.wkstore .wkgh{font-size:var(--fs-cap);color:var(--muted);margin:10px 4px 6px}
+.wkstore .card .rl-time{margin-left:6px}
 /* ================= LifeOS 4.0: дизайн-система (PLAN-4.0.md §2а) =================
    Всё, что меняет вид, — здесь: токены сверху, дальше раскладка и компоненты.
    Сетка 4 px. Радиусы по правилу вложенности: блок 28 = карточка 16 + отступ 12. */
@@ -518,33 +537,33 @@ button,input,textarea,select{font-family:inherit}
 .rl-hr{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .rl-hr span{position:absolute;top:-8px;left:0;font-size:11px;color:var(--muted);background:var(--surface-2);padding-right:6px;font-variant-numeric:tabular-nums}
 /* карточки в правом таймлайне: настоящие задачи в компактном виде */
-#rail .tl{padding-left:0;position:relative}
-#rail .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
-#rail .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
+:is(#rail,.wkv) .tl{padding-left:0;position:relative}
+:is(#rail,.wkv) .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
+:is(#rail,.wkv) .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
   background:color-mix(in srgb,var(--accent) 17%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
-#rail .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
-#rail .tl .slot.core .card{background:var(--surface-2);border:1px dashed var(--ring)}
-#rail .tl .slot.off .card{background:#ffffff08;border-color:#ffffff0d;color:#7a8380}#rail .tl .slot.off .card .ck{opacity:.5}
-#rail .tl .slot.run .card{box-shadow:0 0 0 2px var(--accent)}
-#rail .tl .slot.short .card{border-radius:var(--r-chip);padding-top:0;padding-bottom:0}
-#rail .tl .slot .card::after{content:none}
-#rail .tl .slot .card.sel{outline:2px solid var(--accent);outline-offset:-2px}
-#rail .tl .slot .card .ck{width:16px;height:16px;min-width:16px;font-size:9px;border-width:1.5px}
-#rail .tl .slot .card .txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:center}
-#rail .tl .slot .card .nm{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rail .tl .slot.short .card .txt{flex-direction:row;align-items:center;gap:6px}#rail .tl .slot.short .card .nm{flex:1 1 0;min-width:0;font-size:11.5px}
+:is(#rail,.wkv) .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
+:is(#rail,.wkv) .tl .slot.core .card{background:var(--surface-2);border:1px dashed var(--ring)}
+:is(#rail,.wkv) .tl .slot.off .card{background:#ffffff08;border-color:#ffffff0d;color:#7a8380}:is(#rail,.wkv) .tl .slot.off .card .ck{opacity:.5}
+:is(#rail,.wkv) .tl .slot.run .card{box-shadow:0 0 0 2px var(--accent)}
+:is(#rail,.wkv) .tl .slot.short .card{border-radius:var(--r-chip);padding-top:0;padding-bottom:0}
+:is(#rail,.wkv) .tl .slot .card::after{content:none}
+:is(#rail,.wkv) .tl .slot .card.sel{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#rail,.wkv) .tl .slot .card .ck{width:16px;height:16px;min-width:16px;font-size:9px;border-width:1.5px}
+:is(#rail,.wkv) .tl .slot .card .txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:center}
+:is(#rail,.wkv) .tl .slot .card .nm{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#rail,.wkv) .tl .slot.short .card .txt{flex-direction:row;align-items:center;gap:6px}:is(#rail,.wkv) .tl .slot.short .card .nm{flex:1 1 0;min-width:0;font-size:11.5px}
 .rl-time{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
-#rail .tl .slot .card .meta,#rail .tl .slot .card .cdn,#rail .tl .slot .card>.plus,#rail .tl .slot .card>.tline,#rail .tl .slot .card>.x{display:none}
-#rail .tl .slot .card>.mins{display:none}#rail .tl .slot.run .card>.mins,#rail .tl .slot:hover:not(.short) .card>.mins{display:inline-flex;min-height:26px;height:26px;padding:0 8px 0 2px;font-size:11.5px;gap:4px}
-#rail .tl .slot .card>.mins::before,#rail .tl .slot .card>.mins>.pi{width:20px;height:20px}
-#rail .tl .slot .card>.more{display:none;width:20px;height:20px;font-size:13px;margin:0}#rail .tl .slot:hover .card>.more{display:block}
-#rail .tl .slot .card.open{position:relative;height:auto;overflow:visible;flex-wrap:wrap;background:var(--surface);border-color:var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45)}
-#rail .tl .slot:has(.card.open){z-index:8;height:auto!important;left:0!important;width:100%!important}
-#rail .tl .slot .card.open .meta{display:flex}#rail .tl .slot .card.open>.mins,#rail .tl .slot .card.open>.more{display:inline-flex}
-#rail .tl .slot .rs{position:absolute;left:0;right:0;bottom:-3px;height:9px;cursor:ns-resize;z-index:3}
-#rail .tl .slot .rs:hover::after,#rail .tl .slot .rs.on::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;border-radius:2px;background:var(--accent)}
-#rail .tl .slot:has(.card.open) .rs{display:none}
-#rail .tl .slot{cursor:grab}body.drag #rail .tl .slot{cursor:grabbing}
+:is(#rail,.wkv) .tl .slot .card .meta,:is(#rail,.wkv) .tl .slot .card .cdn,:is(#rail,.wkv) .tl .slot .card>.plus,:is(#rail,.wkv) .tl .slot .card>.tline,:is(#rail,.wkv) .tl .slot .card>.x{display:none}
+:is(#rail,.wkv) .tl .slot .card>.mins{display:none}:is(#rail,.wkv) .tl .slot.run .card>.mins,:is(#rail,.wkv) .tl .slot:hover:not(.short) .card>.mins{display:inline-flex;min-height:26px;height:26px;padding:0 8px 0 2px;font-size:11.5px;gap:4px}
+:is(#rail,.wkv) .tl .slot .card>.mins::before,:is(#rail,.wkv) .tl .slot .card>.mins>.pi{width:20px;height:20px}
+:is(#rail,.wkv) .tl .slot .card>.more{display:none;width:20px;height:20px;font-size:13px;margin:0}:is(#rail,.wkv) .tl .slot:hover .card>.more{display:block}
+:is(#rail,.wkv) .tl .slot .card.open{position:relative;height:auto;overflow:visible;flex-wrap:wrap;background:var(--surface);border-color:var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+:is(#rail,.wkv) .tl .slot:has(.card.open){z-index:8;height:auto!important;left:0!important;width:100%!important}
+:is(#rail,.wkv) .tl .slot .card.open .meta{display:flex}:is(#rail,.wkv) .tl .slot .card.open>.mins,:is(#rail,.wkv) .tl .slot .card.open>.more{display:inline-flex}
+:is(#rail,.wkv) .tl .slot .rs{position:absolute;left:0;right:0;bottom:-3px;height:9px;cursor:ns-resize;z-index:3}
+:is(#rail,.wkv) .tl .slot .rs:hover::after,:is(#rail,.wkv) .tl .slot .rs.on::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;border-radius:2px;background:var(--accent)}
+:is(#rail,.wkv) .tl .slot:has(.card.open) .rs{display:none}
+:is(#rail,.wkv) .tl .slot{cursor:grab}body.drag :is(#rail,.wkv) .tl .slot{cursor:grabbing}
 .rl-off{margin-top:var(--s2);border:1.5px dashed var(--ring);border-radius:var(--r-card);padding:var(--s3);text-align:center;color:var(--muted);font-weight:700;font-size:var(--fs-2)}
 .rl-off[hidden],.rl-tip[hidden]{display:none}.rl-off.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .rl-tip{position:absolute;left:var(--s3);background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums;pointer-events:none;z-index:9}
@@ -761,14 +780,14 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 /* колонки канбана не уже 300 px: лучше горизонтальная прокрутка, чем сжатые проекты */
 @media (min-width:481px){.kb .col:not([data-board=scen]){flex:1 0 300px;min-width:300px;max-width:420px}}
 /* узкие колонки на таймлайне: в короткой задаче место отдаём названию */
-#rail .tl .slot.short.narrow .rl-time{display:none}
+:is(#rail,.wkv) .tl .slot.short.narrow .rl-time{display:none}
 .card.ghost.mini{display:flex!important;flex-wrap:nowrap;align-items:center;gap:var(--s2);min-height:0;height:34px;padding:0 var(--s3);overflow:hidden;opacity:.92}
 .card.ghost.mini .meta,.card.ghost.mini>.mins,.card.ghost.mini .cdn,.card.ghost.mini>.sgap{display:none!important}
 .card.ghost.mini .ck{width:16px;height:16px;min-width:16px;font-size:9px}
 .card.ghost.mini .txt{flex:1;min-width:0}.card.ghost.mini .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 /* кнопка времени не закрывает название в узкой колонке и не всплывает во время перетаскивания */
-#rail .tl .slot.narrow:not(.run):hover .card:not(.open)>.mins{display:none}
-body.drag #rail .tl .slot:not(.run) .card>.mins,body.drag #rail .tl .slot .card>.more{display:none}
+:is(#rail,.wkv) .tl .slot.narrow:not(.run):hover .card:not(.open)>.mins{display:none}
+body.drag :is(#rail,.wkv) .tl .slot:not(.run) .card>.mins,body.drag :is(#rail,.wkv) .tl .slot .card>.more{display:none}
 /* то же для карточки из канбана: у неё всё лежит в .top, оставляем кружок и название */
 .card.ghost.mini>.top{display:flex;align-items:center;gap:var(--s2);flex:1;min-width:0;margin:0}
 .card.ghost.mini .mins,.card.ghost.mini .prog,.card.ghost.mini .more,.card.ghost.mini .row2{display:none!important}
@@ -3371,6 +3390,7 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
   if(typeof railTarget==="function"&&railTarget(d))return;
+  if(UI.view!=="scen"&&UI.env==="week"){weekTarget(d);return}
   {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");
@@ -3420,6 +3440,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
     else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa;if(d.tgt.rail)railToday(t)})}
+    else if(d.tgt.wk){const m=d.tgt.wk.m,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+d.tgt.wk.date+" "+hm);t.at=hm;delete t.aa;weekPlace(t,d.tgt.wk.date)})}
     else if(d.tgt.tlOff){G.forEach((t)=>{logA("снято время "+nmq(t));t.at="";delete t.aa})}
     else if(d.tgt.cal){const z=d.tgt.cal;G.forEach((t)=>{logA("перенос "+nmq(t)+" → "+(z.dataset.date||"склад"));t.link="";t.rel="";dueSync(t,z.dataset.date||"")})}
     else{
@@ -3438,7 +3459,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{const h=e.target.closest&&e.target.closest(".rs");if(!h)return;
     const t=byId(h.dataset.rid),slot=h.closest(".slot"),wr=h.closest(".tl");if(!t||!slot||!wr)return;
     e.preventDefault();e.stopPropagation();try{h.setPointerCapture(e.pointerId)}catch{}
-    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30,floor:wr.closest("#rail")?18:50};h.classList.add("on");document.body.classList.add("rsz")},true));
+    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30,floor:wr.closest("#rail,.wkv")?18:50};h.classList.add("on");document.body.classList.add("rsz")},true));
   window.addEventListener("pointermove",(e)=>{if(!RS)return;
     const m=Math.max(15,Math.round((RS.min+(e.clientY-RS.y)/RS.px*60)/15)*15);RS.cur=m;RS.slot.style.height=Math.max(RS.floor,m/60*RS.px)+"px"});
   const rsEnd=(ok)=>{if(!RS)return;const r=RS;RS=null;r.h.classList.remove("on");document.body.classList.remove("rsz");
@@ -3446,7 +3467,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
     if(ok&&r.cur!==r.min){pushUndo();logA("длительность "+nmq(r.t)+" → "+r.cur+" мин");r.t.min=r.cur;save()}render()};
   window.addEventListener("pointerup",()=>rsEnd(true));window.addEventListener("pointercancel",()=>rsEnd(false));
   hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{
-    if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
+    if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline"&&UI.env!=="week")||(e.pointerType==="mouse"&&e.button!==0))return;
     const li=e.target.closest(".card[data-cid]");if(!li)return;
     if(e.target.closest("button,input,textarea,select,.panel,.rs,.stuck"))return;
     const t=byId(li.dataset.cid);if(!t)return;
@@ -3856,7 +3877,7 @@ function render(){
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
   seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render()});
   const es=document.getElementById("envSeg");es.hidden=!onT;es.innerHTML="";
-  ["list","kanban","timeline","calendar"].forEach((k)=>{const b=el("button","ico");b.type="button";b.dataset.env=k;b.title=ENVS[k].name;b.setAttribute("aria-label",ENVS[k].name);b.setAttribute("aria-pressed",k===UI.env);
+  ["list","kanban","week","calendar"].forEach((k)=>{const b=el("button","ico");b.type="button";b.dataset.env=k;b.title=ENVS[k].name;b.setAttribute("aria-label",ENVS[k].name);b.setAttribute("aria-pressed",k===UI.env);
     b.innerHTML=ENV_ICO[k]+'<span class="sr">'+ENVS[k].name+'</span>';b.onclick=()=>{logA("окружение: "+ENVS[k].name);UI.env=k;setEnvBy(UI.sys,k);render()};es.appendChild(b)});
   const hn=document.getElementById("hint");hn.textContent=HINTS[UI.env];hn.hidden=!onT;
   paintFocusBtn();paintCoreBtn();
@@ -5357,7 +5378,7 @@ function railTarget(d){
 function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
-  const show=matchMedia("(min-width:1100px)").matches&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
+  const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&RAIL.shut);if(!show){r.innerHTML="";return}
   if(RAIL.shut){r.innerHTML="";const o=el("button","rl-open");o.type="button";o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
@@ -5393,10 +5414,113 @@ function railPaint(){
     const y=ev.clientY-b.getBoundingClientRect().top,at=(b.scrollTop+y)/RAIL.px;
     RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}
     railPaint();const nb=r.querySelector(".rl-b");if(nb){nb.scrollTop=at*RAIL.px-y;RAIL.top=nb.scrollTop}},{passive:false})}
-document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.pop,.toast")){UI.ropen=null;railPaint()}});
+document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.wkv .card,.pop,.toast")){UI.ropen=null;if(UI.env==="week")render();else railPaint()}});
 addEventListener("resize",()=>{if(S)railPaint()});
 setInterval(()=>{const n=document.querySelector("#rail .rl-now");if(!S||!n)return;const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes()+(d.getHours()<4?1440:0);
   if(n.dataset.m!==String(nm)&&!UI.ropen&&!document.querySelector("#rail input:focus,#rail textarea:focus"))railPaint()},15000);
+/* ---------- «Неделя» (4.0): семь таймлайнов дней и справа сток задач без времени ----------
+   Вид заменяет прежний «Таймлайн» одного дня (день остаётся в правой колонке). Блоки — те же карточки, что справа,
+   перетаскивание, длительность за нижний край и выделение — общие (ui/list-drag.js: weekTarget / ветка wk). */
+const WK={a:"",px:+read("lifeos.v4.wkpx")||34,all:false,cap:8*60};
+const WK_DOW=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],WK_MN=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+const wkMonday=(iso)=>addDays(iso,-((fromISO(iso).getDay()+6)%7));
+const wkIsWeekend=(iso)=>{const w=fromISO(iso).getDay();return w===0||w===6};
+/* день, к которому относится задача: своя дата, «сегодня»/«завтра» в Делах, активный статус в Работе */
+function wkDate(t){const ref=(t.link&&byId(t.link))||t,td=dayISO(),d=t.due||ref.due||"";
+  if(ref.type==="дела"){if(ref.where==="today"&&(!d||d<td))return td;if(ref.where==="tomorrow"&&!d)return addDays(td,1);return d}
+  if(["todo","doing","wait"].includes(ref.status)&&(!d||d<td))return td;return d}
+const wkOk=(t)=>!t.archived&&!t.routine&&t.type!=="сценарий"&&(t.type==="дела"||t.type==="работа");
+function wkEvents(days){const set=new Set(days),out=[];
+  S.tasks.forEach((t)=>{if(!wkOk(t))return;const a=railMin(t.at);if(a===null)return;
+    const date=t.done&&t.doneAt?dayOf(t.doneAt):wkDate(t);if(!set.has(date))return;
+    out.push({t,date,a,z:a+Math.max(t.min||15,10)})});
+  return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
+/* сток: без времени начала; по умолчанию — с датой в этой неделе (сегодня, завтра, на неделе), «весь бэклог» — все открытые */
+function wkStock(days){const set=new Set(days);
+  return S.tasks.filter((t)=>wkOk(t)&&!t.tpl&&!t.link&&!t.done&&!t.at&&(WK.all||set.has(wkDate(t))))
+    .sort((x,y)=>(wkDate(x)||"9").localeCompare(wkDate(y)||"9")||(x.ord||0)-(y.ord||0))}
+/* время и день для задачи, брошенной на колонку недели */
+function weekPlace(t,date){const ref=(t.link&&byId(t.link))||t;
+  if(ref.type==="дела")dueSync(ref,date);else{ref.due=date;if(!["todo","doing","wait"].includes(ref.status))ref.status="todo"}
+  if(t!==ref)t.due=date;if(t.done){t.done=false;t.doneAt=0}}
+const wkFmtH=(m)=>{const h=Math.round(m/6)/10;return String(h).replace(".",",")};
+function wkNav(d){WK.a=addDays(WK.a||wkMonday(dayISO()),7*d);render()}
+/* «Спланировать сток»: задачи с длительностью встают в свободные окна 09:00–19:00 этой недели, с сегодняшнего дня; Работа — по будням */
+function wkFit(busy,from,len,end){let s=from;for(const [a,b] of busy){if(s+len+PL_GAP<=a)break;if(b+PL_GAP>s)s=Math.ceil((b+PL_GAP)/PL_STEP)*PL_STEP}return s+len<=end?s:null}
+function weekPlan(){
+  const start=WK.a||wkMonday(dayISO()),td=dayISO(),days=[...Array(7)].map((_,i)=>addDays(start,i));
+  const free=days.filter((d)=>d>=td),evs=wkEvents(days),busy={};
+  days.forEach((d)=>{busy[d]=evs.filter((e)=>e.date===d).map((e)=>[e.a,e.z])});
+  const list=wkStock(days).filter((t)=>t.min>0&&!t.tm).sort((x,y)=>(x.type==="работа")-(y.type==="работа"));
+  let put=0,miss=0;pushUndo();
+  list.forEach((t)=>{const own=wkDate(t),cand=own&&free.includes(own)?[own]:free.filter((d)=>t.type!=="работа"||!wkIsWeekend(d));let ok=false;
+    for(const d of cand){const from=Math.max(9*60,d===td?Math.ceil(planNow()/PL_STEP)*PL_STEP:0),b=busy[d].sort((x,y)=>x[0]-y[0]),s=wkFit(b,from,t.min,19*60);
+      if(s===null)continue;t.at=m2hm(s);delete t.aa;weekPlace(t,d);b.push([s,s+t.min]);ok=true;put++;break}
+    if(!ok)miss++});
+  logA("неделя: спланировано "+put);save();render();note(put?"Расставлено: "+put+(miss?", не поместилось: "+miss:"")+" · Cmd+Z вернёт":"Нет задач с длительностью без времени, которые можно расставить")}
+/* перетаскивание над неделей: колонка дня и время под курсором; над стоком — «убрать время» */
+function weekTarget(d){
+  const v=document.getElementById("view");d.tgt=null;d.line.hidden=true;
+  v.querySelectorAll(".wkc.over,.wkstore.over").forEach((n)=>n.classList.remove("over"));
+  const hit=(r)=>d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom;
+  const st=v.querySelector(".wkstore");if(st&&hit(st.getBoundingClientRect())){st.classList.add("over");d.tgt={tlOff:true};return}
+  for(const col of v.querySelectorAll(".wkc[data-date]")){const r=col.getBoundingClientRect();if(!hit(r))continue;
+    const H0=+col.dataset.h0,PX=+col.dataset.px,H1=+col.dataset.h1,grab=d.li.closest(".wkc")?d.dy0:0;
+    let m=H0*60+(d.y-grab-r.top)/PX*60;m=Math.round(m/15)*15;m=Math.max(H0*60,Math.min(H1*60-15,m));
+    col.classList.add("over");d.tgt={wk:{date:col.dataset.date,m}};
+    d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(r.top+(m-H0*60)/60*PX-1)+"px";return}}
+ENVS.week={name:"Неделя",render(host){
+  if(!WK.a)WK.a=wkMonday(dayISO());
+  const td=dayISO(),days=[...Array(7)].map((_,i)=>addDays(WK.a,i)),mine=UI.sys,evs=wkEvents(days),stock=wkStock(days);
+  const f=fromISO(days[0]),l=fromISO(days[6]);
+  const title=f.getDate()+(f.getMonth()!==l.getMonth()?" "+WK_MN[f.getMonth()]:"")+"–"+l.getDate()+" "+WK_MN[l.getMonth()];
+  const bar=el("div","calbar wkbar"),pv=el("button","chipb","‹"),nx=el("button","chipb","›"),tb=el("button","chipb","Сегодня");
+  pv.type=nx.type=tb.type="button";pv.id="wkprev";nx.id="wknext";tb.id="wktoday";pv.onclick=()=>wkNav(-1);nx.onclick=()=>wkNav(1);tb.onclick=()=>{WK.a=wkMonday(td);render()};
+  const pl=el("button","chipb on","✨ Спланировать сток");pl.type="button";pl.id="wkplan";pl.title="Задачи с длительностью без времени встанут в свободные окна недели";pl.onclick=weekPlan;
+  const all=el("button","chipb"+(WK.all?" on":""),"Весь бэклог");all.type="button";all.id="wkall";all.onclick=()=>{WK.all=!WK.all;render()};
+  bar.append(pv,el("b","caltitle",title),nx,tb,el("span","wkgap"),all,pl);host.appendChild(bar);
+  const h0=Math.min(7,...evs.map((e)=>Math.floor(e.a/60))),h1=Math.max(23,...evs.map((e)=>Math.ceil(e.z/60))),PX=WK.px,k=PX/60;
+  const wrap=el("div","wkv"),main=el("div","wkmain");
+  const head=el("div","wkrow wkhead");head.appendChild(el("div","wkax"));
+  days.forEach((d,i)=>{const mins=evs.filter((e)=>e.date===d).reduce((a,e)=>a+(e.t.min||30),0),cap=wkIsWeekend(d)?0:WK.cap,p=cap?Math.min(100,Math.round(mins/cap*100)):0;
+    const c=el("div","wkh"+(d===td?" today":"")+(d<td?" past":""));c.dataset.date=d;
+    c.append(el("b",null,WK_DOW[i]+" "+fromISO(d).getDate()));
+    const ms=el("div","wkm"),bar2=el("i",mins>cap&&cap?"over":null);bar2.style.width=(cap?p:mins?100:0)+"%";ms.appendChild(bar2);c.appendChild(ms);
+    c.appendChild(el("small",null,mins?wkFmtH(mins)+(cap?" из "+wkFmtH(cap):"")+" ч":cap?"свободно":"выходной"));head.appendChild(c)});
+  main.appendChild(head);
+  const body=el("div","wkrow wkbody");body.dataset.h0=h0;body.dataset.h1=h1;body.dataset.px=PX;
+  const ax=el("div","wkax");ax.style.height=((h1-h0)*PX)+"px";for(let x=h0;x<h1;x++){const s=el("span",null,String(x%24).padStart(2,"0"));s.style.top=((x-h0)*PX)+"px";ax.appendChild(s)}body.appendChild(ax);
+  const nm=new Date(NOW()),nmin=nm.getHours()*60+nm.getMinutes()+(nm.getHours()<4?1440:0);
+  days.forEach((d)=>{const col=el("div","tl wkc"+(d===td?" today":"")+(wkIsWeekend(d)?" we":""));col.dataset.date=d;col.dataset.h0=h0;col.dataset.h1=h1;col.dataset.px=PX;
+    col.style.height=((h1-h0)*PX)+"px";col.style.backgroundSize="100% "+PX+"px";
+    if(d===td&&nmin>=h0*60&&nmin<=h1*60){const n=el("div","wknow");n.style.top=((nmin-h0*60)*k)+"px";col.appendChild(n)}
+    const its=evs.filter((e)=>e.date===d);
+    {let grp=[],end=-1;const flush=()=>{const n=Math.max(1,...grp.map((i)=>i.c+1));grp.forEach((i)=>{i.n=n})};
+      its.forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
+    its.forEach(({t,a,z,c,n})=>{const own=t.type===mine,hh=Math.max((z-a)*k-2,20);
+      const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+(t.tm&&t.tm.run?" run":""));
+      s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
+      if(n>1){s.style.left=(c/n*100)+"%";s.style.width="calc("+(100/n)+"% - 3px)"}
+      const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
+      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));
+      s.appendChild(li);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);col.appendChild(s)});
+    body.appendChild(col)});
+  main.appendChild(body);wrap.appendChild(main);
+  /* сток справа: Дела и Работа отдельно, своя система — первой */
+  const st=el("div","store wkstore");st.dataset.store="1";
+  const sh=el("div","ghead");sh.append(el("span",null,"Сток"),el("span",null,String(stock.length)));st.appendChild(sh);
+  if(!stock.length)st.appendChild(el("div","empty",WK.all?"Всё расставлено.":"Всё на часах. «Весь бэклог» — задачи без даты."));
+  [mine,mine==="дела"?"работа":"дела"].forEach((ty)=>{const g=stock.filter((t)=>t.type===ty);if(!g.length)return;
+    st.appendChild(el("div","wkgh",(ty==="дела"?"Дела":"Работа")+" · "+g.length));
+    g.forEach((t)=>{const c=card(t,{noAt:true});const d=wkDate(t);if(d&&d!==td){const nmb=c.querySelector(".txt");if(nmb)nmb.appendChild(el("small","rl-time",dm(d)))}st.appendChild(c)})});
+  wrap.appendChild(st);host.appendChild(wrap);
+}};
+HINTS.week="Семь дней по часам, справа сток. Перетащи задачу из стока на день и час; тяни нижний край — длительность; на сток вернёшь — время снимется.";
+ENV_ICO.week=_I('<rect x="3" y="4" width="4" height="16" rx="1"/><rect x="10" y="4" width="4" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/>');
+/* прежний «Таймлайн» дня заменён неделей: сохранённый выбор переносим */
+(function(){if(UI.env==="timeline")UI.env="week";Object.keys(ENVBY).forEach((k)=>{if(ENVBY[k]==="timeline")ENVBY[k]="week"})})();
+document.addEventListener("wheel",(e)=>{if(!e.shiftKey||UI.env!=="week"||!e.target.closest||!e.target.closest(".wkbody"))return;e.preventDefault();const d=e.deltaY||e.deltaX;if(!d)return;
+  WK.px=Math.max(24,Math.min(120,Math.round(WK.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.wkpx",String(WK.px))}catch{}render()},{passive:false});
 /* ---------- канбан: значки под названием, подробности — в выпадашке по наведению на них ---------- */
 const IND_ICO={cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   check:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/>',desc:'<path d="M4 7h16M4 12h16M4 17h10"/>',

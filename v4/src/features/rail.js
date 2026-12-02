@@ -50,7 +50,7 @@ function railTarget(d){
 function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
-  const show=matchMedia("(min-width:1100px)").matches&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
+  const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&RAIL.shut);if(!show){r.innerHTML="";return}
   if(RAIL.shut){r.innerHTML="";const o=el("button","rl-open");o.type="button";o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
@@ -86,7 +86,7 @@ function railPaint(){
     const y=ev.clientY-b.getBoundingClientRect().top,at=(b.scrollTop+y)/RAIL.px;
     RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}
     railPaint();const nb=r.querySelector(".rl-b");if(nb){nb.scrollTop=at*RAIL.px-y;RAIL.top=nb.scrollTop}},{passive:false})}
-document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.pop,.toast")){UI.ropen=null;railPaint()}});
+document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.wkv .card,.pop,.toast")){UI.ropen=null;if(UI.env==="week")render();else railPaint()}});
 addEventListener("resize",()=>{if(S)railPaint()});
 setInterval(()=>{const n=document.querySelector("#rail .rl-now");if(!S||!n)return;const d=new Date(NOW()),nm=d.getHours()*60+d.getMinutes()+(d.getHours()<4?1440:0);
   if(n.dataset.m!==String(nm)&&!UI.ropen&&!document.querySelector("#rail input:focus,#rail textarea:focus"))railPaint()},15000);

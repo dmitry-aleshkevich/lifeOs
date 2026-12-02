@@ -88,33 +88,33 @@ button,input,textarea,select{font-family:inherit}
 .rl-hr{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .rl-hr span{position:absolute;top:-8px;left:0;font-size:11px;color:var(--muted);background:var(--surface-2);padding-right:6px;font-variant-numeric:tabular-nums}
 /* карточки в правом таймлайне: настоящие задачи в компактном виде */
-#rail .tl{padding-left:0;position:relative}
-#rail .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
-#rail .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
+:is(#rail,.wkv) .tl{padding-left:0;position:relative}
+:is(#rail,.wkv) .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
+:is(#rail,.wkv) .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
   background:color-mix(in srgb,var(--accent) 17%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
-#rail .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
-#rail .tl .slot.core .card{background:var(--surface-2);border:1px dashed var(--ring)}
-#rail .tl .slot.off .card{background:#ffffff08;border-color:#ffffff0d;color:#7a8380}#rail .tl .slot.off .card .ck{opacity:.5}
-#rail .tl .slot.run .card{box-shadow:0 0 0 2px var(--accent)}
-#rail .tl .slot.short .card{border-radius:var(--r-chip);padding-top:0;padding-bottom:0}
-#rail .tl .slot .card::after{content:none}
-#rail .tl .slot .card.sel{outline:2px solid var(--accent);outline-offset:-2px}
-#rail .tl .slot .card .ck{width:16px;height:16px;min-width:16px;font-size:9px;border-width:1.5px}
-#rail .tl .slot .card .txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:center}
-#rail .tl .slot .card .nm{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rail .tl .slot.short .card .txt{flex-direction:row;align-items:center;gap:6px}#rail .tl .slot.short .card .nm{flex:1 1 0;min-width:0;font-size:11.5px}
+:is(#rail,.wkv) .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
+:is(#rail,.wkv) .tl .slot.core .card{background:var(--surface-2);border:1px dashed var(--ring)}
+:is(#rail,.wkv) .tl .slot.off .card{background:#ffffff08;border-color:#ffffff0d;color:#7a8380}:is(#rail,.wkv) .tl .slot.off .card .ck{opacity:.5}
+:is(#rail,.wkv) .tl .slot.run .card{box-shadow:0 0 0 2px var(--accent)}
+:is(#rail,.wkv) .tl .slot.short .card{border-radius:var(--r-chip);padding-top:0;padding-bottom:0}
+:is(#rail,.wkv) .tl .slot .card::after{content:none}
+:is(#rail,.wkv) .tl .slot .card.sel{outline:2px solid var(--accent);outline-offset:-2px}
+:is(#rail,.wkv) .tl .slot .card .ck{width:16px;height:16px;min-width:16px;font-size:9px;border-width:1.5px}
+:is(#rail,.wkv) .tl .slot .card .txt{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-self:center}
+:is(#rail,.wkv) .tl .slot .card .nm{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#rail,.wkv) .tl .slot.short .card .txt{flex-direction:row;align-items:center;gap:6px}:is(#rail,.wkv) .tl .slot.short .card .nm{flex:1 1 0;min-width:0;font-size:11.5px}
 .rl-time{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
-#rail .tl .slot .card .meta,#rail .tl .slot .card .cdn,#rail .tl .slot .card>.plus,#rail .tl .slot .card>.tline,#rail .tl .slot .card>.x{display:none}
-#rail .tl .slot .card>.mins{display:none}#rail .tl .slot.run .card>.mins,#rail .tl .slot:hover:not(.short) .card>.mins{display:inline-flex;min-height:26px;height:26px;padding:0 8px 0 2px;font-size:11.5px;gap:4px}
-#rail .tl .slot .card>.mins::before,#rail .tl .slot .card>.mins>.pi{width:20px;height:20px}
-#rail .tl .slot .card>.more{display:none;width:20px;height:20px;font-size:13px;margin:0}#rail .tl .slot:hover .card>.more{display:block}
-#rail .tl .slot .card.open{position:relative;height:auto;overflow:visible;flex-wrap:wrap;background:var(--surface);border-color:var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45)}
-#rail .tl .slot:has(.card.open){z-index:8;height:auto!important;left:0!important;width:100%!important}
-#rail .tl .slot .card.open .meta{display:flex}#rail .tl .slot .card.open>.mins,#rail .tl .slot .card.open>.more{display:inline-flex}
-#rail .tl .slot .rs{position:absolute;left:0;right:0;bottom:-3px;height:9px;cursor:ns-resize;z-index:3}
-#rail .tl .slot .rs:hover::after,#rail .tl .slot .rs.on::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;border-radius:2px;background:var(--accent)}
-#rail .tl .slot:has(.card.open) .rs{display:none}
-#rail .tl .slot{cursor:grab}body.drag #rail .tl .slot{cursor:grabbing}
+:is(#rail,.wkv) .tl .slot .card .meta,:is(#rail,.wkv) .tl .slot .card .cdn,:is(#rail,.wkv) .tl .slot .card>.plus,:is(#rail,.wkv) .tl .slot .card>.tline,:is(#rail,.wkv) .tl .slot .card>.x{display:none}
+:is(#rail,.wkv) .tl .slot .card>.mins{display:none}:is(#rail,.wkv) .tl .slot.run .card>.mins,:is(#rail,.wkv) .tl .slot:hover:not(.short) .card>.mins{display:inline-flex;min-height:26px;height:26px;padding:0 8px 0 2px;font-size:11.5px;gap:4px}
+:is(#rail,.wkv) .tl .slot .card>.mins::before,:is(#rail,.wkv) .tl .slot .card>.mins>.pi{width:20px;height:20px}
+:is(#rail,.wkv) .tl .slot .card>.more{display:none;width:20px;height:20px;font-size:13px;margin:0}:is(#rail,.wkv) .tl .slot:hover .card>.more{display:block}
+:is(#rail,.wkv) .tl .slot .card.open{position:relative;height:auto;overflow:visible;flex-wrap:wrap;background:var(--surface);border-color:var(--accent);box-shadow:0 12px 34px rgba(0,0,0,.45)}
+:is(#rail,.wkv) .tl .slot:has(.card.open){z-index:8;height:auto!important;left:0!important;width:100%!important}
+:is(#rail,.wkv) .tl .slot .card.open .meta{display:flex}:is(#rail,.wkv) .tl .slot .card.open>.mins,:is(#rail,.wkv) .tl .slot .card.open>.more{display:inline-flex}
+:is(#rail,.wkv) .tl .slot .rs{position:absolute;left:0;right:0;bottom:-3px;height:9px;cursor:ns-resize;z-index:3}
+:is(#rail,.wkv) .tl .slot .rs:hover::after,:is(#rail,.wkv) .tl .slot .rs.on::after{content:"";position:absolute;left:35%;right:35%;bottom:4px;height:3px;border-radius:2px;background:var(--accent)}
+:is(#rail,.wkv) .tl .slot:has(.card.open) .rs{display:none}
+:is(#rail,.wkv) .tl .slot{cursor:grab}body.drag :is(#rail,.wkv) .tl .slot{cursor:grabbing}
 .rl-off{margin-top:var(--s2);border:1.5px dashed var(--ring);border-radius:var(--r-card);padding:var(--s3);text-align:center;color:var(--muted);font-weight:700;font-size:var(--fs-2)}
 .rl-off[hidden],.rl-tip[hidden]{display:none}.rl-off.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .rl-tip{position:absolute;left:var(--s3);background:var(--accent);color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px;font-variant-numeric:tabular-nums;pointer-events:none;z-index:9}
@@ -331,14 +331,14 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 /* колонки канбана не уже 300 px: лучше горизонтальная прокрутка, чем сжатые проекты */
 @media (min-width:481px){.kb .col:not([data-board=scen]){flex:1 0 300px;min-width:300px;max-width:420px}}
 /* узкие колонки на таймлайне: в короткой задаче место отдаём названию */
-#rail .tl .slot.short.narrow .rl-time{display:none}
+:is(#rail,.wkv) .tl .slot.short.narrow .rl-time{display:none}
 .card.ghost.mini{display:flex!important;flex-wrap:nowrap;align-items:center;gap:var(--s2);min-height:0;height:34px;padding:0 var(--s3);overflow:hidden;opacity:.92}
 .card.ghost.mini .meta,.card.ghost.mini>.mins,.card.ghost.mini .cdn,.card.ghost.mini>.sgap{display:none!important}
 .card.ghost.mini .ck{width:16px;height:16px;min-width:16px;font-size:9px}
 .card.ghost.mini .txt{flex:1;min-width:0}.card.ghost.mini .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 /* кнопка времени не закрывает название в узкой колонке и не всплывает во время перетаскивания */
-#rail .tl .slot.narrow:not(.run):hover .card:not(.open)>.mins{display:none}
-body.drag #rail .tl .slot:not(.run) .card>.mins,body.drag #rail .tl .slot .card>.more{display:none}
+:is(#rail,.wkv) .tl .slot.narrow:not(.run):hover .card:not(.open)>.mins{display:none}
+body.drag :is(#rail,.wkv) .tl .slot:not(.run) .card>.mins,body.drag :is(#rail,.wkv) .tl .slot .card>.more{display:none}
 /* то же для карточки из канбана: у неё всё лежит в .top, оставляем кружок и название */
 .card.ghost.mini>.top{display:flex;align-items:center;gap:var(--s2);flex:1;min-width:0;margin:0}
 .card.ghost.mini .mins,.card.ghost.mini .prog,.card.ghost.mini .more,.card.ghost.mini .row2{display:none!important}

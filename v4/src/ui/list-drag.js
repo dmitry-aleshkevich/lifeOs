@@ -34,6 +34,7 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
   if(typeof railTarget==="function"&&railTarget(d))return;
+  if(UI.view!=="scen"&&UI.env==="week"){weekTarget(d);return}
   {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");
@@ -83,6 +84,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
     else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa;if(d.tgt.rail)railToday(t)})}
+    else if(d.tgt.wk){const m=d.tgt.wk.m,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+d.tgt.wk.date+" "+hm);t.at=hm;delete t.aa;weekPlace(t,d.tgt.wk.date)})}
     else if(d.tgt.tlOff){G.forEach((t)=>{logA("снято время "+nmq(t));t.at="";delete t.aa})}
     else if(d.tgt.cal){const z=d.tgt.cal;G.forEach((t)=>{logA("перенос "+nmq(t)+" → "+(z.dataset.date||"склад"));t.link="";t.rel="";dueSync(t,z.dataset.date||"")})}
     else{
@@ -101,7 +103,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{const h=e.target.closest&&e.target.closest(".rs");if(!h)return;
     const t=byId(h.dataset.rid),slot=h.closest(".slot"),wr=h.closest(".tl");if(!t||!slot||!wr)return;
     e.preventDefault();e.stopPropagation();try{h.setPointerCapture(e.pointerId)}catch{}
-    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30,floor:wr.closest("#rail")?18:50};h.classList.add("on");document.body.classList.add("rsz")},true));
+    RS={t,slot,h,y:e.clientY,px:+wr.dataset.px,min:t.min||30,cur:t.min||30,floor:wr.closest("#rail,.wkv")?18:50};h.classList.add("on");document.body.classList.add("rsz")},true));
   window.addEventListener("pointermove",(e)=>{if(!RS)return;
     const m=Math.max(15,Math.round((RS.min+(e.clientY-RS.y)/RS.px*60)/15)*15);RS.cur=m;RS.slot.style.height=Math.max(RS.floor,m/60*RS.px)+"px"});
   const rsEnd=(ok)=>{if(!RS)return;const r=RS;RS=null;r.h.classList.remove("on");document.body.classList.remove("rsz");
@@ -109,7 +111,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
     if(ok&&r.cur!==r.min){pushUndo();logA("длительность "+nmq(r.t)+" → "+r.cur+" мин");r.t.min=r.cur;save()}render()};
   window.addEventListener("pointerup",()=>rsEnd(true));window.addEventListener("pointercancel",()=>rsEnd(false));
   hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{
-    if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline")||(e.pointerType==="mouse"&&e.button!==0))return;
+    if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline"&&UI.env!=="week")||(e.pointerType==="mouse"&&e.button!==0))return;
     const li=e.target.closest(".card[data-cid]");if(!li)return;
     if(e.target.closest("button,input,textarea,select,.panel,.rs,.stuck"))return;
     const t=byId(li.dataset.cid);if(!t)return;
