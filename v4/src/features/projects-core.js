@@ -81,7 +81,7 @@ const planDefault=()=>[
   {id:"p-lunch-a",name:"Обед 🍽️",at:"15:00",min:30,days:[0,2,4,6],pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]},
   {id:"p-lunch-b",name:"Обед 🍽️",at:"16:15",min:30,days:[1,3,5],pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]},
   {id:"p-dinner",name:"Ужин 🍽️",at:"21:30",min:30,days:PLAN_ALL.slice(),pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]}];
-const HABITS_DEF=[{id:"sleep",name:"Отбой до 01:00",auto:"sleep"},{id:"wake",name:"Подъём в 9",auto:"wake"},{id:"smoke",name:"Без сигарет 🚭"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
+const HABITS_DEF=[{id:"sleep",name:"Отбой до 02:00",auto:"sleep"},{id:"wake",name:"Подъём в 10",auto:"wake"},{id:"smoke",name:"Без сигарет 🚭"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
 /* данные для привычек/итогов/шаблонов берутся из v1 один раз, дальше живут в Beta 2.0 */
 function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!Array.isArray(S.plan)){S.plan=Array.isArray(v1.plan)&&v1.plan.length?v1.plan:planDefault();ch=true}
@@ -89,24 +89,50 @@ function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!S.habitLog||typeof S.habitLog!=="object"){S.habitLog=v1.habitLog&&typeof v1.habitLog==="object"?v1.habitLog:{};ch=true}
   if(!Array.isArray(S.log)){S.log=Array.isArray(v1.log)?v1.log.slice(-800):[];ch=true}
   if(!S.sleep||typeof S.sleep!=="object"){S.sleep=v1.sleep&&typeof v1.sleep==="object"?v1.sleep:{};ch=true}
+  S.habits.forEach((h)=>{if(h.id==="sleep"&&h.name==="Отбой до 01:00"){h.name="Отбой до 02:00";ch=true}if(h.id==="wake"&&h.name==="Подъём в 9"){h.name="Подъём в 10";ch=true}});
   if(ch)save()}
 /* общий для всех устройств (S.coreShow уходит в облако); пока кнопку не нажимали — как было на этом устройстве */
 let CORE_OLD=read("lifeos.v2b.core")!==false;
 const CORE={get show(){return S&&typeof S.coreShow==="boolean"?S.coreShow:CORE_OLD},set show(v){CORE_OLD=!!v;if(S)S.coreShow=!!v}};
 const saveCore=()=>{try{localStorage.setItem("lifeos.v2b.core",JSON.stringify(CORE.show))}catch{}save()};
 /* блоки шаблона сами появляются в «Сегодня» каждый день: Зал, Обед, Ужин + Готовка «до» и Посуда «после». Это «ядро» (LifeCore) */
-function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===today&&!force)return false;
-  const dow=fromISO(today).getDay();
-  /* сегодняшний блок, в котором уже что-то сделано или идёт таймер, не пересобирается: иначе «Готовка» появилась бы второй раз */
-  const busy=new Set(S.tasks.filter((t)=>t.tpl&&t.tplDay===today&&(t.done||t.tm&&t.tm.run)).map((t)=>t.tpl));
-  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&((t.tplDay||"")<today||force&&!busy.has(t.tpl))&&!(t.tm&&t.tm.run)));
+/* версии дня (LifeCore): несколько расстановок блоков по времени; у каждой свои дни недели; «применить» кладёт блоки на сегодня или завтра.
+   Пока версий нет (S.dayTpl не создан), работает старый список S.plan с днями у каждого блока */
+const dtK=(name,min)=>planKid(name,min);
+const dtB=(name,at,min,pre,post)=>({id:"b-"+uid(),name,at,min,pre:pre||[],post:post||[]});
+const dtLunch=(at)=>dtB("Обед 🍽️",at,30,[dtK("Готовка 🍳",20)],[dtK("Посуда 🧽",10)]);
+const dtDinner=(at)=>dtB("Ужин 🍽️",at,30,[dtK("Готовка 🍳",20)],[dtK("Посуда 🧽",10)]);
+/* сон 02:00–10:00: подъём в 10 — утро, отбой около 02:00 — вечерняя рутина с 01:00 */
+const dayTplDefault=()=>[
+  {id:"dt-plain",name:"День без зала",days:[2,4,6,0],blocks:[dtB("Утренняя рутина ☀️","10:00",45),dtLunch("13:30"),dtDinner("20:30"),dtB("Вечерняя рутина 🌙","01:00",45)]},
+  {id:"dt-gym",name:"День с залом",days:[1,3,5],blocks:[dtB("Утренняя рутина ☀️","10:00",45),dtB("Зал 🏋️","12:00",60),dtLunch("14:00"),dtDinner("20:30"),dtB("Вечерняя рутина 🌙","01:00",45)]},
+  {id:"dt-late",name:"Поздний подъём (12:00)",days:[],blocks:[dtB("Утренняя рутина ☀️","12:00",45),dtLunch("14:00"),dtDinner("21:30"),dtB("Вечерняя рутина 🌙","01:00",45)]},
+  {id:"dt-own",name:"Свой день",days:[],blocks:[]}];
+function ensureDayTpl(){if(!Array.isArray(S.dayTpl)){S.dayTpl=dayTplDefault();save()}S.dayTpl.forEach((v)=>{v.days=v.days||[];v.blocks=v.blocks||[];v.blocks.forEach((b)=>{b.pre=b.pre||[];b.post=b.post||[]})});return S.dayTpl}
+const dtApplied=(iso)=>(S.tplApplied||{})[iso]||"";
+function dtBlocksFor(iso){
+  if(!Array.isArray(S.dayTpl))return S.plan.filter((b)=>b.days.includes(fromISO(iso).getDay()));
+  const id=dtApplied(iso),dow=fromISO(iso).getDay();
+  const v=(id&&S.dayTpl.find((x)=>x.id===id))||(id?null:S.dayTpl.find((x)=>(x.days||[]).includes(dow)));
+  return v?v.blocks:[]}
+/* кладёт блоки на день iso: прежние невыполненные блоки этого дня заменяются, выполненные и идущие остаются */
+function tplPlace(iso,force){const today=dayISO(),isToday=iso===today;
+  const busy=new Set(S.tasks.filter((t)=>t.tpl&&t.tplDay===iso&&(t.done||t.tm&&t.tm.run)).map((t)=>t.tpl));
+  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&((t.tplDay||"")<today||force&&t.tplDay===iso&&!busy.has(t.tpl))&&!(t.tm&&t.tm.run)));
   /* сделанные пред- и постзадачи убранного блока остаются сами по себе */
   const ids=new Set(S.tasks.map((t)=>t.id));S.tasks.forEach((t)=>{if(t.tpl&&t.link&&!ids.has(t.link)){t.link="";t.rel=""}});
-  S.plan.forEach((b)=>{if(!b.days.includes(dow))return;
-    if(S.tasks.some((t)=>t.tpl===b.id&&t.tplDay===today&&!t.link))return;
-    const mk=(name,min,at)=>task({name,min,at:at||"",due:today},{type:"дела",where:"today",tpl:b.id,tplDay:today,ord:S.tasks.length});
+  dtBlocksFor(iso).forEach((b)=>{
+    if(S.tasks.some((t)=>t.tpl===b.id&&t.tplDay===iso&&!t.link))return;
+    const mk=(name,min,at)=>task({name,min,at:at||"",due:iso},{type:"дела",where:isToday?"today":"tomorrow",tpl:b.id,tplDay:iso,ord:S.tasks.length});
     const par=mk(b.name,b.min,b.at);
-    S.tasks.push(...(b.pre||[]).map((k)=>Object.assign(mk(k.name,k.min),{link:par.id,rel:"pre"})),par,...(b.post||[]).map((k)=>Object.assign(mk(k.name,k.min),{link:par.id,rel:"post"})))});
+    S.tasks.push(...(b.pre||[]).map((k)=>Object.assign(mk(k.name,k.min),{link:par.id,rel:"pre"})),par,...(b.post||[]).map((k)=>Object.assign(mk(k.name,k.min),{link:par.id,rel:"post"})))})}
+function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===today&&!force)return false;
+  S.tasks.forEach((t)=>{if(t.tpl&&t.tplDay===today&&t.where!=="today")t.where="today"});   /* блоки, выставленные вчера на «завтра» */
+  tplPlace(today,force);
+  if(S.tplApplied)Object.keys(S.tplApplied).forEach((k)=>{if(k<addDays(today,-7))delete S.tplApplied[k]});
   S.planGen=today;save();return true}
+/* «Применить к сегодня/завтра»: версия становится расстановкой этого дня */
+function dayTplApply(verId,which){ensureDayTpl();const today=dayISO(),iso=which==="tomorrow"?addDays(today,1):today;
+  S.tplApplied=S.tplApplied||{};S.tplApplied[iso]=verId;pushUndo();tplPlace(iso,true);if(iso===today)S.planGen=today;logA("версия дня на "+iso);save();return iso}
 function paintCoreBtn(){const b=document.getElementById("cbtn");if(!b)return;
   b.hidden=!(UI.sys==="дела"&&(UI.view||"tasks")==="tasks"&&UI.env!=="calendar");b.classList.toggle("on",CORE.show);b.setAttribute("aria-pressed",CORE.show)}
