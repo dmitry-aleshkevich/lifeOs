@@ -5374,14 +5374,24 @@ function pickCarry(type){const y=addDays(dayISO(),-1);
 function pickCarryAll(type){pushUndo();pickCarry(type).forEach((t)=>setPick(t,t.pick.star&&!pickList(type).some((x)=>x.pick.star)?"star":"imp",true));save();render()}
 function pickCarryNo(type){S.day.pkNo=S.day.pkNo||{};S.day.pkNo[type]=1;save();render()}
 
-/* выбор задачи в пустую ячейку: список сегодняшних задач этой системы */
-function pickChoose(type,mode,x,y){const day=dayISO();
+/* выбор задачи в ячейку: список сегодняшних задач этой системы, «＋ Новая задача» и (old) замена уже выбранной */
+function pickNew(type,mode,x,y,old){closePop();
+  const w=el("div","pop pknew"),i=el("input","hin");i.type="text";i.placeholder="Новая задача, можно «в 15:00 30 мин»";i.setAttribute("enterkeyhint","done");w.appendChild(i);
+  w.style.cssText="position:fixed;left:"+Math.max(8,Math.min(x,innerWidth-300))+"px;top:"+Math.min(y,innerHeight-70)+"px;z-index:400;padding:8px;width:290px";
+  document.body.appendChild(w);i.focus();
+  const shut=()=>{w.remove();document.removeEventListener("pointerdown",out,true)},out=(e)=>{if(!w.contains(e.target))shut()};
+  setTimeout(()=>document.addEventListener("pointerdown",out,true),0);
+  i.onkeydown=(e)=>{if(e.key==="Escape"){e.stopPropagation();shut()}
+    else if(e.key==="Enter"&&i.value.trim()){const q=parseQuick(i.value);if(!q.name)return;pushUndo();
+      const t=makeTask({name:q.name,at:q.at,min:q.min||0,project:q.pid},{where:type==="дела"?"today":"",status:type==="работа"?"todo":""});t.type=type;
+      if(q.due)dueSync(t,q.due);if(old)setPick(old,null,true);setPick(t,mode,true);shut();save();render()}}}
+function pickChoose(type,mode,x,y,old){const day=dayISO();
   const cand=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&
     (type==="дела"?t.where==="today"||t.due===day:["todo","doing","wait"].includes(t.status)));
   const more=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&!cand.includes(t)).slice(0,12);
-  const it=cand.slice(0,12).map((t)=>[t.name,()=>setPick(t,mode)]);
-  if(more.length)it.push("-",[type==="дела"?"Из других дел ›":"Из проектов ›",null,()=>more.map((t)=>[t.name,()=>setPick(t,mode)])]);
-  if(!it.length)it.push(["Нет задач — добавь задачу на сегодня",()=>{}]);
+  const take=(t)=>()=>{if(old){pushUndo();setPick(old,null,true);setPick(t,mode,true);save();render()}else setPick(t,mode)};
+  const it=[["＋ Новая задача…",()=>setTimeout(()=>pickNew(type,mode,x,y,old),0)],"-",...cand.slice(0,12).map((t)=>[t.name,take(t)])];
+  if(more.length)it.push("-",[type==="дела"?"Из других дел ›":"Из проектов ›",null,()=>more.map((t)=>[t.name,take(t)])]);
   popup(x,y,it)}
 
 /* полоска над списком и канбаном */
@@ -5397,8 +5407,11 @@ function pickStrip(host,type){
   const star=list.find((t)=>t.pick.star),rest=list.filter((t)=>t!==star);
   const slot=(t,isS)=>{const b=el("button","pk-slot"+(t?(pickDoneOn(t,day)?" done":"")+(t.tm&&t.tm.run?" run":""):" empty")+(isS?" star":""));b.type="button";
     if(t){b.dataset.pid=t.id;b.append(el("span","pk-ic",isS?"★":(pickDoneOn(t,day)?"✓":"◆")),el("span","pk-nm",t.name));b.title=t.name+(isS?" — главное":" — важное");
-      b.onclick=()=>{UI.open=t.id;render();const c=document.querySelector('#view .card[data-cid="'+t.id+'"]');if(c)c.scrollIntoView({block:"center",behavior:"smooth"})};
-      onMenu(b,(x,y)=>popup(x,y,[[isS?"◆ Сделать важным":"★ Сделать главным",()=>setPick(t,isS?"imp":"star")],["Убрать из важных",()=>setPick(t,null)],"-",["Открыть задачу",()=>b.click()]]))}
+      const open=()=>{UI.open=t.id;render();const c=document.querySelector('#view .card[data-cid="'+t.id+'"]');if(c)c.scrollIntoView({block:"center",behavior:"smooth"})};
+      /* клик по выбранному: заменить выбор, убрать или открыть (сделанное засчитано — открывается сразу) */
+      b.onclick=(e)=>{if(pickDoneOn(t,day)){open();return}e.stopPropagation();const r=b.getBoundingClientRect();
+        popup(r.left,r.bottom+6,[["Выбрать другое…",()=>setTimeout(()=>pickChoose(type,isS?"star":"imp",r.left,r.bottom+6,t),0)],["Убрать из важных",()=>setPick(t,null)],"-",["Открыть задачу",open]])};
+      onMenu(b,(x,y)=>popup(x,y,[[isS?"◆ Сделать важным":"★ Сделать главным",()=>setPick(t,isS?"imp":"star")],["Убрать из важных",()=>setPick(t,null)],"-",["Открыть задачу",open]]))}
     else{b.append(el("span","pk-ic",isS?"★":"+"),el("span","pk-nm",isS?"Выбрать главное":"Добавить важное"));
       b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();pickChoose(type,isS?"star":"imp",r.left,r.bottom+6)}}
     pkDrop(b,isS?"star":"imp");return b};
