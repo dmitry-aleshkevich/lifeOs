@@ -27,7 +27,7 @@ const ENVS={
     const onlyToday=TO.on&&UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&!t.archived&&(t.where||"")===k&&!(HD.hide&&t.done));
+      const items=mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer&&(t.where||"")===k&&!(HD.hide&&t.done));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead fold");h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
@@ -75,7 +75,7 @@ const ENVS={
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
     const STAT=work?[["todo","В работу","blue"],["doing","В процессе","yellow"],["wait","Жду","violet"],["done","Готово","green"]]
       :[["today","Сегодня","orange"],["tomorrow","Завтра","blue"],["backlog","Нужно делать","gray"],...S.cols.map((c)=>["c:"+c.id,c.name,"gray"]),["wait","Жду","violet"],["done","Готово","green"]];
-    const base=()=>mine().filter((t)=>!t.link&&!t.archived);
+    const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
     const inStat=(t,k)=>work?t.status===k:(k==="done"?t.done:k.startsWith("c:")?(!t.done&&t.where==="backlog"&&t.col===k.slice(2)):(!t.done&&(t.where||"")===k&&!(k==="backlog"&&hasCol(t))));
     const inProj=(t,k)=>(t.project||"")===k&&(work?!t.status:(!t.done&&!t.where));
     const board=(label,id,cols,pick,addOpts,x)=>kbBoard(host,Object.assign({label,id,cols,pick,addOpts,base},x||{}));
@@ -113,7 +113,7 @@ const ENVS={
     const wrap=el("div","calwrap"+(week?" wk":"")),left=el("div","calmain"),g=el("div","cal"+(week?" week":""));
     if(!week)["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach((d)=>g.appendChild(el("div","dow",d)));
     const DW=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
-    const withDue=mine().filter((t)=>t.due&&!t.link&&!t.archived);
+    const withDue=mine().filter((t)=>t.due&&!t.link&&!t.archived&&!t.tplVer);
     for(let i=0;i<count;i++){
       const date=new Date(start);date.setDate(start.getDate()+i);const key=iso(date);
       const cell=el("div","day"+(key===today?" today":"")+(!week&&date.getMonth()!==A.getMonth()?" out":""));cell.dataset.date=key;

@@ -9,7 +9,7 @@ const wkIsWeekend=(iso)=>{const w=fromISO(iso).getDay();return w===0||w===6};
 function wkDate(t){const ref=(t.link&&byId(t.link))||t,td=dayISO(),d=t.due||ref.due||"";
   if(ref.type==="дела"){if(ref.where==="today"&&(!d||d<td))return td;if(ref.where==="tomorrow"&&!d)return addDays(td,1);return d}
   if(["todo","doing","wait"].includes(ref.status)&&(!d||d<td))return td;return d}
-const wkOk=(t)=>!t.archived&&!t.routine&&t.type!=="сценарий"&&(t.type==="дела"||t.type==="работа");
+const wkOk=(t)=>!t.archived&&!t.routine&&!t.tplVer&&t.type!=="сценарий"&&(t.type==="дела"||t.type==="работа");
 function wkEvents(days){const set=new Set(days),out=[];
   S.tasks.forEach((t)=>{if(!wkOk(t)||boxKid(t))return;const a=railMin(t.at);if(a===null)return;
     const date=t.done&&t.doneAt?dayOf(t.doneAt):wkDate(t);if(!set.has(date))return;
