@@ -17,7 +17,7 @@ with sync_playwright() as p:
     # готовку сделали, потом поправили шаблон
     pg.evaluate("()=>{markDone(S.tasks.find(t=>t.tpl==='p-dinner'&&t.link&&t.name.startsWith('Готовка')));planSync(true);render()}")
     r = rows()
-    assert sorted(x[0] for x in r) == sorted(["Готовка", "Ужин", "Ужин", "Посуда"]), r
+    assert sorted(x[0] for x in r) == sorted(["Готовка", "Ужин", "Основное", "Посуда"]), r
     assert all(x[3] != "orphan" for x in r), r
     # нетронутый блок обновляется по шаблону
     pg.evaluate("()=>{S.plan.find(b=>b.id==='p-lunch-b').name='Ланч';planSync(true)}")

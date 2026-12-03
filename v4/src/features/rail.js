@@ -19,10 +19,12 @@ function railItems(){
     if(a===null){if(!run)return;const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=m<240?m+1440:m}
     else if(!on&&!run)return;
     if(t.done&&(!t.doneAt||dayOf(t.doneAt)!==day))return;
-    out.push({t,a,z:a+Math.max(t.min||15,10)})});
+    if(t.box&&!blockMin(t)&&!run)return;out.push({t,a,z:a+Math.max(blockMin(t)||15,10)})});
   return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
 /* задача, положенная на таймлайн дня, становится сегодняшней */
-function railToday(t){const day=dayISO(),ref=t.link?byId(t.link)||t:t;
+function railToday(t){const day=dayISO();
+  if(t.link){t.due=day;if(t.done){t.done=false;t.doneAt=0}return}   /* шаг получает свой день сам */
+  const ref=t.link?byId(t.link)||t:t;
   if(ref.type==="дела"){if(ref.due!==day||ref.where!=="today"){dueSync(ref,day);ref.where="today"}if(t!==ref)t.due=day}
   else if(ref.type==="работа"){if(!["todo","doing","wait"].includes(ref.status))ref.status="todo";t.due=day;ref.due=day}
   if(t.done){t.done=false;t.doneAt=0}}
@@ -75,7 +77,7 @@ function railPaint(){
     s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
     if(n>1){s.style.left="calc(46px + (100% - 46px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - 46px) / "+n+" - 3px)"}
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
-    const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));
+    const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
   const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);

@@ -7,7 +7,7 @@ function subNorm(){let ch=false;
     let ks=S.tasks.filter((k)=>k.link===P.id);
     if(!P.box){ch=true;
       const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel!=="pre");
-      const M=task({name:P.name,min:P.min>0?P.min:10},{type:P.type,where:P.where,project:P.project,status:P.status,tpl:P.tpl||"",tplDay:P.tplDay||"",link:P.id,rel:"post",archived:P.archived,tplVer:P.tplVer||"",due:P.due});
+      const M=task({name:"Основное",min:P.min>0?P.min:10},{type:P.type,where:P.where,project:P.project,status:P.status,tpl:P.tpl||"",tplDay:P.tplDay||"",link:P.id,rel:"post",archived:P.archived,tplVer:P.tplVer||"",due:P.due});
       M.done=P.done;M.doneAt=P.doneAt;M.spent=P.spent;M.acc=P.acc;M.sessions=P.sessions;M.tm=P.tm;P.tm=null;P.spent=0;P.acc=0;
       if(P.done)ks.forEach((k)=>{k.done=true;k.doneAt=k.doneAt||P.doneAt});
       const pm=(a)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(String(a||""));return m?+m[1]*60+ +m[2]:null};
@@ -19,9 +19,11 @@ function subNorm(){let ch=false;
     const first=ks.find((k)=>k.rel!=="pre");
     ks.filter((k)=>k.rel==="pre").forEach((k)=>{ch=true;k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
     ks=S.tasks.filter((k)=>k.link===P.id);
+    if(!S.midRen)ks.forEach((k)=>{if(k.name===P.name){k.name="Основное";ch=true}});   /* прежний «средний шаг» с названием родителя */
     {const sum=ks.reduce((a,k)=>a+kidMin(k),0);if(P.min!==sum){P.min=sum;ch=true}}
     if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW();ch=true}}
     else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0;ch=true}})
+  S.midRen=1;
   /* оболочка без подзадач снова обычная задача */
   S.tasks.forEach((t)=>{if(t.box&&!S.tasks.some((k)=>k.link===t.id)){delete t.box;ch=true;if(!(t.min>0))t.min=30}});return ch}
 function chainSync(){
@@ -35,6 +37,6 @@ function chainSync(){
     let cur=st;const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel==="post");
     for(let i=pre.length-1;i>=0;i--){const k=pre[i];if(has&&!(k.aa||!k.at)&&pm(k.at)!==null)cur=pm(k.at);else{cur-=mn(k,15);put(k,cur)}walk(k,seen)}
     cur=end;
-    for(const k of post){if(has&&!(k.aa||!k.at)&&pm(k.at)!==null)cur=pm(k.at)+mn(k,15);else{put(k,cur);cur+=mn(k,15)}walk(k,seen)}};
+    for(const k of post){if(has&&!(k.aa||!k.at)&&pm(k.at)!==null){walk(k,seen);continue}put(k,cur);cur+=mn(k,a.box?10:15);walk(k,seen)}};
   S.tasks.forEach((t)=>{if(!(t.link&&(t.rel==="pre"||t.rel==="post")))walk(t,new Set())})}
 function save(){try{stuckMark()}catch{}try{pickRecord()}catch{}try{chainSync()}catch{}try{localStorage.setItem(V2,JSON.stringify(S))}catch{}try{botSync()}catch{}}

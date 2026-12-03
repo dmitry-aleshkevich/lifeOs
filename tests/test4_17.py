@@ -20,7 +20,7 @@ with sync_playwright() as p:
     P = lambda: ev("()=>{const p=byId('Обед');return [p.min,p.box,S.tasks.filter(t=>t.link==='Обед').map(t=>[t.name,t.min,t.at||''])]}")
     m, box, ks = P()
     # свои 30 минут стали средним шагом; длительность оболочки — сумма: 30 + 15 + 10
-    assert box == 1 and m == 55 and [k[0] for k in ks] == ['Обед', 'Готовка', 'Посуда'] and [k[1] for k in ks] == [30, 15, 10], (m, ks)
+    assert box == 1 and m == 55 and [k[0] for k in ks] == ['Основное', 'Готовка', 'Посуда'] and [k[1] for k in ks] == [30, 15, 10], (m, ks)
     assert [k[2] for k in ks] == ['13:00', '13:30', '13:45'], ks   # шаги подряд от начала оболочки
     # одна ячейка на неделе, шаги — полоски внутри; отдельными блоками шаги не рисуются
     assert pg.locator('.wkc[data-date="2026-12-02"] .slot[data-rid=Обед]').count() == 1 and pg.locator('.wkc .slot .kseg').count() == 3
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     ev("()=>{S.tasks.push(Object.assign(task({name:'Чай',min:5}),{id:'Чай',type:'дела',where:'today',due:'2026-12-02',link:'Обед',rel:'post'}));save();render()}")
     assert P()[0] == 60
     # запуск оболочки включает первый шаг; закрытие шага запускает следующий; последний закрывает оболочку
-    ev("()=>startT(byId('Обед'))"); assert ev("()=>S.tasks.filter(t=>t.tm&&t.tm.run).map(t=>t.name)") == ['Обед']
+    ev("()=>startT(byId('Обед'))"); assert ev("()=>S.tasks.filter(t=>t.tm&&t.tm.run).map(t=>t.name)") == ['Основное']
     ev("()=>complete(S.tasks.find(t=>t.tm&&t.tm.run))"); assert ev("()=>S.tasks.filter(t=>t.tm&&t.tm.run).map(t=>t.name)") == ['Готовка']
     ev("()=>complete(byId('Готовка'))"); assert ev("()=>S.tasks.filter(t=>t.tm&&t.tm.run).map(t=>t.name)") == ['Посуда']
     ev("()=>complete(byId('Посуда'))")

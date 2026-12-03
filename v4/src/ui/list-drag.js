@@ -23,6 +23,7 @@ function plusAt(d){
 function adopt(t,card,rel,batch){
   const o=byId(card.dataset.cid);if(!o||o===t)return false;
   const par=o.link?byId(o.link)||o:o;if(par===t)return false;
+  if(rel!=="pre"&&!par.box&&!S.tasks.some((x)=>x.link===par.id))par.box=1;
   const krel=o.link?o.rel:rel;
   logA(nmq(t)+" → "+(rel==="pre"?"предзадача ":"подзадача ")+nmq(par));if(!batch)pushUndo();S.tasks=S.tasks.filter((x)=>x!==t);
   S.tasks.filter((x)=>x.link===t.id).forEach((k2)=>{k2.link=par.id});
@@ -168,4 +169,6 @@ function rowWithKids(host,t,o={}){
   seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
-    if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)})}
+    if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});
+  if(t.box&&post.length&&!o.noAt){const last=post[post.length-1],e=el("button","sgend","＋ Шаг");e.type="button";e.title="Добавить шаг в конец";
+    e.onclick=(ev)=>{ev.stopPropagation();UI.sub={id:last.id,rel:"post",dur:0,txt:""};render()};host.appendChild(e)}}

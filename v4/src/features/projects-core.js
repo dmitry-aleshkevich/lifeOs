@@ -113,7 +113,7 @@ const dayTplDefault=()=>{const vs=[{id:"dt-plain",name:"День без зала
 function ensureDayTpl(){if(!Array.isArray(S.dayTpl)){S.dayTpl=dayTplDefault();save()}
   S.dayTpl.forEach((v)=>{v.days=v.days||[];
     if(Array.isArray(v.blocks)){   /* прежний вид (блоки внутри версии) → обычные задачи */
-      v.blocks.forEach((b)=>{const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]);dtAdd(v,b.name,b.at,b.min,pre.length||post.length?[...pre,[b.name,b.min],...post]:null)});delete v.blocks;save()}});
+      v.blocks.forEach((b)=>{const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]);dtAdd(v,b.name,b.at,b.min,pre.length||post.length?[...pre,["Основное",b.min],...post]:null)});delete v.blocks;save()}});
   return S.dayTpl}
 const dtTasks=(ver)=>S.tasks.filter((t)=>t.tplVer===ver.id);
 function dtClone(ver,name){const nv={id:"dt-"+uid(),name,days:[]},map={};
@@ -138,7 +138,7 @@ function tplPlace(iso,force){const today=dayISO(),isToday=iso===today;
     if(S.tasks.some((t)=>t.tpl===b.id&&t.tplDay===iso&&!t.link))return;
     const mk=(name,min,at)=>task({name,min,at:at||"",due:iso},{type:"дела",where:isToday?"today":"tomorrow",tpl:b.id,tplDay:iso,ord:S.tasks.length});
     const par=mk(b.name,b.min,b.at);
-    const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]),steps=b.steps&&b.steps.length?b.steps.map((k)=>[k.name,k.min]):(pre.length||post.length?[...pre,[b.name,b.min],...post]:[]);
+    const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]),steps=b.steps&&b.steps.length?b.steps.map((k)=>[k.name,k.min]):(pre.length||post.length?[...pre,["Основное",b.min],...post]:[]);
     S.tasks.push(par,...steps.map(([n,m])=>Object.assign(mk(n,m),{link:par.id,rel:"post"})));if(steps.length){par.box=1;par.min=steps.reduce((a,x)=>a+x[1],0)}})}
 function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===today&&!force)return false;
   S.tasks.forEach((t)=>{if(t.tpl&&t.tplDay===today&&t.where!=="today")t.where="today"});   /* блоки, выставленные вчера на «завтра» */

@@ -472,6 +472,8 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
 .slot .kseg span{position:absolute;right:6px;top:1px;font-size:9.5px;line-height:1;color:var(--muted);max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .kseg.done span{text-decoration:line-through;opacity:.6}.slot .kseg.run{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .slot.short .kseg span{display:none}
+.sgend{display:block;margin:2px 0 6px 26px;padding:2px 8px;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;border-radius:8px}.sgend:hover{color:var(--accent);background:var(--soft)}
+.kpar{display:block;color:var(--muted);font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ================= LifeOS 4.0: дизайн-система (PLAN-4.0.md §2а) =================
    Всё, что меняет вид, — здесь: токены сверху, дальше раскладка и компоненты.
    Сетка 4 px. Радиусы по правилу вложенности: блок 28 = карточка 16 + отступ 12. */
@@ -2623,12 +2625,15 @@ const COLS={
 };
 const proj=(id)=>{const p=S.projects.find((x)=>x.id===id)||null;return p&&p.type===UI.sys&&(UI.sys==="работа"||!/^работа$/i.test(p.name))?p:null};
 /* шаг оболочки: рисуется внутри блока родителя, а не отдельной задачей на таймлайне */
-const boxKid=(t)=>{if(!t.link)return false;const p=byId(t.link);if(!(p&&p.box))return false;
+const ownTime=(t)=>!!(t.at&&!t.aa);   /* свой час у шага: живёт на таймлайне сам, не внутри блока родителя */
+const boxKid=(t)=>{if(!t.link)return false;const p=byId(t.link);if(!(p&&p.box))return false;if(ownTime(t))return false;
   return !(t.tm&&t.tm.run&&!/^\d{1,2}:\d\d$/.test(String(p.at||"")))};   /* идущий шаг оболочки без времени показываем сам */
+/* длина блока оболочки на таймлайне: только шаги без своего времени */
+const blockMin=(t)=>t.box?S.tasks.filter((k)=>k.link===t.id&&!ownTime(k)).reduce((a,k)=>a+(k.min>0?k.min:10),0):t.min;
 const boxRun=(t)=>!!(t.box&&S.tasks.some((k)=>k.link===t.id&&k.tm&&k.tm.run&&!k.done));
 /* шаги оболочки: тонкие полоски внутри блока родителя */
 function boxSegs(slot,t,k){if(!t.box)return;let cur=0;
-  S.tasks.filter((x)=>x.link===t.id).forEach((x)=>{const m=x.min>0?x.min:10,g=el("div","kseg"+(x.done?" done":"")+(x.tm&&x.tm.run?" run":""));
+  S.tasks.filter((x)=>x.link===t.id&&!ownTime(x)).forEach((x)=>{const m=x.min>0?x.min:10,g=el("div","kseg"+(x.done?" done":"")+(x.tm&&x.tm.run?" run":""));
     g.style.top=(cur*k)+"px";g.style.height=(m*k)+"px";g.title=x.name+" · "+m+" мин";g.appendChild(el("span",null,x.name));slot.appendChild(g);cur+=m})}
 const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&!t.tplVer&&(CORE.show||!t.tpl));   /* рутины живут в своих группах «Утро»/«Вечер» */
 
@@ -2943,7 +2948,13 @@ document.addEventListener("keydown",(e)=>{
   else if(e.key==="Escape"&&UI.open&&!document.querySelector(".pop")){UI.open=null;UI.sub=null;render()}});
 function note(text){const o=document.getElementById("note2");if(o)o.remove();
   const n=el("div","toast",text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
-function delTask(t){logA("удалена "+nmq(t));pushUndo();S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;save();render()}
+function delTask(t,e){
+  /* у оболочки спрашиваем: удалить вместе с шагами или оставить шаги отдельными задачами */
+  if(!t.link&&S.tasks.some((x)=>x.link===t.id)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
+    return popup(x,y,[["Удалить вместе с шагами",()=>delTask(t,{keep:1,all:1})],["Удалить, шаги оставить задачами",()=>delTask(t,{keep:1})]])}
+  logA("удалена "+nmq(t));pushUndo();
+  if(e&&e.keep&&!e.all)S.tasks.forEach((k)=>{if(k.link===t.id){k.link="";k.rel="";if(k.aa){k.at="";delete k.aa}}});
+  S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;save();render()}
 let PDOWN=false;
 addEventListener("pointerdown",()=>{PDOWN=true},true);["pointerup","pointercancel"].forEach((n)=>addEventListener(n,()=>{PDOWN=false},true));
 function editName(span,t,isNew,next){
@@ -2981,6 +2992,7 @@ function subBox(t){
 function addSub(t,rel,txt,dur,start){
   const q=parseQuick(txt);if(!q.name)return;
   const par=t.link?byId(t.link)||t:t,krel=t.link?t.rel:rel;
+  if(rel!=="pre"&&!par.box&&!S.tasks.some((x)=>x.link===par.id))par.box=1;   /* первый шаг превращает задачу в оболочку: длительность — сумма шагов */
   const ix=t.link?S.tasks.indexOf(t)+(rel==="post"?1:0):undefined;
   const s2=makeTask({name:q.name,at:q.at,min:q.min||dur||0},{type:par.type,where:par.where,status:par.type==="работа"?(par.status||"todo"):"",project:par.project,link:par.id,rel:krel,sc:par.sc,sv:par.sv},ix);
   UI.sub={id:t.id,rel,dur:0,txt:""};save();if(start)startT(s2);render()}
@@ -3179,6 +3191,7 @@ function card(t,opt={}){
   if(!opt.noAt){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
     [["post","pl-bot",t.link?"Добавить шаг после этого":"Добавить подзадачу"]].forEach(([rel,cls,tt])=>{
+      if(t.link)return;   /* у шага нет своего плюса: шаги добавляются стрелкой между ними и «＋ Шаг» в конце */
       const has=kidsOf.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
       if(has)return;   /* 4.0: свернуть — значок ▴/▾ в строке задачи, вставить шаг — «+» на стрелке между карточками */
       const b=el("button","plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");b.type="button";
@@ -3187,7 +3200,7 @@ function card(t,opt={}){
         if(has){if(FOLD.has(key))FOLD.delete(key);else FOLD.add(key);saveFold();render()}
         else{UI.sub={id:t.id,rel,dur:0,txt:""};render()}};li.appendChild(b)})}
   if(UI.sub&&UI.sub.id===t.id)li.appendChild(subBox(t));
-  const x=el("button","x","✕");x.type="button";x.title="Удалить";x.setAttribute("aria-label","Удалить");x.onclick=(e)=>{e.stopPropagation();delTask(t)};li.appendChild(x);
+  const x=el("button","x","✕");x.type="button";x.title="Удалить";x.setAttribute("aria-label","Удалить");x.onclick=(e)=>{e.stopPropagation();delTask(t,e)};li.appendChild(x);
   const mb=el("button","more","⋯");mb.type="button";mb.title="Ещё: пуш, перенос, длительность, календарь, удалить";mb.setAttribute("aria-label","Меню задачи");
   mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();taskMenu(t,r.right-250,r.bottom+4)};li.appendChild(mb);
   li.addEventListener("contextmenu",(e)=>{if(e.target.closest("button,input,textarea,.panel")||!matchMedia("(hover:hover)").matches)return;
@@ -3307,6 +3320,7 @@ function plusAt(d){
 function adopt(t,card,rel,batch){
   const o=byId(card.dataset.cid);if(!o||o===t)return false;
   const par=o.link?byId(o.link)||o:o;if(par===t)return false;
+  if(rel!=="pre"&&!par.box&&!S.tasks.some((x)=>x.link===par.id))par.box=1;
   const krel=o.link?o.rel:rel;
   logA(nmq(t)+" → "+(rel==="pre"?"предзадача ":"подзадача ")+nmq(par));if(!batch)pushUndo();S.tasks=S.tasks.filter((x)=>x!==t);
   S.tasks.filter((x)=>x.link===t.id).forEach((k2)=>{k2.link=par.id});
@@ -3452,7 +3466,9 @@ function rowWithKids(host,t,o={}){
   seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
-    if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)})}
+    if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});
+  if(t.box&&post.length&&!o.noAt){const last=post[post.length-1],e=el("button","sgend","＋ Шаг");e.type="button";e.title="Добавить шаг в конец";
+    e.onclick=(ev)=>{ev.stopPropagation();UI.sub={id:last.id,rel:"post",dur:0,txt:""};render()};host.appendChild(e)}}
 /* ---------- окружения: фильтр, раскладка, чего не хватает ---------- */
 /* дата сегодня/завтра кладёт «Дела»-задачу в группу «Сегодня»/«Завтра»; дальше — в «Дела» (backlog) */
 function dueCtx(key){const today=dayISO(),tm=dayOf(NOW()+864e5);
@@ -3660,7 +3676,7 @@ function subNorm(){let ch=false;
     let ks=S.tasks.filter((k)=>k.link===P.id);
     if(!P.box){ch=true;
       const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel!=="pre");
-      const M=task({name:P.name,min:P.min>0?P.min:10},{type:P.type,where:P.where,project:P.project,status:P.status,tpl:P.tpl||"",tplDay:P.tplDay||"",link:P.id,rel:"post",archived:P.archived,tplVer:P.tplVer||"",due:P.due});
+      const M=task({name:"Основное",min:P.min>0?P.min:10},{type:P.type,where:P.where,project:P.project,status:P.status,tpl:P.tpl||"",tplDay:P.tplDay||"",link:P.id,rel:"post",archived:P.archived,tplVer:P.tplVer||"",due:P.due});
       M.done=P.done;M.doneAt=P.doneAt;M.spent=P.spent;M.acc=P.acc;M.sessions=P.sessions;M.tm=P.tm;P.tm=null;P.spent=0;P.acc=0;
       if(P.done)ks.forEach((k)=>{k.done=true;k.doneAt=k.doneAt||P.doneAt});
       const pm=(a)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(String(a||""));return m?+m[1]*60+ +m[2]:null};
@@ -3672,9 +3688,11 @@ function subNorm(){let ch=false;
     const first=ks.find((k)=>k.rel!=="pre");
     ks.filter((k)=>k.rel==="pre").forEach((k)=>{ch=true;k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
     ks=S.tasks.filter((k)=>k.link===P.id);
+    if(!S.midRen)ks.forEach((k)=>{if(k.name===P.name){k.name="Основное";ch=true}});   /* прежний «средний шаг» с названием родителя */
     {const sum=ks.reduce((a,k)=>a+kidMin(k),0);if(P.min!==sum){P.min=sum;ch=true}}
     if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW();ch=true}}
     else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0;ch=true}})
+  S.midRen=1;
   /* оболочка без подзадач снова обычная задача */
   S.tasks.forEach((t)=>{if(t.box&&!S.tasks.some((k)=>k.link===t.id)){delete t.box;ch=true;if(!(t.min>0))t.min=30}});return ch}
 function chainSync(){
@@ -3688,7 +3706,7 @@ function chainSync(){
     let cur=st;const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel==="post");
     for(let i=pre.length-1;i>=0;i--){const k=pre[i];if(has&&!(k.aa||!k.at)&&pm(k.at)!==null)cur=pm(k.at);else{cur-=mn(k,15);put(k,cur)}walk(k,seen)}
     cur=end;
-    for(const k of post){if(has&&!(k.aa||!k.at)&&pm(k.at)!==null)cur=pm(k.at)+mn(k,15);else{put(k,cur);cur+=mn(k,15)}walk(k,seen)}};
+    for(const k of post){if(has&&!(k.aa||!k.at)&&pm(k.at)!==null){walk(k,seen);continue}put(k,cur);cur+=mn(k,a.box?10:15);walk(k,seen)}};
   S.tasks.forEach((t)=>{if(!(t.link&&(t.rel==="pre"||t.rel==="post")))walk(t,new Set())})}
 function save(){try{stuckMark()}catch{}try{pickRecord()}catch{}try{chainSync()}catch{}try{localStorage.setItem(V2,JSON.stringify(S))}catch{}try{botSync()}catch{}}
 /* ---------- фазы дня (Beta 2.0): Утро → День → Вечер → Ночь; новый день с 04:00, по часам фаза не меняется ---------- */
@@ -4028,7 +4046,7 @@ const dayTplDefault=()=>{const vs=[{id:"dt-plain",name:"День без зала
 function ensureDayTpl(){if(!Array.isArray(S.dayTpl)){S.dayTpl=dayTplDefault();save()}
   S.dayTpl.forEach((v)=>{v.days=v.days||[];
     if(Array.isArray(v.blocks)){   /* прежний вид (блоки внутри версии) → обычные задачи */
-      v.blocks.forEach((b)=>{const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]);dtAdd(v,b.name,b.at,b.min,pre.length||post.length?[...pre,[b.name,b.min],...post]:null)});delete v.blocks;save()}});
+      v.blocks.forEach((b)=>{const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]);dtAdd(v,b.name,b.at,b.min,pre.length||post.length?[...pre,["Основное",b.min],...post]:null)});delete v.blocks;save()}});
   return S.dayTpl}
 const dtTasks=(ver)=>S.tasks.filter((t)=>t.tplVer===ver.id);
 function dtClone(ver,name){const nv={id:"dt-"+uid(),name,days:[]},map={};
@@ -4053,7 +4071,7 @@ function tplPlace(iso,force){const today=dayISO(),isToday=iso===today;
     if(S.tasks.some((t)=>t.tpl===b.id&&t.tplDay===iso&&!t.link))return;
     const mk=(name,min,at)=>task({name,min,at:at||"",due:iso},{type:"дела",where:isToday?"today":"tomorrow",tpl:b.id,tplDay:iso,ord:S.tasks.length});
     const par=mk(b.name,b.min,b.at);
-    const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]),steps=b.steps&&b.steps.length?b.steps.map((k)=>[k.name,k.min]):(pre.length||post.length?[...pre,[b.name,b.min],...post]:[]);
+    const pre=(b.pre||[]).map((k)=>[k.name,k.min]),post=(b.post||[]).map((k)=>[k.name,k.min]),steps=b.steps&&b.steps.length?b.steps.map((k)=>[k.name,k.min]):(pre.length||post.length?[...pre,["Основное",b.min],...post]:[]);
     S.tasks.push(par,...steps.map(([n,m])=>Object.assign(mk(n,m),{link:par.id,rel:"post"})));if(steps.length){par.box=1;par.min=steps.reduce((a,x)=>a+x[1],0)}})}
 function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===today&&!force)return false;
   S.tasks.forEach((t)=>{if(t.tpl&&t.tplDay===today&&t.where!=="today")t.where="today"});   /* блоки, выставленные вчера на «завтра» */
@@ -5372,10 +5390,12 @@ function railItems(){
     if(a===null){if(!run)return;const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=m<240?m+1440:m}
     else if(!on&&!run)return;
     if(t.done&&(!t.doneAt||dayOf(t.doneAt)!==day))return;
-    out.push({t,a,z:a+Math.max(t.min||15,10)})});
+    if(t.box&&!blockMin(t)&&!run)return;out.push({t,a,z:a+Math.max(blockMin(t)||15,10)})});
   return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
 /* задача, положенная на таймлайн дня, становится сегодняшней */
-function railToday(t){const day=dayISO(),ref=t.link?byId(t.link)||t:t;
+function railToday(t){const day=dayISO();
+  if(t.link){t.due=day;if(t.done){t.done=false;t.doneAt=0}return}   /* шаг получает свой день сам */
+  const ref=t.link?byId(t.link)||t:t;
   if(ref.type==="дела"){if(ref.due!==day||ref.where!=="today"){dueSync(ref,day);ref.where="today"}if(t!==ref)t.due=day}
   else if(ref.type==="работа"){if(!["todo","doing","wait"].includes(ref.status))ref.status="todo";t.due=day;ref.due=day}
   if(t.done){t.done=false;t.doneAt=0}}
@@ -5428,7 +5448,7 @@ function railPaint(){
     s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
     if(n>1){s.style.left="calc(46px + (100% - 46px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - 46px) / "+n+" - 3px)"}
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
-    const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));
+    const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
   const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);
@@ -5458,7 +5478,7 @@ const wkOk=(t)=>!t.archived&&!t.routine&&t.type!=="сценарий"&&(t.type===
 function wkEvents(days){const set=new Set(days),out=[];
   S.tasks.forEach((t)=>{if(!wkOk(t)||boxKid(t))return;const a=railMin(t.at);if(a===null)return;
     const date=t.done&&t.doneAt?dayOf(t.doneAt):wkDate(t);if(!set.has(date))return;
-    out.push({t,date,a,z:a+Math.max(t.min||15,10)})});
+    if(t.box&&!blockMin(t))return;out.push({t,date,a,z:a+Math.max(blockMin(t)||15,10)})});
   return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
 /* сток: без времени начала; по умолчанию — с датой в этой неделе (сегодня, завтра, на неделе), «весь бэклог» — все открытые */
 function wkStock(days){const set=new Set(days);
@@ -5466,6 +5486,7 @@ function wkStock(days){const set=new Set(days);
     .sort((x,y)=>(wkDate(x)||"9").localeCompare(wkDate(y)||"9")||(x.ord||0)-(y.ord||0))}
 /* время и день для задачи, брошенной на колонку недели */
 function weekPlace(t,date){
+  if(t.link&&!String(date).startsWith("tpl:")){t.due=date;if(t.done){t.done=false;t.doneAt=0}return}   /* шаг получает свой день, родитель не двигается */
   if(String(date).startsWith("tpl:")){const id=String(date).slice(4);[t,...S.tasks.filter((k)=>k.link===t.id)].forEach((x)=>{x.tplVer=id});return}   /* колонка версии дня: только время, день не трогаем */
   const ref=(t.link&&byId(t.link))||t;
   if(ref.type==="дела")dueSync(ref,date);else{ref.due=date;if(!["todo","doing","wait"].includes(ref.status))ref.status="todo"}
@@ -5505,7 +5526,7 @@ function wkFillCol(col,its,h0,PX,mine){const k=PX/60;
       s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
       if(n>1){s.style.left=(c/n*100)+"%";s.style.width="calc("+(100/n)+"% - 3px)"}
       const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
-      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));
+      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
       s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);col.appendChild(s)})}
 ENVS.week={name:"Неделя",render(host){
   if(!WK.a)WK.a=wkMonday(dayISO());

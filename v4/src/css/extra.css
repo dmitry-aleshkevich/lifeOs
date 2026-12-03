@@ -66,3 +66,5 @@
 .slot .kseg span{position:absolute;right:6px;top:1px;font-size:9.5px;line-height:1;color:var(--muted);max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slot .kseg.done span{text-decoration:line-through;opacity:.6}.slot .kseg.run{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .slot.short .kseg span{display:none}
+.sgend{display:block;margin:2px 0 6px 26px;padding:2px 8px;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;border-radius:8px}.sgend:hover{color:var(--accent);background:var(--soft)}
+.kpar{display:block;color:var(--muted);font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

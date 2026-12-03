@@ -13,7 +13,7 @@ const wkOk=(t)=>!t.archived&&!t.routine&&t.type!=="сценарий"&&(t.type===
 function wkEvents(days){const set=new Set(days),out=[];
   S.tasks.forEach((t)=>{if(!wkOk(t)||boxKid(t))return;const a=railMin(t.at);if(a===null)return;
     const date=t.done&&t.doneAt?dayOf(t.doneAt):wkDate(t);if(!set.has(date))return;
-    out.push({t,date,a,z:a+Math.max(t.min||15,10)})});
+    if(t.box&&!blockMin(t))return;out.push({t,date,a,z:a+Math.max(blockMin(t)||15,10)})});
   return out.sort((x,y)=>x.a-y.a||y.z-x.z)}
 /* сток: без времени начала; по умолчанию — с датой в этой неделе (сегодня, завтра, на неделе), «весь бэклог» — все открытые */
 function wkStock(days){const set=new Set(days);
@@ -21,6 +21,7 @@ function wkStock(days){const set=new Set(days);
     .sort((x,y)=>(wkDate(x)||"9").localeCompare(wkDate(y)||"9")||(x.ord||0)-(y.ord||0))}
 /* время и день для задачи, брошенной на колонку недели */
 function weekPlace(t,date){
+  if(t.link&&!String(date).startsWith("tpl:")){t.due=date;if(t.done){t.done=false;t.doneAt=0}return}   /* шаг получает свой день, родитель не двигается */
   if(String(date).startsWith("tpl:")){const id=String(date).slice(4);[t,...S.tasks.filter((k)=>k.link===t.id)].forEach((x)=>{x.tplVer=id});return}   /* колонка версии дня: только время, день не трогаем */
   const ref=(t.link&&byId(t.link))||t;
   if(ref.type==="дела")dueSync(ref,date);else{ref.due=date;if(!["todo","doing","wait"].includes(ref.status))ref.status="todo"}
@@ -60,7 +61,7 @@ function wkFillCol(col,its,h0,PX,mine){const k=PX/60;
       s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
       if(n>1){s.style.left=(c/n*100)+"%";s.style.width="calc("+(100/n)+"% - 3px)"}
       const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
-      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));
+      const nb=li.querySelector(".txt");if(nb)nb.appendChild(el("small","rl-time",railHm(a)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
       s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);col.appendChild(s)})}
 ENVS.week={name:"Неделя",render(host){
   if(!WK.a)WK.a=wkMonday(dayISO());

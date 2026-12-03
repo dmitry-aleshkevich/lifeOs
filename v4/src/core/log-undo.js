@@ -17,7 +17,13 @@ document.addEventListener("keydown",(e)=>{
   else if(e.key==="Escape"&&UI.open&&!document.querySelector(".pop")){UI.open=null;UI.sub=null;render()}});
 function note(text){const o=document.getElementById("note2");if(o)o.remove();
   const n=el("div","toast",text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
-function delTask(t){logA("удалена "+nmq(t));pushUndo();S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;save();render()}
+function delTask(t,e){
+  /* у оболочки спрашиваем: удалить вместе с шагами или оставить шаги отдельными задачами */
+  if(!t.link&&S.tasks.some((x)=>x.link===t.id)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
+    return popup(x,y,[["Удалить вместе с шагами",()=>delTask(t,{keep:1,all:1})],["Удалить, шаги оставить задачами",()=>delTask(t,{keep:1})]])}
+  logA("удалена "+nmq(t));pushUndo();
+  if(e&&e.keep&&!e.all)S.tasks.forEach((k)=>{if(k.link===t.id){k.link="";k.rel="";if(k.aa){k.at="";delete k.aa}}});
+  S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;save();render()}
 let PDOWN=false;
 addEventListener("pointerdown",()=>{PDOWN=true},true);["pointerup","pointercancel"].forEach((n)=>addEventListener(n,()=>{PDOWN=false},true));
 function editName(span,t,isNew,next){
@@ -55,6 +61,7 @@ function subBox(t){
 function addSub(t,rel,txt,dur,start){
   const q=parseQuick(txt);if(!q.name)return;
   const par=t.link?byId(t.link)||t:t,krel=t.link?t.rel:rel;
+  if(rel!=="pre"&&!par.box&&!S.tasks.some((x)=>x.link===par.id))par.box=1;   /* первый шаг превращает задачу в оболочку: длительность — сумма шагов */
   const ix=t.link?S.tasks.indexOf(t)+(rel==="post"?1:0):undefined;
   const s2=makeTask({name:q.name,at:q.at,min:q.min||dur||0},{type:par.type,where:par.where,status:par.type==="работа"?(par.status||"todo"):"",project:par.project,link:par.id,rel:krel,sc:par.sc,sv:par.sv},ix);
   UI.sub={id:t.id,rel,dur:0,txt:""};save();if(start)startT(s2);render()}

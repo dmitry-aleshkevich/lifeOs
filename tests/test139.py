@@ -32,7 +32,7 @@ with sync_playwright() as p:
     assert pg.locator('.card[data-cid=a] .sti').input_value() == "Ответить на одно письмо"
     pg.locator('.card[data-cid=a] .sti').press("Enter")
     kid = pg.evaluate("()=>S.tasks.filter(t=>t.link==='a').map(t=>[t.name,t.min,t.rel,t.where])")
-    assert kid == [["Ответить на одно письмо", 10, "post", "today"], ["Почта", 20, "post", "today"]] and pg.locator('.stuck').count() == 0 and pg.locator('.subqa').count() == 0, kid
+    assert kid == [["Ответить на одно письмо", 10, "post", "today"], ["Основное", 20, "post", "today"]] and pg.locator('.stuck').count() == 0 and pg.locator('.subqa').count() == 0, kid
     # шаг сделан, а задача всё висит — через 3 дня предложим снова
     pg.evaluate("()=>{markDone(S.tasks.find(t=>t.link==='a'));save();render()}")
     day("2026-12-05")

@@ -82,6 +82,7 @@ function card(t,opt={}){
   if(!opt.noAt){
     const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
     [["post","pl-bot",t.link?"Добавить шаг после этого":"Добавить подзадачу"]].forEach(([rel,cls,tt])=>{
+      if(t.link)return;   /* у шага нет своего плюса: шаги добавляются стрелкой между ними и «＋ Шаг» в конце */
       const has=kidsOf.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
       if(has)return;   /* 4.0: свернуть — значок ▴/▾ в строке задачи, вставить шаг — «+» на стрелке между карточками */
       const b=el("button","plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");b.type="button";
@@ -90,7 +91,7 @@ function card(t,opt={}){
         if(has){if(FOLD.has(key))FOLD.delete(key);else FOLD.add(key);saveFold();render()}
         else{UI.sub={id:t.id,rel,dur:0,txt:""};render()}};li.appendChild(b)})}
   if(UI.sub&&UI.sub.id===t.id)li.appendChild(subBox(t));
-  const x=el("button","x","✕");x.type="button";x.title="Удалить";x.setAttribute("aria-label","Удалить");x.onclick=(e)=>{e.stopPropagation();delTask(t)};li.appendChild(x);
+  const x=el("button","x","✕");x.type="button";x.title="Удалить";x.setAttribute("aria-label","Удалить");x.onclick=(e)=>{e.stopPropagation();delTask(t,e)};li.appendChild(x);
   const mb=el("button","more","⋯");mb.type="button";mb.title="Ещё: пуш, перенос, длительность, календарь, удалить";mb.setAttribute("aria-label","Меню задачи");
   mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();taskMenu(t,r.right-250,r.bottom+4)};li.appendChild(mb);
   li.addEventListener("contextmenu",(e)=>{if(e.target.closest("button,input,textarea,.panel")||!matchMedia("(hover:hover)").matches)return;
