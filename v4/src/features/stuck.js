@@ -1,6 +1,6 @@
 /* ---------- зависшие задачи: стоит в «Сегодня» (Дела) или «В работу» / «В процессе» (Работа) и 3 дня не сделана — предлагаем маленький шаг ---------- */
 const STUCK_DAYS=3,STEP_MIN=10;
-const stuckActive=(t)=>!t.done&&!t.archived&&!t.routine&&!t.tpl&&!t.link&&(t.type==="дела"?t.where==="today":t.type==="работа"&&(t.status==="todo"||t.status==="doing"));
+const stuckActive=(t)=>!t.done&&live(t)&&(t.type==="дела"?t.where==="today":t.type==="работа"&&(t.status==="todo"||t.status==="doing"));
 const daysSince=(a,b)=>Math.round((fromISO(b)-fromISO(a))/864e5);
 /* вызывается при каждом сохранении: помним, с какого дня задача «в деле»; ушла или сделана — забываем */
 function stuckMark(){if(!S)return;const day=dayISO();

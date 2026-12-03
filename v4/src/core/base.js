@@ -35,6 +35,8 @@ const COLS={
 const proj=(id)=>{const p=S.projects.find((x)=>x.id===id)||null;return p&&p.type===UI.sys&&(UI.sys==="работа"||!/^работа$/i.test(p.name))?p:null};
 /* шаг оболочки: рисуется внутри блока родителя, а не отдельной задачей на таймлайне */
 const ownTime=(t)=>!!(t.at&&!t.aa);   /* свой час у шага: живёт на таймлайне сам, не внутри блока родителя */
+/* «живая» задача: не в архиве, не шаблон (tpl/tplVer), не рутина, не ссылка-копия. Единое место вместо повторов фильтров. */
+const live=(t)=>!t.archived&&!t.routine&&!t.tpl&&!t.tplVer&&!t.link;
 const boxKid=(t)=>{if(!t.link)return false;const p=byId(t.link);if(!(p&&p.box))return false;if(ownTime(t))return false;
   return !(t.tm&&t.tm.run&&!/^\d{1,2}:\d\d$/.test(String(p.at||"")))};   /* идущий шаг оболочки без времени показываем сам */
 /* длина блока оболочки на таймлайне: только шаги без своего времени */

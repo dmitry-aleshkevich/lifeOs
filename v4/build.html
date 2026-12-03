@@ -2627,6 +2627,8 @@ const COLS={
 const proj=(id)=>{const p=S.projects.find((x)=>x.id===id)||null;return p&&p.type===UI.sys&&(UI.sys==="работа"||!/^работа$/i.test(p.name))?p:null};
 /* шаг оболочки: рисуется внутри блока родителя, а не отдельной задачей на таймлайне */
 const ownTime=(t)=>!!(t.at&&!t.aa);   /* свой час у шага: живёт на таймлайне сам, не внутри блока родителя */
+/* «живая» задача: не в архиве, не шаблон (tpl/tplVer), не рутина, не ссылка-копия. Единое место вместо повторов фильтров. */
+const live=(t)=>!t.archived&&!t.routine&&!t.tpl&&!t.tplVer&&!t.link;
 const boxKid=(t)=>{if(!t.link)return false;const p=byId(t.link);if(!(p&&p.box))return false;if(ownTime(t))return false;
   return !(t.tm&&t.tm.run&&!/^\d{1,2}:\d\d$/.test(String(p.at||"")))};   /* идущий шаг оболочки без времени показываем сам */
 /* длина блока оболочки на таймлайне: только шаги без своего времени */
@@ -3725,7 +3727,7 @@ function dayRoll(){
       const cap=Math.max(0,(t.min||10)*60000-(t.acc||0));m.seg=Math.max(m.seg,NOW()-cap);pauseT(t);m.left=Math.max(0,m.left||0)});
     if(wasOpen){S.days=S.days||{};(S.days[S.day.iso]=S.days[S.day.iso]||{}).auto=1}}   /* вчерашний день закрылся сам */
   if(S.day.iso){   /* новый день: «Завтра» и задачи с сегодняшней датой — в «Сегодня»; невыполненные со вчера остаются в «Сегодня» с красной пометкой */
-    const cand=(t)=>t.type==="дела"&&!t.routine&&!t.tpl&&!t.link&&!t.done&&!t.archived;
+    const cand=(t)=>t.type==="дела"&&!t.done&&live(t);
     S.tasks.forEach((t)=>{if(cand(t)&&t.where==="today")t.carry=1});
     S.tasks.forEach((t)=>{if(cand(t)&&t.where!=="today"&&(t.where==="tomorrow"||t.due===iso)){t.where="today";if(t.due&&t.due<iso)t.due=iso}})}
   if(S.day.iso)S.tasks.filter((t)=>t.routine).forEach((t)=>Object.assign(t,{done:false,doneAt:0,spent:0,acc:0,sessions:0,tm:null,archived:false}));
@@ -4955,7 +4957,7 @@ function planSlot(busy,from,len){
   return s+len<=PL_END?s:null}
 function planDay(){
   const day=dayISO(),now=planNow(),from=Math.ceil(now/PL_STEP)*PL_STEP,busy=planBusy(day,now);
-  const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&!t.archived&&!t.routine&&!t.link&&!t.tpl&&!t.tm&&!t.at&&t.min>0&&planIsToday(t,day));
+  const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)&&!t.tm&&!t.at&&t.min>0&&planIsToday(t,day));
   list.sort((a,b)=>(a.type==="работа")-(b.type==="работа"));
   const put=[],miss=[];
   list.forEach((t)=>{const pre=t.box?0:planKids(t,"pre"),post=t.box?0:planKids(t,"post"),len=pre+t.min+post,s=planSlot(busy,from,len);
@@ -4987,7 +4989,7 @@ document.getElementById("plbtn").onclick=(e)=>{e.stopPropagation();planOpen()};
 document.addEventListener("pointerdown",(e)=>{if(document.getElementById("plpop")&&!e.target.closest("#plpop,#plbtn"))planClose()});
 /* ---------- зависшие задачи: стоит в «Сегодня» (Дела) или «В работу» / «В процессе» (Работа) и 3 дня не сделана — предлагаем маленький шаг ---------- */
 const STUCK_DAYS=3,STEP_MIN=10;
-const stuckActive=(t)=>!t.done&&!t.archived&&!t.routine&&!t.tpl&&!t.link&&(t.type==="дела"?t.where==="today":t.type==="работа"&&(t.status==="todo"||t.status==="doing"));
+const stuckActive=(t)=>!t.done&&live(t)&&(t.type==="дела"?t.where==="today":t.type==="работа"&&(t.status==="todo"||t.status==="doing"));
 const daysSince=(a,b)=>Math.round((fromISO(b)-fromISO(a))/864e5);
 /* вызывается при каждом сохранении: помним, с какого дня задача «в деле»; ушла или сделана — забываем */
 function stuckMark(){if(!S)return;const day=dayISO();
@@ -5016,10 +5018,10 @@ function stuckBox(t,n){
    Считает код, а не модель: зависшие задачи, сроки, нагрузка по проектам, важное, привычки, вчерашний итог. */
 function briefingText(){
   const day=dayISO(),wd=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"][fromISO(day).getDay()];
-  const live=(t)=>!t.done&&!t.archived&&!t.routine&&!t.tplVer&&!t.link&&(t.type==="дела"||t.type==="работа");
+  const liveT=(t)=>!t.done&&live(t)&&(t.type==="дела"||t.type==="работа");
   const nm=(t)=>t.name+(t.min>0?" ("+t.min+" мин)":"");
   const L=["Сводка LifeOS на "+day+", "+wd,""];
-  const today=S.tasks.filter((t)=>live(t)&&(t.type==="дела"?t.where==="today"||t.due===day:["todo","doing"].includes(t.status)||t.due===day));
+  const today=S.tasks.filter((t)=>liveT(t)&&(t.type==="дела"?t.where==="today"||t.due===day:["todo","doing"].includes(t.status)||t.due===day));
   L.push("СЕГОДНЯ В ПЛАНЕ: "+today.length+" задач, "+today.reduce((a,t)=>a+(t.min||0),0)+" мин");
   today.slice(0,15).forEach((t)=>L.push("- "+(t.at?t.at+" ":"")+nm(t)+" ["+t.type+"]"));
   const pk=["дела","работа"].map((ty)=>[ty,pickList(ty,day)]).filter(([,l])=>l.length);
@@ -5027,7 +5029,7 @@ function briefingText(){
   const stuck=S.tasks.filter((t)=>stuckActive(t)&&t.since&&daysSince(t.since,day)>=2).sort((a,b)=>a.since.localeCompare(b.since));
   L.push("","ЗАВИСШИЕ (в деле дольше 2 дней): "+(stuck.length?"":"нет"));
   stuck.forEach((t)=>L.push("- "+nm(t)+" — "+daysSince(t.since,day)+" дн. ["+t.type+"]"));
-  const soon=S.tasks.filter((t)=>live(t)&&t.due&&t.due<=addDays(day,3)).sort((a,b)=>a.due.localeCompare(b.due));
+  const soon=S.tasks.filter((t)=>liveT(t)&&t.due&&t.due<=addDays(day,3)).sort((a,b)=>a.due.localeCompare(b.due));
   L.push("","СРОКИ (просрочено и ближайшие 3 дня): "+(soon.length?"":"нет"));
   soon.slice(0,12).forEach((t)=>L.push("- "+t.due+(t.due<day?" (просрочено)":"")+" "+nm(t)));
   const byP={};S.tasks.filter(live).forEach((t)=>{const p=S.projects.find((x)=>x.id===t.project),k=p?p.name+" ["+p.type+"]":"без проекта ["+t.type+"]";
@@ -5324,9 +5326,9 @@ function pickNew(type,mode,x,y,old){closePop();
       const t=makeTask({name:q.name,at:q.at,min:q.min||0,project:q.pid},{where:type==="дела"?"today":"",status:type==="работа"?"todo":""});t.type=type;
       if(q.due)dueSync(t,q.due);if(old)setPick(old,null,true);setPick(t,mode,true);shut();save();render()}}}
 function pickChoose(type,mode,x,y,old){const day=dayISO();
-  const cand=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&
+  const cand=S.tasks.filter((t)=>t.type===type&&!t.done&&live(t)&&!isPick(t,day)&&
     (type==="дела"?t.where==="today"||t.due===day:["todo","doing","wait"].includes(t.status)));
-  const more=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&!cand.includes(t)).slice(0,12);
+  const more=S.tasks.filter((t)=>t.type===type&&!t.done&&live(t)&&!isPick(t,day)&&!cand.includes(t)).slice(0,12);
   const take=(t)=>()=>{if(old){pushUndo();setPick(old,null,true);setPick(t,mode,true);save();render()}else setPick(t,mode)};
   const it=[["＋ Новая задача…",()=>setTimeout(()=>pickNew(type,mode,x,y,old),0)],"-",...cand.slice(0,12).map((t)=>[t.name,take(t)])];
   if(more.length)it.push("-",[type==="дела"?"Из других дел ›":"Из проектов ›",null,()=>more.map((t)=>[t.name,take(t)])]);

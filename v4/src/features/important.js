@@ -76,9 +76,9 @@ function pickNew(type,mode,x,y,old){closePop();
       const t=makeTask({name:q.name,at:q.at,min:q.min||0,project:q.pid},{where:type==="дела"?"today":"",status:type==="работа"?"todo":""});t.type=type;
       if(q.due)dueSync(t,q.due);if(old)setPick(old,null,true);setPick(t,mode,true);shut();save();render()}}}
 function pickChoose(type,mode,x,y,old){const day=dayISO();
-  const cand=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&
+  const cand=S.tasks.filter((t)=>t.type===type&&!t.done&&live(t)&&!isPick(t,day)&&
     (type==="дела"?t.where==="today"||t.due===day:["todo","doing","wait"].includes(t.status)));
-  const more=S.tasks.filter((t)=>t.type===type&&!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tpl&&!isPick(t,day)&&!cand.includes(t)).slice(0,12);
+  const more=S.tasks.filter((t)=>t.type===type&&!t.done&&live(t)&&!isPick(t,day)&&!cand.includes(t)).slice(0,12);
   const take=(t)=>()=>{if(old){pushUndo();setPick(old,null,true);setPick(t,mode,true);save();render()}else setPick(t,mode)};
   const it=[["＋ Новая задача…",()=>setTimeout(()=>pickNew(type,mode,x,y,old),0)],"-",...cand.slice(0,12).map((t)=>[t.name,take(t)])];
   if(more.length)it.push("-",[type==="дела"?"Из других дел ›":"Из проектов ›",null,()=>more.map((t)=>[t.name,take(t)])]);
