@@ -37,7 +37,7 @@ with sync_playwright() as p:
     px0 = ev("()=>WK.px"); pg.click('#wkzi'); assert ev("()=>WK.px") > px0; pg.click('#wkzo')
     # подзадачи: под родителем в стоке, можно скрыть и раскрыть
     ev("()=>{S.tasks.push(Object.assign(task({name:'Шаг',min:5}),{id:'Шаг',type:'дела',where:'today',link:'Вода',rel:'post'}));render()}")
-    assert ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)").index('Шаг') == ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)").index('Вода') + 1
+    assert ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)").index('Шаг') == ev("()=>[...document.querySelectorAll('.wkstore .card')].map(c=>c.dataset.cid)").index('Вода') + 2   # 4.0: между ними свой шаг оболочки
     pg.locator('.wkstore .card[data-cid=Вода] .ftog').click(); pg.clock.run_for(100)
     assert pg.locator('.wkstore .card[data-cid=Шаг]').count() == 0
     pg.locator('.wkstore .card[data-cid=Вода] .ftog').click(); pg.clock.run_for(100)

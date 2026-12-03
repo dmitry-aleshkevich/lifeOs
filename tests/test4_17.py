@@ -38,6 +38,11 @@ with sync_playwright() as p:
     assert ev("()=>byId('Обед').done") is True
     # без подзадач обычная задача: «Один» остаётся со своей длительностью
     assert ev("()=>[byId('Один').min,!!byId('Один').box]") == [20, False]
+    # старые данные: предзадача без единого сохранения превращается в шаг уже при открытии (render), и это сохраняется
+    ev("()=>{S.tasks.push(Object.assign(task({name:'Дом',min:20}),{id:'Дом',type:'работа',status:'todo'}),Object.assign(task({name:'Макеты',min:5}),{id:'Макеты',type:'работа',status:'todo',link:'Дом',rel:'pre'}));render()}")
+    assert ev("()=>[byId('Дом').box,byId('Макеты').rel,byId('Дом').min]") == [1, 'post', 25]
+    pg.reload(); pg.wait_for_selector('#viewSeg button')
+    assert ev("()=>S.tasks.some(t=>t.rel==='pre')") is False
     assert not errs, errs
     br.close()
 print("ERRORS:", errs)

@@ -1,11 +1,11 @@
 /* Подзадачи — «оболочка»: задача с подзадачами (box) = последовательные шаги; её длительность — сумма шагов, шаги идут подряд от её начала.
    Прежние пред- и пост-задачи превращаются в обычные подзадачи: «до» первыми, собственное время задачи — средним шагом, «после» последними. */
 const kidMin=(k)=>k.min>0?k.min:10;
-function subNorm(){
+function subNorm(){let ch=false;
   const parents=S.tasks.filter((t)=>!t.link&&!t.routine&&t.type!=="сценарий"&&S.tasks.some((k)=>k.link===t.id));
   parents.forEach((P)=>{
     let ks=S.tasks.filter((k)=>k.link===P.id);
-    if(!P.box){
+    if(!P.box){ch=true;
       const pre=ks.filter((k)=>k.rel==="pre"),post=ks.filter((k)=>k.rel!=="pre");
       const M=task({name:P.name,min:P.min>0?P.min:10},{type:P.type,where:P.where,project:P.project,status:P.status,tpl:P.tpl||"",tplDay:P.tplDay||"",link:P.id,rel:"post",archived:P.archived,tplVer:P.tplVer||"",due:P.due});
       M.done=P.done;M.doneAt=P.doneAt;M.spent=P.spent;M.acc=P.acc;M.sessions=P.sessions;M.tm=P.tm;P.tm=null;P.spent=0;P.acc=0;
@@ -17,13 +17,13 @@ function subNorm(){
       P.box=1;ks=S.tasks.filter((k)=>k.link===P.id)}
     /* новая «предзадача» у оболочки встаёт первой, но это тоже обычный шаг */
     const first=ks.find((k)=>k.rel!=="pre");
-    ks.filter((k)=>k.rel==="pre").forEach((k)=>{k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
+    ks.filter((k)=>k.rel==="pre").forEach((k)=>{ch=true;k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
     ks=S.tasks.filter((k)=>k.link===P.id);
-    P.min=ks.reduce((a,k)=>a+kidMin(k),0);
-    if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW()}}
-    else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0}})
+    {const sum=ks.reduce((a,k)=>a+kidMin(k),0);if(P.min!==sum){P.min=sum;ch=true}}
+    if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW();ch=true}}
+    else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0;ch=true}})
   /* оболочка без подзадач снова обычная задача */
-  S.tasks.forEach((t)=>{if(t.box&&!S.tasks.some((k)=>k.link===t.id)){delete t.box;if(!(t.min>0))t.min=30}})}
+  S.tasks.forEach((t)=>{if(t.box&&!S.tasks.some((k)=>k.link===t.id)){delete t.box;ch=true;if(!(t.min>0))t.min=30}});return ch}
 function chainSync(){
   try{subNorm()}catch(e){console.error(e)}
   const kids={},pd=(n)=>String(n).padStart(2,"0"),mn=(t,d)=>t.min>0?t.min:d,pm=(a)=>{if(!/^\d{1,2}:\d\d$/.test(String(a||"")))return null;const [h,m]=String(a).split(":").map(Number);return h*60+m};
