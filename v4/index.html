@@ -1075,6 +1075,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   <button class="fbtn" id="tbtn" type="button" hidden title="Показать только сегодняшние задачи">📅 Сегодня</button>
   <button class="fbtn" id="cbtn" type="button" title="Утро, еда, зал и вечер: показать или скрыть">⚙ LifeCore</button>
   <button class="fbtn" id="plbtn" type="button" hidden title="Расставить задачи без времени по свободным окнам">✨ Спланировать</button>
+  <button class="fbtn" id="bfbtn" type="button" title="Скопировать сводку дня для чата: зависшее, сроки, нагрузка, важное, привычки">📋 Сводка</button>
   <button class="fbtn" id="nbtn" type="button" title="Уведомления в Telegram" aria-label="Уведомления">🔔</button>
   <button class="fbtn pbtn" id="pbtn" type="button" title="Проекты: порядок и видимость" aria-label="Проекты"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
@@ -5041,7 +5042,9 @@ function dailyApply(doc){
   if(!doc||!doc.days||!S||!S.day)return;let ch=false;
   Object.entries(doc.days).forEach(([day,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
     Object.keys(DQ).forEach((k)=>{const x=v&&v[k];if(!x||!(+x.at>0)||typeof x.text!=="string"||!x.text.trim())return;
-      const mine=dailyOf(day,k);if(mine&&mine.at>=+x.at)return;dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true})});
+      let mine=dailyOf(day,k);if(!mine||mine.at<+x.at){dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true;mine=dailyOf(day,k)}
+      /* итог от бота («сделал / удержался»): берётся только более новый, становится отметкой привычки */
+      if(typeof x.done==="boolean"&&+x.doneAt>(mine.doneAt||0)){dailyPut(day,k,{doneAt:+x.doneAt});setHabit(DQ[k].id,day,x.done);logA("итог из бота: "+DQ[k].name);ch=true}})});
   if(ch){save();render()}}
 /* ---------- «Спланировать»: задачи на сегодня с длительностью, но без времени, встают в свободные окна с этой минуты до 23:00 ---------- */
 const PL_END=23*60,PL_GAP=10,PL_STEP=5;
@@ -5125,6 +5128,39 @@ function stuckBox(t,n){
   const ok=el("button","chipb on","Добавить"),no=el("button","chipb","Не сейчас");ok.type=no.type="button";ok.onclick=add;
   no.onclick=()=>{pushUndo();stuckLater(t);UI.stuck=null;logA("маленький шаг отложен "+nmq(t));save();render()};
   r.append(inp,ok,no);w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
+/* ---------- сводка фактов дня: текст, который можно вставить в чат (и позже отдать модели в боте) ----------
+   Считает код, а не модель: зависшие задачи, сроки, нагрузка по проектам, важное, привычки, вчерашний итог. */
+function briefingText(){
+  const day=dayISO(),wd=["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"][fromISO(day).getDay()];
+  const live=(t)=>!t.done&&!t.archived&&!t.routine&&!t.tplVer&&!t.link&&(t.type==="дела"||t.type==="работа");
+  const nm=(t)=>t.name+(t.min>0?" ("+t.min+" мин)":"");
+  const L=["Сводка LifeOS на "+day+", "+wd,""];
+  const today=S.tasks.filter((t)=>live(t)&&(t.type==="дела"?t.where==="today"||t.due===day:["todo","doing"].includes(t.status)||t.due===day));
+  L.push("СЕГОДНЯ В ПЛАНЕ: "+today.length+" задач, "+today.reduce((a,t)=>a+(t.min||0),0)+" мин");
+  today.slice(0,15).forEach((t)=>L.push("- "+(t.at?t.at+" ":"")+nm(t)+" ["+t.type+"]"));
+  const pk=["дела","работа"].map((ty)=>[ty,pickList(ty,day)]).filter(([,l])=>l.length);
+  L.push("","ВАЖНОЕ СЕГОДНЯ: "+(pk.length?pk.map(([ty,l])=>ty+": "+l.map((t)=>(t.pick.star?"★ ":"◆ ")+t.name+(t.done?" ✓":"")).join("; ")).join(" | "):"не выбрано"));
+  const stuck=S.tasks.filter((t)=>stuckActive(t)&&t.since&&daysSince(t.since,day)>=2).sort((a,b)=>a.since.localeCompare(b.since));
+  L.push("","ЗАВИСШИЕ (в деле дольше 2 дней): "+(stuck.length?"":"нет"));
+  stuck.forEach((t)=>L.push("- "+nm(t)+" — "+daysSince(t.since,day)+" дн. ["+t.type+"]"));
+  const soon=S.tasks.filter((t)=>live(t)&&t.due&&t.due<=addDays(day,3)).sort((a,b)=>a.due.localeCompare(b.due));
+  L.push("","СРОКИ (просрочено и ближайшие 3 дня): "+(soon.length?"":"нет"));
+  soon.slice(0,12).forEach((t)=>L.push("- "+t.due+(t.due<day?" (просрочено)":"")+" "+nm(t)));
+  const byP={};S.tasks.filter(live).forEach((t)=>{const p=S.projects.find((x)=>x.id===t.project),k=p?p.name+" ["+p.type+"]":"без проекта ["+t.type+"]";
+    const o=byP[k]||(byP[k]={n:0,min:0});o.n++;o.min+=t.min||0});
+  L.push("","НАГРУЗКА ПО ПРОЕКТАМ (открытые задачи, минуты):");
+  Object.entries(byP).sort((a,b)=>b[1].min-a[1].min).slice(0,10).forEach(([k,o])=>L.push("- "+k+": "+o.n+" задач, "+o.min+" мин"));
+  L.push("","ПРИВЫЧКИ (серия дней подряд, сегодня):");
+  S.habits.filter((h)=>habitApplies(h,day)).forEach((h)=>L.push("- "+h.name+": серия "+streakOf(h)+", "+(habitDone(h.id,day)?"сделано":"не отмечено")));
+  const dq=["cool","dumb"].map((k)=>[k,dailyText(day,k)]).filter(([,x])=>x);
+  if(dq.length)L.push("",dq.map(([k,x])=>(k==="cool"?"Крутое на сегодня: ":"Тупое, чего не делать: ")+x).join("\n"));
+  const y=addDays(day,-1),ys=((S.days||{})[y])||{};
+  L.push("","ВЧЕРА: "+["dela","work"].map((k)=>ys[k]?(k==="dela"?"дела":"работа")+" — важных "+(ys[k].done||0)+" из "+(ys[k].picked||0):"").filter(Boolean).join("; ")||"данных нет");
+  return L.join("\n")}
+async function briefingCopy(){const txt=briefingText();
+  try{await navigator.clipboard.writeText(txt)}catch{const a=document.createElement("textarea");a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch{}a.remove()}
+  note("Сводка скопирована — вставь в чат")}
+document.getElementById("bfbtn").onclick=briefingCopy;
 /* ---------- графики для Главной и Итогов: плавная линия с заливкой, кольцо, полоски. Цвета — из токенов ---------- */
 const svgNS="http://www.w3.org/2000/svg";
 /* сглаженная линия через точки без «выбросов» за соседние значения */

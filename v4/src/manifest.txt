@@ -44,6 +44,7 @@ features/pushes.js
 features/daily.js
 features/planday.js
 features/stuck.js
+features/briefing.js
 # новое в 4.0 — перед boot
 ui/charts.js
 features/finance.js

@@ -18,5 +18,7 @@ function dailyApply(doc){
   if(!doc||!doc.days||!S||!S.day)return;let ch=false;
   Object.entries(doc.days).forEach(([day,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
     Object.keys(DQ).forEach((k)=>{const x=v&&v[k];if(!x||!(+x.at>0)||typeof x.text!=="string"||!x.text.trim())return;
-      const mine=dailyOf(day,k);if(mine&&mine.at>=+x.at)return;dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true})});
+      let mine=dailyOf(day,k);if(!mine||mine.at<+x.at){dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true;mine=dailyOf(day,k)}
+      /* итог от бота («сделал / удержался»): берётся только более новый, становится отметкой привычки */
+      if(typeof x.done==="boolean"&&+x.doneAt>(mine.doneAt||0)){dailyPut(day,k,{doneAt:+x.doneAt});setHabit(DQ[k].id,day,x.done);logA("итог из бота: "+DQ[k].name);ch=true}})});
   if(ch){save();render()}}
