@@ -33,7 +33,7 @@ const EX={from_cur:"rub",from_amt:"",to_cur:"usd",to_amt:"",note:""};
 const $=(s)=>document.querySelector(s);
 const fmt=(n)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const cents=(n)=>(Math.round(n*100)/100).toString().replace(".",",");
-function num(s){s=String(s).replace(/\s/g,"").replace(/,/g,".");if(!s)return NaN;if(!/^[0-9.+]+$/.test(s))return NaN;let t=0;for(const p of s.split("+")){if(p===""||isNaN(+p))return NaN;t+=+p}return t}
+function num(s){s=String(s).replace(/\s/g,"").replace(/,/g,".").toLowerCase();if(!s)return NaN;let t=0;for(const p of s.split("+")){const m=/^(\d+(?:\.\d+)?)([кkмm])?$/.exec(p);if(!m)return NaN;t+=+m[1]*(m[2]?(m[2]==="к"||m[2]==="k"?1e3:1e6):1)}return t}
 async function api(op,data,extra){const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg?tg.initData:"",op,data,...extra})});const j=await r.json().catch(()=>({ok:false,error:"нет ответа"}));if(!j.ok)throw new Error(j.error||"ошибка");return j}
 function load(j){D=j;const s=j.saved,p=j.prev;
   for(const k of["tin","vb","bybit","cash"]){const v=s?s[k]:null;F[k]=v!=null?String(v):""}
