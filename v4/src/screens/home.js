@@ -4,7 +4,7 @@ function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));cons
 /* строка важной задачи: отметка, ★/◆, название, кнопка времени */
 function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
   const ck=button("ck",done?"✓":"");ck.setAttribute("aria-label","Отметить");
-  ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
+  ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();reopen(t);save();render()}else complete(t)};
   const tx=el("div","hr-tx"),nm=el("b",null,"");nm.textContent=t.name;if(!done){ck.classList.add("pkc");ck.textContent=t.pick.star?"★":"◆"}r.classList.add(t.pick.star?"pk-star":"pk-imp");
   const meta=[];const p=S.projects.find((x)=>x.id===t.project);if(p)meta.push(p.name);if(t.at)meta.push(t.at);if(done&&t.doneAt)meta.push("сделано в "+clock(t.doneAt));
   tx.append(nm,el("small",null,meta.join(" · ")));

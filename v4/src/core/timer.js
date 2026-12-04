@@ -37,6 +37,9 @@ function addT(t,min){const add=min*60000;
 function markDone(t){
   if(t.tm){if(t.tm.run)pauseT(t);t.tm=null}
   delete t.carry;t.spent=t.acc||0;t.acc=0;t.done=true;t.doneAt=NOW();if(t.type==="работа")t.status="done";logDone(t);if(t.routine&&S&&S.day)phaseCheck()}
+/* снять отметку. У оболочки, где все шаги сделаны, открывается последний шаг — иначе она сразу закроется снова */
+function reopen(t){t.done=false;t.doneAt=0;if(t.type==="работа")t.status="todo";
+  if(t.box){const ks=kidsOf(t);if(ks.length&&ks.every((k)=>k.done)){const k=ks[ks.length-1];k.done=false;k.doneAt=0;if(k.type==="работа")k.status="todo"}}}
 function complete(t){
   logA("готово "+nmq(t));const wasRun=!!(t.tm&&t.tm.run);
   if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});

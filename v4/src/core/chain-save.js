@@ -20,6 +20,9 @@ function subNorm(){let ch=false;
     ks.filter((k)=>k.rel==="pre").forEach((k)=>{ch=true;k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
     ks=kidsOf(P);
     if(!S.midRen)ks.forEach((k)=>{if(k.name===P.name){k.name="Основное";ch=true}});   /* прежний «средний шаг» с названием родителя */
+    /* шаги переезжают вместе с родителем: проект, а у Дел — группа и колонка (кроме шагов со своим днём) */
+    ks.forEach((k)=>{if((k.project||"")!==(P.project||"")){k.project=P.project;ch=true}
+      if(P.type==="дела"&&!k.due&&((k.where||"")!==(P.where||"")||(k.col||"")!==(P.col||""))){k.where=P.where;if(P.col)k.col=P.col;else delete k.col;ch=true}});
     {const sum=ks.reduce((a,k)=>a+kidMin(k),0);if(P.min!==sum){P.min=sum;ch=true}}
     if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW();ch=true}}
     else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0;ch=true}})

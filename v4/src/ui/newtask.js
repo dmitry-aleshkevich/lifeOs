@@ -164,10 +164,10 @@ function dropKanban(d,t,o,after){
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
   if(board==="status"){
-    if(key==="done"){if(!t.done)markDone(t)}
-    else{if(t.done)t.done=false;
+    if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
+    else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}
-  else{t.project=key;if(t.tm&&t.tm.run)pauseT(t);t.done=false;if(work)t.status="";else t.where=""}
+  else{t.project=key;if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){

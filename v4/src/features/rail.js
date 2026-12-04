@@ -27,7 +27,7 @@ function railToday(t){const day=dayISO();
   const ref=t.link?byId(t.link)||t:t;
   if(ref.type==="дела"){if(ref.due!==day||ref.where!=="today"){dueSync(ref,day);ref.where="today"}if(t!==ref)t.due=day}
   else if(ref.type==="работа"){if(!["todo","doing","wait"].includes(ref.status))ref.status="todo";t.due=day;ref.due=day}
-  if(t.done){t.done=false;t.doneAt=0}}
+  if(t.done)reopen(t)}
 /* перетаскивание над правой колонкой: линия с временем под курсором и зона «убрать время» */
 function railTarget(d){
   const r=document.getElementById("rail");if(!r||r.hidden||RAIL.shut)return false;

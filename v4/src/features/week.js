@@ -25,7 +25,7 @@ function weekPlace(t,date){
   if(String(date).startsWith("tpl:")){const id=String(date).slice(4);[t,...kidsOf(t)].forEach((x)=>{x.tplVer=id});return}   /* колонка версии дня: только время, день не трогаем */
   const ref=(t.link&&byId(t.link))||t;
   if(ref.type==="дела")dueSync(ref,date);else{ref.due=date;if(!["todo","doing","wait"].includes(ref.status))ref.status="todo"}
-  if(t!==ref)t.due=date;if(t.done){t.done=false;t.doneAt=0}}
+  if(t!==ref)t.due=date;if(t.done)reopen(t)}
 const wkFmtH=(m)=>{const h=Math.round(m/6)/10;return String(h).replace(".",",")};
 function wkNav(d){WK.a=addDays(WK.a||wkMonday(dayISO()),7*d);render()}
 /* «Спланировать сток»: задачи с длительностью встают в свободные окна 09:00–19:00 этой недели, с сегодняшнего дня; Работа — по будням */

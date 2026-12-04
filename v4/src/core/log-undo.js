@@ -66,9 +66,8 @@ function addSub(t,rel,txt,dur,start){
   const s2=makeTask({name:q.name,at:q.at,min:q.min||dur||0},{type:par.type,where:par.where,status:par.type==="работа"?(par.status||"todo"):"",project:par.project,link:par.id,rel:krel,sc:par.sc,sv:par.sv},ix);
   UI.sub={id:t.id,rel,dur:0,txt:""};save();if(start)startT(s2);render()}
 function dateLabel(t){
-  const pad=pad2,day=isoOf;
   let d="";
-  if(t.due){const now=new Date(),tm=new Date(Date.now()+864e5);
-    if(t.due===day(now))d="сегодня";else if(t.due===day(tm))d="завтра";
+  if(t.due){const td=dayISO();
+    if(t.due===td)d="сегодня";else if(t.due===addDays(td,1))d="завтра";
     else{const [y,m,dd]=t.due.split("-").map(Number);d=dd+" "+["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][m-1]}}
   return [d,t.at?(t.aa?"~":"")+t.at:""].filter(Boolean).join(" · ")}

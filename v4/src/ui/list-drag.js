@@ -58,7 +58,7 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
     document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
     if(!col){d.tgt=null;d.line.hidden=true;return}
     /* канбан Дел и Работы: бросок на середину карточки — задача становится её подзадачей (в конец; на шаг — сразу после него), даже если подзадачи свёрнуты */
-    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
+    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;{const o=byId(n.dataset.cid);if(!o||d.group.some((g)=>g===o||o.link===g.id))continue}const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
       if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top+m&&d.y<=r.bottom-m){n.classList.add("dropnest");d.tgt={plus:{c:n,rel:"post"}};d.line.hidden=true;return}}
     let best=null,after=false;
     for(const n of [...col.querySelectorAll(".card[data-cid]")].filter((n)=>!n.classList.contains("dragging"))){

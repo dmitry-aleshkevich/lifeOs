@@ -2818,7 +2818,7 @@ function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=t
 function cardBase(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
-  ck.onclick=(e)=>{e.stopPropagation();pushUndo();if(t.done){t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
+  ck.onclick=(e)=>{e.stopPropagation();pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
   /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */
@@ -2909,6 +2909,9 @@ function addT(t,min){const add=min*60000;
 function markDone(t){
   if(t.tm){if(t.tm.run)pauseT(t);t.tm=null}
   delete t.carry;t.spent=t.acc||0;t.acc=0;t.done=true;t.doneAt=NOW();if(t.type==="работа")t.status="done";logDone(t);if(t.routine&&S&&S.day)phaseCheck()}
+/* снять отметку. У оболочки, где все шаги сделаны, открывается последний шаг — иначе она сразу закроется снова */
+function reopen(t){t.done=false;t.doneAt=0;if(t.type==="работа")t.status="todo";
+  if(t.box){const ks=kidsOf(t);if(ks.length&&ks.every((k)=>k.done)){const k=ks[ks.length-1];k.done=false;k.doneAt=0;if(k.type==="работа")k.status="todo"}}}
 function complete(t){
   logA("готово "+nmq(t));const wasRun=!!(t.tm&&t.tm.run);
   if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});
@@ -3134,10 +3137,9 @@ function addSub(t,rel,txt,dur,start){
   const s2=makeTask({name:q.name,at:q.at,min:q.min||dur||0},{type:par.type,where:par.where,status:par.type==="работа"?(par.status||"todo"):"",project:par.project,link:par.id,rel:krel,sc:par.sc,sv:par.sv},ix);
   UI.sub={id:t.id,rel,dur:0,txt:""};save();if(start)startT(s2);render()}
 function dateLabel(t){
-  const pad=pad2,day=isoOf;
   let d="";
-  if(t.due){const now=new Date(),tm=new Date(Date.now()+864e5);
-    if(t.due===day(now))d="сегодня";else if(t.due===day(tm))d="завтра";
+  if(t.due){const td=dayISO();
+    if(t.due===td)d="сегодня";else if(t.due===addDays(td,1))d="завтра";
     else{const [y,m,dd]=t.due.split("-").map(Number);d=dd+" "+["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][m-1]}}
   return [d,t.at?(t.aa?"~":"")+t.at:""].filter(Boolean).join(" · ")}
 /* ---------- «В календарь»: запись события в Google Calendar (OAuth через Google Identity Services, без сервера) ---------- */
@@ -3410,10 +3412,10 @@ function dropKanban(d,t,o,after){
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
   if(board==="status"){
-    if(key==="done"){if(!t.done)markDone(t)}
-    else{if(t.done)t.done=false;
+    if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
+    else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}
-  else{t.project=key;if(t.tm&&t.tm.run)pauseT(t);t.done=false;if(work)t.status="";else t.where=""}
+  else{t.project=key;if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){
@@ -3490,7 +3492,7 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
     document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
     if(!col){d.tgt=null;d.line.hidden=true;return}
     /* канбан Дел и Работы: бросок на середину карточки — задача становится её подзадачей (в конец; на шаг — сразу после него), даже если подзадачи свёрнуты */
-    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
+    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;{const o=byId(n.dataset.cid);if(!o||d.group.some((g)=>g===o||o.link===g.id))continue}const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
       if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top+m&&d.y<=r.bottom-m){n.classList.add("dropnest");d.tgt={plus:{c:n,rel:"post"}};d.line.hidden=true;return}}
     let best=null,after=false;
     for(const n of [...col.querySelectorAll(".card[data-cid]")].filter((n)=>!n.classList.contains("dragging"))){
@@ -3828,6 +3830,9 @@ function subNorm(){let ch=false;
     ks.filter((k)=>k.rel==="pre").forEach((k)=>{ch=true;k.rel="post";S.tasks.splice(S.tasks.indexOf(k),1);S.tasks.splice(S.tasks.indexOf(first||P)+(first?0:1),0,k)});
     ks=kidsOf(P);
     if(!S.midRen)ks.forEach((k)=>{if(k.name===P.name){k.name="Основное";ch=true}});   /* прежний «средний шаг» с названием родителя */
+    /* шаги переезжают вместе с родителем: проект, а у Дел — группа и колонка (кроме шагов со своим днём) */
+    ks.forEach((k)=>{if((k.project||"")!==(P.project||"")){k.project=P.project;ch=true}
+      if(P.type==="дела"&&!k.due&&((k.where||"")!==(P.where||"")||(k.col||"")!==(P.col||""))){k.where=P.where;if(P.col)k.col=P.col;else delete k.col;ch=true}});
     {const sum=ks.reduce((a,k)=>a+kidMin(k),0);if(P.min!==sum){P.min=sum;ch=true}}
     if(ks.length&&ks.every((k)=>k.done)){if(!P.done){P.done=true;P.doneAt=Math.max(...ks.map((k)=>k.doneAt||0))||NOW();ch=true}}
     else if(P.done&&ks.some((k)=>!k.done)){P.done=false;P.doneAt=0;ch=true}})
@@ -5335,7 +5340,7 @@ function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));cons
 /* строка важной задачи: отметка, ★/◆, название, кнопка времени */
 function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
   const ck=button("ck",done?"✓":"");ck.setAttribute("aria-label","Отметить");
-  ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
+  ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();reopen(t);save();render()}else complete(t)};
   const tx=el("div","hr-tx"),nm=el("b",null,"");nm.textContent=t.name;if(!done){ck.classList.add("pkc");ck.textContent=t.pick.star?"★":"◆"}r.classList.add(t.pick.star?"pk-star":"pk-imp");
   const meta=[];const p=S.projects.find((x)=>x.id===t.project);if(p)meta.push(p.name);if(t.at)meta.push(t.at);if(done&&t.doneAt)meta.push("сделано в "+clock(t.doneAt));
   tx.append(nm,el("small",null,meta.join(" · ")));
@@ -5646,7 +5651,7 @@ function railToday(t){const day=dayISO();
   const ref=t.link?byId(t.link)||t:t;
   if(ref.type==="дела"){if(ref.due!==day||ref.where!=="today"){dueSync(ref,day);ref.where="today"}if(t!==ref)t.due=day}
   else if(ref.type==="работа"){if(!["todo","doing","wait"].includes(ref.status))ref.status="todo";t.due=day;ref.due=day}
-  if(t.done){t.done=false;t.doneAt=0}}
+  if(t.done)reopen(t)}
 /* перетаскивание над правой колонкой: линия с временем под курсором и зона «убрать время» */
 function railTarget(d){
   const r=document.getElementById("rail");if(!r||r.hidden||RAIL.shut)return false;
@@ -5738,7 +5743,7 @@ function weekPlace(t,date){
   if(String(date).startsWith("tpl:")){const id=String(date).slice(4);[t,...kidsOf(t)].forEach((x)=>{x.tplVer=id});return}   /* колонка версии дня: только время, день не трогаем */
   const ref=(t.link&&byId(t.link))||t;
   if(ref.type==="дела")dueSync(ref,date);else{ref.due=date;if(!["todo","doing","wait"].includes(ref.status))ref.status="todo"}
-  if(t!==ref)t.due=date;if(t.done){t.done=false;t.doneAt=0}}
+  if(t!==ref)t.due=date;if(t.done)reopen(t)}
 const wkFmtH=(m)=>{const h=Math.round(m/6)/10;return String(h).replace(".",",")};
 function wkNav(d){WK.a=addDays(WK.a||wkMonday(dayISO()),7*d);render()}
 /* «Спланировать сток»: задачи с длительностью встают в свободные окна 09:00–19:00 этой недели, с сегодняшнего дня; Работа — по будням */
