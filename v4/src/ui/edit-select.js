@@ -18,6 +18,6 @@ function selBar(){
   if(!SEL.size){if(b)b.remove();return}
   if(!b){b=el("div","selbar");b.id="selbar";document.body.appendChild(b)}
   b.innerHTML="";b.appendChild(el("span",null,"Выбрано "+SEL.size));
-  const d=el("button","chipb danger","Удалить");d.type="button";d.onclick=delSel;
-  const c=el("button","chipb","Снять");c.type="button";c.onclick=()=>{SEL.clear();render()};
+  const d=button("chipb danger","Удалить");d.onclick=delSel;
+  const c=button("chipb","Снять");c.onclick=()=>{SEL.clear();render()};
   b.append(d,c)}

@@ -11,8 +11,8 @@ function fsPaint(){
   w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",leftOf(t)<0&&!t.tm.sw);
   const b=w.querySelector(".fb");const run=!!t.tm.run;
   if(b.dataset.run!==String(run)){b.dataset.run=String(run);b.innerHTML="";
-    const p=el("button","chipb",run?"❚❚ Пауза":"▶ Продолжить");p.type="button";p.id="fspause";p.onclick=()=>{toggleT(t);fsPaint()};
-    const d=el("button","chipb on","✓ Готово");d.type="button";d.id="fsdone";d.onclick=()=>{complete(t);FS.id=null;fsPaint()};b.append(p,d)}}
+    const p=button("chipb",run?"❚❚ Пауза":"▶ Продолжить");p.id="fspause";p.onclick=()=>{toggleT(t);fsPaint()};
+    const d=button("chipb on","✓ Готово");d.id="fsdone";d.onclick=()=>{complete(t);FS.id=null;fsPaint()};b.append(p,d)}}
 (function(){const st=startT;startT=function(t){st(t);if(FSON&&t&&!t.done){FS.id=t.id;fsPaint()}}})();
 setInterval(()=>{if(FS.id)fsPaint()},500);
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&FS.id){FS.id=null;fsPaint()}});

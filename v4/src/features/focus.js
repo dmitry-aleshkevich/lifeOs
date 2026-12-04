@@ -1,9 +1,9 @@
 /* ---------- фокус: запоминающий фильтр над «Сегодня» (Дела) / ToDo (Работа) ---------- */
 const FK="lifeos.v2b.focus";
 const PRESETS=[["n3","Первые 3",{n:3}],["n5","Первые 5",{n:5}],["m30","30 мин",{m:30}],["m60","1 час",{m:60}],["m90","1,5 часа",{m:90}],["m120","2 часа",{m:120}]];
-const dayISO=()=>{const d=new Date(NOW()-4*36e5);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayISO=()=>dayOf(NOW());
 let F=Object.assign({on:false,preset:"n3",day:"",ids:{}},read(FK)||{});
-const saveF=()=>{try{localStorage.setItem(FK,JSON.stringify(F))}catch{}};
+const saveF=()=>{write(FK,F)};
 function workQueue(){
   const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived);
   const cur=w.filter((t)=>t.status==="doing"||(t.status==="wait"&&t.tm)),nxt=w.filter((t)=>t.status==="todo");
@@ -32,10 +32,10 @@ function autoNext(n){
   tz._t=setTimeout(()=>tz.remove(),3000);document.body.appendChild(tz)}
 /* «Сегодня»: фильтр списка — только задачи группы «Сегодня». Рутины по-прежнему показывает/прячет LifeCore */
 const TO={on:read("lifeos.v2b.todayonly")===true};
-const saveTO=()=>{try{localStorage.setItem("lifeos.v2b.todayonly",JSON.stringify(TO.on))}catch{}};
+const saveTO=()=>{write("lifeos.v2b.todayonly",TO.on)};
 function paintFocusBtn(){
   {const tb=document.getElementById("tbtn");if(tb){tb.hidden=!(UI.env==="list"&&UI.sys==="дела");tb.classList.toggle("on",TO.on);tb.setAttribute("aria-pressed",TO.on)}}
-  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env!=="calendar");if(pl.hidden&&typeof planClose==="function")planClose()}}
+  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env!=="calendar");if(pl.hidden)planClose()}}
   const b=document.getElementById("fbtn");b.hidden=UI.env!=="list";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);

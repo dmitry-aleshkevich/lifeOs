@@ -7,7 +7,7 @@ function gcLoad(){return new Promise((res,rej)=>{if(window.google&&google.accoun
 async function gcToken(){
   if(GC.tok&&Date.now()<GC.exp-60000)return GC.tok;
   let id=gcId();
-  if(!id){id=(prompt("Client ID из Google Cloud (OAuth, тип Web). Один раз:","")||"").trim();if(!id)throw new Error("Нужен Client ID");try{localStorage.setItem("lifeos.v2b.gcid",id)}catch{}}
+  if(!id){id=(prompt("Client ID из Google Cloud (OAuth, тип Web). Один раз:","")||"").trim();if(!id)throw new Error("Нужен Client ID");writeRaw("lifeos.v2b.gcid",id)}
   await gcLoad();
   return new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:id,scope:GC.scope,
     callback:(r)=>{if(r&&r.access_token){GC.tok=r.access_token;GC.exp=Date.now()+(+r.expires_in||3600)*1000;res(GC.tok)}else rej(new Error((r&&r.error)||"Нет доступа"))},
@@ -36,7 +36,7 @@ function panel(t){
     const cb=el("input");cb.type="checkbox";cb.checked=!!c.done;cb.onchange=()=>{pushUndo();c.done=cb.checked;save();render()};
     const tx=el("input","clt");tx.type="text";tx.value=c.text||c.t||c.name||"";tx.addEventListener("focus",pushUndo);
     tx.onchange=()=>{c.text=tx.value.trim();save();render()};
-    const x=el("button","clx","✕");x.type="button";x.setAttribute("aria-label","Удалить пункт");x.onclick=()=>{pushUndo();t.check.splice(i,1);save();render()};
+    const x=button("clx","✕");x.setAttribute("aria-label","Удалить пункт");x.onclick=()=>{pushUndo();t.check.splice(i,1);save();render()};
     row.append(cb,tx,x);cl.appendChild(row)});
   const nw=el("input","cl-new");nw.type="text";nw.placeholder="Новый пункт чек-листа";
   const addItem=(stay)=>{const v=nw.value.trim();if(!v)return;nw.value="";pushUndo();t.check.push({text:v,done:false});save();if(stay)UI.focusNew=t.id;render()};
@@ -44,26 +44,26 @@ function panel(t){
   cl.appendChild(nw);p.appendChild(cl);
   // подвал: дата и время; удаление и календарь — в меню «⋯»
   const r3=el("div","row pfoot");
-  const dtb=el("button","dtbtn"+((t.at||t.due)?" set":""),(t.at||t.due)?dateLabel(t):"📅");dtb.type="button";
+  const dtb=button("dtbtn"+((t.at||t.due)?" set":""),(t.at||t.due)?dateLabel(t):"📅");
   dtb.title="Дата и время";const opn=()=>{if(UI.dt===t.id)return;UI.dt=t.id;UI.dtd=null;render()};dtb.onclick=opn;let hv=0;dtb.onmouseenter=()=>{clearTimeout(hv);hv=setTimeout(opn,180)};dtb.onmouseleave=()=>clearTimeout(hv);r3.appendChild(dtb);
   p.appendChild(r3);
   if(UI.dt===t.id){
     const bx=el("div","dtbox dtp");
     const okT=(v)=>{const d=String(v).replace(/\D/g,"");let h,m;if(d.length===4){h=+d.slice(0,2);m=+d.slice(2)}else if(d.length===3){h=+d[0];m=+d.slice(1)}else if(d.length>=1&&d.length<=2){h=+d;m=0}else return "";return h<24&&m<60?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"):""};
-    const pd2=(n)=>String(n).padStart(2,"0"),kOf=(d)=>d.getFullYear()+"-"+pd2(d.getMonth()+1)+"-"+pd2(d.getDate());
+    const pd2=pad2,kOf=isoOf;
     const DT=UI.dtd&&UI.dtd.id===t.id?UI.dtd:(UI.dtd={id:t.id,due:t.due||dayISO(),at:t.at||"",vm:(t.due||dayISO()).slice(0,7)});
     const close=()=>{UI.dt=null;UI.dtd=null;render()};
     const top=el("div","dtp-top");
     const calw=el("div","dtp-cal"),sl=el("div","dtp-slots");
     const vy=+DT.vm.slice(0,4),vmn=+DT.vm.slice(5,7)-1;
     const nav=el("div","dtp-nav");
-    const pv=el("button","chipb","‹");pv.type="button";pv.onclick=()=>{const d=new Date(vy,vmn-1,1);DT.vm=kOf(d).slice(0,7);render()};
-    const nx=el("button","chipb","›");nx.type="button";nx.onclick=()=>{const d=new Date(vy,vmn+1,1);DT.vm=kOf(d).slice(0,7);render()};
+    const pv=button("chipb","‹");pv.onclick=()=>{const d=new Date(vy,vmn-1,1);DT.vm=kOf(d).slice(0,7);render()};
+    const nx=button("chipb","›");nx.onclick=()=>{const d=new Date(vy,vmn+1,1);DT.vm=kOf(d).slice(0,7);render()};
     nav.appendChild(pv);nav.appendChild(el("b","",new Date(vy,vmn,1).toLocaleDateString("ru-RU",{month:"long",year:"numeric"})));nav.appendChild(nx);calw.appendChild(nav);
     const gr=el("div","dtp-grid");["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach(x=>gr.appendChild(el("span","dh",x)));
     const f1=new Date(vy,vmn,1),off=(f1.getDay()+6)%7,tk=dayISO();
     for(let i=0;i<42;i++){const d=new Date(vy,vmn,1-off+i),k=kOf(d);
-      const c=el("button","dd"+(d.getMonth()!==vmn?" o":"")+(k===DT.due?" s":"")+(k===tk?" tdy":""),String(d.getDate()));c.type="button";c.dataset.k=k;
+      const c=button("dd"+(d.getMonth()!==vmn?" o":"")+(k===DT.due?" s":"")+(k===tk?" tdy":""),String(d.getDate()));c.dataset.k=k;
       c.onclick=()=>{DT.due=k;DT.chosen=true;DT.vm=k.slice(0,7);DT.busy=null;render()};gr.appendChild(c)}
     calw.appendChild(gr);
     // занятые слоты из Google Calendar (только если уже есть токен, окно входа не открываем)
@@ -77,13 +77,13 @@ function panel(t){
     for(let m=360;m<=1410;m+=30){const h=Math.floor(m/60),mm=m%60,lab=pd2(h)+":"+pd2(mm);
       const a=new Date(t0.getTime()+m*60000),z=new Date(a.getTime()+30*60000);
       const isb=busy.some(x=>x[0]<z&&x[1]>a);
-      const b=el("button","dts"+(DT.at===lab?" s":"")+(isb?" busy":""),lab);b.type="button";b.dataset.t=lab;if(isb)b.title="В календаре занято";
+      const b=button("dts"+(DT.at===lab?" s":"")+(isb?" busy":""),lab);b.dataset.t=lab;if(isb)b.title="В календаре занято";
       b.onclick=()=>{DT.at=lab;render()};sl.appendChild(b)}
     top.appendChild(calw);top.appendChild(sl);bx.appendChild(top);
     requestAnimationFrame(()=>{const now=new Date(),isT=DT.due===dayISO();let want=DT.at||(isT?pd2(now.getHours())+":"+(now.getMinutes()<30?"00":"30"):"09:00");
       const el0=[...sl.children].find(x=>x.dataset.t>=want)||sl.lastChild;if(el0)sl.scrollTop=Math.max(0,el0.offsetTop-sl.offsetTop)});
     const prow=el("div","dtp-parts");
-    PARTS.forEach(([k,lab])=>{const b=el("button","chipb"+(DT.at===partT(k)?" on":""),lab+" "+partT(k));b.type="button";b.dataset.part=k;b.title="Нажми — поставить время; ПКМ или долгое нажатие — изменить";
+    PARTS.forEach(([k,lab])=>{const b=button("chipb"+(DT.at===partT(k)?" on":""),lab+" "+partT(k));b.dataset.part=k;b.title="Нажми — поставить время; ПКМ или долгое нажатие — изменить";
       b.onclick=()=>{DT.at=partT(k);render()};
       onMenu(b,()=>{const v=prompt("Время для «"+lab+"» (ЧЧ:ММ):",partT(k));const n=v&&okT(v);if(n){S.parts=Object.assign({},S.parts||{});S.parts[k]=n;save();render()}});prow.appendChild(b)});
     bx.appendChild(prow);
@@ -94,10 +94,10 @@ function panel(t){
     const putW=(r)=>{if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at};
     ti.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"){const r=readWhen(ti.value);if(r.at||r.due){putW(r);ap.click()}}};
     ti.onchange=()=>{const r=readWhen(ti.value);if(r.at||r.due){putW(r);render()}else ti.value=DT.at};bot.appendChild(ti);
-    const td=el("button","chipb","Сегодня");td.type="button";td.onclick=()=>{DT.due=dayISO();DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
-    if(t.at||t.due){const c=el("button","chipb","Убрать");c.type="button";c.onclick=()=>{pushUndo();t.at="";t.due="";delete t.aa;save();close()};bot.appendChild(c)}
-    const cn=el("button","chipb","Отмена");cn.type="button";cn.onclick=close;bot.appendChild(cn);
-    const ap=el("button","chipb dtp-ap","Применить");ap.type="button";ap.onclick=()=>{const r=readWhen(ti.value);if(r.due)DT.due=r.due;const n=r.at||DT.at;pushUndo();dueSync(t,DT.due);t.at=n||"";delete t.aa;save();close()};bot.appendChild(ap);
+    const td=button("chipb","Сегодня");td.onclick=()=>{DT.due=dayISO();DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
+    if(t.at||t.due){const c=button("chipb","Убрать");c.onclick=()=>{pushUndo();t.at="";t.due="";delete t.aa;save();close()};bot.appendChild(c)}
+    const cn=button("chipb","Отмена");cn.onclick=close;bot.appendChild(cn);
+    const ap=button("chipb dtp-ap","Применить");ap.onclick=()=>{const r=readWhen(ti.value);if(r.due)DT.due=r.due;const n=r.at||DT.at;pushUndo();dueSync(t,DT.due);t.at=n||"";delete t.aa;save();close()};bot.appendChild(ap);
     bx.appendChild(bot);
     p.appendChild(bx)}
   return p}

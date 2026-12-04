@@ -4,7 +4,7 @@ const tlPx=()=>{const v=+read("lifeos.v2b.tlpx");return v>=24&&v<=160?v:56};
   const view=document.getElementById("view");let raf=0,pend=null,p0=null;
   const apply=(px,ay)=>{px=Math.max(24,Math.min(160,Math.round(px)));if(px===tlPx())return;
     const wr=view.querySelector(".tl");if(!wr)return;const hOff=(ay-wr.getBoundingClientRect().top)/tlPx();
-    try{localStorage.setItem("lifeos.v2b.tlpx",String(px))}catch{}
+    writeRaw("lifeos.v2b.tlpx",String(px))
     render();const w2=view.querySelector(".tl");if(w2)window.scrollBy(0,w2.getBoundingClientRect().top-(ay-hOff*px))};
   view.addEventListener("wheel",(e)=>{if(!e.shiftKey||!e.target.closest||!e.target.closest(".tl"))return;
     e.preventDefault();const d=e.deltaY||e.deltaX;if(d)apply(tlPx()*(d<0?1.12:1/1.12),e.clientY)},{passive:false});
@@ -25,7 +25,7 @@ const tlPx=()=>{const v=+read("lifeos.v2b.tlpx");return v>=24&&v<=160?v:56};
     pend=[p0.px*dist(e.touches)/p0.d,(e.touches[0].clientY+e.touches[1].clientY)/2];
     if(!raf)raf=requestAnimationFrame(()=>{raf=0;const q=pend;pend=null;if(q)live(q[0],q[1])})},{passive:false});
   const done=()=>{if(!p0)return;const px=Math.round(p0.cur);p0=null;
-    if(px!==tlPx()){try{localStorage.setItem("lifeos.v2b.tlpx",String(px))}catch{}render()}};
+    if(px!==tlPx()){writeRaw("lifeos.v2b.tlpx",String(px));render()}};
   view.addEventListener("touchend",(e)=>{if(e.touches.length<2)done()});
   view.addEventListener("touchcancel",done);
 })();

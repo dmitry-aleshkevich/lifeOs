@@ -2,7 +2,7 @@
    Настоящие карточки задач: перетаскивание (и из списка/канбана), длительность за нижний край, выделение, ПКМ, раскрытие,
    Shift+колесо — масштаб. Задачи «чужой» системы серые, LifeCore пунктиром. Перетаскивание и изменение длины — в ui/list-drag.js */
 const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0,shut:!!read("lifeos.v4.railshut")};
-function railToggle(){RAIL.shut=!RAIL.shut;RAIL.auto=!RAIL.shut;try{localStorage.setItem("lifeos.v4.railshut",JSON.stringify(RAIL.shut))}catch{}
+function railToggle(){RAIL.shut=!RAIL.shut;RAIL.auto=!RAIL.shut;write("lifeos.v4.railshut",RAIL.shut)
   logA("таймлайн справа: "+(RAIL.shut?"скрыт":"открыт"));render()}
 const railChev=(d)=>'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
 const railMin=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");if(!m)return null;const v=+m[1]*60+ +m[2];return v<240?v+1440:v};
@@ -54,7 +54,7 @@ function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
   const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&RAIL.shut);if(!show){r.innerHTML="";return}
-  if(RAIL.shut){r.innerHTML="";const o=el("button","rl-open");o.type="button";o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
+  if(RAIL.shut){r.innerHTML="";const o=button("rl-open");o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
   if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
   const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
@@ -63,7 +63,7 @@ function railPaint(){
   const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
   const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"),el("small",null,mine==="дела"?"рабочие — серым":mine==="работа"?"дела — серым":"дела и работа"));r.appendChild(h);
-  {const x=el("button","rl-shut");x.type="button";x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
+  {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
   if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;wr.appendChild(n)}
@@ -86,7 +86,7 @@ function railPaint(){
   /* Shift + колесо — масштаб вокруг времени под курсором */
   b.addEventListener("wheel",(ev)=>{if(!ev.shiftKey)return;ev.preventDefault();const d=ev.deltaY||ev.deltaX;if(!d)return;
     const y=ev.clientY-b.getBoundingClientRect().top,at=(b.scrollTop+y)/RAIL.px;
-    RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));try{localStorage.setItem("lifeos.v4.railpx",String(RAIL.px))}catch{}
+    RAIL.px=Math.max(32,Math.min(160,Math.round(RAIL.px*(d<0?1.12:1/1.12))));writeRaw("lifeos.v4.railpx",String(RAIL.px))
     railPaint();const nb=r.querySelector(".rl-b");if(nb){nb.scrollTop=at*RAIL.px-y;RAIL.top=nb.scrollTop}},{passive:false})}
 document.addEventListener("click",(e)=>{if(UI.ropen&&document.contains(e.target)&&!e.target.closest("#rail .card,.wkv .card,.pop,.toast")){UI.ropen=null;if(UI.env==="week"||document.querySelector(".dtv"))render();else railPaint()}});
 addEventListener("resize",()=>{if(S)railPaint()});

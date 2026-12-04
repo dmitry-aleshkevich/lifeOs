@@ -27,7 +27,7 @@ const phaseRaw=()=>S&&S.day?(S.day.phase==="evening"?"evening":S.day.phase==="mo
 function peekOn(){const r=phaseRaw();if(UI.peek&&UI.peek!==r)UI.peek="";return !!UI.peek}
 function paintPeek(){let b=document.getElementById("peekbar");
   if(!(S&&peekOn())){if(b)b.remove();return}
-  if(!b){b=el("button","peekbar");b.type="button";b.id="peekbar";b.onclick=()=>{UI.peek="";render()};document.body.appendChild(b)}
+  if(!b){b=button("peekbar");b.id="peekbar";b.onclick=()=>{UI.peek="";render()};document.body.appendChild(b)}
   b.textContent="← Вернуться к "+(UI.peek==="morning"?"утру":"вечеру")}
 const lockedPhase=()=>!!(S&&S.day&&!peekOn()&&(S.day.phase==="evening"||S.day.phase==="closed"||(S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length)));
 function confetti(){window.__confetti=(window.__confetti||0)+1;
@@ -57,22 +57,22 @@ function morningStart(){S.day.phase="day";wakeMark();save();render()}
 function morningScreen(v){
   minMorningInit();
   const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(el("h2",null,back?"С возвращением":"Доброе утро ☀️"));
-  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=morningStart;
-  const pk=el("button","chipb","Все дела");pk.type="button";pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
+  const sk=button("chipb","Пропустить");sk.id="mskip";sk.onclick=morningStart;
+  const pk=button("chipb","Все дела");pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
   const hb=el("div","mhb");hb.append(pk,sk);h.appendChild(hb);w.appendChild(h);
   if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
   w.appendChild(el("div","hub-step","1. Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
   w.appendChild(el("div","hub-step","2. Важное на сегодня: одно главное и два важных"));
   pickStrip(w,"дела");
-  if(isWeekend(S.day.iso)&&!UI.hubWork){const b=el("button","chipb","Работа ▾");b.type="button";b.id="hubwork";b.onclick=()=>{UI.hubWork=true;render()};w.appendChild(b)}
+  if(isWeekend(S.day.iso)&&!UI.hubWork){const b=button("chipb","Работа ▾");b.id="hubwork";b.onclick=()=>{UI.hubWork=true;render()};w.appendChild(b)}
   else pickStrip(w,"работа");
-  const go=el("button","hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.type="button";go.id="mgo";go.onclick=morningStart;w.appendChild(go);
+  const go=button("hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.id="mgo";go.onclick=morningStart;w.appendChild(go);
   w.appendChild(qrBox());v.appendChild(w)}
 function eveningScreen(v){
   const w=el("div","mscr");const h=el("div","mh");h.appendChild(el("h2",null,"Вечер 🌙"));
-  const bk=el("button","chipb","Назад");bk.type="button";bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
-  const pk=el("button","chipb","Все дела");pk.type="button";pk.id="epeek";pk.onclick=()=>{UI.peek="evening";render()};
+  const bk=button("chipb","Назад");bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
+  const pk=button("chipb","Все дела");pk.id="epeek";pk.onclick=()=>{UI.peek="evening";render()};
   const hb=el("div","mhb");hb.append(pk,bk);h.appendChild(hb);w.appendChild(h);
   scenChips(w,"evening");routineGroup(w,"evening",true);v.appendChild(w)}
 function closedScreen(v){
@@ -80,9 +80,8 @@ function closedScreen(v){
   const t=S.tasks.filter((x)=>!x.routine&&!x.link&&x.done&&x.doneAt&&dayOf(x.doneAt)===S.day.iso);
   const sp=Math.round(t.reduce((m,x)=>m+(x.spent||0),0)/60000);
   w.appendChild(el("p","dsum","Сделано задач: "+t.length+(sp?" · "+sp+" мин по таймеру":"")+". Утро и вечер: "+[...rItems("morning"),...rItems("evening")].filter((x)=>x.done).length+" из "+[...rItems("morning"),...rItems("evening")].length+"."));
-  const b=el("button","chipb","Открыть день снова");b.type="button";b.id="reopen";b.onclick=()=>{S.day.phase="evening";save();render()};w.appendChild(b);
+  const b=button("chipb","Открыть день снова");b.id="reopen";b.onclick=()=>{S.day.phase="evening";save();render()};w.appendChild(b);
   w.appendChild(el("p","muted","Новый день начнётся в 04:00."));v.appendChild(w)}
-const dayOf=(ts)=>{const d=new Date(ts-4*36e5);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function endOfDay(){const n=new Date(NOW()),e=new Date(n);e.setHours(24,0,0,0);const ms=e-n,m=Math.floor(ms/60000);return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")}
 function routineGroup(host,k,force){
   const items=rItems(k);if(!items.length)return;
@@ -94,7 +93,7 @@ function routineGroup(host,k,force){
   h.onclick=()=>{UI.rOpen=UI.rOpen||{};UI.rOpen[k]=!open;render()};host.appendChild(h);
   if(!open)return;
   items.forEach((t)=>rowWithKids(host,t));
-  const add=el("button","radd","+ Пункт");add.type="button";
+  const add=button("radd","+ Пункт");
   add.onclick=()=>{const t=makeTask({name:"Новая задача",min:0},{routine:k,where:"today"});render();
     const nm=document.querySelector('[data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true)};
   host.appendChild(add)}

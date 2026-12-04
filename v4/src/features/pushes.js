@@ -4,7 +4,7 @@ const PUSH_ICO={two:"💭",morning:"☀️",plan:"📝",evening:"🌙",finance:"
 const PUSH_NOTE={two:"после утра или в это время",morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
 const PUSH_WD=["пн","вт","ср","чт","пт","сб","вс"];
 const PW={tab:"soon",edit:null,form:null,err:""};
-const pwDay=(d,n)=>{const [y,m,x]=d.split("-").map(Number),r=new Date(y,m-1,x+n),p=(v)=>String(v).padStart(2,"0");return r.getFullYear()+"-"+p(r.getMonth()+1)+"-"+p(r.getDate())};
+const pwDay=addDays;
 const pwWeekday=(d)=>{const [y,m,x]=d.split("-").map(Number);return new Date(y,m-1,x).getDay()||7};
 const pwOk=(v)=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||"");
 const pwMin=(v)=>{const [h,m]=v.split(":").map(Number),r=h*60+m;return r<240?r+1440:r};
@@ -42,7 +42,7 @@ function pushDay(day){
 
 function pwSave(text){logA(text);PW.edit=null;PW.err="";save();pwDraw()}
 const pwEl=(tag,cls,text)=>el(tag,cls,text);
-function pwBtn(cls,text,fn){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
+function pwBtn(cls,text,fn){const b=button(cls,text);b.onclick=fn;return b}
 function pwTime(value,cls){const i=el("input",cls||"pw-time");i.type="time";i.value=value;return i}
 const pwDayName=(day)=>{const t=dayISO(),[y,m,d]=day.split("-").map(Number),w=PUSH_WD[pwWeekday(day)-1];
   return(day===t?"Сегодня":day===pwDay(t,1)?"Завтра":"")+", "+w+" "+d};

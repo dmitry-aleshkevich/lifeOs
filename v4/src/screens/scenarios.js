@@ -35,9 +35,9 @@ function scenApply(sc,ver){scenInit();pushUndo();BATCH=true;
   logA("сценарий «"+sc.name+"» · "+ver.name);save();render()}
 function scenChips(host,k){scenInit();const sc=S.scen.find((x)=>x.kind===k);if(!sc||sc.versions.length<2)return;
   const row=el("div","scchips");row.id="scchips";const cur=S.day.scen&&S.day.scen[k],def=scenDefaultVer(sc);
-  sc.versions.forEach((v)=>{const b=el("button","chipb"+(cur===v.id?" on":""),v.name+(!cur&&v.id===def?" ★":""));b.type="button";b.dataset.ver=v.id;b.onclick=()=>scenApply(sc,v);row.appendChild(b)});host.appendChild(row)}
+  sc.versions.forEach((v)=>{const b=button("chipb"+(cur===v.id?" on":""),v.name+(!cur&&v.id===def?" ★":""));b.dataset.ver=v.id;b.onclick=()=>scenApply(sc,v);row.appendChild(b)});host.appendChild(row)}
 const SCH=read("lifeos.v2b.schide")||{};
-let scenCur={};const scOpen=new Set();
+const scOpen=new Set();
 function scenCopyVer(sc,from,nv){const map={};
   scenTasks(sc,from).forEach((t)=>{const c=task({name:t.name,min:t.min,desc:t.desc,at:t.at||"",check:(t.check||[]).map((x)=>({text:x.text||"",done:false}))},{type:"сценарий",sc:sc.id,sv:nv.id,where:"",ord:S.tasks.length});map[t.id]=c;c.link=t.link;c.rel=t.rel;S.tasks.push(c)});
   const old=scenTasks(sc,from),cur=scenTasks(sc,nv);cur.forEach((c,i)=>{if(c.link){const o=old.find((x)=>x.id===c.link);const idx=old.indexOf(o);c.link=o?cur[idx].id:""}})}
@@ -51,8 +51,8 @@ function scenSent(sc,ver,n){
 function renderScen(v){scenInit();
   v.appendChild(el("div","ghead")).appendChild(el("span",null,"Сценарии — набор задач, колонки — его версии. Задачи те же, что в Делах"));
   const fl=el("div","scflt");fl.id="scflt";
-  [["morning","Утро"],["evening","Вечер"]].forEach(([k,l])=>{const hid=!!SCH[k],b=el("button","chipb"+(hid?"":" on"),l+(hid?" ▾":" ▴"));b.type="button";b.dataset.hide=k;b.setAttribute("aria-pressed",!hid);
-    b.title=hid?"Показать настройку сценария":"Скрыть настройку сценария";b.onclick=()=>{SCH[k]=!SCH[k];try{localStorage.setItem("lifeos.v2b.schide",JSON.stringify(SCH))}catch{}render()};fl.appendChild(b)});
+  [["morning","Утро"],["evening","Вечер"]].forEach(([k,l])=>{const hid=!!SCH[k],b=button("chipb"+(hid?"":" on"),l+(hid?" ▾":" ▴"));b.dataset.hide=k;b.setAttribute("aria-pressed",!hid);
+    b.title=hid?"Показать настройку сценария":"Скрыть настройку сценария";b.onclick=()=>{SCH[k]=!SCH[k];write("lifeos.v2b.schide",SCH);render()};fl.appendChild(b)});
   v.appendChild(fl);
   S.scen.forEach((sc,si)=>{
     if(SCH[sc.kind])return;
@@ -61,8 +61,8 @@ function renderScen(v){scenInit();
     const hd=el("div","ghead sch");
     const nm=el("input","hin scnm");nm.type="text";nm.value=(sc.icon?sc.icon+" ":"")+sc.name;nm.maxLength=30;nm.setAttribute("aria-label","Название сценария");
     nm.onchange=()=>{const x=nm.value.trim();if(x){sc.name=x;sc.icon="";save();render()}else nm.value=sc.name};hd.appendChild(nm);
-    const av=el("button","chipb","+ Версия");av.type="button";av.dataset.a="addver";av.onclick=()=>{const base=sc.versions[sc.versions.length-1];const nv={id:"v-"+uid(),name:"Версия "+(sc.versions.length+1)};sc.versions.push(nv);scenCopyVer(sc,base,nv);save();render()};hd.appendChild(av);
-    if(sc.kind==="custom"){const d=el("button","ib danger","🗑");d.type="button";d.setAttribute("aria-label","Удалить сценарий");d.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id));S.scen.splice(si,1);save();render()};hd.appendChild(d)}
+    const av=button("chipb","+ Версия");av.dataset.a="addver";av.onclick=()=>{const base=sc.versions[sc.versions.length-1];const nv={id:"v-"+uid(),name:"Версия "+(sc.versions.length+1)};sc.versions.push(nv);scenCopyVer(sc,base,nv);save();render()};hd.appendChild(av);
+    if(sc.kind==="custom"){const d=button("ib danger","🗑");d.setAttribute("aria-label","Удалить сценарий");d.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id));S.scen.splice(si,1);save();render()};hd.appendChild(d)}
     const verOf=(k)=>sc.versions.find((x)=>x.id===k);
     kbBoard(sec,{headEl:hd,id:"scen",kbCls:"scb",colCls:"scol",
       cols:sc.versions.map((x)=>[x.id,x.name,"gray"]),
@@ -73,9 +73,9 @@ function renderScen(v){scenInit();
       colHead:(h,k)=>{const ver=verOf(k);
         const vn=el("input","hin vn");vn.type="text";vn.value=ver.name;vn.maxLength=30;vn.setAttribute("aria-label","Название версии");vn.onchange=()=>{const x=vn.value.trim();if(x){ver.name=x;save()}else vn.value=ver.name};h.appendChild(vn);
         h.appendChild(el("span","cnt",fmtMin(scenSum(sc,ver))));
-        if(sc.versions.length>1){const dv=el("button","ib danger","🗑");dv.type="button";dv.dataset.a="delver";dv.setAttribute("aria-label","Удалить версию");dv.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id&&t.sv===ver.id));sc.versions=sc.versions.filter((x)=>x!==ver);save();render()};h.appendChild(dv)}},
+        if(sc.versions.length>1){const dv=button("ib danger","🗑");dv.dataset.a="delver";dv.setAttribute("aria-label","Удалить версию");dv.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id&&t.sv===ver.id));sc.versions=sc.versions.filter((x)=>x!==ver);save();render()};h.appendChild(dv)}},
       colFoot:(c,k)=>{const ver=verOf(k);
-        const ap=el("button","chipb on",sc.kind==="morning"?"Применить к утру":sc.kind==="evening"?"Добавить в вечер":"Добавить в «Сегодня»");ap.type="button";ap.dataset.a="apply";ap.style.marginTop="10px";ap.onclick=()=>{const n=scenTasks(sc,ver).length;scenApply(sc,ver);scenSent(sc,ver,n)};c.appendChild(ap)}})});
-  const add=el("button","chipb on","＋ Сценарий");add.type="button";add.id="scadd";add.onclick=()=>{S.scen.push({id:"t-"+uid(),kind:"custom",name:"Новый сценарий",icon:"",versions:[{id:"std",name:"Стандарт"}]});save();render()};v.appendChild(add)}
-function renderScenTabs(v){const t=el("div","seg");t.id="scenTabs";[["scen","Сценарии"],["plan","Шаблоны"]].forEach(([k,l])=>{const b=el("button",null,l);b.type="button";b.dataset.tab=k;b.setAttribute("aria-pressed",(UI.scenTab||"scen")===k);b.onclick=()=>{UI.scenTab=k;render()};t.appendChild(b)});v.appendChild(t);
+        const ap=button("chipb on",sc.kind==="morning"?"Применить к утру":sc.kind==="evening"?"Добавить в вечер":"Добавить в «Сегодня»");ap.dataset.a="apply";ap.style.marginTop="10px";ap.onclick=()=>{const n=scenTasks(sc,ver).length;scenApply(sc,ver);scenSent(sc,ver,n)};c.appendChild(ap)}})});
+  const add=button("chipb on","＋ Сценарий");add.id="scadd";add.onclick=()=>{S.scen.push({id:"t-"+uid(),kind:"custom",name:"Новый сценарий",icon:"",versions:[{id:"std",name:"Стандарт"}]});save();render()};v.appendChild(add)}
+function renderScenTabs(v){const t=el("div","seg");t.id="scenTabs";[["scen","Сценарии"],["plan","Шаблоны"]].forEach(([k,l])=>{const b=button(null,l);b.dataset.tab=k;b.setAttribute("aria-pressed",(UI.scenTab||"scen")===k);b.onclick=()=>{UI.scenTab=k;render()};t.appendChild(b)});v.appendChild(t);
   if((UI.scenTab||"scen")==="plan")renderPlan(v);else renderScen(v)}

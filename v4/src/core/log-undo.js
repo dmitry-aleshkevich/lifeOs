@@ -1,6 +1,6 @@
 /* ---------- журнал последних действий и ошибок (для «Баг») ---------- */
 const ALOG=(read("lifeos.v2b.alog")||[]).slice(-40),ERRS=[];
-function logA(x){const d=new Date(),z=(n)=>String(n).padStart(2,"0");ALOG.push(z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())+" "+x);if(ALOG.length>40)ALOG.shift();try{localStorage.setItem("lifeos.v2b.alog",JSON.stringify(ALOG))}catch{}}
+function logA(x){const d=new Date(),z=pad2;ALOG.push(z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())+" "+x);if(ALOG.length>40)ALOG.shift();write("lifeos.v2b.alog",ALOG)}
 addEventListener("error",(e)=>{ERRS.push((e.message||"ошибка")+(e.lineno?" (строка "+e.lineno+")":""));if(ERRS.length>5)ERRS.shift()});
 addEventListener("unhandledrejection",(e)=>{ERRS.push("promise: "+((e.reason&&e.reason.message)||e.reason));if(ERRS.length>5)ERRS.shift()});
 const nmq=(t)=>"«"+String(t&&t.name||"").slice(0,40)+"»";
@@ -19,7 +19,7 @@ function note(text){const o=document.getElementById("note2");if(o)o.remove();
   const n=el("div","toast",text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 function delTask(t,e){
   /* у оболочки спрашиваем: удалить вместе с шагами или оставить шаги отдельными задачами */
-  if(!t.link&&S.tasks.some((x)=>x.link===t.id)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
+  if(!t.link&&hasKids(t)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
     return popup(x,y,[["Удалить вместе с шагами",()=>delTask(t,{keep:1,all:1})],["Удалить, шаги оставить задачами",()=>delTask(t,{keep:1})]])}
   logA("удалена "+nmq(t));pushUndo();
   if(e&&e.keep&&!e.all)S.tasks.forEach((k)=>{if(k.link===t.id){k.link="";k.rel="";if(k.aa){k.at="";delete k.aa}}});
@@ -48,7 +48,7 @@ function subBox(t){
   const si=el("input","sub-new");si.type="text";si.placeholder=(sb.rel==="pre"?"Перед этой: ":"После этой: ")+"новая задача";si.value=sb.txt||"";
   si.oninput=()=>{sb.txt=si.value};
   si.onkeydown=(e)=>{if(e.key==="Enter"&&si.value.trim())addSub(t,sb.rel,si.value.trim(),sb.dur,false);else if(e.key==="Escape"){e.stopPropagation();UI.sub=null;render()}};
-  const pl=el("button","mins qp","");pl.type="button";pl.title="Создать и запустить. ПКМ — длительность";
+  const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
   const paint=()=>{pl.textContent="▶"+(sb.dur?" "+sb.dur+" мин":"")};paint();
   pl.onclick=()=>{if(!si.value.trim()){si.focus();return}addSub(t,sb.rel,si.value.trim(),sb.dur,true)};
   const pick=(m)=>{sb.dur=m;paint();if(si.value.trim())addSub(t,sb.rel,si.value.trim(),m,false)};
@@ -61,12 +61,12 @@ function subBox(t){
 function addSub(t,rel,txt,dur,start){
   const q=parseQuick(txt);if(!q.name)return;
   const par=t.link?byId(t.link)||t:t,krel=t.link?t.rel:rel;
-  if(rel!=="pre"&&!par.box&&!S.tasks.some((x)=>x.link===par.id))par.box=1;   /* первый шаг превращает задачу в оболочку: длительность — сумма шагов */
+  if(rel!=="pre"&&!par.box&&!hasKids(par))par.box=1;   /* первый шаг превращает задачу в оболочку: длительность — сумма шагов */
   const ix=t.link?S.tasks.indexOf(t)+(rel==="post"?1:0):undefined;
   const s2=makeTask({name:q.name,at:q.at,min:q.min||dur||0},{type:par.type,where:par.where,status:par.type==="работа"?(par.status||"todo"):"",project:par.project,link:par.id,rel:krel,sc:par.sc,sv:par.sv},ix);
   UI.sub={id:t.id,rel,dur:0,txt:""};save();if(start)startT(s2);render()}
 function dateLabel(t){
-  const pad=(n)=>String(n).padStart(2,"0"),day=(d)=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  const pad=pad2,day=isoOf;
   let d="";
   if(t.due){const now=new Date(),tm=new Date(Date.now()+864e5);
     if(t.due===day(now))d="сегодня";else if(t.due===day(tm))d="завтра";

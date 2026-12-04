@@ -27,7 +27,6 @@ function mpSave(it) {
   mpStore("readwrite").then((s) => s.put(rec)).catch(() => {});
   if (mpCloud) { mpPending.add(it.id); Promise.resolve().then(() => mpCloud.col.doc("map-" + it.id).set(rec)).catch(() => mpToast("Не удалось сохранить в облако")).finally(() => setTimeout(() => mpPending.delete(it.id), 1500)); }
 }
-function mpSaveSoon(it) { clearTimeout(mpSaveT[it.id]); mpSaveT[it.id] = setTimeout(() => mpSave(it), 400); }
 function mpDelRec(id) {
   mpStore("readwrite").then((s) => s.delete(id)).catch(() => {});
   if (mpCloud) Promise.resolve().then(() => mpCloud.col.doc("map-" + id).delete()).catch(() => {});

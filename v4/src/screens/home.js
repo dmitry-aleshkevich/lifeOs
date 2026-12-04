@@ -3,7 +3,7 @@ const HOME_GREET=()=>{const h=new Date(NOW()).getHours();return h<4||h>=22?"До
 function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));const h=el("div","hb-h");h.appendChild(el("h3",null,title));if(info)h.appendChild(el("small",null,info));b.appendChild(h);return b}
 /* строка важной задачи: отметка, ★/◆, название, кнопка времени */
 function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
-  const ck=el("button","ck",done?"✓":"");ck.type="button";ck.setAttribute("aria-label","Отметить");
+  const ck=button("ck",done?"✓":"");ck.setAttribute("aria-label","Отметить");
   ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();t.done=false;if(t.type==="работа")t.status="todo";save();render()}else complete(t)};
   const tx=el("div","hr-tx"),nm=el("b",null,"");nm.textContent=t.name;if(!done){ck.classList.add("pkc");ck.textContent=t.pick.star?"★":"◆"}r.classList.add(t.pick.star?"pk-star":"pk-imp");
   const meta=[];const p=S.projects.find((x)=>x.id===t.project);if(p)meta.push(p.name);if(t.at)meta.push(t.at);if(done&&t.doneAt)meta.push("сделано в "+clock(t.doneAt));
@@ -15,10 +15,10 @@ function hPicks(type){const work=type==="работа",day=dayISO(),list=pickLis
   const b=hBox(work?"Работа":"Дела","важных "+list.length,"hpick"+(work?" work":""));
   const top=el("div","pk-top"),bar=el("div","pk-bar");for(let i=0;i<PICK_GOAL;i++)bar.appendChild(el("i",i<s.done?"on":null));
   const lab=el("div","pk-lab");lab.append(el("b",null,lv.t),el("small",null,lv.h));top.append(bar,lab);b.appendChild(top);
-  if(!list.length){const go=el("button","hgo");go.type="button";go.append(el("span","pk-ic","★"),el("span",null,work?"Выбрать главное по работе":"Выбрать главное дело"));
+  if(!list.length){const go=button("hgo");go.append(el("span","pk-ic","★"),el("span",null,work?"Выбрать главное по работе":"Выбрать главное дело"));
     go.onclick=(e)=>{e.stopPropagation();const r=go.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};b.appendChild(go)}
   else{list.forEach((t)=>b.appendChild(hRow(t)));
-    if(list.length<PICK_GOAL+1){const add=el("button","hpadd","+ Добавить важное");add.type="button";add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}
+    if(list.length<PICK_GOAL+1){const add=button("hpadd","+ Добавить важное");add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}
   return b}
 const WD2=["вс","пн","вт","ср","чт","пт","сб"];
 function hDays(){const b=hBox("Мои дни","эта неделя","hmydays");

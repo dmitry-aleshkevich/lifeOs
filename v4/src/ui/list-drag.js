@@ -23,10 +23,10 @@ function plusAt(d){
 function adopt(t,card,rel,batch){
   const o=byId(card.dataset.cid);if(!o||o===t)return false;
   const par=o.link?byId(o.link)||o:o;if(par===t)return false;
-  if(rel!=="pre"&&!par.box&&!S.tasks.some((x)=>x.link===par.id))par.box=1;
+  if(rel!=="pre"&&!par.box&&!hasKids(par))par.box=1;
   const krel=o.link?o.rel:rel;
   logA(nmq(t)+" → "+(rel==="pre"?"предзадача ":"подзадача ")+nmq(par));if(!batch)pushUndo();S.tasks=S.tasks.filter((x)=>x!==t);
-  S.tasks.filter((x)=>x.link===t.id).forEach((k2)=>{k2.link=par.id});
+  kidsOf(t).forEach((k2)=>{k2.link=par.id});
   Object.assign(t,{link:par.id,rel:krel,type:par.type,sc:par.sc,sv:par.sv,where:par.where,project:par.project,status:par.type==="работа"?(par.status||"todo"):""});
   if(t.done)t.done=false;
   if(o.link)S.tasks.splice(S.tasks.indexOf(o)+(rel==="post"?1:0),0,t);else S.tasks.push(t);
@@ -34,7 +34,7 @@ function adopt(t,card,rel,batch){
 function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
-  if(typeof railTarget==="function"&&railTarget(d))return;
+  if(railTarget(d))return;
   if((UI.view!=="scen"&&UI.env==="week")||(UI.view==="scen"&&UI.scenTab==="plan")){weekTarget(d);return}
   {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
@@ -83,8 +83,8 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
-  if(typeof railDragDone==="function")railDragDone();
-  if(cancel||!d.tgt){if(typeof railPaint==="function")railPaint();return}
+  railDragDone();
+  if(cancel||!d.tgt){railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
@@ -158,15 +158,15 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
     if(on){swallow=true;setTimeout(()=>{swallow=false},60);logA("выделено рамкой: "+SEL.size);render()}else if(SEL.size){SEL.clear();render()}})})();
 const FOLD=new Set(read("lifeos.v2b.fold")||[]);
 const GF=read("lifeos.v2b.gopen")||{};const gOpen=(k)=>k in GF?GF[k]:k==="today";
-const gToggle=(k)=>{GF[k]=!gOpen(k);try{localStorage.setItem("lifeos.v2b.gopen",JSON.stringify(GF))}catch{}render()};
-const saveFold=()=>{try{localStorage.setItem("lifeos.v2b.fold",JSON.stringify([...FOLD]))}catch{}};
+const gToggle=(k)=>{GF[k]=!gOpen(k);write("lifeos.v2b.gopen",GF);render()};
+const saveFold=()=>{write("lifeos.v2b.fold",[...FOLD])};
 function rowWithKids(host,t,o={}){
-  const kids=S.tasks.filter((x)=>x.link===t.id);
+  const kids=kidsOf(t);
   const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"),post=FOLD.has("post:"+t.id)?[]:kids.filter((k2)=>k2.rel!=="pre");
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre")c.classList.add("kpre");host.appendChild(c)};
   /* стрелка между соседями цепочки; новый шаг встаёт ровно сюда: после верхнего шага «до» или перед нижним шагом «после» */
   const gap=(up,down)=>{const a=down.link&&down.rel!=="pre"?down:up,rel=a===down?"pre":"post";
-    const g=el("button","sgap");g.type="button";g.dataset.aid=a.id;g.dataset.rel=rel;g.title="Добавить сюда";g.setAttribute("aria-label",g.title);
+    const g=button("sgap");g.dataset.aid=a.id;g.dataset.rel=rel;g.title="Добавить сюда";g.setAttribute("aria-label",g.title);
     g.append(el("span","sg-a","↓"),el("span","sg-p","+"));
     g.onclick=(e)=>{e.stopPropagation();UI.sub={id:a.id,rel,dur:0,txt:""};render()};host.appendChild(g)};
   const seq=[...pre,t,...post];
@@ -174,5 +174,5 @@ function rowWithKids(host,t,o={}){
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
     if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});
-  if(t.box&&post.length&&!o.noAt){const last=post[post.length-1],e=el("button","sgend","＋ Шаг");e.type="button";e.title="Добавить шаг в конец";
+  if(t.box&&post.length&&!o.noAt){const last=post[post.length-1],e=button("sgend","＋ Шаг");e.title="Добавить шаг в конец";
     e.onclick=(ev)=>{ev.stopPropagation();UI.sub={id:last.id,rel:"post",dur:0,txt:""};render()};host.appendChild(e)}}

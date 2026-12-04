@@ -18,7 +18,7 @@ function moreShow(t,li){
   moreClose();
   const p=el("div","tmore");p.dataset.more=t.id;
   const row=(k,text,cls)=>{const r=el("div","tm-r"+(cls?" "+cls:"")),l=el("span","tm-l");l.innerHTML=indSvg(k);l.appendChild(el("em",null,text));r.appendChild(l);p.appendChild(r);return r};
-  const btn=(r,text,fn,ghost)=>{const b=el("button","tm-b"+(ghost?" ghost":""),text);b.type="button";b.onclick=(e)=>{e.stopPropagation();moreClose();fn()};r.appendChild(b)};
+  const btn=(r,text,fn,ghost)=>{const b=button("tm-b"+(ghost?" ghost":""),text);b.onclick=(e)=>{e.stopPropagation();moreClose();fn()};r.appendChild(b)};
   if(!t.done){const set=!!(t.at||t.due),r=row("cal",set?whenTxt(t):"Без даты","tm-when"+(set?" set":""));
     if(set)btn(r,"Перенести",()=>pickWhen(t));else{const two=el("span","tm-two");r.appendChild(two);btn(two,"На сейчас",()=>atNow(t));btn(two,"Выбрать",()=>pickWhen(t),true)}}
   if(t.check&&t.check.length){const n=t.check.filter((c)=>c.done).length,r=row("check","Чек-лист","tm-sub");r.appendChild(el("span",null,n+" из "+t.check.length))}
@@ -33,7 +33,7 @@ function moreShow(t,li){
   const h=p.offsetHeight;p.style.top=(c.bottom+4+h<=innerHeight-8?c.bottom+4:Math.max(8,c.top-4-h))+"px"}
 function cardInds(t,li){
   const w=el("span","inds");
-  const add=(k,title,cls)=>{const b=el("button","ind ind-"+k+(cls?" "+cls:""));b.type="button";b.innerHTML=indSvg(k);b.setAttribute("aria-label",title);
+  const add=(k,title,cls)=>{const b=button("ind ind-"+k+(cls?" "+cls:""));b.innerHTML=indSvg(k);b.setAttribute("aria-label",title);
     b.onclick=(e)=>{e.stopPropagation();moreShow(t,li)};w.appendChild(b);return b};
   if(!t.done){const set=!!(t.at||t.due);add("cal",set?"Дата: "+whenTxt(t):"Без даты",set?"set":"")}
   if(t.check&&t.check.length){const b=add("check","Чек-лист: показать или скрыть",CKS.has(t.id)?"set on":"");

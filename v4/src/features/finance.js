@@ -7,11 +7,11 @@ const fmtN=(n)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const usd=(n)=>(n<0?"−$":"$")+fmtN(Math.abs(n));
 const dm=(d)=>d.slice(8,10)+"."+d.slice(5,7);
 const finSoon=(list,days)=>{const t=dayISO(),end=addDays(t,days);return(list||[]).filter((x)=>x&&x.day>=t&&x.day<=end).sort((a,b)=>a.day<b.day?-1:1)};
-function finEye(b){const eye=el("button","eyeb",FIN.show?"🙈":"👁");eye.type="button";eye.title=FIN.show?"Скрыть суммы":"Показать суммы";eye.setAttribute("aria-label",eye.title);
-  eye.onclick=(e)=>{e.stopPropagation();FIN.show=!FIN.show;try{localStorage.setItem("lifeos.v4.finshow",JSON.stringify(FIN.show))}catch{};render()};
+function finEye(b){const eye=button("eyeb",FIN.show?"🙈":"👁");eye.title=FIN.show?"Скрыть суммы":"Показать суммы";eye.setAttribute("aria-label",eye.title);
+  eye.onclick=(e)=>{e.stopPropagation();FIN.show=!FIN.show;write("lifeos.v4.finshow",FIN.show);render()};
   b.querySelector(".hb-h").appendChild(eye);onMenu(b,(x,y)=>popup(x,y,[[FIN.show?"Скрыть суммы":"Показать суммы",()=>eye.click()]]));return eye}
 function finVeil(b,body,eye){body.classList.toggle("veil",!FIN.show);b.appendChild(body);
-  if(!FIN.show){const o=el("button","fin-show","👁 Показать");o.type="button";o.onclick=(e)=>{e.stopPropagation();eye.click()};b.appendChild(o)}}
+  if(!FIN.show){const o=button("fin-show","👁 Показать");o.onclick=(e)=>{e.stopPropagation();eye.click()};b.appendChild(o)}}
 /* карманные траты: линия, среднее, лимит; выше лимита — красные точки */
 function finPocket(d,n,h){const pk=(d.pocket||[]).slice(-n),w=el("div","fin-ch");
   w.appendChild(el("h5",null,"Карманные траты по дням, тыс. ₫"));

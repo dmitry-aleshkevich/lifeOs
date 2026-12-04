@@ -1,6 +1,6 @@
 /* показ завершённых в списке Дел: запоминается на устройстве */
 const HD={hide:!!read("lifeos.v4.hidedone")};
-function hdToggle(){HD.hide=!HD.hide;try{localStorage.setItem("lifeos.v4.hidedone",HD.hide?"1":"")}catch{}render()}
+function hdToggle(){HD.hide=!HD.hide;writeRaw("lifeos.v4.hidedone",HD.hide?"1":"");render()}
 const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
@@ -19,7 +19,7 @@ const ENVS={
         items.forEach((t)=>rowWithKids(host,t))});
       if(!q.all.length)host.appendChild(el("div","empty","Закинь задачи из проектов на канбан в «В работу» — они появятся здесь."));
       host.appendChild(qaBox("bottom"));return}
-    {const hb=el("button","chipb"+(HD.hide?"":" on"),HD.hide?"Завершённые скрыты":"Завершённые видны");hb.type="button";hb.id="hdtog";hb.title="Показать или скрыть выполненные задачи в списке";hb.onclick=hdToggle;
+    {const hb=button("chipb"+(HD.hide?"":" on"),HD.hide?"Завершённые скрыты":"Завершённые видны");hb.id="hdtog";hb.title="Показать или скрыть выполненные задачи в списке";hb.onclick=hdToggle;
       const hr=el("div","hdrow");hr.appendChild(hb);host.appendChild(hr)}
     if(CORE.show)routineGroup(host,"morning");
     const groups=[["today","Сегодня"],["tomorrow","Завтра"],["backlog","Дела"],["wait","Жду"],["","Без места"]];
@@ -33,7 +33,7 @@ const ENVS={
       const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
       h.appendChild(el("span",null,items.length+" · "+items.reduce((s,t)=>s+(t.done?0:t.min),0)+" мин"));
       h.onclick=()=>{if(!swallow)gToggle(k)};
-      if(k==="today"){const gb=el("button","chipb gday","📅 День в календарь");gb.type="button";gb.title="Все задачи сегодня со временем — в Google Calendar";
+      if(k==="today"){const gb=button("chipb gday","📅 День в календарь");gb.title="Все задачи сегодня со временем — в Google Calendar";
         gb.onclick=async(e)=>{e.stopPropagation();let n=0;for(const t of mine().filter((x)=>x.at&&!x.done&&(x.where==="today"||x.due===dayISO()))){if(await toCalendar(t))n++;else break}if(n)note("В календаре: "+n);else if(!mine().some((x)=>x.at&&!x.done))note("Нет сегодняшних задач со временем")};h.insertBefore(gb,h.lastChild)}
       host.appendChild(h);
       if(op)items.forEach((t)=>rowWithKids(host,t))
@@ -64,8 +64,8 @@ const ENVS={
     wrap.dataset.h0=H0;wrap.dataset.px=PX;wrap.dataset.h1=H1;
     const shut=localStorage.getItem("lifeos.v2b.tls")==="0";
     const tw=el("div","tlw"+(shut?" shut":""));tw.appendChild(wrap);
-    const side=el("div","tls");const h=el("div","ghead");const tg=el("button","tgl",(shut?"▸ ":"▾ ")+"Склад");tg.type="button";tg.id="tlstore";
-    tg.onclick=()=>{try{localStorage.setItem("lifeos.v2b.tls",shut?"1":"0")}catch{}render()};h.appendChild(tg);h.appendChild(el("span",null,String(none.length)));
+    const side=el("div","tls");const h=el("div","ghead");const tg=button("tgl",(shut?"▸ ":"▾ ")+"Склад");tg.id="tlstore";
+    tg.onclick=()=>{writeRaw("lifeos.v2b.tls",shut?"1":"0");render()};h.appendChild(tg);h.appendChild(el("span",null,String(none.length)));
     if(shut){h.style.marginBottom="6px";host.appendChild(h)}
     else{side.appendChild(h);if(!none.length)side.appendChild(el("div","empty","Пусто — у всех задач есть время."));none.forEach((t)=>rowWithKids(side,t));tw.appendChild(side)}
     host.appendChild(tw);
@@ -82,7 +82,7 @@ const ENVS={
     const colX=(h,k)=>{if(!k.startsWith("c:"))return;const c=S.cols.find((x)=>x.id===k.slice(2));if(!c)return;
       const tag=h.querySelector(".tag");const nm=el("input","hin vn");nm.type="text";nm.value=c.name;nm.maxLength=30;nm.setAttribute("aria-label","Название колонки");
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
-      const dv=el("button","ib danger","🗑");dv.type="button";dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
+      const dv=button("ib danger","🗑");dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
     board(work?"Сейчас в работе":"План","status",STAT,inStat,(k)=>work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
@@ -91,10 +91,10 @@ const ENVS={
   }},
   calendar:{name:"Календарь",render(host){
     const C=UI.cal=UI.cal||Object.assign({mode:"month",a:""},read("lifeos.v2b.cal")||{});
-    const pad=(n)=>String(n).padStart(2,"0"),iso=(d)=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    const pad=pad2,iso=isoOf;
     const today=dayISO(),pd=(k)=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
     if(!C.a)C.a=today;
-    const A=pd(C.a),week=C.mode==="week",saveC=()=>{try{localStorage.setItem("lifeos.v2b.cal",JSON.stringify({mode:C.mode}))}catch{}};
+    const A=pd(C.a),week=C.mode==="week",saveC=()=>{write("lifeos.v2b.cal",{mode:C.mode})};
     let start,count;
     if(week){start=new Date(A);start.setDate(A.getDate()-((A.getDay()+6)%7));count=7}
     else{const first=new Date(A.getFullYear(),A.getMonth(),1),shift=(first.getDay()+6)%7,days=new Date(A.getFullYear(),A.getMonth()+1,0).getDate();
@@ -104,11 +104,11 @@ const ENVS={
       :["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"][A.getMonth()]+" "+A.getFullYear();
     const bar=el("div","calbar");
     const nav=(d)=>{const n=new Date(A);if(week)n.setDate(n.getDate()+7*d);else n.setMonth(n.getMonth()+d,1);C.a=iso(n);render()};
-    const prev=el("button","chipb","‹");prev.type="button";prev.id="calprev";prev.onclick=()=>nav(-1);
-    const next=el("button","chipb","›");next.type="button";next.id="calnext";next.onclick=()=>nav(1);
-    const tb=el("button","chipb","Сегодня");tb.type="button";tb.id="caltoday";tb.onclick=()=>{C.a=today;render()};
+    const prev=button("chipb","‹");prev.id="calprev";prev.onclick=()=>nav(-1);
+    const next=button("chipb","›");next.id="calnext";next.onclick=()=>nav(1);
+    const tb=button("chipb","Сегодня");tb.id="caltoday";tb.onclick=()=>{C.a=today;render()};
     bar.append(prev,el("b","caltitle",title),next,tb);
-    const ms=el("div","seg calmode");[["month","Месяц"],["week","Неделя"]].forEach(([k,l])=>{const b=el("button",null,l);b.type="button";b.dataset.mode=k;b.setAttribute("aria-pressed",C.mode===k);b.onclick=()=>{C.mode=k;saveC();render()};ms.appendChild(b)});
+    const ms=el("div","seg calmode");[["month","Месяц"],["week","Неделя"]].forEach(([k,l])=>{const b=button(null,l);b.dataset.mode=k;b.setAttribute("aria-pressed",C.mode===k);b.onclick=()=>{C.mode=k;saveC();render()};ms.appendChild(b)});
     bar.appendChild(ms);host.appendChild(bar);
     const wrap=el("div","calwrap"+(week?" wk":"")),left=el("div","calmain"),g=el("div","cal"+(week?" week":""));
     if(!week)["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].forEach((d)=>g.appendChild(el("div","dow",d)));
@@ -118,7 +118,7 @@ const ENVS={
       const date=new Date(start);date.setDate(start.getDate()+i);const key=iso(date);
       const cell=el("div","day"+(key===today?" today":"")+(!week&&date.getMonth()!==A.getMonth()?" out":""));cell.dataset.date=key;
       const hd=el("div","dh");const dn=el("span","n",(week?DW[date.getDay()]+" ":"")+date.getDate());if(!week){dn.style.cursor="pointer";dn.onclick=()=>{C.mode="week";C.a=key;saveC();render()}}hd.appendChild(dn);
-      const ad=el("button","dadd","+");ad.type="button";ad.title="Новая задача на этот день";ad.setAttribute("aria-label","Новая задача на этот день");
+      const ad=button("dadd","+");ad.title="Новая задача на этот день";ad.setAttribute("aria-label","Новая задача на этот день");
       ad.onclick=(e)=>{e.stopPropagation();if(!week){C.mode="week";C.a=key;saveC()}const t=makeTask({name:"Новая задача",min:0,due:key},dueCtx(key));render();const nm=document.querySelector('[data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true)};
       hd.appendChild(ad);cell.appendChild(hd);
       const dt=withDue.filter((t)=>t.due===key);

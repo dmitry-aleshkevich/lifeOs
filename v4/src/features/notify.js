@@ -2,7 +2,7 @@
 const PUSH_OPTS=[0,5,15,30,60];
 const pushLabel=(m)=>m?"за "+(m<60?m+" мин":m%60?m+" мин":m/60+" ч"):"в момент начала";
 /* задача-чек: есть время начала, но нет длительности — таймер не нужен, только отметка */
-const isCheck=(t)=>t.type!=="сценарий"&&!t.routine&&!t.min&&!!t.at&&!t.tm&&!t.done&&!t.link&&!S.tasks.some((k)=>k.link===t.id);
+const isCheck=(t)=>t.type!=="сценарий"&&!t.routine&&!t.min&&!!t.at&&!t.tm&&!t.done&&!t.link&&!hasKids(t);
 const askMin=(def)=>{const v=parseInt(prompt("Минут:",String(def)),10);return v>0?v:null};
 function setPush(t,m){pushUndo();if(m===null)delete t.push;else t.push={before:m};
   logA("пуш "+(m===null?"выключен":pushLabel(m))+" "+nmq(t));
@@ -18,7 +18,7 @@ function plusHour(t){pushUndo();let base=NOW();
 function toTomorrow(t){pushUndo();dueSync(t,dayOf(NOW()+864e5));logA("перенос на завтра "+nmq(t));save();render();note("Перенёс на завтра")}
 function taskMenu(t,x,y){
   const plain=t.type!=="сценарий"&&!t.routine,items=[];
-  if(plain&&!t.link&&typeof isPick==="function"){const d=t.done&&isPick(t);
+  if(plain&&!t.link){const d=t.done&&isPick(t);
     if(!isStar(t)&&!d)items.push(["★ Главное сегодня",()=>setPick(t,"star")]);
     if(!isPick(t)||isStar(t)&&!d)items.push([isStar(t)?"◆ Сделать важным, не главным":"◆ Важное сегодня",()=>setPick(t,"imp")]);
     if(isPick(t)&&!d)items.push(["Убрать из важных",()=>setPick(t,null)]);

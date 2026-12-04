@@ -1,15 +1,15 @@
 /* ---------- одна карточка на все окружения ---------- */
 /* общие кусочки карточки: считаются один раз, окружение только выбирает, где их поставить */
 const CKS=new Set(read("lifeos.v2b.ckshow")||[]);
-const saveCks=()=>{try{localStorage.setItem("lifeos.v2b.ckshow",JSON.stringify([...CKS]))}catch{}};
-function ckTag(t){const b=el("button","cktag"+(CKS.has(t.id)?" on":""),checkTxt(t));b.type="button";b.title=CKS.has(t.id)?"Скрыть чек-лист":"Показать чек-лист";
+const saveCks=()=>{write("lifeos.v2b.ckshow",[...CKS])};
+function ckTag(t){const b=button("cktag"+(CKS.has(t.id)?" on":""),checkTxt(t));b.title=CKS.has(t.id)?"Скрыть чек-лист":"Показать чек-лист";
   b.onclick=(e)=>{e.stopPropagation();if(CKS.has(t.id))CKS.delete(t.id);else CKS.add(t.id);saveCks();render()};return b}
 function ckList(t){const w=el("div","cklist");
   t.check.forEach((c)=>{const r=el("div","ckrow"+(c.done?" done":""));const cb=el("input");cb.type="checkbox";cb.checked=!!c.done;
     cb.onclick=(e)=>e.stopPropagation();cb.onchange=()=>{pushUndo();c.done=cb.checked;save();render()};
     r.append(cb,el("span",null,c.text||c.t||c.name||""));w.appendChild(r)});return w}
 const DESCX=new Set(read("lifeos.v2b.descx")||[]);
-const saveDescx=()=>{try{localStorage.setItem("lifeos.v2b.descx",JSON.stringify([...DESCX]))}catch{}};
+const saveDescx=()=>{write("lifeos.v2b.descx",[...DESCX])};
 /* тег «ещё» нужен только когда описание не влезает в 2 строки (или уже раскрыто — чтобы свернуть) */
 function fitDesc(){document.querySelectorAll(".desc[data-did]").forEach((d)=>{
   const g=d.parentNode&&d.parentNode.querySelector('.dtag[data-did="'+d.dataset.did+'"]');if(!g)return;
@@ -43,7 +43,7 @@ function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
   if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
-function pillBtn(t,cls,title){const pl=el("button","mins"+cls,"");pl.type="button";if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
+function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
@@ -51,7 +51,7 @@ function cardBase(t,opt={}){
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
   /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */
-  if(typeof isPick==="function"&&isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
+  if(isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
     if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=st?"Главное дело дня":"Важное дело дня"}
   li.classList.add(t.type==="работа"?"is-work":"is-dela");
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
@@ -62,16 +62,16 @@ function cardBase(t,opt={}){
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
   if(t.tpl&&!t.link)meta.appendChild(el("span","chip pc-gray","⚙ ядро"));
   if(t.push&&!t.done&&!quiet){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
-  const kids=S.tasks.filter((x)=>x.link===t.id).length;
+  const kids=kidsOf(t).length;
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
-    const f=el("button","ftog");f.type="button";
+    const f=button("ftog");
     f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg>';f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
   /* канбан: превью описания в две строки (целиком — в раскрытой карточке); отдельного значка «описание» нет */
   if(quiet&&t.desc){const d=el("span","desc kdesc",t.desc);d.title=t.desc;meta.appendChild(d)}
   if(quiet){const w=cardInds(t,li);if(w)meta.appendChild(w)}
   if(t.desc&&!quiet){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
-    const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";
+    const g=button("cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";
     g.onclick=(e)=>{e.stopPropagation();if(DESCX.has(t.id))DESCX.delete(t.id);else DESCX.add(t.id);saveDescx();render()};meta.appendChild(g)}
   if(meta.children.length)txt.appendChild(meta);
   if(opt.v){

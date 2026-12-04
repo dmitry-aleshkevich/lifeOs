@@ -185,5 +185,7 @@
 
 **Виджет Mac:** `morning-bot/swiftbar/lifeos.1s.py`, настройка и обновление — `swiftbar/setup.sh` (запускает Дмитрий).
 
+**Общие помощники 4.0** — в `v4/src/core/head.js` (первый файл склейки): `read`/`write`/`writeRaw` (localStorage), `el`/`button` (элементы), даты `pad2`, `isoOf`, `dayOf` (день со сменой в 04:00), `fromISO`, `addDays`, `mondayOf`; в `core/timer.js` — `byId`, `kidsOf`, `hasKids`. Новый код берёт их, а не пишет свои копии. Все файлы склеиваются в один скрипт, поэтому проверки `typeof f==="function"` не нужны.
+
 **Правый таймлайн, значки канбана, выпадашка:** `v4/src/features/rail.js`, `cardmore.js`; редактор пушей — `pushes.js`; два вопроса — `daily.js`, `screens/home-daily.js`.
 

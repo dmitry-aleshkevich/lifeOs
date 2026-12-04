@@ -3,7 +3,7 @@ let habEdit=false,habArm=null;
 function renderHabits(v){ensureExtras();
   const col=xcol(),today=dayISO(),mon=mondayOf(today),days=[0,1,2,3,4,5,6].map((i)=>addDays(mon,i));
   const c=xcard("Эта неделя",fromISO(mon).getDate()+" "+MONN[fromISO(mon).getMonth()]+" – "+fromISO(days[6]).getDate()+" "+MONN[fromISO(days[6]).getMonth()]);
-  const ed=el("button","chipb"+(habEdit?" on":""),habEdit?"Готово":"Редактор");ed.type="button";ed.id="habedit";ed.onclick=()=>{habEdit=!habEdit;habArm=null;render()};c.querySelector(".xh").appendChild(ed);
+  const ed=button("chipb"+(habEdit?" on":""),habEdit?"Готово":"Редактор");ed.id="habedit";ed.onclick=()=>{habEdit=!habEdit;habArm=null;render()};c.querySelector(".xh").appendChild(ed);
   const hd=el("div","hrow hhead");hd.appendChild(el("span","hname"));
   days.forEach((d)=>{const s=el("span","hd"+(d===today?" today":""));s.appendChild(document.createTextNode(WD[fromISO(d).getDay()]));s.appendChild(el("br"));s.appendChild(document.createTextNode(String(fromISO(d).getDate())));hd.appendChild(s)});
   hd.appendChild(el("span","hd",habEdit?"":"серия"));c.appendChild(hd);
@@ -15,15 +15,15 @@ function renderHabits(v){ensureExtras();
     else if(h.daily){const x=dailyText(today,h.daily);nm.appendChild(el("span",null,h.name));nm.appendChild(el("span","auto",x?"сегодня: "+x:"ответа на сегодня нет"))}
     else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length)nm.appendChild(el("span","auto",PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / ")))}
     r.appendChild(nm);
-    days.forEach((d)=>{const b=el("button","dot","✓");b.type="button";const on=habitDone(h.id,d),hit=habitHit(h,d),ap=habitApplies(h,d);
+    days.forEach((d)=>{const b=button("dot","✓");const on=habitDone(h.id,d),hit=habitHit(h,d),ap=habitApplies(h,d);
       b.classList.toggle("on",hit);b.classList.toggle("off",!ap&&!hit);b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
       if(h.daily){const x=dailyText(d,h.daily);b.title=x?fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()]+": "+x:"Ответа в этот день нет";if(!x)b.disabled=true}
       b.onclick=()=>{setHabit(h.id,d,!on);save();render()};r.appendChild(b)});
     const st=el("div","hend");
     if(habEdit){
-      const up=el("button","ib","↑");up.type="button";up.disabled=hi===0;up.setAttribute("aria-label","Выше");up.onclick=()=>{[S.habits[hi-1],S.habits[hi]]=[S.habits[hi],S.habits[hi-1]];save();render()};
-      const dn=el("button","ib","↓");dn.type="button";dn.disabled=hi===S.habits.length-1;dn.setAttribute("aria-label","Ниже");dn.onclick=()=>{[S.habits[hi+1],S.habits[hi]]=[S.habits[hi],S.habits[hi+1]];save();render()};
-      const x=el("button","ib danger",habArm===h.id?"Удалить?":"🗑");x.type="button";x.setAttribute("aria-label","Удалить привычку");
+      const up=button("ib","↑");up.disabled=hi===0;up.setAttribute("aria-label","Выше");up.onclick=()=>{[S.habits[hi-1],S.habits[hi]]=[S.habits[hi],S.habits[hi-1]];save();render()};
+      const dn=button("ib","↓");dn.disabled=hi===S.habits.length-1;dn.setAttribute("aria-label","Ниже");dn.onclick=()=>{[S.habits[hi+1],S.habits[hi]]=[S.habits[hi],S.habits[hi+1]];save();render()};
+      const x=button("ib danger",habArm===h.id?"Удалить?":"🗑");x.setAttribute("aria-label","Удалить привычку");
       x.onclick=()=>{if(habArm!==h.id){habArm=h.id;render();return}S.habits=S.habits.filter((q)=>q!==h);habArm=null;save();render()};
       st.append(up,dn);if(!h.daily)st.append(x)}
     else{const n=streakOf(h);st.className="hend streak"+(n>=3?" hot":"");st.textContent=n?n+" дн":"—"}

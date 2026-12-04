@@ -43,7 +43,7 @@ function planOpen(){
   if(!p.put.length&&!p.miss.length){note("Нечего расставлять: нужны задачи на сегодня с длительностью, но без времени");return}
   const pop=el("div","npop plpop");pop.id="plpop";
   const h=el("div","nph");h.appendChild(el("b","","План до 23:00"));
-  const x=el("button","fbx","×");x.type="button";x.setAttribute("aria-label","Закрыть");x.onclick=planClose;h.appendChild(x);pop.appendChild(h);
+  const x=button("fbx","×");x.setAttribute("aria-label","Закрыть");x.onclick=planClose;h.appendChild(x);pop.appendChild(h);
   p.put.slice().sort((a,b)=>a.from-b.from).forEach((i)=>{const r=el("div","plr");r.dataset.id=i.id;r.append(el("time","",m2hm(i.from)+"–"+m2hm(i.to)),el("span","",i.name));pop.appendChild(r)});
   if(p.miss.length)pop.appendChild(el("div","npn plmiss","Не поместились, останутся без времени: "+p.miss.map((t)=>t.name).join(", ")));
   if(p.put.length){const f=el("div","plf"),ok=el("button","chipb on","Принять"),no=el("button","chipb","Отмена");ok.type=no.type="button";ok.id="plok";

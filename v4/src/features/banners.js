@@ -1,6 +1,6 @@
 /* плавающее окно «Дальше / Вечер» (как баннер в v1): тикает, сворачивается в пилюлю «–», на телефоне — полоска сверху */
 const DNB={min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})(),off:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.off)})()};
-const saveDnb=()=>{try{localStorage.setItem("lifeos.v2b.dnb",JSON.stringify({day:dayISO(),min:DNB.min,off:DNB.off}))}catch{}};
+const saveDnb=()=>{write("lifeos.v2b.dnb",{day:dayISO(),min:DNB.min,off:DNB.off})};
 const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60,p=(n)=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(s2):p(m)+":"+p(s2)};
 function dnbData(){
   if(!S||!S.day||DNB.off)return null;   /* «×» — убрать окно до завтра */
@@ -15,7 +15,7 @@ function dnbData(){
     if(n.getHours()<4){const since=n-new Date(n.getFullYear(),n.getMonth(),n.getDate(),0,0,0,0),G=30*6e4;   /* после полуночи: 30 минут до овертайма, потом секундомер */
       if(since<G){ms=G-since;lbl="🌙 До овертайма";late=true}else{ms=since-G;lbl="🌙 Овертайм";late=true;over=true}}
     const left=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&!t.tpl).length;
-    ev={ms,lbl,over,late,go:ph==="day",sub:ph==="evening"?"Вечерняя рутина: ещё "+items.filter((t)=>!t.done).length:(left?"Успей закончить дела: ещё "+left:"Дела закрыты — можно на вечернюю рутину")+(typeof pickStats==="function"&&ph==="day"?" · важных "+pickStats("дела").done+" из 3":"")}}
+    ev={ms,lbl,over,late,go:ph==="day",sub:ph==="evening"?"Вечерняя рутина: ещё "+items.filter((t)=>!t.done).length:(left?"Успей закончить дела: ещё "+left:"Дела закрыты — можно на вечернюю рутину")+(ph==="day"?" · важных "+pickStats("дела").done+" из 3":"")}}
   return (nx||ev)?{nx,ev}:null}
 function paintDnb(){
   let w=document.getElementById("dnb");
@@ -39,7 +39,7 @@ function paintDnb(){
   if(d.ev){re.querySelector(".dl").textContent=d.ev.lbl;re.querySelector(".dt").textContent=(d.ev.over?"+":"")+hms(d.ev.ms);re.querySelector(".ds").textContent=d.ev.sub;
     w.classList.toggle("late",d.ev.late);
     let g=re.querySelector("#evb");
-    if(d.ev.go&&!g){g=el("button","evb dgo","🌙 Начать вечер");g.type="button";g.id="evb";
+    if(d.ev.go&&!g){g=button("evb dgo","🌙 Начать вечер");g.id="evb";
       g.onclick=(e)=>{e.stopPropagation();S.day.evening=true;S.day.phase="evening";save();render()};re.appendChild(g)}
     else if(!d.ev.go&&g)g.remove()}
   else w.classList.remove("late");

@@ -12,14 +12,12 @@ const partT=(k)=>{const d=PARTS.find((x)=>x[0]===k)[2];return (typeof S!=="undef
 /* время текстом: «завтра в 9», «в пт 18:00», «через 2 часа» → {rest,at,due}; ничего не нашли — at/due пустые */
 const WDAY={"пн":1,"вт":2,"ср":3,"чт":4,"пт":5,"сб":6,"вс":0,"понедельник":1,"вторник":2,"среда":3,"среду":3,"четверг":4,"пятница":5,"пятницу":5,"суббота":6,"субботу":6,"воскресенье":0};
 function parseWhen(txt){
-  let s=" "+String(txt||"")+" ",at="",due="";const pad=(n)=>String(n).padStart(2,"0");
-  const base=()=>{const [y,m,d]=dayOf(NOW()).split("-").map(Number);return [y,m,d]};
-  const addDays=(n)=>{const [y,m,d]=base(),x=new Date(y,m-1,d+n);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+  let s=" "+String(txt||"")+" ",at="",due="";const pad=pad2,plusDays=(n)=>addDays(dayOf(NOW()),n);
   s=s.replace(/\s(?:через)\s+(\d+)\s*(минуты|минуту|минут|мин|м|часов|часа|час|ч)(?=\s)/i,(m,n,u)=>{
     const d=new Date(NOW()+(+n)*(/^ч/i.test(u)?60:1)*6e4);at=pad(d.getHours())+":"+pad(d.getMinutes());due=dayOf(d.getTime());return " "});
-  s=s.replace(/\s(послезавтра|завтра|сегодня)(?=\s)/i,(m,w)=>{due=addDays({"сегодня":0,"завтра":1,"послезавтра":2}[w.toLowerCase()]);return " "});
+  s=s.replace(/\s(послезавтра|завтра|сегодня)(?=\s)/i,(m,w)=>{due=plusDays({"сегодня":0,"завтра":1,"послезавтра":2}[w.toLowerCase()]);return " "});
   s=s.replace(/\sв\s+(понедельник|вторник|среду|среда|четверг|пятницу|пятница|субботу|суббота|воскресенье|пн|вт|ср|чт|пт|сб|вс)(?=\s)/i,(m,w)=>{
-    const [y,mo,d]=base(),cur=new Date(y,mo-1,d).getDay();due=addDays(((WDAY[w.toLowerCase()]-cur+7)%7)||7);return " "});
+    const cur=fromISO(dayOf(NOW())).getDay();due=plusDays(((WDAY[w.toLowerCase()]-cur+7)%7)||7);return " "});
   s=s.replace(/\s(утром|днем|днём|вечером)(?=\s)/i,(m,w)=>{if(!at)at=partT({"утром":"m","днем":"d","днём":"d","вечером":"e"}[w.toLowerCase()]);return " "});
   s=s.replace(/\sв\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,(m,h,mi,ap)=>{
     let H=+h;const M=mi?+mi:0;if(H>23||M>59)return m;
@@ -62,7 +60,7 @@ function qaBox(pos){
     if(ms.length&&e.key==="Escape"){e.stopPropagation();off=true;drawSug();return}
     if(e.key==="Enter"){if(ms.length&&!(e.ctrlKey||e.metaKey))useSug(ms[mi]);else addQuick(pos,false)}};
   inp.onblur=()=>setTimeout(()=>{sug.hidden=true},150);inp.onfocus=()=>drawSug();
-  const pl=el("button","mins qp","");pl.type="button";pl.title="Создать и запустить. ПКМ — длительность";
+  const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
   const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur+" мин":"")};paint();
   pl.onclick=()=>{if(!st.txt.trim()){inp.focus();return}addQuick(pos,true)};
   onMenu(pl,(x,y)=>{
@@ -80,19 +78,19 @@ function card(t,opt={}){
     LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}if(opt.rail){UI.ropen=UI.ropen===t.id?null:t.id}else UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
   li.dataset.cid=t.id;if(t.link)li.dataset.sub="1";
   if(!opt.noAt){
-    const kidsOf=t.link?[]:S.tasks.filter((x)=>x.link===t.id);
+    const kidList=t.link?[]:kidsOf(t);
     [["post","pl-bot",t.link?"Добавить шаг после этого":"Добавить подзадачу"]].forEach(([rel,cls,tt])=>{
       if(t.link)return;   /* у шага нет своего плюса: шаги добавляются стрелкой между ними и «＋ Шаг» в конце */
-      const has=kidsOf.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
+      const has=kidList.some((k2)=>(k2.rel==="pre")===(rel==="pre")),key=rel+":"+t.id;if(t.done&&!has)return;
       if(has)return;   /* 4.0: свернуть — значок ▴/▾ в строке задачи, вставить шаг — «+» на стрелке между карточками */
-      const b=el("button","plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");b.type="button";
+      const b=button("plus "+cls+(has?" arr":""),has?((rel==="pre")===FOLD.has(key)?"⌃":"⌄"):"+");
       b.title=has?(FOLD.has(key)?"Показать":"Скрыть")+(rel==="pre"?" предзадачи":" подзадачи"):tt;b.setAttribute("aria-label",b.title);
       b.onclick=(e)=>{e.stopPropagation();
         if(has){if(FOLD.has(key))FOLD.delete(key);else FOLD.add(key);saveFold();render()}
         else{UI.sub={id:t.id,rel,dur:0,txt:""};render()}};li.appendChild(b)})}
   if(UI.sub&&UI.sub.id===t.id)li.appendChild(subBox(t));
-  const x=el("button","x","✕");x.type="button";x.title="Удалить";x.setAttribute("aria-label","Удалить");x.onclick=(e)=>{e.stopPropagation();delTask(t,e)};li.appendChild(x);
-  const mb=el("button","more","⋯");mb.type="button";mb.title="Ещё: пуш, перенос, длительность, календарь, удалить";mb.setAttribute("aria-label","Меню задачи");
+  const x=button("x","✕");x.title="Удалить";x.setAttribute("aria-label","Удалить");x.onclick=(e)=>{e.stopPropagation();delTask(t,e)};li.appendChild(x);
+  const mb=button("more","⋯");mb.title="Ещё: пуш, перенос, длительность, календарь, удалить";mb.setAttribute("aria-label","Меню задачи");
   mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();taskMenu(t,r.right-250,r.bottom+4)};li.appendChild(mb);
   li.addEventListener("contextmenu",(e)=>{if(e.target.closest("button,input,textarea,.panel")||!matchMedia("(hover:hover)").matches)return;
     e.preventDefault();e.stopPropagation();taskMenu(t,e.clientX,e.clientY)});
@@ -118,13 +116,13 @@ function kbBoard(host,o){
     if(o.colHead)o.colHead(h,k,items,c);
     else{h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0);h.appendChild(el("span","hsum",Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}
       if(id==="status"&&((work&&k==="todo")||(!work&&k==="today")||k==="done")){
-        const b=el("button","clr","Очистить");b.type="button";b.title=k==="done"?"Убрать выполненные с доски":"Вернуть задачи в проекты";
+        const b=button("clr","Очистить");b.title=k==="done"?"Убрать выполненные с доски":"Вернуть задачи в проекты";
         b.onclick=()=>clearColumn(k);h.appendChild(b)}
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     c.appendChild(h);
     items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
-      const add=el("button","add","+ Задача");add.type="button";add.dataset.a="addtask";
+      const add=button("add","+ Задача");add.dataset.a="addtask";
       const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
           const nm=document.querySelector('#view [data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true,addNew)};add.onclick=addNew;
       c.appendChild(add)}
@@ -175,7 +173,7 @@ function dropKanban(d,t,o,after){
 function scenCopyTask(t,col,o,after){
   const sid=col.dataset.sid,sv=col.dataset.key;
   const mk=(x)=>task({name:x.name,min:x.min,desc:x.desc,at:x.at||"",check:(x.check||[]).map((c)=>({text:c.text||"",done:false}))},{type:"сценарий",sc:sid,sv,where:"",ord:S.tasks.length});
-  const par=mk(t),kids=S.tasks.filter((k)=>k.link===t.id).map((k)=>Object.assign(mk(k),{link:par.id,rel:k.rel}));
+  const par=mk(t),kids=kidsOf(t).map((k)=>Object.assign(mk(k),{link:par.id,rel:k.rel}));
   const all=[...kids.filter((k)=>k.rel==="pre"),par,...kids.filter((k)=>k.rel!=="pre")];
   logA("копия "+nmq(t)+" → версия "+sv);
   const at=o&&S.tasks.indexOf(o)>=0?S.tasks.indexOf(o)+(after?1:0):S.tasks.length;S.tasks.splice(at,0,...all);return par}

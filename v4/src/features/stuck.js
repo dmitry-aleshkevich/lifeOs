@@ -15,7 +15,7 @@ const stuckWord=(n)=>n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%100<10
 function stuckBox(t,n){
   const w=el("div","stuck");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
   const open=UI.stuck&&UI.stuck.id===t.id;
-  const q=el("button","stq","✨ Висит "+n+" "+stuckWord(n)+". Какой маленький шаг можно сделать?");q.type="button";
+  const q=button("stq","✨ Висит "+n+" "+stuckWord(n)+". Какой маленький шаг можно сделать?");
   q.onclick=()=>{UI.stuck=open?null:{id:t.id,txt:""};render()};w.appendChild(q);
   if(!open)return w;
   const r=el("div","stf"),inp=el("input","sti");inp.type="text";inp.maxLength=200;inp.placeholder="Маленький шаг";inp.value=UI.stuck.txt;

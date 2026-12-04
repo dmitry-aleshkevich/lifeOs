@@ -2,6 +2,9 @@
 const NOW=()=>Date.now()+(window.__off||0);
 const mmss=(ms)=>{ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+":"+String(ms%60).padStart(2,"0")};
 const byId=(id)=>S.tasks.find((t)=>t.id===id);
+/* подзадачи (шаги) задачи и есть ли они */
+const kidsOf=(t)=>S.tasks.filter((x)=>x.link===t.id);
+const hasKids=(t)=>S.tasks.some((x)=>x.link===t.id);
 const leftOf=(t)=>!t.tm?null:(t.tm.run?t.tm.end-NOW():t.tm.left);
 const spentOf=(t)=>t.done?(t.spent||0):(t.acc||0)+(t.tm&&t.tm.run?NOW()-t.tm.seg:0);
 let AC=null;

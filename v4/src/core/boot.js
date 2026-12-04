@@ -7,7 +7,7 @@ function boot(){
 }
 function fromBeta(){const b=read("lifeos.v2");if(!(b&&b.v===2&&Array.isArray(b.tasks)))return false;
   S=JSON.parse(JSON.stringify(b));S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});save();
-  ["ui","fold","ckshow","focus"].forEach((k)=>{const x=localStorage.getItem("lifeos.v2."+k);if(x!=null){try{localStorage.setItem("lifeos.v2b."+k,x)}catch{}}});return true}
+  ["ui","fold","ckshow","focus"].forEach((k)=>{const x=localStorage.getItem("lifeos.v2."+k);if(x!=null){writeRaw("lifeos.v2b."+k,x)}});return true}
 function seedMorning(){
   if(S.seedMorning)return;S.seedMorning=true;
   if(S.tasks.some((t)=>t.routine==="morning")){save();return}
