@@ -53,7 +53,7 @@ function botDocs(){
    streak и miss — подряд до сегодня: выполненные и пропуски (бот по ним пишет фидбэк) */
 function botHabits(day){const y=addDays(day,-1);
   return{day,today:(S.habits||[]).filter((h)=>habitApplies(h,day)).slice(0,40).map((h)=>({id:h.id,name:String(h.name||"").slice(0,120),
-    ask:!h.auto&&!h.daily,done:habitDone(h.id,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
+    ask:!h.auto&&!h.daily,done:habitHit(h,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));

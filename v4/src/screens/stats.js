@@ -6,7 +6,7 @@ function renderStats(v){ensureExtras();
   const nav=el("div","wknav");const pv=el("button","chipb","‹");pv.type="button";pv.id="wprev";pv.onclick=()=>{statsOff--;render()};
   const nx=el("button","chipb","›");nx.type="button";nx.id="wnext";nx.disabled=statsOff>=0;nx.onclick=()=>{if(statsOff<0){statsOff++;render()}};nav.append(pv,nx);h.querySelector(".xh").appendChild(nav);
   const log=S.log.filter((e)=>inWeek(e.d)),total=log.reduce((s,e)=>s+e.ms,0),finished=log.filter((e)=>e.f).length,last=statsOff===0?today:sun;
-  let hp=0,hd=0;for(let d=mon;d<=last;d=addDays(d,1))S.habits.forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitDone(x.id,d))hd++}});
+  let hp=0,hd=0;for(let d=mon;d<=last;d=addDays(d,1))S.habits.forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitHit(x,d))hd++}});
   const sl=Object.entries(S.sleep).filter(([d])=>inWeek(d)).map(([d,s])=>Object.assign({d},s,{ms:s.wake-s.bed})).filter((s)=>s.ms>0&&s.ms<20*36e5);
   const avg=sl.length?sl.reduce((s,x)=>s+x.ms,0)/sl.length:0;
   const tiles=el("div","tiles");[[total?durShort(total):"0","по таймерам"],[finished,"задач закрыто"],[hp?Math.round(hd/hp*100)+"%":"—","привычек выполнено"],[avg?durShort(avg):"—","сон в среднем"]]
@@ -20,7 +20,7 @@ function renderStats(v){ensureExtras();
     const r=el("div","brow");r.appendChild(el("span","bl",name));const bt=el("span","bt"),i=el("i");i.style.width=Math.max(3,ms/max*100)+"%";i.style.background="var(--pc-"+color+")";bt.appendChild(i);r.appendChild(bt);r.appendChild(el("span","bv",durShort(ms)));pc.appendChild(r)});
   col.appendChild(pc);
   const hc=xcard("Привычки");
-  S.habits.forEach((x)=>{let pos=0,dn=0;for(let d=mon;d<=last;d=addDays(d,1))if(habitApplies(x,d)){pos++;if(habitDone(x.id,d))dn++}
+  S.habits.forEach((x)=>{let pos=0,dn=0;for(let d=mon;d<=last;d=addDays(d,1))if(habitApplies(x,d)){pos++;if(habitHit(x,d))dn++}
     const r=el("div","brow");r.appendChild(el("span","bl",x.name));const bt=el("span","bt"),i=el("i");i.style.width=(pos?dn/pos*100:0)+"%";i.style.background="var(--done)";bt.appendChild(i);r.appendChild(bt);r.appendChild(el("span","bv",dn+" из "+pos));hc.appendChild(r)});
   col.appendChild(hc);
   const sc=xcard("Сон","записывается сам: закрыл день → закончил утро");

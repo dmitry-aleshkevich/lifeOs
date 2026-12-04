@@ -33,7 +33,7 @@ const habitDaysWord=(n)=>n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%10
 function habitBanners(){
   const day=dayISO(),y=addDays(day,-1),out=[];
   /* только у привычек, по которым уже есть история: иначе все стандартные привычки сразу дали бы баннеры */
-  (S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitDone(h.id,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id])).forEach((h)=>{
+  (S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitHit(h,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id])).forEach((h)=>{
     const m=habitRun(h,y,true),c=el("div","qd-c habit empty"),t=el("div","qd-t");
     t.appendChild(el("small",null,"Вчера без ответа"));t.appendChild(el("b",null,h.name));
     t.appendChild(el("span","qd-q",m>=2?"Второй день подряд. Завтра не пропускай, это уже плохо.":"Пропуск один — это в норме. Завтра не пропускай."));

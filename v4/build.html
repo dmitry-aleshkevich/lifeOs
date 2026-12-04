@@ -4092,6 +4092,11 @@ function logT(t,ms){if(!S.log)S.log=[];S.log.push({d:dayISO(),ms:Math.max(0,Math
 function logDone(t){if(!S.log)S.log=[];S.log.push({d:dayISO(),ms:0,p:t.routine?"_routine":(t.project||""),f:1})}
 const habitApplies=(h,iso)=>h.daily?!!dailyText(iso,h.daily):!h.days||!h.days.length||h.days.includes(fromISO(iso).getDay());
 const habitDone=(hid,iso)=>((S.habitLog||{})[iso]||[]).includes(hid);
+/* ближайший день после iso, когда привычка выполняется по расписанию ("" — нет) */
+const habitNext=(h,iso)=>{for(let i=1;i<=7;i++){const d=addDays(iso,i);if(habitApplies(h,d))return d}return ""};
+/* слот дня закрыт: отметкой в этот день или в один из невыполняемых дней после него, до следующего запланированного (можно «догнать» в субботу) */
+function habitHit(h,iso){if(habitDone(h.id,iso))return true;if(h.daily||!h.days||!h.days.length)return false;
+  const nx=habitNext(h,iso);for(let d=addDays(iso,1);nx&&d<nx;d=addDays(d,1))if(habitDone(h.id,d))return true;return false}
 /* «не считать»: день не ломает серию и не считается пропуском (INTEGRATION.md п. 0.12) */
 const habitSkipped=(hid,iso)=>((S.habitSkip||{})[iso]||[]).includes(hid);
 /* когда отметку или «не считать» поставили в последний раз: бот-ответ применяется, только если он новее (S.habitAt) */
@@ -4107,8 +4112,10 @@ function habitSince(hid){let f="";const take=(k)=>{if(k&&(!f||k<f))f=k};
   Object.keys(S.habitAt||{}).forEach((k)=>{if(k.endsWith("|"+hid))take(k.slice(0,-(hid.length+1)))});
   return f}
 function habitRun(h,iso,miss){const s0=habitSince(h.id),since=miss?(s0&&s0<iso?s0:iso):"";let n=0;
-  for(let i=0;i<400;i++){if(miss&&iso<since)break;if(habitApplies(h,iso)&&!habitSkipped(h.id,iso)){const dn=habitDone(h.id,iso);if(dn===miss)break;n++}iso=addDays(iso,-1)}return n}
-function streakOf(h){let iso=dayISO();if(!habitDone(h.id,iso))iso=addDays(iso,-1);return habitRun(h,iso,false)}
+  for(let i=0;i<400;i++){if(miss&&iso<since)break;if(habitApplies(h,iso)&&!habitSkipped(h.id,iso)){const dn=habitHit(h,iso);if(dn===miss)break;n++}iso=addDays(iso,-1)}return n}
+/* серия: последний запланированный слот, если он ещё открыт (можно догнать), не считается, пока его не закрыли */
+function streakOf(h){const t=dayISO();let p=t;for(let i=0;i<7&&!habitApplies(h,p);i++)p=addDays(p,-1);
+  const open=!habitHit(h,p)&&!habitSkipped(h.id,p)&&habitNext(h,p)>t;return habitRun(h,open?addDays(p,-1):p,false)}
 function bedMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();S.bedAt=NOW();if(m>=18*60||m<=165)autoHabit("sleep",dayISO())}
 function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
   if(m>=4*60&&m<=10*60+15)autoHabit("wake",dayISO());
@@ -4146,8 +4153,8 @@ function renderHabits(v){ensureExtras();
     else if(h.daily){const x=dailyText(today,h.daily);nm.appendChild(el("span",null,h.name));nm.appendChild(el("span","auto",x?"сегодня: "+x:"ответа на сегодня нет"))}
     else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length)nm.appendChild(el("span","auto",PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / ")))}
     r.appendChild(nm);
-    days.forEach((d)=>{const b=el("button","dot","✓");b.type="button";const on=habitDone(h.id,d),ap=habitApplies(h,d);
-      b.classList.toggle("on",on);b.classList.toggle("off",!ap&&!on);b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
+    days.forEach((d)=>{const b=el("button","dot","✓");b.type="button";const on=habitDone(h.id,d),hit=habitHit(h,d),ap=habitApplies(h,d);
+      b.classList.toggle("on",hit);b.classList.toggle("off",!ap&&!hit);b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
       if(h.daily){const x=dailyText(d,h.daily);b.title=x?fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()]+": "+x:"Ответа в этот день нет";if(!x)b.disabled=true}
       b.onclick=()=>{setHabit(h.id,d,!on);save();render()};r.appendChild(b)});
     const st=el("div","hend");
@@ -4177,7 +4184,7 @@ function renderStats(v){ensureExtras();
   const nav=el("div","wknav");const pv=el("button","chipb","‹");pv.type="button";pv.id="wprev";pv.onclick=()=>{statsOff--;render()};
   const nx=el("button","chipb","›");nx.type="button";nx.id="wnext";nx.disabled=statsOff>=0;nx.onclick=()=>{if(statsOff<0){statsOff++;render()}};nav.append(pv,nx);h.querySelector(".xh").appendChild(nav);
   const log=S.log.filter((e)=>inWeek(e.d)),total=log.reduce((s,e)=>s+e.ms,0),finished=log.filter((e)=>e.f).length,last=statsOff===0?today:sun;
-  let hp=0,hd=0;for(let d=mon;d<=last;d=addDays(d,1))S.habits.forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitDone(x.id,d))hd++}});
+  let hp=0,hd=0;for(let d=mon;d<=last;d=addDays(d,1))S.habits.forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitHit(x,d))hd++}});
   const sl=Object.entries(S.sleep).filter(([d])=>inWeek(d)).map(([d,s])=>Object.assign({d},s,{ms:s.wake-s.bed})).filter((s)=>s.ms>0&&s.ms<20*36e5);
   const avg=sl.length?sl.reduce((s,x)=>s+x.ms,0)/sl.length:0;
   const tiles=el("div","tiles");[[total?durShort(total):"0","по таймерам"],[finished,"задач закрыто"],[hp?Math.round(hd/hp*100)+"%":"—","привычек выполнено"],[avg?durShort(avg):"—","сон в среднем"]]
@@ -4191,7 +4198,7 @@ function renderStats(v){ensureExtras();
     const r=el("div","brow");r.appendChild(el("span","bl",name));const bt=el("span","bt"),i=el("i");i.style.width=Math.max(3,ms/max*100)+"%";i.style.background="var(--pc-"+color+")";bt.appendChild(i);r.appendChild(bt);r.appendChild(el("span","bv",durShort(ms)));pc.appendChild(r)});
   col.appendChild(pc);
   const hc=xcard("Привычки");
-  S.habits.forEach((x)=>{let pos=0,dn=0;for(let d=mon;d<=last;d=addDays(d,1))if(habitApplies(x,d)){pos++;if(habitDone(x.id,d))dn++}
+  S.habits.forEach((x)=>{let pos=0,dn=0;for(let d=mon;d<=last;d=addDays(d,1))if(habitApplies(x,d)){pos++;if(habitHit(x,d))dn++}
     const r=el("div","brow");r.appendChild(el("span","bl",x.name));const bt=el("span","bt"),i=el("i");i.style.width=(pos?dn/pos*100:0)+"%";i.style.background="var(--done)";bt.appendChild(i);r.appendChild(bt);r.appendChild(el("span","bv",dn+" из "+pos));hc.appendChild(r)});
   col.appendChild(hc);
   const sc=xcard("Сон","записывается сам: закрыл день → закончил утро");
@@ -4657,7 +4664,7 @@ function botDocs(){
    streak и miss — подряд до сегодня: выполненные и пропуски (бот по ним пишет фидбэк) */
 function botHabits(day){const y=addDays(day,-1);
   return{day,today:(S.habits||[]).filter((h)=>habitApplies(h,day)).slice(0,40).map((h)=>({id:h.id,name:String(h.name||"").slice(0,120),
-    ask:!h.auto&&!h.daily,done:habitDone(h.id,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
+    ask:!h.auto&&!h.daily,done:habitHit(h,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
@@ -5077,7 +5084,7 @@ function briefingText(){
   L.push("","НАГРУЗКА ПО ПРОЕКТАМ (открытые задачи, минуты):");
   Object.entries(byP).sort((a,b)=>b[1].min-a[1].min).slice(0,10).forEach(([k,o])=>L.push("- "+k+": "+o.n+" задач, "+o.min+" мин"));
   L.push("","ПРИВЫЧКИ (серия дней подряд, сегодня):");
-  S.habits.filter((h)=>habitApplies(h,day)).forEach((h)=>L.push("- "+h.name+": серия "+streakOf(h)+", "+(habitDone(h.id,day)?"сделано":"не отмечено")));
+  S.habits.filter((h)=>habitApplies(h,day)).forEach((h)=>L.push("- "+h.name+": серия "+streakOf(h)+", "+(habitHit(h,day)?"сделано":"не отмечено")));
   const dq=["cool","dumb"].map((k)=>[k,dailyText(day,k)]).filter(([,x])=>x);
   if(dq.length)L.push("",dq.map(([k,x])=>(k==="cool"?"Крутое на сегодня: ":"Тупое, чего не делать: ")+x).join("\n"));
   const y=addDays(day,-1),ys=((S.days||{})[y])||{};
@@ -5220,15 +5227,15 @@ function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),
     const stars=days.filter((d)=>S.tasks.some((t)=>t.type===type&&t.pick&&t.pick.day===d&&t.pick.star&&pickDoneOn(t,d))||(((S.days||{})[d]||{})[PK_SYS[type]]||{}).star).length;
     const imp=wk.reduce((a,d)=>a+Math.min(d.done,PICK_GOAL),0),cnt=wk.filter((d)=>!d.rest).length;
     rows.push(["★ главное · "+name.toLowerCase(),stars+" из "+cnt,c],["◆ важные · "+name.toLowerCase(),imp+" из "+cnt*PICK_GOAL,c]);sum+=imp;max+=cnt*PICK_GOAL});
-  let hp=0,hd=0;days.forEach((d)=>(S.habits||[]).forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitDone(x.id,d))hd++}}));
+  let hp=0,hd=0;days.forEach((d)=>(S.habits||[]).forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitHit(x,d))hd++}}));
   rows.push(["Привычки",hd+" из "+hp,"var(--done)"]);
   return{pct:max?sum/max:0,rows}}
 function hWeek(){const s=weekScore(),b=hBox("Неделя",Math.round(s.pct*100)+"%","hweek");
   const w=el("div","hw");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
   const lg=el("div","lgs");s.rows.forEach(([n,v,c])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.append(i,el("span",null,n),el("b",null,v));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
-function hHabits(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitDone(x.id,day)).length;
+function hHabits(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
   const b=hBox("Привычки",done+" из "+list.length,"hhab");
-  list.slice(0,7).forEach((x)=>{const on=habitDone(x.id,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
+  list.slice(0,7).forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
 function renderHome(v){ensureExtras();
   const g=el("div","hgreet");g.append(el("small",null,WD[fromISO(dayISO()).getDay()]+", "+fromISO(dayISO()).getDate()+" "+MONN[fromISO(dayISO()).getMonth()]),el("h2",null,HOME_GREET()));v.appendChild(g);
@@ -5271,7 +5278,7 @@ const habitDaysWord=(n)=>n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%10
 function habitBanners(){
   const day=dayISO(),y=addDays(day,-1),out=[];
   /* только у привычек, по которым уже есть история: иначе все стандартные привычки сразу дали бы баннеры */
-  (S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitDone(h.id,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id])).forEach((h)=>{
+  (S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitHit(h,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id])).forEach((h)=>{
     const m=habitRun(h,y,true),c=el("div","qd-c habit empty"),t=el("div","qd-t");
     t.appendChild(el("small",null,"Вчера без ответа"));t.appendChild(el("b",null,h.name));
     t.appendChild(el("span","qd-q",m>=2?"Второй день подряд. Завтра не пропускай, это уже плохо.":"Пропуск один — это в норме. Завтра не пропускай."));

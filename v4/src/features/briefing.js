@@ -21,7 +21,7 @@ function briefingText(){
   L.push("","НАГРУЗКА ПО ПРОЕКТАМ (открытые задачи, минуты):");
   Object.entries(byP).sort((a,b)=>b[1].min-a[1].min).slice(0,10).forEach(([k,o])=>L.push("- "+k+": "+o.n+" задач, "+o.min+" мин"));
   L.push("","ПРИВЫЧКИ (серия дней подряд, сегодня):");
-  S.habits.filter((h)=>habitApplies(h,day)).forEach((h)=>L.push("- "+h.name+": серия "+streakOf(h)+", "+(habitDone(h.id,day)?"сделано":"не отмечено")));
+  S.habits.filter((h)=>habitApplies(h,day)).forEach((h)=>L.push("- "+h.name+": серия "+streakOf(h)+", "+(habitHit(h,day)?"сделано":"не отмечено")));
   const dq=["cool","dumb"].map((k)=>[k,dailyText(day,k)]).filter(([,x])=>x);
   if(dq.length)L.push("",dq.map(([k,x])=>(k==="cool"?"Крутое на сегодня: ":"Тупое, чего не делать: ")+x).join("\n"));
   const y=addDays(day,-1),ys=((S.days||{})[y])||{};
