@@ -55,7 +55,11 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
     const cols=[...view.querySelectorAll(".col[data-board]")];let col=null;
     for(const c of cols){const r=c.getBoundingClientRect();if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom){col=c;break}}
     cols.forEach((c)=>c.classList.toggle("dropcol",c===col));
+    document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
     if(!col){d.tgt=null;d.line.hidden=true;return}
+    /* канбан Дел и Работы: бросок на середину карточки — задача становится её подзадачей (в конец; на шаг — сразу после него), даже если подзадачи свёрнуты */
+    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
+      if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top+m&&d.y<=r.bottom-m){n.classList.add("dropnest");d.tgt={plus:{c:n,rel:"post"}};d.line.hidden=true;return}}
     let best=null,after=false;
     for(const n of [...col.querySelectorAll(".card[data-cid]")].filter((n)=>!n.classList.contains("dragging"))){
       const r=n.getBoundingClientRect();if(d.y<r.top+r.height/2){best=n;after=false;break}best=n;after=true}
@@ -78,7 +82,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   document.querySelectorAll(".card.dragging").forEach((c)=>c.classList.remove("dragging"));document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
-  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
   if(typeof railDragDone==="function")railDragDone();
   if(cancel||!d.tgt){if(typeof railPaint==="function")railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;

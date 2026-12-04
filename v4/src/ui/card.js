@@ -67,6 +67,8 @@ function cardBase(t,opt={}){
     const f=el("button","ftog");f.type="button";
     f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg>';f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
+  /* канбан: превью описания в две строки (целиком — в раскрытой карточке); отдельного значка «описание» нет */
+  if(quiet&&t.desc){const d=el("span","desc kdesc",t.desc);d.title=t.desc;meta.appendChild(d)}
   if(quiet){const w=cardInds(t,li);if(w)meta.appendChild(w)}
   if(t.desc&&!quiet){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
     const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";

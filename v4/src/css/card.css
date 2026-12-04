@@ -43,6 +43,7 @@ body.drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ckrow{display:flex;align-items:center;gap:8px;font-size:13px}.ckrow.done span{text-decoration:line-through;color:var(--muted)}
 body.drag .card .plus{opacity:1}
 .plus.dropplus{background:var(--accent)!important;color:#fff!important;transform:scale(1.35)}
+.card.dropnest{outline:2px solid var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .card.stackt{margin-top:12px;box-shadow:0 -7px 0 -3px color-mix(in srgb,var(--accent) 34%,var(--surface)),0 -13px 0 -6px color-mix(in srgb,var(--accent) 50%,var(--surface))}
 .card.stack.stackt{box-shadow:0 7px 0 -3px color-mix(in srgb,var(--accent) 34%,var(--surface)),0 13px 0 -6px color-mix(in srgb,var(--accent) 50%,var(--surface)),0 -7px 0 -3px color-mix(in srgb,var(--accent) 34%,var(--surface)),0 -13px 0 -6px color-mix(in srgb,var(--accent) 50%,var(--surface))}
 .radd{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:12px;padding:6px 4px;cursor:pointer;border-radius:8px}

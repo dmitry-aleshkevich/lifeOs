@@ -38,7 +38,6 @@ function cardInds(t,li){
   if(!t.done){const set=!!(t.at||t.due);add("cal",set?"Дата: "+whenTxt(t):"Без даты",set?"set":"")}
   if(t.check&&t.check.length){const b=add("check","Чек-лист: показать или скрыть",CKS.has(t.id)?"set on":"");
     b.onclick=(e)=>{e.stopPropagation();moreClose();if(CKS.has(t.id))CKS.delete(t.id);else CKS.add(t.id);saveCks();render()}}
-  if(t.desc)add("desc","Есть описание");
   if(t.push&&!t.done)add("push","Пуш в Telegram "+pushLabel(t.push.before),"bellm");
   if(!w.children.length)return null;
   w.onmouseenter=()=>{moreKeep();clearTimeout(MORE.open);MORE.open=setTimeout(()=>moreShow(t,li),160)};

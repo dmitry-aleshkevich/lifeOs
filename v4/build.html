@@ -86,6 +86,7 @@ body.drag{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .ckrow{display:flex;align-items:center;gap:8px;font-size:13px}.ckrow.done span{text-decoration:line-through;color:var(--muted)}
 body.drag .card .plus{opacity:1}
 .plus.dropplus{background:var(--accent)!important;color:#fff!important;transform:scale(1.35)}
+.card.dropnest{outline:2px solid var(--accent);outline-offset:2px;background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .card.stackt{margin-top:12px;box-shadow:0 -7px 0 -3px color-mix(in srgb,var(--accent) 34%,var(--surface)),0 -13px 0 -6px color-mix(in srgb,var(--accent) 50%,var(--surface))}
 .card.stack.stackt{box-shadow:0 7px 0 -3px color-mix(in srgb,var(--accent) 34%,var(--surface)),0 13px 0 -6px color-mix(in srgb,var(--accent) 50%,var(--surface)),0 -7px 0 -3px color-mix(in srgb,var(--accent) 34%,var(--surface)),0 -13px 0 -6px color-mix(in srgb,var(--accent) 50%,var(--surface))}
 .radd{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:12px;padding:6px 4px;cursor:pointer;border-radius:8px}
@@ -2713,6 +2714,8 @@ function cardBase(t,opt={}){
     const f=el("button","ftog");f.type="button";
     f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg>';f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
+  /* канбан: превью описания в две строки (целиком — в раскрытой карточке); отдельного значка «описание» нет */
+  if(quiet&&t.desc){const d=el("span","desc kdesc",t.desc);d.title=t.desc;meta.appendChild(d)}
   if(quiet){const w=cardInds(t,li);if(w)meta.appendChild(w)}
   if(t.desc&&!quiet){const d=el("span","desc"+(DESCX.has(t.id)?" open":""),t.desc);d.dataset.did=t.id;meta.appendChild(d);
     const g=el("button","cktag dtag"+(DESCX.has(t.id)?" on":""),DESCX.has(t.id)?"свернуть ▴":"ещё ▾");g.type="button";g.hidden=true;g.dataset.did=t.id;g.title="Описание целиком / свернуть";
@@ -3359,7 +3362,11 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
     const cols=[...view.querySelectorAll(".col[data-board]")];let col=null;
     for(const c of cols){const r=c.getBoundingClientRect();if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom){col=c;break}}
     cols.forEach((c)=>c.classList.toggle("dropcol",c===col));
+    document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
     if(!col){d.tgt=null;d.line.hidden=true;return}
+    /* канбан Дел и Работы: бросок на середину карточки — задача становится её подзадачей (в конец; на шаг — сразу после него), даже если подзадачи свёрнуты */
+    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
+      if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top+m&&d.y<=r.bottom-m){n.classList.add("dropnest");d.tgt={plus:{c:n,rel:"post"}};d.line.hidden=true;return}}
     let best=null,after=false;
     for(const n of [...col.querySelectorAll(".card[data-cid]")].filter((n)=>!n.classList.contains("dragging"))){
       const r=n.getBoundingClientRect();if(d.y<r.top+r.height/2){best=n;after=false;break}best=n;after=true}
@@ -3382,7 +3389,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   document.querySelectorAll(".card.dragging").forEach((c)=>c.classList.remove("dragging"));document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
-  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));
+  document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
   if(typeof railDragDone==="function")railDragDone();
   if(cancel||!d.tgt){if(typeof railPaint==="function")railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
@@ -5755,7 +5762,6 @@ function cardInds(t,li){
   if(!t.done){const set=!!(t.at||t.due);add("cal",set?"Дата: "+whenTxt(t):"Без даты",set?"set":"")}
   if(t.check&&t.check.length){const b=add("check","Чек-лист: показать или скрыть",CKS.has(t.id)?"set on":"");
     b.onclick=(e)=>{e.stopPropagation();moreClose();if(CKS.has(t.id))CKS.delete(t.id);else CKS.add(t.id);saveCks();render()}}
-  if(t.desc)add("desc","Есть описание");
   if(t.push&&!t.done)add("push","Пуш в Telegram "+pushLabel(t.push.before),"bellm");
   if(!w.children.length)return null;
   w.onmouseenter=()=>{moreKeep();clearTimeout(MORE.open);MORE.open=setTimeout(()=>moreShow(t,li),160)};

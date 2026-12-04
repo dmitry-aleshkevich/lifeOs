@@ -21,10 +21,10 @@ with sync_playwright() as p:
     ev(SEED); pg.clock.run_for(300)
     card = lambda i: pg.locator('#view .card[data-cid=%s]' % i)
     ind = lambda i, k: card(i).locator('.ind-%s' % k)
-    # в покое: у пустой — только серый календарь; у полной — цветной календарь и три значка; текста описания и «1/2» на карточке нет
+    # в покое: у пустой — только серый календарь; у полной — цветной календарь, чек-лист и пуш; превью описания (2 строки) без «ещё», «1/2» на карточке нет
     assert ind('free', 'cal').count() == 1 and 'set' not in ind('free', 'cal').get_attribute('class') and card('free').locator('.ind').count() == 1
-    assert 'set' in ind('full', 'cal').get_attribute('class') and card('full').locator('.ind').count() == 4
-    assert card('full').locator('.desc,.cktag').count() == 0 and 'Крупные' not in card('full').inner_text()
+    assert 'set' in ind('full', 'cal').get_attribute('class') and card('full').locator('.ind').count() == 3
+    assert card('full').locator('.desc.kdesc').count() == 1 and card('full').locator('.cktag').count() == 0 and 'Крупные' in card('full').inner_text()
     col = lambda i: ev("i=>getComputedStyle(document.querySelector('#view .card[data-cid='+i+'] .ind-cal')).color", i)
     assert col('free') != col('full')
     assert card('done').locator('.ind-cal').count() == 0 and pg.locator('.tmore').count() == 0
