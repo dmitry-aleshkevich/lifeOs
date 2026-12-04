@@ -45,12 +45,12 @@ function incView(){const a=num(F.inc.a);if(!(a>0))return"";const r=D.rates,usd=F
   return `Доход ≈ $${cents(usd)}`+(m==="none"?" · налога нет":`<br>Отложить на налог: <b>$${cents(res)}</b> · фактически твои: <b class="ok">$${cents(usd-res)}</b>`)}
 function inp(k,ph){return `<input inputmode="decimal" placeholder="${ph||""}" value="${F[k]}" oninput="F.${k}=this.value;sum()">`}
 function prevHint(k,sym){const p=D.prev;return p&&p[k]!=null?`<div class="hint">прошлый замер: ${fmt(p[k])} ${sym} <a href="#" style="color:var(--ac)" onclick="F.${k}='${p[k]}';draw();return false">как было</a></div>`:""}
-function sum(){const el=$("#sum");if(el)el.innerHTML=head()}
+function sum(){const el=$("#sum");if(el)el.innerHTML=headHtml()}
 function draftTax(){const a=num(F.inc.a);if(!(a>0))return 0;const r=D.rates,usd=F.inc.cur==="usd"?a:F.inc.cur==="rub"?a/r.rub:a/r.vnd;const m=F.inc.mode;return m==="none"?0:m==="plus"?usd*.06:usd*.06/1.06}
 function reserve(){const s=D.saved;return Math.max(0,D.tax.usd-(s&&s.tax_usd?Number(s.tax_usd):0))+draftTax()}
-function head(){const r=reserve(),tot=totalUsd();return `<div class="mut">По факту на счетах</div><div class="big">≈ $${fmt(tot)}</div>`+(r>0?`<div style="margin-top:6px">🧾 Отложи на налог: <b>$${cents(r)}</b> ≈ ${fmt(r*D.rates.rub)} ₽ — вычитаю из баланса</div><div class="mut">В балансе (без налога)</div><div class="big ok">≈ $${fmt(tot-r)}</div>`:"")}
+function headHtml(){const r=reserve(),tot=totalUsd();return `<div class="mut">По факту на счетах</div><div class="big">≈ $${fmt(tot)}</div>`+(r>0?`<div style="margin-top:6px">🧾 Отложи на налог: <b>$${cents(r)}</b> ≈ ${fmt(r*D.rates.rub)} ₽ — вычитаю из баланса</div><div class="mut">В балансе (без налога)</div><div class="big ok">≈ $${fmt(tot-r)}</div>`:"")}
 function today(){
-  let h=`<div class="card" id="sum">${head()}</div>`;
+  let h=`<div class="card" id="sum">${headHtml()}</div>`;
   h+=`<h2>Остатки (можно писать 100+50)</h2><div class="card">`;
   for(const[k,n,s]of[["tin","Tinkoff","₽"],["vb","VietBank","₫"],["bybit","Bybit","$"],["cash","Cash","₫"]])h+=`<div class="row"><label>${n}, ${s}</label>${inp(k)}</div>${prevHint(k,s)}`;
   h+=`</div>`;
