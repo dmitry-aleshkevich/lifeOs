@@ -5132,11 +5132,11 @@ function finStatsBox(){
   if(!d){b.appendChild(el("div","fin-empty","Данные появятся, когда бот Finance начнёт присылать их после замера."));return b}
   const eye=finEye(b),body=el("div","fin");
   const ks=el("div","fin-k");
-  [["Остаток",usd(d.totalUsd||0),d.taxReserveUsd>0?"свободно после налога "+usd((d.totalUsd||0)-d.taxReserveUsd):(d.deltaWeekUsd?(d.deltaWeekUsd>=0?"↑ ":"↓ ")+usd(Math.abs(d.deltaWeekUsd))+" за неделю":"")],
+  [["Остаток",usd(d.totalUsd||0),d.taxReserveUsd>0?"без налога (отложено "+usd(d.taxReserveUsd)+")":(d.deltaWeekUsd?(d.deltaWeekUsd>=0?"↑ ":"↓ ")+usd(Math.abs(d.deltaWeekUsd))+" за неделю":"")],
    ["Хватит на",d.runwayMonths?"~"+d.runwayMonths+" мес.":"—","при тратах как сейчас"],
    ["Траты за месяц",d.monthSpentUsd!=null?usd(d.monthSpentUsd):"—",d.monthPlanUsd?"план "+usd(d.monthPlanUsd)+" · "+Math.round(d.monthSpentUsd/d.monthPlanUsd*100)+"%":""],
    ["Доход за месяц",d.monthIncomeUsd!=null?usd(d.monthIncomeUsd):"—",d.incomeNote||""],
-   ...(d.taxReserveUsd>0?[["Отложено на налог",usd(d.taxReserveUsd),"не тратить, бот: /tax"]]:[]),
+   ...(d.taxReserveUsd>0?[["Отложено на налог",usd(d.taxReserveUsd),"уже вычтено из остатка, бот: /tax"]]:[]),
    ["Подписки в месяц",d.subsMonthUsd!=null?usd(d.subsMonthUsd):"—",(d.subs||[]).length?(d.subs.length+" списаний"):""]]
     .forEach(([a,v,c])=>{const x=el("div");x.append(el("small",null,a),el("b",null,v),el("em",null,c));ks.appendChild(x)});
   body.appendChild(ks);

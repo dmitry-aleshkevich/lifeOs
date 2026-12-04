@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(300)
     txt = pg.inner_text("#view")
     assert "Отложено на налог" in txt and "$18" in txt, txt[:400]
-    assert "свободно после налога $870" in txt, txt[:600]
+    assert "без налога (отложено $18)" in txt, txt[:600]
     pg.evaluate("()=>{FIN_DOC.taxReserveUsd=0;render()}")
     assert "Отложено на налог" not in pg.inner_text("#view")
     assert not errs, errs

@@ -45,9 +45,12 @@ function incView(){const a=num(F.inc.a);if(!(a>0))return"";const r=D.rates,usd=F
   return `Доход ≈ $${cents(usd)}`+(m==="none"?" · налога нет":`<br>Отложить на налог: <b>$${cents(res)}</b> · фактически твои: <b class="ok">$${cents(usd-res)}</b>`)}
 function inp(k,ph){return `<input inputmode="decimal" placeholder="${ph||""}" value="${F[k]}" oninput="F.${k}=this.value;sum()">`}
 function prevHint(k,sym){const p=D.prev;return p&&p[k]!=null?`<div class="hint">прошлый замер: ${fmt(p[k])} ${sym} <a href="#" style="color:var(--ac)" onclick="F.${k}='${p[k]}';draw();return false">как было</a></div>`:""}
-function sum(){const el=$("#sum");if(el)el.textContent="≈ $"+fmt(totalUsd())}
+function sum(){const el=$("#sum");if(el)el.innerHTML=head()}
+function draftTax(){const a=num(F.inc.a);if(!(a>0))return 0;const r=D.rates,usd=F.inc.cur==="usd"?a:F.inc.cur==="rub"?a/r.rub:a/r.vnd;const m=F.inc.mode;return m==="none"?0:m==="plus"?usd*.06:usd*.06/1.06}
+function reserve(){const s=D.saved;return Math.max(0,D.tax.usd-(s&&s.tax_usd?Number(s.tax_usd):0))+draftTax()}
+function head(){const r=reserve(),tot=totalUsd();return `<div class="mut">По факту на счетах</div><div class="big">≈ $${fmt(tot)}</div>`+(r>0?`<div style="margin-top:6px">🧾 Отложи на налог: <b>$${cents(r)}</b> ≈ ${fmt(r*D.rates.rub)} ₽ — вычитаю из баланса</div><div class="mut">В балансе (без налога)</div><div class="big ok">≈ $${fmt(tot-r)}</div>`:"")}
 function today(){
-  const t=D.tax;let h=`<div class="card"><div class="mut">Всего на счетах</div><div class="big" id="sum">≈ $${fmt(totalUsd())}</div>`+(t.usd?`<div class="mut">из них на налог отложено $${cents(t.usd)} → свободно $${fmt(totalUsd()-t.usd)}</div>`:"")+`</div>`;
+  let h=`<div class="card" id="sum">${head()}</div>`;
   h+=`<h2>Остатки (можно писать 100+50)</h2><div class="card">`;
   for(const[k,n,s]of[["tin","Tinkoff","₽"],["vb","VietBank","₫"],["bybit","Bybit","$"],["cash","Cash","₫"]])h+=`<div class="row"><label>${n}, ${s}</label>${inp(k)}</div>${prevHint(k,s)}`;
   h+=`</div>`;
@@ -57,7 +60,7 @@ function today(){
   h+=`<button class="btn g" onclick="F.spend.push({a:'',cur:'vnd',note:''});draw()">+ трата</button>`;
   h+=`<h2>Доход сегодня</h2><div class="card"><div class="row"><input inputmode="decimal" placeholder="сумма (пусто — не было)" value="${F.inc.a}" oninput="F.inc.a=this.value;incUp()"><select class="sm" onchange="F.inc.cur=this.value;incUp()">${["rub","usd","vnd"].map((c)=>`<option value="${c}" ${F.inc.cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input placeholder="от кого / за что" value="${F.inc.src}" oninput="F.inc.src=this.value"></div><div class="row"><select onchange="F.inc.mode=this.value;incUp()"><option value="none" ${F.inc.mode==="none"?"selected":""}>Без налога</option><option value="plus" ${F.inc.mode==="plus"?"selected":""}>Облагается: 6% отложить из суммы</option><option value="incl" ${F.inc.mode==="incl"?"selected":""}>Клиент добавил 6% сверху</option></select></div><div class="mut" id="incv">${incView()}</div></div>`;
   return h}
-function incUp(){const e=$("#incv");if(e)e.innerHTML=incView()}
+function incUp(){const e=$("#incv");if(e)e.innerHTML=incView();sum()}
 function pays(){let h=`<h2>Ближайшие оплаты (план из таблицы)</h2>`;if(!D.plan.length)h+=`<div class="card mut">Запланированных трат нет.</div>`;D.plan.forEach((p,i)=>{h+=`<div class="card pay"><div><b>${fmt(p.vnd)} ₫</b> <span class="mut">≈ $${fmt(p.vnd/D.rates.vnd)}</span><div class="mut">${p.day.slice(8)}.${p.day.slice(5,7)}</div></div><div class="chips"><span class="chip ${F.plan[i]?"y":""}" onclick="F.plan[${i}]=true;draw()">оплатил</span><span class="chip ${F.plan[i]?"":"n"}" onclick="F.plan[${i}]=false;draw()">нет</span></div></div>`});
   return h+`<div class="mut" style="margin:8px 4px">Отметки применятся при «Сохранить». Перенос и отмену пока делай в таблице (лист «Дни»): здесь «нет» = сегодня не платил.</div>`}
 function exch(){const hist=D.exchanges;let h=`<h2>Новый обмен</h2><div class="card"><div class="row"><input inputmode="decimal" placeholder="отдал" value="${EX.from_amt}" oninput="EX.from_amt=this.value;exUp()"><select class="sm" onchange="EX.from_cur=this.value;exUp()">${["rub","usd","vnd"].map((c)=>`<option value="${c}" ${EX.from_cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input inputmode="decimal" placeholder="получил" value="${EX.to_amt}" oninput="EX.to_amt=this.value;exUp()"><select class="sm" onchange="EX.to_cur=this.value;exUp()">${["usd","vnd","rub"].map((c)=>`<option value="${c}" ${EX.to_cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input placeholder="заметка (Bybit P2P…)" value="${EX.note}" oninput="EX.note=this.value"></div><div class="mut" id="exv">${exView()}</div><button class="btn g" style="margin-top:8px" onclick="addEx()">Записать обмен</button></div>`;
@@ -81,7 +84,7 @@ async function run(f){err="";msg="";busy=true;draw();try{await f()}catch(e){err=
 function save(){run(async()=>{const d={};for(const k of["tin","vb","bybit","cash"]){const v=num(F[k]);if(isNaN(v))throw new Error("Проверь остаток: "+k);d[k]=v}
   d.plan=F.plan;d.spend=F.spend.filter((s)=>s.a!=="").map((s)=>{const a=num(s.a);if(isNaN(a))throw new Error("Проверь сумму траты");return{a,cur:s.cur,note:s.note}});
   const a=num(F.inc.a);d.income=a>0?{a,cur:F.inc.cur,src:F.inc.src,mode:F.inc.mode}:null;
-  const j=await api("save",d);load(j);msg="✅ Сохранено"+(j.synced?" и записано в таблицу.":", в таблицу запишу сам чуть позже.")+(j.base?"":" Траты на повседневное: "+Math.round(j.pocketVnd/1000)+" тыс. ₫.")})}
+  const j=await api("save",d);load(j);msg="✅ Сохранено"+(j.synced?" и записано в таблицу.":", в таблицу запишу сам чуть позже.")+(j.saved&&j.saved.tax_usd>0?" Отложи на налог $"+cents(j.tax.usd)+" (≈ "+fmt(j.tax.usd*j.rates.rub)+" ₽): вычтено из баланса.":"")+(j.base?"":" Траты на повседневное: "+Math.round(j.pocketVnd/1000)+" тыс. ₫.")})}
 function addEx(){run(async()=>{const a=num(EX.from_amt),b=num(EX.to_amt);if(!(a>0&&b>0))throw new Error("Заполни обе суммы");D=await api("exchange",{from_cur:EX.from_cur,from_amt:a,to_cur:EX.to_cur,to_amt:b,note:EX.note});EX.from_amt=EX.to_amt=EX.note="";msg="Обмен записан"})}
 function delEx(id){run(async()=>{D=await api("delexchange",null,{id})})}
 function taxPaid(){if(!confirm("Отметить, что налог заплачен?"))return;run(async()=>{D=await api("taxpaid");msg="Записал: налог заплачен"})}
