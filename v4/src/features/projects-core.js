@@ -81,6 +81,7 @@ const planDefault=()=>[
   {id:"p-lunch-a",name:"Обед 🍽️",at:"15:00",min:30,days:[0,2,4,6],pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]},
   {id:"p-lunch-b",name:"Обед 🍽️",at:"16:15",min:30,days:[1,3,5],pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]},
   {id:"p-dinner",name:"Ужин 🍽️",at:"21:30",min:30,days:PLAN_ALL.slice(),pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]}];
+const HABITS_RT=[{id:"rt-morning",name:"Утренняя рутина",auto:"morning"},{id:"rt-evening",name:"Вечерняя рутина",auto:"evening"}];
 const HABITS_DEF=[{id:"sleep",name:"Отбой до 02:00",auto:"sleep"},{id:"wake",name:"Подъём в 10",auto:"wake"},{id:"smoke",name:"Без сигарет 🚭"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
 /* данные для привычек/итогов/шаблонов берутся из v1 один раз, дальше живут в Beta 2.0 */
 function ensureExtras(){const v1=read(V1)||{};let ch=false;

@@ -23,6 +23,7 @@ with sync_playwright() as p:
     assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&!t.link).map(t=>t.tplDay).every(d=>d==='2026-11-26')")
     assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&!t.link).length")==2   # четверг: обед-a + ужин
     # привычки
+    pg.evaluate("()=>{S.habits=S.habits.filter(h=>h.auto!=='morning'&&h.auto!=='evening');save();render()}")   # рутинные привычки проверяет test4_22
     pg.click("#viewSeg button:has-text('Привычки')")
     assert pg.locator(".hwrap").count()==2
     today=pg.evaluate("()=>dayISO()")
