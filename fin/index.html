@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Финансы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--tx:#eceef2;--mut:#8b92a1;--ac:#4f8cff;--ok:#3ecf8e;--bad:#ff6b6b;--bd:#262a33}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,sans-serif;padding:12px 12px 90px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 4px 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0}.row label{flex:0 0 92px;color:var(--mut)}
+input,select{background:#0f1115;color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:10px;font:inherit;min-width:0;width:100%}
+.sm{width:auto;flex:0 0 78px}.hint{color:var(--mut);font-size:12px;margin:2px 0 0 100px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--mut);font:inherit}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:600;width:100%}
+.btn.g{background:#2a2f3a;font-weight:500}.btn.sm2{width:auto;padding:8px 12px;font-size:13px}
+.big{font-size:26px;font-weight:700}.mut{color:var(--mut)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:8px}.chips{display:flex;gap:6px}
+.chip{padding:7px 11px;border-radius:9px;border:1px solid var(--bd);background:#0f1115;color:var(--mut);font-size:13px}
+.chip.y{background:var(--ok);color:#06210f;border-color:var(--ok)}.chip.n{background:#3a2326;color:var(--bad);border-color:#5a2f33}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.err{color:var(--bad);margin:8px 4px}.msg{color:var(--ok);margin:8px 4px}
+.hide{display:none}
+</style></head><body>
+<div id="app"><div class="mut" style="padding:30px;text-align:center">Загружаю…</div></div>
+<script>
+const API="https://grdmuoeqxdcovgmxahmv.supabase.co/functions/v1/finance-bot/app";
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
+const SYM={rub:"₽",vnd:"₫",usd:"$"};
+let D=null,tab="today",msg="",err="",busy=false;
+const F={tin:"",vb:"",bybit:"",cash:"",plan:[],spend:[],inc:{a:"",cur:"rub",src:"",mode:"none"}};
+const EX={from_cur:"rub",from_amt:"",to_cur:"usd",to_amt:"",note:""};
+const $=(s)=>document.querySelector(s);
+const fmt=(n)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+const cents=(n)=>(Math.round(n*100)/100).toString().replace(".",",");
+function num(s){s=String(s).replace(/\s/g,"").replace(/,/g,".");if(!s)return NaN;if(!/^[0-9.+]+$/.test(s))return NaN;let t=0;for(const p of s.split("+")){if(p===""||isNaN(+p))return NaN;t+=+p}return t}
+async function api(op,data,extra){const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({initData:tg?tg.initData:"",op,data,...extra})});const j=await r.json().catch(()=>({ok:false,error:"нет ответа"}));if(!j.ok)throw new Error(j.error||"ошибка");return j}
+function load(j){D=j;const s=j.saved,p=j.prev;
+  for(const k of["tin","vb","bybit","cash"]){const v=s?s[k]:null;F[k]=v!=null?String(v):""}
+  F.plan=j.plan.map((x)=>x.ok===true);
+  F.spend=s?(s.unusual||[]).filter((u)=>u.k==="u").map((u)=>({a:String(Math.round(u.a/j.rates.vnd*j.rates.vnd)),cur:"vnd",note:u.n||""})):[];
+  if(s&&s.income_usd>0){F.inc={a:String(s.income_usd),cur:"usd",src:s.income_src||"",mode:s.tax_mode||"none"}}else F.inc={a:"",cur:"rub",src:"",mode:"none"}}
+function totalUsd(){const r=D.rates,v=(k)=>{const x=num(F[k]);return isNaN(x)?0:x};return v("tin")/r.rub+(v("vb")+v("cash"))/r.vnd+v("bybit")}
+function incView(){const a=num(F.inc.a);if(!(a>0))return"";const r=D.rates,usd=F.inc.cur==="usd"?a:F.inc.cur==="rub"?a/r.rub:a/r.vnd;const m=F.inc.mode;const res=m==="none"?0:m==="plus"?usd*.06:usd*.06/1.06;
+  return `Доход ≈ $${cents(usd)}`+(m==="none"?" · налога нет":`<br>Отложить на налог: <b>$${cents(res)}</b> · фактически твои: <b class="ok">$${cents(usd-res)}</b>`)}
+function inp(k,ph){return `<input inputmode="decimal" placeholder="${ph||""}" value="${F[k]}" oninput="F.${k}=this.value;sum()">`}
+function prevHint(k,sym){const p=D.prev;return p&&p[k]!=null?`<div class="hint">прошлый замер: ${fmt(p[k])} ${sym} <a href="#" style="color:var(--ac)" onclick="F.${k}='${p[k]}';draw();return false">как было</a></div>`:""}
+function sum(){const el=$("#sum");if(el)el.textContent="≈ $"+fmt(totalUsd())}
+function today(){
+  const t=D.tax;let h=`<div class="card"><div class="mut">Всего на счетах</div><div class="big" id="sum">≈ $${fmt(totalUsd())}</div>`+(t.usd?`<div class="mut">из них на налог отложено $${cents(t.usd)} → свободно $${fmt(totalUsd()-t.usd)}</div>`:"")+`</div>`;
+  h+=`<h2>Остатки (можно писать 100+50)</h2><div class="card">`;
+  for(const[k,n,s]of[["tin","Tinkoff","₽"],["vb","VietBank","₫"],["bybit","Bybit","$"],["cash","Cash","₫"]])h+=`<div class="row"><label>${n}, ${s}</label>${inp(k)}</div>${prevHint(k,s)}`;
+  h+=`</div>`;
+  if(D.plan.length){h+=`<h2>Оплаты по плану</h2>`;D.plan.forEach((p,i)=>{h+=`<div class="card pay"><div><b>${fmt(p.vnd)} ₫</b><div class="mut">${p.day.slice(8)}.${p.day.slice(5,7)}</div></div><div class="chips"><span class="chip ${F.plan[i]?"y":""}" onclick="F.plan[${i}]=true;draw()">оплатил</span><span class="chip ${F.plan[i]?"":"n"}" onclick="F.plan[${i}]=false;draw()">не было / перенёс</span></div></div>`})}
+  h+=`<h2>Незапланированные траты</h2>`;
+  F.spend.forEach((s,i)=>{h+=`<div class="card"><div class="row"><input inputmode="decimal" placeholder="сумма" value="${s.a}" oninput="F.spend[${i}].a=this.value"><select class="sm" onchange="F.spend[${i}].cur=this.value">${["vnd","rub","usd"].map((c)=>`<option value="${c}" ${s.cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input placeholder="на что" value="${s.note}" oninput="F.spend[${i}].note=this.value"><button class="btn g sm2" onclick="F.spend.splice(${i},1);draw()">✕</button></div></div>`});
+  h+=`<button class="btn g" onclick="F.spend.push({a:'',cur:'vnd',note:''});draw()">+ трата</button>`;
+  h+=`<h2>Доход сегодня</h2><div class="card"><div class="row"><input inputmode="decimal" placeholder="сумма (пусто — не было)" value="${F.inc.a}" oninput="F.inc.a=this.value;incUp()"><select class="sm" onchange="F.inc.cur=this.value;incUp()">${["rub","usd","vnd"].map((c)=>`<option value="${c}" ${F.inc.cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input placeholder="от кого / за что" value="${F.inc.src}" oninput="F.inc.src=this.value"></div><div class="row"><select onchange="F.inc.mode=this.value;incUp()"><option value="none" ${F.inc.mode==="none"?"selected":""}>Без налога</option><option value="plus" ${F.inc.mode==="plus"?"selected":""}>Облагается: 6% отложить из суммы</option><option value="incl" ${F.inc.mode==="incl"?"selected":""}>Клиент добавил 6% сверху</option></select></div><div class="mut" id="incv">${incView()}</div></div>`;
+  return h}
+function incUp(){const e=$("#incv");if(e)e.innerHTML=incView()}
+function pays(){let h=`<h2>Ближайшие оплаты (план из таблицы)</h2>`;if(!D.plan.length)h+=`<div class="card mut">Запланированных трат нет.</div>`;D.plan.forEach((p,i)=>{h+=`<div class="card pay"><div><b>${fmt(p.vnd)} ₫</b> <span class="mut">≈ $${fmt(p.vnd/D.rates.vnd)}</span><div class="mut">${p.day.slice(8)}.${p.day.slice(5,7)}</div></div><div class="chips"><span class="chip ${F.plan[i]?"y":""}" onclick="F.plan[${i}]=true;draw()">оплатил</span><span class="chip ${F.plan[i]?"":"n"}" onclick="F.plan[${i}]=false;draw()">нет</span></div></div>`});
+  return h+`<div class="mut" style="margin:8px 4px">Отметки применятся при «Сохранить». Перенос и отмену пока делай в таблице (лист «Дни»): здесь «нет» = сегодня не платил.</div>`}
+function exch(){const hist=D.exchanges;let h=`<h2>Новый обмен</h2><div class="card"><div class="row"><input inputmode="decimal" placeholder="отдал" value="${EX.from_amt}" oninput="EX.from_amt=this.value;exUp()"><select class="sm" onchange="EX.from_cur=this.value;exUp()">${["rub","usd","vnd"].map((c)=>`<option value="${c}" ${EX.from_cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input inputmode="decimal" placeholder="получил" value="${EX.to_amt}" oninput="EX.to_amt=this.value;exUp()"><select class="sm" onchange="EX.to_cur=this.value;exUp()">${["usd","vnd","rub"].map((c)=>`<option value="${c}" ${EX.to_cur===c?"selected":""}>${SYM[c]}</option>`).join("")}</select></div><div class="row"><input placeholder="заметка (Bybit P2P…)" value="${EX.note}" oninput="EX.note=this.value"></div><div class="mut" id="exv">${exView()}</div><button class="btn g" style="margin-top:8px" onclick="addEx()">Записать обмен</button></div>`;
+  h+=`<div class="mut" style="margin:4px">Остатки после обмена поменяй на вкладке «Сегодня» и сохрани.</div><h2>Мой курс</h2>`;
+  const pairs={};hist.forEach((e)=>{const k=e.from_cur+">"+e.to_cur;(pairs[k]=pairs[k]||[]).push(e)});
+  const ks=Object.keys(pairs);if(!ks.length)h+=`<div class="card mut">Пока обменов нет.</div>`;
+  for(const k of ks){const l=pairs[k],f=l.reduce((p,e)=>p+Number(e.from_amt),0),t=l.reduce((p,e)=>p+Number(e.to_amt),0);h+=`<div class="card"><b>${SYM[l[0].from_cur]} → ${SYM[l[0].to_cur]}</b><div>Средний: <b>${cents(t/f)}</b> · последний: <b>${cents(Number(l[0].rate))}</b></div><div class="mut">${l.length} обм., отдано ${fmt(f)} ${SYM[l[0].from_cur]}</div></div>`}
+  h+=`<h2>История</h2>`;hist.slice(0,10).forEach((e)=>{h+=`<div class="card pay"><div>${fmt(e.from_amt)} ${SYM[e.from_cur]} → ${fmt(e.to_amt)} ${SYM[e.to_cur]}<div class="mut">${e.day.slice(8)}.${e.day.slice(5,7)} · курс ${cents(Number(e.rate))} ${e.note||""}</div></div><button class="btn g sm2" onclick="delEx(${e.id})">✕</button></div>`});
+  return h}
+function exView(){const a=num(EX.from_amt),b=num(EX.to_amt);return a>0&&b>0?`Курс: ${cents(b/a)} ${SYM[EX.to_cur]} за 1 ${SYM[EX.from_cur]} · (${cents(a/b)} ${SYM[EX.from_cur]} за 1 ${SYM[EX.to_cur]})`:""}
+function exUp(){const e=$("#exv");if(e)e.textContent=exView()}
+function taxTab(){const t=D.tax;return `<h2>Налог 6%</h2><div class="card"><div class="mut">Отложено и не заплачено</div><div class="big">$${cents(t.usd)}</div><div class="mut">≈ ${fmt(t.usd*D.rates.rub)} ₽ · ${t.rows} пост.</div>${t.usd?`<button class="btn g" style="margin-top:10px" onclick="taxPaid()">✅ Налог заплатил</button>`:""}</div><div class="mut" style="margin:6px 4px">Деньги на налог входят в остатки, но не в «свободно». Режимы дохода выбираются на вкладке «Сегодня».</div>`}
+function draw(){
+  const tabs=[["today","Сегодня"],["pays","Оплаты"],["ex","Обмены"],["tax","Налог"]];
+  let h=`<div class="tabs">${tabs.map(([k,n])=>`<button class="${tab===k?"on":""}" onclick="tab='${k}';draw()">${n}</button>`).join("")}</div>`;
+  h+=tab==="today"?today():tab==="pays"?pays():tab==="ex"?exch():taxTab();
+  if(err)h+=`<div class="err">${err}</div>`;if(msg)h+=`<div class="msg">${msg}</div>`;
+  if(tab==="today"||tab==="pays")h+=`<div class="bar"><button class="btn" ${busy?"disabled":""} onclick="save()">${busy?"Сохраняю…":"Сохранить замер за "+D.day.slice(8)+"."+D.day.slice(5,7)}</button></div>`;
+  const y=scrollY;$("#app").innerHTML=h;scrollTo(0,y)}
+async function run(f){err="";msg="";busy=true;draw();try{await f()}catch(e){err=e.message}busy=false;draw()}
+function save(){run(async()=>{const d={};for(const k of["tin","vb","bybit","cash"]){const v=num(F[k]);if(isNaN(v))throw new Error("Проверь остаток: "+k);d[k]=v}
+  d.plan=F.plan;d.spend=F.spend.filter((s)=>s.a!=="").map((s)=>{const a=num(s.a);if(isNaN(a))throw new Error("Проверь сумму траты");return{a,cur:s.cur,note:s.note}});
+  const a=num(F.inc.a);d.income=a>0?{a,cur:F.inc.cur,src:F.inc.src,mode:F.inc.mode}:null;
+  const j=await api("save",d);load(j);msg="✅ Сохранено"+(j.synced?" и записано в таблицу.":", в таблицу запишу сам чуть позже.")+(j.base?"":" Траты на повседневное: "+Math.round(j.pocketVnd/1000)+" тыс. ₫.")})}
+function addEx(){run(async()=>{const a=num(EX.from_amt),b=num(EX.to_amt);if(!(a>0&&b>0))throw new Error("Заполни обе суммы");D=await api("exchange",{from_cur:EX.from_cur,from_amt:a,to_cur:EX.to_cur,to_amt:b,note:EX.note});EX.from_amt=EX.to_amt=EX.note="";msg="Обмен записан"})}
+function delEx(id){run(async()=>{D=await api("delexchange",null,{id})})}
+function taxPaid(){if(!confirm("Отметить, что налог заплачен?"))return;run(async()=>{D=await api("taxpaid");msg="Записал: налог заплачен"})}
+(async()=>{try{load(await api("get"));draw()}catch(e){$("#app").innerHTML=`<div class="err" style="padding:30px">Не открылось: ${e.message}.<br>Открывай через кнопку в боте Finance.</div>`}})();
+</script></body></html>
