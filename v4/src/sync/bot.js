@@ -48,7 +48,12 @@ function botDocs(){
   const pl=(w)=>S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.link&&!t.archived&&t.where===w).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0,done:!!t.done}));
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
   return Object.assign(cfg,{"bot-morning":{schema:1,updatedAt:now,tz:"Asia/Ho_Chi_Minh",defaults:{morning:{1:"fast",2:"home",3:"fast",4:"home",5:"fast",6:"home",0:"home"}},morning:morning,evening:evening},
-    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day)}})}
+    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day),habits:botHabits(day)}})}
+/* привычки на сегодня для вопроса в 23:20 (INTEGRATION.md п. 0.12): ask — спрашивать (не авто и не «два вопроса»);
+   streak и miss — подряд до сегодня: выполненные и пропуски (бот по ним пишет фидбэк) */
+function botHabits(day){const y=addDays(day,-1);
+  return{day,today:(S.habits||[]).filter((h)=>habitApplies(h,day)).slice(0,40).map((h)=>({id:h.id,name:String(h.name||"").slice(0,120),
+    ask:!h.auto&&!h.daily,done:habitDone(h.id,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));

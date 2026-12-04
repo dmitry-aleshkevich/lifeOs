@@ -4208,10 +4208,23 @@ function logT(t,ms){if(!S.log)S.log=[];S.log.push({d:dayISO(),ms:Math.max(0,Math
 function logDone(t){if(!S.log)S.log=[];S.log.push({d:dayISO(),ms:0,p:t.routine?"_routine":(t.project||""),f:1})}
 const habitApplies=(h,iso)=>h.daily?!!dailyText(iso,h.daily):!h.days||!h.days.length||h.days.includes(fromISO(iso).getDay());
 const habitDone=(hid,iso)=>((S.habitLog||{})[iso]||[]).includes(hid);
-function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso]}
+/* «не считать»: день не ломает серию и не считается пропуском (INTEGRATION.md п. 0.12) */
+const habitSkipped=(hid,iso)=>((S.habitSkip||{})[iso]||[]).includes(hid);
+/* когда отметку или «не считать» поставили в последний раз: бот-ответ применяется, только если он новее (S.habitAt) */
+function habitStamp(hid,iso){S.habitAt=S.habitAt||{};S.habitAt[iso+"|"+hid]=NOW()}
+function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso)}
+function setSkip(hid,iso,on){S.habitSkip=S.habitSkip||{};const a=new Set(S.habitSkip[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitSkip[iso]=[...a];else delete S.habitSkip[iso];habitStamp(hid,iso)}
 function autoHabit(kind,iso){const h=(S.habits||[]).find((x)=>x.auto===kind);if(h)setHabit(h.id,iso,true)}
-function streakOf(h){let iso=dayISO(),n=0;if(!habitDone(h.id,iso))iso=addDays(iso,-1);
-  for(let i=0;i<400;i++){if(habitApplies(h,iso)){if(habitDone(h.id,iso))n++;else break}iso=addDays(iso,-1)}return n}
+/* подряд назад от дня iso: miss=false — выполненные (пропуск разрывает), miss=true — пропуски (выполненное разрывает); «не считать» пропускается */
+/* первый день, где у привычки есть хоть какая-то отметка: пропуски считаются только с него, иначе новая привычка «пропущена» все 400 дней */
+function habitSince(hid){let f="";const take=(k)=>{if(k&&(!f||k<f))f=k};
+  Object.entries(S.habitLog||{}).forEach(([k,a])=>{if((a||[]).includes(hid))take(k)});
+  Object.entries(S.habitSkip||{}).forEach(([k,a])=>{if((a||[]).includes(hid))take(k)});
+  Object.keys(S.habitAt||{}).forEach((k)=>{if(k.endsWith("|"+hid))take(k.slice(0,-(hid.length+1)))});
+  return f}
+function habitRun(h,iso,miss){const s0=habitSince(h.id),since=miss?(s0&&s0<iso?s0:iso):"";let n=0;
+  for(let i=0;i<400;i++){if(miss&&iso<since)break;if(habitApplies(h,iso)&&!habitSkipped(h.id,iso)){const dn=habitDone(h.id,iso);if(dn===miss)break;n++}iso=addDays(iso,-1)}return n}
+function streakOf(h){let iso=dayISO();if(!habitDone(h.id,iso))iso=addDays(iso,-1);return habitRun(h,iso,false)}
 function bedMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();S.bedAt=NOW();if(m>=18*60||m<=165)autoHabit("sleep",dayISO())}
 function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
   if(m>=4*60&&m<=10*60+15)autoHabit("wake",dayISO());
@@ -4755,15 +4768,32 @@ function botDocs(){
   const pl=(w)=>S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.link&&!t.archived&&t.where===w).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0,done:!!t.done}));
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
   return Object.assign(cfg,{"bot-morning":{schema:1,updatedAt:now,tz:"Asia/Ho_Chi_Minh",defaults:{morning:{1:"fast",2:"home",3:"fast",4:"home",5:"fast",6:"home",0:"home"}},morning:morning,evening:evening},
-    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day)}})}
+    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day),habits:botHabits(day)}})}
+/* привычки на сегодня для вопроса в 23:20 (INTEGRATION.md п. 0.12): ask — спрашивать (не авто и не «два вопроса»);
+   streak и miss — подряд до сегодня: выполненные и пропуски (бот по ним пишет фидбэк) */
+function botHabits(day){const y=addDays(day,-1);
+  return{day,today:(S.habits||[]).filter((h)=>habitApplies(h,day)).slice(0,40).map((h)=>({id:h.id,name:String(h.name||"").slice(0,120),
+    ask:!h.auto&&!h.daily,done:habitDone(h.id,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
       if(BOT_LAST[id]===key)continue;BOT_LAST[id]=key;await col.doc(id).set(d)}}catch{}}
 function botSync(){if(!window.claude)return;clearTimeout(BOT_T);BOT_T=setTimeout(botPush,1500)}
 /* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 5) ---------- */
+/* привычки из бота (kind «habit», INTEGRATION.md п. 0.12): ✓ / ✕ / «не считать» за любой день; каждое событие — один раз, по времени (at) */
+const CHEER_DAYS=[3,7,14,21,30,60,100];
+function habitsApply(d){
+  let ch=false;
+  Object.entries(d.days||{}).forEach(([day,evs])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Array.isArray(evs))return;
+    evs.forEach((ev)=>{const h=ev&&ev.kind==="habit"&&(S.habits||[]).find((x)=>x.id===ev.item);if(!h)return;
+      const k=day+"|"+h.id,at=+ev.at||0;if(at<=((S.habitAt||{})[k]||0))return;
+      if(ev.skip){setSkip(h.id,day,true);setHabit(h.id,day,false)}else{setSkip(h.id,day,false);setHabit(h.id,day,!!ev.done)}
+      S.habitAt[k]=at;ch=true;logA("привычка из бота: "+h.name);
+      /* поздравление на круглой серии: видно на Главной, пока его не закроют */
+      if(ev.done&&!ev.skip){const n=habitRun(h,addDays(day,-1),false)+1;if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:h.id,day,n}}}})});
+  return ch}
 function checkinsApply(d){
-  if(!d||!d.days||!S||!S.day)return;let ch=taskEventsApply(d);const evs=d.days[S.day.iso]||[];if(!evs.length&&!d.run){if(ch){save();render()}return}
+  if(!d||!d.days||!S||!S.day)return;let ch=taskEventsApply(d);if(habitsApply(d))ch=true;const evs=d.days[S.day.iso]||[];if(!evs.length&&!d.run){if(ch){save();render()}return}
   const today=botDocs()["bot-morning"];
   evs.forEach((ev)=>{if(!ev||!ev.item||(ev.kind!=="morning"&&ev.kind!=="evening"))return;
     const list=(ev.kind==="morning"?today.morning:today.evening).today.items;
@@ -5349,7 +5379,29 @@ function qdCard(day,k){
 function dailyBanners(){
   const day=dayISO(),w=el("div","qd");
   Object.keys(DQ).forEach((k)=>{if(!(dailyOf(day,k)||{}).hide)w.appendChild(qdCard(day,k))});
+  habitBanners().forEach((c)=>w.appendChild(c));
   return w.children.length?w:null}
+/* привычки на Главной (INTEGRATION.md п. 0.12): вчера без ответа — один пропуск «в норме», второй подряд — жёстче;
+   круглая серия из бота — поздравление, пока его не закроют */
+const habitDaysWord=(n)=>n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"дня":"дней";
+function habitBanners(){
+  const day=dayISO(),y=addDays(day,-1),out=[];
+  /* только у привычек, по которым уже есть история: иначе все стандартные привычки сразу дали бы баннеры */
+  (S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitDone(h.id,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id])).forEach((h)=>{
+    const m=habitRun(h,y,true),c=el("div","qd-c habit empty"),t=el("div","qd-t");
+    t.appendChild(el("small",null,"Вчера без ответа"));t.appendChild(el("b",null,h.name));
+    t.appendChild(el("span","qd-q",m>=2?"Второй день подряд. Завтра не пропускай, это уже плохо.":"Пропуск один — это в норме. Завтра не пропускай."));
+    const btns=el("div",null),ok=el("button","fbtn","✓ Отметить"),sk=el("button","fbtn","Не считать");
+    btns.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";ok.type="button";sk.type="button";
+    ok.onclick=()=>{setHabit(h.id,y,true);logA("отмечено за вчера: "+h.name);save();render()};
+    sk.onclick=()=>{setSkip(h.id,y,true);logA("не считать вчера: "+h.name);save();render()};
+    btns.append(ok,sk);t.appendChild(btns);c.appendChild(t);out.push(c)});
+  Object.entries(S.habitCheer||{}).forEach(([k,v])=>{const h=(S.habits||[]).find((x)=>x.id===v.id);if(!h||(v.day!==day&&v.day!==y))return;
+    const c=el("div","qd-c habit done"),t=el("div","qd-t");
+    t.appendChild(el("small",null,"Серия"));t.appendChild(el("b",null,h.name+" — "+v.n+" "+habitDaysWord(v.n)+" подряд 🔥"));
+    const ok=el("button","fbtn","Ок");ok.type="button";ok.onclick=()=>{delete S.habitCheer[k];save();render()};
+    t.appendChild(ok);c.appendChild(t);out.push(c)});
+  return out}
 /* ---------- полоса «Сейчас»: идущий таймер любой системы — главный баннер (PLAN-4.0.md §4, п. 1) ---------- */
 function nowTask(){return S&&S.tasks.find((t)=>t.tm&&t.tm.run&&!t.done&&t.type!=="сценарий")}
 function nowPaint(){

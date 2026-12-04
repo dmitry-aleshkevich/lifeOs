@@ -1,6 +1,18 @@
 /* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 5) ---------- */
+/* привычки из бота (kind «habit», INTEGRATION.md п. 0.12): ✓ / ✕ / «не считать» за любой день; каждое событие — один раз, по времени (at) */
+const CHEER_DAYS=[3,7,14,21,30,60,100];
+function habitsApply(d){
+  let ch=false;
+  Object.entries(d.days||{}).forEach(([day,evs])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Array.isArray(evs))return;
+    evs.forEach((ev)=>{const h=ev&&ev.kind==="habit"&&(S.habits||[]).find((x)=>x.id===ev.item);if(!h)return;
+      const k=day+"|"+h.id,at=+ev.at||0;if(at<=((S.habitAt||{})[k]||0))return;
+      if(ev.skip){setSkip(h.id,day,true);setHabit(h.id,day,false)}else{setSkip(h.id,day,false);setHabit(h.id,day,!!ev.done)}
+      S.habitAt[k]=at;ch=true;logA("привычка из бота: "+h.name);
+      /* поздравление на круглой серии: видно на Главной, пока его не закроют */
+      if(ev.done&&!ev.skip){const n=habitRun(h,addDays(day,-1),false)+1;if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:h.id,day,n}}}})});
+  return ch}
 function checkinsApply(d){
-  if(!d||!d.days||!S||!S.day)return;let ch=taskEventsApply(d);const evs=d.days[S.day.iso]||[];if(!evs.length&&!d.run){if(ch){save();render()}return}
+  if(!d||!d.days||!S||!S.day)return;let ch=taskEventsApply(d);if(habitsApply(d))ch=true;const evs=d.days[S.day.iso]||[];if(!evs.length&&!d.run){if(ch){save();render()}return}
   const today=botDocs()["bot-morning"];
   evs.forEach((ev)=>{if(!ev||!ev.item||(ev.kind!=="morning"&&ev.kind!=="evening"))return;
     const list=(ev.kind==="morning"?today.morning:today.evening).today.items;

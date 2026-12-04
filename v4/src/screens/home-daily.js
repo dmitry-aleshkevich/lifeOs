@@ -25,4 +25,26 @@ function qdCard(day,k){
 function dailyBanners(){
   const day=dayISO(),w=el("div","qd");
   Object.keys(DQ).forEach((k)=>{if(!(dailyOf(day,k)||{}).hide)w.appendChild(qdCard(day,k))});
+  habitBanners().forEach((c)=>w.appendChild(c));
   return w.children.length?w:null}
+/* привычки на Главной (INTEGRATION.md п. 0.12): вчера без ответа — один пропуск «в норме», второй подряд — жёстче;
+   круглая серия из бота — поздравление, пока его не закроют */
+const habitDaysWord=(n)=>n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?"дня":"дней";
+function habitBanners(){
+  const day=dayISO(),y=addDays(day,-1),out=[];
+  /* только у привычек, по которым уже есть история: иначе все стандартные привычки сразу дали бы баннеры */
+  (S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitDone(h.id,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id])).forEach((h)=>{
+    const m=habitRun(h,y,true),c=el("div","qd-c habit empty"),t=el("div","qd-t");
+    t.appendChild(el("small",null,"Вчера без ответа"));t.appendChild(el("b",null,h.name));
+    t.appendChild(el("span","qd-q",m>=2?"Второй день подряд. Завтра не пропускай, это уже плохо.":"Пропуск один — это в норме. Завтра не пропускай."));
+    const btns=el("div",null),ok=el("button","fbtn","✓ Отметить"),sk=el("button","fbtn","Не считать");
+    btns.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";ok.type="button";sk.type="button";
+    ok.onclick=()=>{setHabit(h.id,y,true);logA("отмечено за вчера: "+h.name);save();render()};
+    sk.onclick=()=>{setSkip(h.id,y,true);logA("не считать вчера: "+h.name);save();render()};
+    btns.append(ok,sk);t.appendChild(btns);c.appendChild(t);out.push(c)});
+  Object.entries(S.habitCheer||{}).forEach(([k,v])=>{const h=(S.habits||[]).find((x)=>x.id===v.id);if(!h||(v.day!==day&&v.day!==y))return;
+    const c=el("div","qd-c habit done"),t=el("div","qd-t");
+    t.appendChild(el("small",null,"Серия"));t.appendChild(el("b",null,h.name+" — "+v.n+" "+habitDaysWord(v.n)+" подряд 🔥"));
+    const ok=el("button","fbtn","Ок");ok.type="button";ok.onclick=()=>{delete S.habitCheer[k];save();render()};
+    t.appendChild(ok);c.appendChild(t);out.push(c)});
+  return out}
