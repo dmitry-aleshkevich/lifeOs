@@ -2,7 +2,7 @@
 function nowTask(){return S&&S.tasks.find((t)=>t.tm&&t.tm.run&&!t.done&&t.type!=="сценарий")}
 function nowPaint(){
   const w=document.getElementById("nowbar");if(!w||!S)return;
-  const t=nowTask(),show=!!t&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"))&&(!UI.view||UI.view==="tasks"||UI.view==="home");
+  const t=nowTask(),show=!!t&&!(S.day&&(morningOn()||(S.day.phase==="evening"&&!peekOn())||S.day.phase==="closed"))&&(!UI.view||UI.view==="tasks"||UI.view==="home");
   w.hidden=true;return;   /* 4.0: Дмитрий 30.11 — большая полоса не нужна; код оставлен, если вернём */
   w.hidden=!show;if(!show){w.dataset.now="";return}
   const left=leftOf(t),sw=t.tm.sw,over=!sw&&left<0,spent=spentOf(t),tot=t.min*60000||1;

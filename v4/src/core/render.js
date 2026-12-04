@@ -11,7 +11,7 @@ function render(){
   if(typeof moreClose==="function")moreClose();
   const v=document.getElementById("view");const sx=[...v.querySelectorAll(".kb")].map((k)=>k.scrollLeft),sy=scrollY;v.innerHTML="";
   const ph=S&&S.day&&S.day.phase;document.body.classList.toggle("lock",lockedPhase());const xv=!!(S&&UI.view&&UI.view!=="tasks"&&VIEWS[UI.view]);document.body.classList.toggle("xview",xv);
-  if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening")eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{if(typeof pickStrip==="function"&&UI.sys!=="сценарий")pickStrip(v);ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();
+  if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{if(typeof pickStrip==="function"&&UI.sys!=="сценарий")pickStrip(v);ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();paintPeek();
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
   if(typeof railPaint==="function")railPaint();if(typeof nowPaint==="function")nowPaint();

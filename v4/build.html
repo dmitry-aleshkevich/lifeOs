@@ -474,6 +474,10 @@ body.xview #bar2,body.xview #sysSeg,body.xview #envSeg,body.xview #fbtn,body.xvi
 .slot.short .kseg span{display:none}
 .sgend{display:block;margin:2px 0 6px 26px;padding:2px 8px;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;border-radius:8px}.sgend:hover{color:var(--accent);background:var(--soft)}
 .kpar{display:block;color:var(--muted);font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* «Все дела» из утра и вечера: кнопки в шапке и плашка возврата */
+.mscr .mhb{display:flex;gap:8px}
+.peekbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:66;min-height:44px;padding:0 20px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--fs-card);cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 /* ================= LifeOS 4.0: дизайн-система (PLAN-4.0.md §2а) =================
    Всё, что меняет вид, — здесь: токены сверху, дальше раскладка и компоненты.
    Сетка 4 px. Радиусы по правилу вложенности: блок 28 = карточка 16 + отступ 12. */
@@ -3736,7 +3740,14 @@ function dayRoll(){
 function phaseCheck(){const p=S.day.phase;
   if(p==="morning"&&rItems("morning").every((t)=>t.done)){if(!S.day.mdone){S.day.mdone=1;save();confetti()}}
   else if(p==="evening"&&rItems("evening").every((t)=>t.done)){S.day.phase="closed";bedMark();save();confetti()}}
-const lockedPhase=()=>!!(S&&S.day&&(S.day.phase==="evening"||S.day.phase==="closed"||(S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length)));
+/* «Все дела» (UI.peek): из утра или вечера можно выйти на обычные экраны и вернуться плашкой; только на сессию, после перезапуска снова утро/вечер */
+const phaseRaw=()=>S&&S.day?(S.day.phase==="evening"?"evening":S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length?"morning":""):"";
+function peekOn(){const r=phaseRaw();if(UI.peek&&UI.peek!==r)UI.peek="";return !!UI.peek}
+function paintPeek(){let b=document.getElementById("peekbar");
+  if(!(S&&peekOn())){if(b)b.remove();return}
+  if(!b){b=el("button","peekbar");b.type="button";b.id="peekbar";b.onclick=()=>{UI.peek="";render()};document.body.appendChild(b)}
+  b.textContent="← Вернуться к "+(UI.peek==="morning"?"утру":"вечеру")}
+const lockedPhase=()=>!!(S&&S.day&&!peekOn()&&(S.day.phase==="evening"||S.day.phase==="closed"||(S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length)));
 function confetti(){window.__confetti=(window.__confetti||0)+1;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.id="confetti";c.width=innerWidth;c.height=innerHeight;
@@ -3752,7 +3763,7 @@ function qrBox(){const box=el("div","qr");
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";
     box.innerHTML='<svg viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" role="img" aria-label="QR-код"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
   catch{box.textContent="QR не получился"}return box}
-function morningOn(){return !!(S.morningOnly&&S.day&&S.day.phase==="morning"&&rItems("morning").length)}
+function morningOn(){return !!(S.morningOnly&&S.day&&S.day.phase==="morning"&&rItems("morning").length)&&!peekOn()}
 /* «Минимальное утро»: три пункта для плохого дня — отдельная версия утреннего сценария (один раз при первом показе экрана) */
 function minMorningInit(){scenInit();if(S.minSeed)return;S.minSeed=1;
   const sc=S.scen.find((x)=>x.kind==="morning");
@@ -3764,7 +3775,9 @@ function morningStart(){S.day.phase="day";wakeMark();save();render()}
 function morningScreen(v){
   minMorningInit();
   const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(el("h2",null,back?"С возвращением":"Доброе утро ☀️"));
-  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=morningStart;h.appendChild(sk);w.appendChild(h);
+  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=morningStart;
+  const pk=el("button","chipb","Все дела");pk.type="button";pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
+  const hb=el("div","mhb");hb.append(pk,sk);h.appendChild(hb);w.appendChild(h);
   if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
   w.appendChild(el("div","hub-step","1. Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
@@ -3776,7 +3789,9 @@ function morningScreen(v){
   w.appendChild(qrBox());v.appendChild(w)}
 function eveningScreen(v){
   const w=el("div","mscr");const h=el("div","mh");h.appendChild(el("h2",null,"Вечер 🌙"));
-  const bk=el("button","chipb","Назад");bk.type="button";bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};h.appendChild(bk);w.appendChild(h);
+  const bk=el("button","chipb","Назад");bk.type="button";bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
+  const pk=el("button","chipb","Все дела");pk.type="button";pk.id="epeek";pk.onclick=()=>{UI.peek="evening";render()};
+  const hb=el("div","mhb");hb.append(pk,bk);h.appendChild(hb);w.appendChild(h);
   scenChips(w,"evening");routineGroup(w,"evening",true);v.appendChild(w)}
 function closedScreen(v){
   const w=el("div","mscr closed");w.appendChild(el("h2",null,"День закрыт 🌙"));
@@ -3866,7 +3881,7 @@ function render(){
   if(typeof moreClose==="function")moreClose();
   const v=document.getElementById("view");const sx=[...v.querySelectorAll(".kb")].map((k)=>k.scrollLeft),sy=scrollY;v.innerHTML="";
   const ph=S&&S.day&&S.day.phase;document.body.classList.toggle("lock",lockedPhase());const xv=!!(S&&UI.view&&UI.view!=="tasks"&&VIEWS[UI.view]);document.body.classList.toggle("xview",xv);
-  if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening")eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{if(typeof pickStrip==="function"&&UI.sys!=="сценарий")pickStrip(v);ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();
+  if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{if(typeof pickStrip==="function"&&UI.sys!=="сценарий")pickStrip(v);ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();paintPeek();
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
   if(typeof railPaint==="function")railPaint();if(typeof nowPaint==="function")nowPaint();
@@ -5297,7 +5312,7 @@ function habitBanners(){
 function nowTask(){return S&&S.tasks.find((t)=>t.tm&&t.tm.run&&!t.done&&t.type!=="сценарий")}
 function nowPaint(){
   const w=document.getElementById("nowbar");if(!w||!S)return;
-  const t=nowTask(),show=!!t&&!(S.day&&(morningOn()||S.day.phase==="evening"||S.day.phase==="closed"))&&(!UI.view||UI.view==="tasks"||UI.view==="home");
+  const t=nowTask(),show=!!t&&!(S.day&&(morningOn()||(S.day.phase==="evening"&&!peekOn())||S.day.phase==="closed"))&&(!UI.view||UI.view==="tasks"||UI.view==="home");
   w.hidden=true;return;   /* 4.0: Дмитрий 30.11 — большая полоса не нужна; код оставлен, если вернём */
   w.hidden=!show;if(!show){w.dataset.now="";return}
   const left=leftOf(t),sw=t.tm.sw,over=!sw&&left<0,spent=spentOf(t),tot=t.min*60000||1;

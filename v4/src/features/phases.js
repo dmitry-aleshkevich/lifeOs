@@ -22,7 +22,14 @@ function dayRoll(){
 function phaseCheck(){const p=S.day.phase;
   if(p==="morning"&&rItems("morning").every((t)=>t.done)){if(!S.day.mdone){S.day.mdone=1;save();confetti()}}
   else if(p==="evening"&&rItems("evening").every((t)=>t.done)){S.day.phase="closed";bedMark();save();confetti()}}
-const lockedPhase=()=>!!(S&&S.day&&(S.day.phase==="evening"||S.day.phase==="closed"||(S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length)));
+/* «Все дела» (UI.peek): из утра или вечера можно выйти на обычные экраны и вернуться плашкой; только на сессию, после перезапуска снова утро/вечер */
+const phaseRaw=()=>S&&S.day?(S.day.phase==="evening"?"evening":S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length?"morning":""):"";
+function peekOn(){const r=phaseRaw();if(UI.peek&&UI.peek!==r)UI.peek="";return !!UI.peek}
+function paintPeek(){let b=document.getElementById("peekbar");
+  if(!(S&&peekOn())){if(b)b.remove();return}
+  if(!b){b=el("button","peekbar");b.type="button";b.id="peekbar";b.onclick=()=>{UI.peek="";render()};document.body.appendChild(b)}
+  b.textContent="← Вернуться к "+(UI.peek==="morning"?"утру":"вечеру")}
+const lockedPhase=()=>!!(S&&S.day&&!peekOn()&&(S.day.phase==="evening"||S.day.phase==="closed"||(S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length)));
 function confetti(){window.__confetti=(window.__confetti||0)+1;
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.id="confetti";c.width=innerWidth;c.height=innerHeight;
@@ -38,7 +45,7 @@ function qrBox(){const box=el("div","qr");
     for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+m)+" "+(r+m)+"h1v1h-1z";
     box.innerHTML='<svg viewBox="0 0 '+sz+' '+sz+'" shape-rendering="crispEdges" role="img" aria-label="QR-код"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}
   catch{box.textContent="QR не получился"}return box}
-function morningOn(){return !!(S.morningOnly&&S.day&&S.day.phase==="morning"&&rItems("morning").length)}
+function morningOn(){return !!(S.morningOnly&&S.day&&S.day.phase==="morning"&&rItems("morning").length)&&!peekOn()}
 /* «Минимальное утро»: три пункта для плохого дня — отдельная версия утреннего сценария (один раз при первом показе экрана) */
 function minMorningInit(){scenInit();if(S.minSeed)return;S.minSeed=1;
   const sc=S.scen.find((x)=>x.kind==="morning");
@@ -50,7 +57,9 @@ function morningStart(){S.day.phase="day";wakeMark();save();render()}
 function morningScreen(v){
   minMorningInit();
   const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(el("h2",null,back?"С возвращением":"Доброе утро ☀️"));
-  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=morningStart;h.appendChild(sk);w.appendChild(h);
+  const sk=el("button","chipb","Пропустить");sk.type="button";sk.id="mskip";sk.onclick=morningStart;
+  const pk=el("button","chipb","Все дела");pk.type="button";pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
+  const hb=el("div","mhb");hb.append(pk,sk);h.appendChild(hb);w.appendChild(h);
   if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
   w.appendChild(el("div","hub-step","1. Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
@@ -62,7 +71,9 @@ function morningScreen(v){
   w.appendChild(qrBox());v.appendChild(w)}
 function eveningScreen(v){
   const w=el("div","mscr");const h=el("div","mh");h.appendChild(el("h2",null,"Вечер 🌙"));
-  const bk=el("button","chipb","Назад");bk.type="button";bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};h.appendChild(bk);w.appendChild(h);
+  const bk=el("button","chipb","Назад");bk.type="button";bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
+  const pk=el("button","chipb","Все дела");pk.type="button";pk.id="epeek";pk.onclick=()=>{UI.peek="evening";render()};
+  const hb=el("div","mhb");hb.append(pk,bk);h.appendChild(hb);w.appendChild(h);
   scenChips(w,"evening");routineGroup(w,"evening",true);v.appendChild(w)}
 function closedScreen(v){
   const w=el("div","mscr closed");w.appendChild(el("h2",null,"День закрыт 🌙"));

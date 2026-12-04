@@ -68,3 +68,7 @@
 .slot.short .kseg span{display:none}
 .sgend{display:block;margin:2px 0 6px 26px;padding:2px 8px;border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;border-radius:8px}.sgend:hover{color:var(--accent);background:var(--soft)}
 .kpar{display:block;color:var(--muted);font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* «Все дела» из утра и вечера: кнопки в шапке и плашка возврата */
+.mscr .mhb{display:flex;gap:8px}
+.peekbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:66;min-height:44px;padding:0 20px;border:0;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:var(--fs-card);cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.28)}
