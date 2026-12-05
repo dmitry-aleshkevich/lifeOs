@@ -30,18 +30,13 @@ function autoNext(n){
   const tz=el("div","toast");tz.id="toast";tz.appendChild(el("span",null,"Пошла следующая: "+n.name));
   const c=el("button",null,"Отмена");c.onclick=()=>{clearTimeout(tz._t);tz.remove();if(n.tm){pauseT(n);n.tm=null;save()}render()};tz.appendChild(c);
   tz._t=setTimeout(()=>tz.remove(),3000);document.body.appendChild(tz)}
-/* «Сегодня»: фильтр списка — только задачи группы «Сегодня». Рутины по-прежнему показывает/прячет LifeCore */
-const TO={on:read("lifeos.v2b.todayonly")===true};
-const saveTO=()=>{write("lifeos.v2b.todayonly",TO.on)};
 function paintFocusBtn(){
-  {const tb=document.getElementById("tbtn");if(tb){tb.hidden=!(UI.env==="list"&&UI.sys==="дела");tb.classList.toggle("on",TO.on);tb.setAttribute("aria-pressed",TO.on)}}
   {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env!=="calendar");if(pl.hidden)planClose()}}
   const b=document.getElementById("fbtn");b.hidden=UI.env!=="list";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);
   b.textContent="🔥 Фокус"+(F.on?" · "+pr[1].toLowerCase():"")}
 function initFocusBtn(){const b=document.getElementById("fbtn");let fired=false;
-  document.getElementById("tbtn").onclick=()=>{TO.on=!TO.on;saveTO();render()};
   b.onclick=()=>{if(fired){fired=false;return}F.on=!F.on;if(F.on)focusCompute(UI.sys);saveF();render()};
   onMenu(b,(x,y)=>{fired=true;setTimeout(()=>{fired=false},400);
     const items=PRESETS.map(([k,l])=>[(F.preset===k?"✓ ":"    ")+l,()=>{F.preset=k;F.on=true;focusCompute(UI.sys);render()}]);

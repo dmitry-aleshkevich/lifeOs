@@ -17,11 +17,11 @@ with sync_playwright() as p:
     ev = pg.evaluate
     ev(SEED); pg.wait_for_timeout(200)
     card = lambda i: pg.locator('#view .col[data-board=status] .card[data-cid=%s]' % i)
-    # 1. превью описания: видно на карточке канбана, не больше двух строк
+    # 1. превью описания: видно на карточке канбана, не больше четырёх строк
     d = card('c').locator('.desc.kdesc')
     assert d.count() == 1 and 'Первая строка' in d.inner_text()
     lh = ev("()=>parseFloat(getComputedStyle(document.querySelector('#view .card[data-cid=c] .kdesc')).lineHeight)||16")
-    assert d.bounding_box()['height'] <= lh * 2 + 2, (d.bounding_box(), lh)
+    assert d.bounding_box()['height'] <= lh * 4 + 4, (d.bounding_box(), lh)
     # 2. подзадачи «Монтажа» свёрнуты: «Обложки» на доске не видно
     assert card('k').count() == 0
     def drag(src, dst, fy):

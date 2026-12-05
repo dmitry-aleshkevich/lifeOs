@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{UI.qa.top.txt='Встреча завтра в 9';addQuick('top',false)}")
     t=pg.evaluate("()=>S.tasks.find(t=>t.name==='Встреча')");assert t['at']=="09:00" and t['due']==tm[1] and t['where']=="tomorrow",t
     # поповер: слова в поле времени
-    tid=t['id'];pg.evaluate("i=>{GF.tomorrow=true;GF.backlog=true;UI.open=i;UI.dt=i;UI.dtd=null;render()}",tid);pg.wait_for_selector('.ptime')
+    tid=t['id'];pg.evaluate("i=>{UI.env='kanban';UI.open=i;UI.dt=i;UI.dtd=null;render()}",tid);pg.wait_for_selector('.ptime')
     pg.fill('.ptime','послезавтра в 14:30');pg.keyboard.press('Enter');pg.wait_for_timeout(200)
     t=pg.evaluate("i=>byId(i)",tid);assert t['at']=="14:30" and t['due']>tm[1],t
     assert errs==[],errs

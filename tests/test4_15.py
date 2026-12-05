@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();S.tasks=[];
   const t=(id,f,o)=>S.tasks.push(Object.assign(task(Object.assign({name:id},f)),Object.assign({id,type:'дела',where:'',due:''},o||{})));
-  t('Зал',{min:60,at:'10:00'},{due:'2026-12-02'});t('Живая',{min:10},{where:'backlog'});t('Старая',{min:10},{where:'backlog',archived:true});
+  t('Зал',{min:60,at:'10:00'},{due:'2026-12-02'});t('Живая',{min:10},{where:'today'});t('Старая',{min:10},{where:'today',archived:true});
   UI.view='tasks';UI.sys='дела';UI.env='week';save();render()}"""
 with sync_playwright() as p:
     br = p.chromium.launch()
@@ -20,8 +20,6 @@ with sync_playwright() as p:
     d = ev("()=>{const s=document.querySelector('.wkc[data-date=\"2026-12-02\"] .slot[data-rid=Зал]'),c=s.closest('.wkc');return s.getBoundingClientRect().left-c.getBoundingClientRect().left}")
     assert d <= 4, d   # слот у левого края колонки, без отступа под ось времени
     ev("()=>{UI.env='list';render()}"); pg.clock.run_for(300)
-    if pg.get_attribute('.ghead[data-where=backlog]', 'data-open') == '0':
-        pg.click('.ghead[data-where=backlog]'); pg.clock.run_for(300)
     ids = ev("()=>[...document.querySelectorAll('.card')].map(c=>c.dataset.cid)")
     assert 'Живая' in ids and 'Старая' not in ids, ids
     assert not errs, errs

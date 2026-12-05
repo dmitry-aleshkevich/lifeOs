@@ -5,8 +5,8 @@ const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
     if(F.on){focusEnsure(UI.sys);
-      const items=(F.ids[UI.sys]||[]).map(byId).filter(Boolean).filter((t)=>!(TO.on&&UI.sys==="дела")||t.where==="today");
-      const h=el("div","ghead");h.appendChild(el("span",null,"Фокус"+(TO.on&&UI.sys==="дела"?" · сегодня":"")));
+      const items=(F.ids[UI.sys]||[]).map(byId).filter(Boolean);
+      const h=el("div","ghead");h.appendChild(el("span",null,"Фокус"));
       h.appendChild(el("span",null,items.length+" · "+items.reduce((a,t)=>a+(t.done?0:t.min),0)+" мин"));host.appendChild(h);
       if(!items.length)host.appendChild(el("div","empty","Нет задач под этот фильтр. ПКМ на «Фокус» — выбрать другой."));
       items.forEach((t)=>host.appendChild(card(t)));host.appendChild(qaBox("bottom"));return}
@@ -24,19 +24,21 @@ const ENVS={
     if(CORE.show)routineGroup(host,"morning");
     const groups=[["today","Сегодня"],["tomorrow","Завтра"],["backlog","Дела"],["wait","Жду"],["","Без места"]];
     let any=false;
-    const onlyToday=TO.on&&UI.sys==="дела";
+    /* список Дел — только сегодняшние задачи: планирование (завтра, «Дела», «Жду») — в канбане */
+    const onlyToday=UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
       const items=mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer&&(t.where||"")===k&&!(HD.hide&&t.done));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
-      const h=el("div","ghead fold");h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
-      const lb=el("span",null);lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
+      const h=el("div","ghead"+(onlyToday?"":" fold"));h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
+      const lb=el("span",null);if(!onlyToday)lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
       h.appendChild(el("span",null,items.length+" · "+items.reduce((s,t)=>s+(t.done?0:t.min),0)+" мин"));
-      h.onclick=()=>{if(!swallow)gToggle(k)};
+      if(!onlyToday)h.onclick=()=>{if(!swallow)gToggle(k)};
       if(k==="today"){const gb=button("chipb gday","📅 День в календарь");gb.title="Все задачи сегодня со временем — в Google Calendar";
         gb.onclick=async(e)=>{e.stopPropagation();let n=0;for(const t of mine().filter((x)=>x.at&&!x.done&&(x.where==="today"||x.due===dayISO()))){if(await toCalendar(t))n++;else break}if(n)note("В календаре: "+n);else if(!mine().some((x)=>x.at&&!x.done))note("Нет сегодняшних задач со временем")};h.insertBefore(gb,h.lastChild)}
       host.appendChild(h);
-      if(op)items.forEach((t)=>rowWithKids(host,t))
+      if(op)items.forEach((t)=>rowWithKids(host,t));
+      if(onlyToday&&!items.length)host.appendChild(el("div","empty","На сегодня пусто. Спланируй день в канбане или добавь задачу ниже."))
     });
     if(!any)host.appendChild(el("div","empty","В этой системе пока нет задач."));
     host.appendChild(qaBox("bottom"));

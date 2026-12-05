@@ -51,8 +51,8 @@ with sync_playwright() as p:
     pg.locator(f'.col[data-key="{key}"] [data-a=addtask]').click();pg.keyboard.type('Новая');pg.keyboard.press('Enter');pg.wait_for_timeout(200)
     pg.keyboard.press('Escape');pg.wait_for_timeout(200)   # после Enter открывается следующая новая задача — закрываем
     assert pg.evaluate("()=>S.tasks.filter(t=>t.col===S.cols[0].id).length")==2
-    # в список: задача остаётся в «Нужно делать» с меткой колонки
-    pg.evaluate("()=>{UI.env='list';GF.backlog=true;render()}");assert 'Дом' in pg.inner_text('.card[data-cid=a]')
+    # задача остаётся в своей колонке (список Дел теперь только сегодняшний — там её нет)
+    pg.evaluate("()=>{UI.env='list';render()}");assert pg.locator('#view .card[data-cid=a]').count()==0
     # возвращаем в «Сегодня» — колонка сбрасывается
     pg.evaluate("()=>{UI.env='kanban';render()}")
     pg.evaluate("()=>document.querySelectorAll('.kb').forEach(k=>k.scrollLeft=0)");pg.set_viewport_size(dict(width=1900,height=900));pg.wait_for_timeout(150)

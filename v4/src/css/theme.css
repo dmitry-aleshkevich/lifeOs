@@ -466,3 +466,9 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .qd-q{font-size:var(--fs-2);color:var(--muted)}
 .qd-in{width:100%;box-sizing:border-box;min-height:36px;margin-top:2px;padding:0 var(--s3);border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
 .qd-x{align-self:flex-start;border:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;line-height:1;padding:4px 6px;cursor:pointer;flex:none}.qd-x:hover{color:var(--ink)}
+
+/* канбан: статус колонки — тихая подпись с цветной точкой (без плашки и капса), описание на карточке до 4 строк */
+.kb .col h3 .tag{background:transparent;padding:0;text-transform:none;letter-spacing:0;font-weight:500;font-size:var(--fs-2);color:var(--muted)}
+.kb .col h3 .tag::before{background:var(--cink,var(--muted))}
+.kb .col h3 .cnt{color:var(--muted);font-size:var(--fs-cap);font-weight:500}
+.meta .desc.kdesc{-webkit-line-clamp:4;line-clamp:4}
