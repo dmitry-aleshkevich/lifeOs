@@ -26,7 +26,7 @@
 - **Рабочая версия — только LifeOS 4.0 (Beta 4)** (решение Дмитрия 06.12: 2.0 не актуальна и не нужна). Исходники `v4/src/` (файлы и порядок склейки — `v4/src/manifest.txt`, новый файл добавлять туда), стили и токены — `v4/src/css/theme.css`, общие помощники — `v4/src/core/head.js` (см. ARCHITECTURE.md). **Правим исходники, не `v4/build.html` и не `v4/index.html`.** План — `PLAN-4.0.md`.
 - Сборка: `python3 build_v4.py` → `v4/build.html` (без облака, по ней гоняются тесты) и `v4/index.html` (с облаком; вход берётся из `v2b/cloud.html`, поэтому папку `v2b/` пока не удалять). Сайт: `/v4/` на GitHub Pages.
 - **Тесты:** `cd tests && ./run_v4.sh` (старые тесты на сборке 4.0 + `test4_*.py`; `ONLY="test4_24.py"` — один; `RETRY=1` для мигающих). Тест облака — test123 (на `fake_sb.js`, без сети).
-- **2.0 (`v2b/src/`, корневой `index.html`) не развиваем и правки туда не повторяем.** Корневой `index.html` пока ещё 2.0 — переключение корня на 4.0 открыто в BACKLOG.
+- **2.0 (`v2b/src/`, корневой `index.html`) не развиваем и правки туда не повторяем.** Корневой `index.html` — только переход на `/v4/` (06.12); старый 2.0 лежит в `archive/index-2.0.html`.
 - Старые версии (v1, бета) — только архив в `archive/`. Тесты старых версий — `archive/tests-old/`.
 - **Перед пушем:** `python3 build_v4.py`, зелёный `run_v4.sh`, commit и push в `main`.
 - Бот: контракт `INTEGRATION.md`; приложение пишет `os2`, `bot-morning`, `bot-plan` (`v4/src/sync/bot.js`), бот пишет только `bot-checkins`/`bot-settings`/`bot-plan-proposals`/`bot-daily`. Формат меняем только добавлением полей и сначала в `INTEGRATION.md`. Секреты в репозиторий не писать.
