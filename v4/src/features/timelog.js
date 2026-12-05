@@ -12,7 +12,8 @@ function habitHit(h,iso){if(habitDone(h.id,iso))return true;if(h.daily||!h.days|
 const habitSkipped=(hid,iso)=>((S.habitSkip||{})[iso]||[]).includes(hid);
 /* когда отметку или «не считать» поставили в последний раз: бот-ответ применяется, только если он новее (S.habitAt) */
 function habitStamp(hid,iso){S.habitAt=S.habitAt||{};S.habitAt[iso+"|"+hid]=NOW()}
-function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso)}
+function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso);
+  const t=S.tasks&&S.tasks.find((x)=>x.habit===hid&&x.hday===iso);if(t&&!!t.done!==!!on){t.done=!!on;t.doneAt=on?NOW():0}}   /* задача привычки на этот день — в ту же сторону */
 function setSkip(hid,iso,on){S.habitSkip=S.habitSkip||{};const a=new Set(S.habitSkip[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitSkip[iso]=[...a];else delete S.habitSkip[iso];habitStamp(hid,iso)}
 function autoHabit(kind,iso){const h=(S.habits||[]).find((x)=>x.auto===kind);if(h)setHabit(h.id,iso,true)}
 /* подряд назад от дня iso: miss=false — выполненные (пропуск разрывает), miss=true — пропуски (выполненное разрывает); «не считать» пропускается */
@@ -40,3 +41,17 @@ function routineHabits(){
     const it=rItems(k),ok=it.length>0&&it.every((t)=>t.done),was=((S.habitLog||{})[S.day.iso]||[]).includes(h.id);
     if(ok!==was){setHabit(h.id,S.day.iso,ok);ch=true}});
   if(ch)save()}
+
+/* привычка со временем (h.at «ЧЧ:ММ», h.min): в свой день падает обычной задачей в «Сегодня» — один раз за день, не переносится.
+   Отметка задачи отмечает привычку и наоборот (setHabit). Задача, удалённая руками, в этот день не возвращается (S.habMade) */
+function habitTasks(){
+  if(!S||!Array.isArray(S.habits)||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;
+  const old=S.tasks.filter((t)=>t.habit&&t.hday<day&&!t.done);if(old.length){S.tasks=S.tasks.filter((t)=>!old.includes(t));ch=true}
+  S.habMade=S.habMade&&S.habMade.day===day?S.habMade:{day,ids:[]};
+  S.habits.forEach((h)=>{if(!h.at||h.auto||h.daily||!habitApplies(h,day)||S.habMade.ids.includes(h.id))return;
+    const id="hab-"+h.id+"-"+day;S.habMade.ids.push(h.id);ch=true;if(S.tasks.some((t)=>t.id===id))return;
+    const t=Object.assign(task({name:h.name,min:h.min||15}),{id,type:"дела",where:"today",due:day,at:h.at,habit:h.id,hday:day});
+    if(habitDone(h.id,day)){t.done=true;t.doneAt=NOW()}S.tasks.push(t)});
+  return ch}
+{const md=markDone;markDone=function(t){const was=t.done;md(t);if(!was&&t.habit&&t.hday)setHabit(t.habit,t.hday,true)}}
+{const ro=reopen;reopen=function(t){ro(t);if(t.habit&&t.hday)setHabit(t.habit,t.hday,false)}}

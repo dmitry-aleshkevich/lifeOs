@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # 4. сетка привычек: суббота и пятница подсвечены как сделанные
     pg.evaluate("()=>{UI.view='habits';render()}")
     cls = pg.evaluate("""()=>{const row=document.querySelector('[data-hid="g"]');
-      return [...row.querySelectorAll('.dot')].map((b)=>b.dataset.d+':'+b.classList.contains('on'))}""")
+      return [...row.querySelectorAll('.dot')].map((b)=>b.dataset.d+':'+(b.classList.contains('on')||b.classList.contains('caught')))}""")   # пятница — бледная «засчитано»
     assert "2026-12-04:true" in cls and "2026-12-05:true" in cls, cls
     # 5. суббота пуста, пятница закрылась (понедельник 07.12 — следующий слот): пятница — пропуск, серия 0
     pg.evaluate("()=>{S.habitLog={'2026-11-30':['g'],'2026-12-02':['g']};render()}")

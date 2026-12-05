@@ -43,11 +43,16 @@ function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
   if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.classList.toggle("soon",!!u.soon);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
+/* после отметки список сдвигается: второй быстрый клик (до 0,8 с) попал бы в соседнюю задачу — его пропускаем */
+let CKG={id:"",at:0,x:0,y:0};
+function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
+  const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
+  if(!hit)CKG={id:t.id,at:n,x,y};return hit}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
-  ck.onclick=(e)=>{e.stopPropagation();pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
+  ck.onclick=(e)=>{e.stopPropagation();if(ckGuard(t,e))return;pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
   /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */

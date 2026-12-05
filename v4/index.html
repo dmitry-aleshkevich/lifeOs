@@ -1013,6 +1013,12 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hhab .hb{min-height:30px}
 .qd-c.habit{flex-wrap:wrap;padding-top:var(--s2);padding-bottom:var(--s2)}
 .qd-c.habit .qd-q{display:block;flex:1 0 100%;order:9;font-size:var(--fs-cap);color:var(--muted)}
+
+/* привычки: слот, закрытый позже (в свободный день), — бледная отметка, не полная */
+.dot.caught{border-color:color-mix(in srgb,var(--done) 55%,transparent);color:color-mix(in srgb,var(--done) 70%,transparent);border-style:dashed}
+
+/* редактор привычек: время и длительность */
+.htime{display:inline-flex;align-items:center;gap:6px;margin-left:var(--s4)}.htime .hat{width:64px}.htime .hmin{width:64px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -2881,11 +2887,16 @@ function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
   if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.classList.toggle("soon",!!u.soon);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
+/* после отметки список сдвигается: второй быстрый клик (до 0,8 с) попал бы в соседнюю задачу — его пропускаем */
+let CKG={id:"",at:0,x:0,y:0};
+function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
+  const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
+  if(!hit)CKG={id:t.id,at:n,x,y};return hit}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
-  ck.onclick=(e)=>{e.stopPropagation();pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
+  ck.onclick=(e)=>{e.stopPropagation();if(ckGuard(t,e))return;pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
   /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */
@@ -3031,7 +3042,7 @@ function popup(x,y,items){closePop();
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px"}
 document.addEventListener("click",(e)=>{
   closePop();
-  if(UI.dt&&document.contains(e.target)&&!e.target.closest(".card")){const D=UI.dtd,tk=D&&D.chosen&&byId(D.id);if(tk){pushUndo();dueSync(tk,D.due);tk.at=D.at||tk.at||"";delete tk.aa;save()}   /* выбрал день и кликнул мимо — день сохраняется */
+  if(UI.dt&&document.contains(e.target)&&!e.target.closest(".dtbox,.pop")&&!e.target.closest('.card[data-cid="'+UI.dt+'"]')){   /* клик мимо окна даты (в пустое место или по другой карточке) */const D=UI.dtd,tk=D&&D.chosen&&byId(D.id);if(tk){pushUndo();dueSync(tk,D.due);tk.at=D.at||tk.at||"";delete tk.aa;save()}   /* выбрал день и кликнул мимо — день сохраняется */
     UI.dt=null;UI.dtd=null;render();return}
   if(UI.sub&&document.contains(e.target)&&!e.target.closest(".subqa,.plus,.pop,.toast")){UI.sub=null;render();return}
   if(!UI.open||!document.contains(e.target))return;
@@ -3284,23 +3295,23 @@ function panel(t){
       const a=new Date(t0.getTime()+m*60000),z=new Date(a.getTime()+30*60000);
       const isb=busy.some(x=>x[0]<z&&x[1]>a);
       const b=button("dts"+(DT.at===lab?" s":"")+(isb?" busy":""),lab);b.dataset.t=lab;if(isb)b.title="В календаре занято";
-      b.onclick=()=>{DT.at=lab;render()};sl.appendChild(b)}
+      b.onclick=()=>{DT.at=lab;DT.chosen=true;render()};sl.appendChild(b)}
     top.appendChild(calw);top.appendChild(sl);bx.appendChild(top);
     requestAnimationFrame(()=>{const now=new Date(),isT=DT.due===dayISO();let want=DT.at||(isT?pd2(now.getHours())+":"+(now.getMinutes()<30?"00":"30"):"09:00");
       const el0=[...sl.children].find(x=>x.dataset.t>=want)||sl.lastChild;if(el0)sl.scrollTop=Math.max(0,el0.offsetTop-sl.offsetTop)});
     const prow=el("div","dtp-parts");
     PARTS.forEach(([k,lab])=>{const b=button("chipb"+(DT.at===partT(k)?" on":""),lab+" "+partT(k));b.dataset.part=k;b.title="Нажми — поставить время; ПКМ или долгое нажатие — изменить";
-      b.onclick=()=>{DT.at=partT(k);render()};
+      b.onclick=()=>{DT.at=partT(k);DT.chosen=true;render()};
       onMenu(b,()=>{const v=prompt("Время для «"+lab+"» (ЧЧ:ММ):",partT(k));const n=v&&okT(v);if(n){S.parts=Object.assign({},S.parts||{});S.parts[k]=n;save();render()}});prow.appendChild(b)});
     bx.appendChild(prow);
     const bot=el("div","dtp-bot");
-    const di=el("input","pdate");di.type="date";di.value=DT.due;di.onchange=()=>{if(di.value){DT.due=di.value;DT.vm=di.value.slice(0,7);DT.busy=null;render()}};bot.appendChild(di);
+    const di=el("input","pdate");di.type="date";di.value=DT.due;di.onchange=()=>{if(di.value){DT.due=di.value;DT.chosen=true;DT.vm=di.value.slice(0,7);DT.busy=null;render()}};bot.appendChild(di);
     const readWhen=(v)=>{const w=parseWhen(v);if(w.at||w.due)return {at:w.at,due:w.due};return {at:okT(v),due:""}};
     const ti=el("input","ptime");ti.type="text";ti.placeholder="16:20 · завтра в 9";ti.maxLength=30;ti.value=DT.at;
-    const putW=(r)=>{if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at};
+    const putW=(r)=>{DT.chosen=true;if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at};
     ti.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"){const r=readWhen(ti.value);if(r.at||r.due){putW(r);ap.click()}}};
     ti.onchange=()=>{const r=readWhen(ti.value);if(r.at||r.due){putW(r);render()}else ti.value=DT.at};bot.appendChild(ti);
-    const td=button("chipb","Сегодня");td.onclick=()=>{DT.due=dayISO();DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
+    const td=button("chipb","Сегодня");td.onclick=()=>{DT.due=dayISO();DT.chosen=true;DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
     if(t.at||t.due){const c=button("chipb","Убрать");c.onclick=()=>{pushUndo();t.at="";t.due="";delete t.aa;save();close()};bot.appendChild(c)}
     const cn=button("chipb","Отмена");cn.onclick=close;bot.appendChild(cn);
     const ap=button("chipb dtp-ap","Применить");ap.onclick=()=>{const r=readWhen(ti.value);if(r.due)DT.due=r.due;const n=r.at||DT.at;pushUndo();dueSync(t,DT.due);t.at=n||"";delete t.aa;save();close()};bot.appendChild(ap);
@@ -4069,7 +4080,7 @@ function paintDnb(){
   document.body.style.paddingTop=(!DNB.min&&matchMedia("(max-width:480px)").matches)?(w.offsetHeight+14)+"px":""}
 setInterval(()=>{try{paintDnb()}catch{}},1000);
 function render(){
-  if(S){dayRoll();planSync();try{routineHabits()}catch(e){console.error(e)}try{if(subNorm())save()}catch(e){console.error(e)}}   /* старые пред-/пост-задачи становятся шагами сразу при открытии */
+  if(S){dayRoll();planSync();try{routineHabits()}catch(e){console.error(e)}try{if(habitTasks())save()}catch(e){console.error(e)}try{if(subNorm())save()}catch(e){console.error(e)}}   /* старые пред-/пост-задачи становятся шагами сразу при открытии */
   write("lifeos.v2b.ui",{sys:UI.sys,env:UI.env,view:UI.view})
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
   seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render()});
@@ -4312,7 +4323,8 @@ function habitHit(h,iso){if(habitDone(h.id,iso))return true;if(h.daily||!h.days|
 const habitSkipped=(hid,iso)=>((S.habitSkip||{})[iso]||[]).includes(hid);
 /* когда отметку или «не считать» поставили в последний раз: бот-ответ применяется, только если он новее (S.habitAt) */
 function habitStamp(hid,iso){S.habitAt=S.habitAt||{};S.habitAt[iso+"|"+hid]=NOW()}
-function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso)}
+function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso);
+  const t=S.tasks&&S.tasks.find((x)=>x.habit===hid&&x.hday===iso);if(t&&!!t.done!==!!on){t.done=!!on;t.doneAt=on?NOW():0}}   /* задача привычки на этот день — в ту же сторону */
 function setSkip(hid,iso,on){S.habitSkip=S.habitSkip||{};const a=new Set(S.habitSkip[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitSkip[iso]=[...a];else delete S.habitSkip[iso];habitStamp(hid,iso)}
 function autoHabit(kind,iso){const h=(S.habits||[]).find((x)=>x.auto===kind);if(h)setHabit(h.id,iso,true)}
 /* подряд назад от дня iso: miss=false — выполненные (пропуск разрывает), miss=true — пропуски (выполненное разрывает); «не считать» пропускается */
@@ -4340,6 +4352,20 @@ function routineHabits(){
     const it=rItems(k),ok=it.length>0&&it.every((t)=>t.done),was=((S.habitLog||{})[S.day.iso]||[]).includes(h.id);
     if(ok!==was){setHabit(h.id,S.day.iso,ok);ch=true}});
   if(ch)save()}
+
+/* привычка со временем (h.at «ЧЧ:ММ», h.min): в свой день падает обычной задачей в «Сегодня» — один раз за день, не переносится.
+   Отметка задачи отмечает привычку и наоборот (setHabit). Задача, удалённая руками, в этот день не возвращается (S.habMade) */
+function habitTasks(){
+  if(!S||!Array.isArray(S.habits)||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;
+  const old=S.tasks.filter((t)=>t.habit&&t.hday<day&&!t.done);if(old.length){S.tasks=S.tasks.filter((t)=>!old.includes(t));ch=true}
+  S.habMade=S.habMade&&S.habMade.day===day?S.habMade:{day,ids:[]};
+  S.habits.forEach((h)=>{if(!h.at||h.auto||h.daily||!habitApplies(h,day)||S.habMade.ids.includes(h.id))return;
+    const id="hab-"+h.id+"-"+day;S.habMade.ids.push(h.id);ch=true;if(S.tasks.some((t)=>t.id===id))return;
+    const t=Object.assign(task({name:h.name,min:h.min||15}),{id,type:"дела",where:"today",due:day,at:h.at,habit:h.id,hday:day});
+    if(habitDone(h.id,day)){t.done=true;t.doneAt=NOW()}S.tasks.push(t)});
+  return ch}
+{const md=markDone;markDone=function(t){const was=t.done;md(t);if(!was&&t.habit&&t.hday)setHabit(t.habit,t.hday,true)}}
+{const ro=reopen;reopen=function(t){ro(t);if(t.habit&&t.hday)setHabit(t.habit,t.hday,false)}}
 /* ---------- вкладки Beta 2.0 ---------- */
 const VIEWS_NAV=[["home","Главная"],["дела","Дела"],["работа","Работа"],["scen","Сценарии"],["habits","Привычки"],["stats","Итоги"],["map","Карта"]];
 const _I=(d)=>'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
@@ -4349,6 +4375,8 @@ const xcol=()=>{const c=el("div","xcol");return c};
 const xcard=(title,sum)=>{const c=el("div","xc");const h=el("div","xh");h.appendChild(el("h2",null,title));if(sum!=null)h.appendChild(el("span","sum",sum));c.appendChild(h);return c};
 /* ---------- привычки ---------- */
 let habEdit=false,habArm=null;
+/* правка времени/длительности сразу видна в сегодняшней задаче привычки (если она ещё не сделана) */
+function habTaskSync(h){const t=S.tasks.find((x)=>x.habit===h.id&&x.hday===dayISO()&&!x.done);if(!t)return;if(h.at){t.at=h.at;t.min=h.min||15}else S.tasks=S.tasks.filter((x)=>x!==t)}
 function renderHabits(v){ensureExtras();
   const col=xcol(),today=dayISO(),mon=mondayOf(today),days=[0,1,2,3,4,5,6].map((i)=>addDays(mon,i));
   const c=xcard("Эта неделя",fromISO(mon).getDate()+" "+MONN[fromISO(mon).getMonth()]+" – "+fromISO(days[6]).getDate()+" "+MONN[fromISO(days[6]).getMonth()]);
@@ -4362,10 +4390,10 @@ function renderHabits(v){ensureExtras();
     if(habEdit&&!h.daily){const inp=el("input","hin");inp.type="text";inp.value=h.name;inp.maxLength=40;inp.setAttribute("aria-label","Название привычки");
       inp.onchange=()=>{const x=inp.value.trim();if(x){h.name=x;save()}else inp.value=h.name};nm.appendChild(inp)}
     else if(h.daily){const x=dailyText(today,h.daily);nm.appendChild(el("span",null,h.name));nm.appendChild(el("span","auto",x?"сегодня: "+x:"ответа на сегодня нет"))}
-    else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length)nm.appendChild(el("span","auto",PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / ")))}
+    else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length||h.at)nm.appendChild(el("span","auto",[h.days&&h.days.length?PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / "):"",h.at?"в "+h.at:""].filter(Boolean).join(" · ")))}
     r.appendChild(nm);
     days.forEach((d)=>{const b=button("dot","✓");const on=habitDone(h.id,d),hit=habitHit(h,d),ap=habitApplies(h,d);
-      b.classList.toggle("on",hit);b.classList.toggle("off",!ap&&!hit);b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
+      b.classList.toggle("on",on);b.classList.toggle("caught",hit&&!on);b.classList.toggle("off",!ap&&!on);if(hit&&!on)b.title="Засчитано: сделано позже, в свободный день";   /* отметка стоит только в тот день, когда сделал; пропущенный слот, закрытый позже, — бледный */b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
       if(h.daily){const x=dailyText(d,h.daily);b.title=x?fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()]+": "+x:"Ответа в этот день нет";if(!x)b.disabled=true}
       b.onclick=()=>{setHabit(h.id,d,!on);save();render()};r.appendChild(b)});
     const st=el("div","hend");
@@ -4381,6 +4409,12 @@ function renderHabits(v){ensureExtras();
       PLAN_DAYS.forEach((d)=>{const b=el("button","chipb"+((!h.days||!h.days.length||h.days.includes(d))?" on":""),WD[d]);b.type="button";b.dataset.day=d;
         b.onclick=()=>{const cur=new Set(h.days&&h.days.length?h.days:PLAN_ALL);cur.has(d)?cur.delete(d):cur.add(d);
           if(cur.size===0||cur.size===7)delete h.days;else h.days=PLAN_DAYS.filter((x)=>cur.has(x));save();render()};dr.appendChild(b)});
+      if(!h.auto){const tw=el("span","htime");tw.appendChild(el("span","muted","Время:"));
+        const ti=el("input","hin hat");ti.type="text";ti.maxLength=5;ti.placeholder="—";ti.value=h.at||"";ti.setAttribute("aria-label","Время привычки");ti.title="ЧЧ:ММ — в свой день привычка встанет задачей в «Сегодня»";
+        ti.onchange=()=>{const m=/^(\d{1,2})[:.]?(\d{2})$/.exec(ti.value.trim());if(m&&+m[1]<24&&+m[2]<60)h.at=String(+m[1]).padStart(2,"0")+":"+m[2];else delete h.at;habTaskSync(h);save();render()};
+        const mi=el("input","hin hmin");mi.type="number";mi.min=1;mi.max=600;mi.placeholder="мин";mi.value=h.at?(h.min||15):"";mi.disabled=!h.at;mi.setAttribute("aria-label","Длительность, минут");
+        mi.onchange=()=>{const n=Math.round(+mi.value);if(n>0)h.min=n;else delete h.min;habTaskSync(h);save()};
+        tw.append(ti,mi,el("span","muted","мин"));dr.appendChild(tw)}
       wrap.appendChild(dr)}
     c.appendChild(wrap)});
   if(habEdit){const f=el("form","hadd");f.autocomplete="off";const i=el("input","hin");i.type="text";i.id="newhab";i.maxLength=40;i.placeholder="Новая привычка";f.appendChild(i);
@@ -5931,7 +5965,7 @@ function fsPaint(){
   const b=w.querySelector(".fb");const run=!!t.tm.run;
   if(b.dataset.run!==String(run)){b.dataset.run=String(run);b.innerHTML="";
     const p=button("chipb",run?"❚❚ Пауза":"▶ Продолжить");p.id="fspause";p.onclick=()=>{toggleT(t);fsPaint()};
-    const d=button("chipb on","✓ Готово");d.id="fsdone";d.onclick=()=>{complete(t);FS.id=null;fsPaint()};b.append(p,d)}}
+    const d=button("chipb on","✓ Готово");d.id="fsdone";d.onclick=()=>{complete(t);if(FS.id===t.id)FS.id=null;fsPaint()}   /* следующая задача, запущенная после «Готово», остаётся на весь экран */;b.append(p,d)}}
 (function(){const st=startT;startT=function(t){st(t);if(FSON&&t&&!t.done){FS.id=t.id;fsPaint()}}})();
 setInterval(()=>{if(FS.id)fsPaint()},500);
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&FS.id){FS.id=null;fsPaint()}});

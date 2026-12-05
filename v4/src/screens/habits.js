@@ -1,5 +1,7 @@
 /* ---------- привычки ---------- */
 let habEdit=false,habArm=null;
+/* правка времени/длительности сразу видна в сегодняшней задаче привычки (если она ещё не сделана) */
+function habTaskSync(h){const t=S.tasks.find((x)=>x.habit===h.id&&x.hday===dayISO()&&!x.done);if(!t)return;if(h.at){t.at=h.at;t.min=h.min||15}else S.tasks=S.tasks.filter((x)=>x!==t)}
 function renderHabits(v){ensureExtras();
   const col=xcol(),today=dayISO(),mon=mondayOf(today),days=[0,1,2,3,4,5,6].map((i)=>addDays(mon,i));
   const c=xcard("Эта неделя",fromISO(mon).getDate()+" "+MONN[fromISO(mon).getMonth()]+" – "+fromISO(days[6]).getDate()+" "+MONN[fromISO(days[6]).getMonth()]);
@@ -13,10 +15,10 @@ function renderHabits(v){ensureExtras();
     if(habEdit&&!h.daily){const inp=el("input","hin");inp.type="text";inp.value=h.name;inp.maxLength=40;inp.setAttribute("aria-label","Название привычки");
       inp.onchange=()=>{const x=inp.value.trim();if(x){h.name=x;save()}else inp.value=h.name};nm.appendChild(inp)}
     else if(h.daily){const x=dailyText(today,h.daily);nm.appendChild(el("span",null,h.name));nm.appendChild(el("span","auto",x?"сегодня: "+x:"ответа на сегодня нет"))}
-    else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length)nm.appendChild(el("span","auto",PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / ")))}
+    else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length||h.at)nm.appendChild(el("span","auto",[h.days&&h.days.length?PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / "):"",h.at?"в "+h.at:""].filter(Boolean).join(" · ")))}
     r.appendChild(nm);
     days.forEach((d)=>{const b=button("dot","✓");const on=habitDone(h.id,d),hit=habitHit(h,d),ap=habitApplies(h,d);
-      b.classList.toggle("on",hit);b.classList.toggle("off",!ap&&!hit);b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
+      b.classList.toggle("on",on);b.classList.toggle("caught",hit&&!on);b.classList.toggle("off",!ap&&!on);if(hit&&!on)b.title="Засчитано: сделано позже, в свободный день";   /* отметка стоит только в тот день, когда сделал; пропущенный слот, закрытый позже, — бледный */b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
       if(h.daily){const x=dailyText(d,h.daily);b.title=x?fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()]+": "+x:"Ответа в этот день нет";if(!x)b.disabled=true}
       b.onclick=()=>{setHabit(h.id,d,!on);save();render()};r.appendChild(b)});
     const st=el("div","hend");
@@ -32,6 +34,12 @@ function renderHabits(v){ensureExtras();
       PLAN_DAYS.forEach((d)=>{const b=el("button","chipb"+((!h.days||!h.days.length||h.days.includes(d))?" on":""),WD[d]);b.type="button";b.dataset.day=d;
         b.onclick=()=>{const cur=new Set(h.days&&h.days.length?h.days:PLAN_ALL);cur.has(d)?cur.delete(d):cur.add(d);
           if(cur.size===0||cur.size===7)delete h.days;else h.days=PLAN_DAYS.filter((x)=>cur.has(x));save();render()};dr.appendChild(b)});
+      if(!h.auto){const tw=el("span","htime");tw.appendChild(el("span","muted","Время:"));
+        const ti=el("input","hin hat");ti.type="text";ti.maxLength=5;ti.placeholder="—";ti.value=h.at||"";ti.setAttribute("aria-label","Время привычки");ti.title="ЧЧ:ММ — в свой день привычка встанет задачей в «Сегодня»";
+        ti.onchange=()=>{const m=/^(\d{1,2})[:.]?(\d{2})$/.exec(ti.value.trim());if(m&&+m[1]<24&&+m[2]<60)h.at=String(+m[1]).padStart(2,"0")+":"+m[2];else delete h.at;habTaskSync(h);save();render()};
+        const mi=el("input","hin hmin");mi.type="number";mi.min=1;mi.max=600;mi.placeholder="мин";mi.value=h.at?(h.min||15):"";mi.disabled=!h.at;mi.setAttribute("aria-label","Длительность, минут");
+        mi.onchange=()=>{const n=Math.round(+mi.value);if(n>0)h.min=n;else delete h.min;habTaskSync(h);save()};
+        tw.append(ti,mi,el("span","muted","мин"));dr.appendChild(tw)}
       wrap.appendChild(dr)}
     c.appendChild(wrap)});
   if(habEdit){const f=el("form","hadd");f.autocomplete="off";const i=el("input","hin");i.type="text";i.id="newhab";i.maxLength=40;i.placeholder="Новая привычка";f.appendChild(i);

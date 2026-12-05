@@ -78,23 +78,23 @@ function panel(t){
       const a=new Date(t0.getTime()+m*60000),z=new Date(a.getTime()+30*60000);
       const isb=busy.some(x=>x[0]<z&&x[1]>a);
       const b=button("dts"+(DT.at===lab?" s":"")+(isb?" busy":""),lab);b.dataset.t=lab;if(isb)b.title="В календаре занято";
-      b.onclick=()=>{DT.at=lab;render()};sl.appendChild(b)}
+      b.onclick=()=>{DT.at=lab;DT.chosen=true;render()};sl.appendChild(b)}
     top.appendChild(calw);top.appendChild(sl);bx.appendChild(top);
     requestAnimationFrame(()=>{const now=new Date(),isT=DT.due===dayISO();let want=DT.at||(isT?pd2(now.getHours())+":"+(now.getMinutes()<30?"00":"30"):"09:00");
       const el0=[...sl.children].find(x=>x.dataset.t>=want)||sl.lastChild;if(el0)sl.scrollTop=Math.max(0,el0.offsetTop-sl.offsetTop)});
     const prow=el("div","dtp-parts");
     PARTS.forEach(([k,lab])=>{const b=button("chipb"+(DT.at===partT(k)?" on":""),lab+" "+partT(k));b.dataset.part=k;b.title="Нажми — поставить время; ПКМ или долгое нажатие — изменить";
-      b.onclick=()=>{DT.at=partT(k);render()};
+      b.onclick=()=>{DT.at=partT(k);DT.chosen=true;render()};
       onMenu(b,()=>{const v=prompt("Время для «"+lab+"» (ЧЧ:ММ):",partT(k));const n=v&&okT(v);if(n){S.parts=Object.assign({},S.parts||{});S.parts[k]=n;save();render()}});prow.appendChild(b)});
     bx.appendChild(prow);
     const bot=el("div","dtp-bot");
-    const di=el("input","pdate");di.type="date";di.value=DT.due;di.onchange=()=>{if(di.value){DT.due=di.value;DT.vm=di.value.slice(0,7);DT.busy=null;render()}};bot.appendChild(di);
+    const di=el("input","pdate");di.type="date";di.value=DT.due;di.onchange=()=>{if(di.value){DT.due=di.value;DT.chosen=true;DT.vm=di.value.slice(0,7);DT.busy=null;render()}};bot.appendChild(di);
     const readWhen=(v)=>{const w=parseWhen(v);if(w.at||w.due)return {at:w.at,due:w.due};return {at:okT(v),due:""}};
     const ti=el("input","ptime");ti.type="text";ti.placeholder="16:20 · завтра в 9";ti.maxLength=30;ti.value=DT.at;
-    const putW=(r)=>{if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at};
+    const putW=(r)=>{DT.chosen=true;if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at};
     ti.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"){const r=readWhen(ti.value);if(r.at||r.due){putW(r);ap.click()}}};
     ti.onchange=()=>{const r=readWhen(ti.value);if(r.at||r.due){putW(r);render()}else ti.value=DT.at};bot.appendChild(ti);
-    const td=button("chipb","Сегодня");td.onclick=()=>{DT.due=dayISO();DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
+    const td=button("chipb","Сегодня");td.onclick=()=>{DT.due=dayISO();DT.chosen=true;DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
     if(t.at||t.due){const c=button("chipb","Убрать");c.onclick=()=>{pushUndo();t.at="";t.due="";delete t.aa;save();close()};bot.appendChild(c)}
     const cn=button("chipb","Отмена");cn.onclick=close;bot.appendChild(cn);
     const ap=button("chipb dtp-ap","Применить");ap.onclick=()=>{const r=readWhen(ti.value);if(r.due)DT.due=r.due;const n=r.at||DT.at;pushUndo();dueSync(t,DT.due);t.at=n||"";delete t.aa;save();close()};bot.appendChild(ap);

@@ -20,7 +20,7 @@ function popup(x,y,items){closePop();
   p.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+"px";p.style.top=Math.max(8,Math.min(y,innerHeight-h-8))+"px"}
 document.addEventListener("click",(e)=>{
   closePop();
-  if(UI.dt&&document.contains(e.target)&&!e.target.closest(".card")){const D=UI.dtd,tk=D&&D.chosen&&byId(D.id);if(tk){pushUndo();dueSync(tk,D.due);tk.at=D.at||tk.at||"";delete tk.aa;save()}   /* выбрал день и кликнул мимо — день сохраняется */
+  if(UI.dt&&document.contains(e.target)&&!e.target.closest(".dtbox,.pop")&&!e.target.closest('.card[data-cid="'+UI.dt+'"]')){   /* клик мимо окна даты (в пустое место или по другой карточке) */const D=UI.dtd,tk=D&&D.chosen&&byId(D.id);if(tk){pushUndo();dueSync(tk,D.due);tk.at=D.at||tk.at||"";delete tk.aa;save()}   /* выбрал день и кликнул мимо — день сохраняется */
     UI.dt=null;UI.dtd=null;render();return}
   if(UI.sub&&document.contains(e.target)&&!e.target.closest(".subqa,.plus,.pop,.toast")){UI.sub=null;render();return}
   if(!UI.open||!document.contains(e.target))return;

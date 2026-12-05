@@ -17,12 +17,14 @@ with sync_playwright() as p:
     ck = pg.locator('.card[data-cid=r1] .ck').first
     ck.click()
     assert items()[0] == ["r1", True, 0]
+    pg.wait_for_timeout(900)   # быстрый повторный клик в то же место глушится (защита от сдвига списка)
     before = pg.evaluate("()=>Date.now()")
     pg.locator('.card[data-cid=r1] .ck').first.click()
     first = items()[0]
     assert first[1] is False and first[2] >= before, first
     pg.wait_for_timeout(50)
     assert items()[0][2] == first[2] and items()[1][2] == 0   # время снятия не обновляется само
+    pg.wait_for_timeout(900)
     pg.locator('.card[data-cid=r1] .ck').first.click()
     assert items()[0] == ["r1", True, 0]
     assert errs == [], errs

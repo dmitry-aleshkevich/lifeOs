@@ -532,3 +532,9 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hhab .hb{min-height:30px}
 .qd-c.habit{flex-wrap:wrap;padding-top:var(--s2);padding-bottom:var(--s2)}
 .qd-c.habit .qd-q{display:block;flex:1 0 100%;order:9;font-size:var(--fs-cap);color:var(--muted)}
+
+/* привычки: слот, закрытый позже (в свободный день), — бледная отметка, не полная */
+.dot.caught{border-color:color-mix(in srgb,var(--done) 55%,transparent);color:color-mix(in srgb,var(--done) 70%,transparent);border-style:dashed}
+
+/* редактор привычек: время и длительность */
+.htime{display:inline-flex;align-items:center;gap:6px;margin-left:var(--s4)}.htime .hat{width:64px}.htime .hmin{width:64px}
