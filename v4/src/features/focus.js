@@ -31,7 +31,7 @@ function autoNext(n){
   const c=el("button",null,"Отмена");c.onclick=()=>{clearTimeout(tz._t);tz.remove();if(n.tm){pauseT(n);n.tm=null;save()}render()};tz.appendChild(c);
   tz._t=setTimeout(()=>tz.remove(),3000);document.body.appendChild(tz)}
 function paintFocusBtn(){
-  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env!=="calendar");if(pl.hidden)planClose()}}
+  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");if(pl.hidden)planClose()}}
   const b=document.getElementById("fbtn");b.hidden=UI.env!=="list";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);

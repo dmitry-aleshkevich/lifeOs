@@ -52,7 +52,7 @@ with sync_playwright() as p:
     assert [r[0] for r in got()][:2] == ["p-2-1", "p-1-1"] and len(got()) == 3, got()
     # настройки: время плана дня уходит боту
     pg.evaluate("()=>{S.morningOnly=false;UI.view='tasks';render()}")
-    pg.click('#nbtn')
+    pg.eval_on_selector('#more','e=>{if(e.hidden)document.getElementById("morebtn").click()}'); pg.click('#nbtn')
     pg.click('#npop [data-tab=plan]')
     ti = pg.locator('#npop input[type=time][data-k=plan]')
     assert ti.input_value() == "11:30"

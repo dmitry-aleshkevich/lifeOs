@@ -21,7 +21,7 @@ function hPicks(type){const work=type==="работа",day=dayISO(),list=pickLis
     if(list.length<PICK_GOAL+1){const add=button("hpadd","+ Добавить важное");add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}
   return b}
 const WD2=["вс","пн","вт","ср","чт","пт","сб"];
-function hDays(){const b=hBox("Мои дни","эта неделя","hmydays");
+function hDays(){const sc=weekScore(),b=hBox("Мои дни","неделя "+Math.round(sc.pct*100)+"%","hmydays");b.title="Неделя: "+sc.rows.map((r)=>r[0]+" "+r[1]).join(" · ");
   [["дела","Дела"],["работа","Работа"]].forEach(([type,name])=>{const w=el("div","wk"+(type==="работа"?" work":""));
     const hh=el("div","wkh");hh.append(el("b",null,name),el("span","n",String(pickStreak(type))),el("small",null,"дн. подряд «не зря»"));w.appendChild(hh);
     const row=el("div","wkd");pickWeek(type).forEach((d,i)=>{const c=el("div","dc"+(i===6?" today":"")+(d.rest?" rest":"")+(d.done>=PICK_GOAL?" great":""));
@@ -46,9 +46,14 @@ function hHabits(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitAppli
   const b=hBox("Привычки",done+" из "+list.length,"hhab");
   list.slice(0,7).forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
+/* ближайшая задача со временем сегодня (любая система): «Зал через 59 мин» */
+function homeNext(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
+  if(!best)return null;const u=untilInfo(best.t);return u?best.t.name+" "+u.txt:null}
 function renderHome(v){ensureExtras();
-  const g=el("div","hgreet");g.append(el("small",null,WD[fromISO(dayISO()).getDay()]+", "+fromISO(dayISO()).getDate()+" "+MONN[fromISO(dayISO()).getMonth()]),el("h2",null,HOME_GREET()));v.appendChild(g);
+  const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
+  {const nx=homeNext();if(nx){const n=el("div","hnext");n.append(document.createTextNode("Дальше · "),el("b",null,nx));g.appendChild(n)}}
+  v.appendChild(g);
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
-  grid.append(hPicks("дела"),hPicks("работа"),finBox(),hDays(),hWeek(),hHabits());
+  grid.append(hPicks("дела"),hPicks("работа"),finBox(),hDays(),hHabits());
   v.appendChild(grid)}

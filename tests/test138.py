@@ -20,7 +20,7 @@ with sync_playwright() as p:
     pg.goto(URL + "/v2b/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(1000)
-    pg.evaluate(SEED)
+    pg.evaluate(SEED); pg.evaluate("()=>{UI.env='kanban';render()}")   # «Спланировать» — только в канбане
     times = lambda: pg.evaluate("()=>Object.fromEntries(S.tasks.map(t=>[t.id,t.at||'']))")
     pg.click('#plbtn')
     rows = pg.eval_on_selector_all('#plpop .plr', "a=>a.map(x=>[x.dataset.id,x.querySelector('time').textContent])")

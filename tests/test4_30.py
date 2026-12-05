@@ -1,0 +1,63 @@
+# 4.0 · уборка экранов: «Три дела» — тонкая строка, редкие кнопки в «⋯», одно поле ввода, нет баннера «До», канбан без подписи доски,
+# таймлайн на канбане свёрнут, значок даты только у карточек с датой, Главная — виджеты без блока «Неделя»
+from playwright.sync_api import sync_playwright
+from paths import URL
+SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();
+  const m=(id,n,o)=>Object.assign(task({name:n,min:10}),{id,type:'дела',where:'today'},o||{});
+  S.tasks=[m('t1','Без даты'),m('t2','С временем',{at:'23:30'}),
+    Object.assign(task({name:'Рабочая',min:20}),{id:'w1',type:'работа',status:'todo',where:'',project:''})];
+  S.habits=[{id:'h1',name:'Зубы'}];
+  UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}"""
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    pg = br.new_page(viewport=dict(width=1440, height=1000))
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
+    pg.goto(URL + "/v4/build.html")
+    pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
+    ev = pg.evaluate
+    ev(SEED); pg.wait_for_timeout(200)
+    # 1. переключателя 2.0 нет; редкие кнопки спрятаны в «⋯»
+    assert pg.locator('.versw').count() == 0
+    assert not pg.locator('#cbtn').is_visible() and not pg.locator('#bfbtn').is_visible() and not pg.locator('#nbtn').is_visible()
+    pg.click('#morebtn'); pg.wait_for_timeout(100)
+    assert pg.locator('#cbtn').is_visible() and pg.locator('#bfbtn').is_visible() and pg.locator('#nbtn').is_visible()
+    pg.mouse.click(700, 600); pg.wait_for_timeout(100)
+    assert not pg.locator('#cbtn').is_visible()
+    # 2. «Три дела» — тонкая строка в верхней панели, а не блок во вьюшке; выбор открывается списком
+    assert pg.locator('#view .pk').count() == 0 and pg.locator('#bar2 .pk-line').count() == 1
+    assert 'Три дела' in pg.inner_text('#bar2 .pk-line') and pg.locator('#bar2 .pk-line').bounding_box()['height'] <= 48
+    assert not pg.locator('#bar2 .pk-slot').first.is_visible()
+    pg.click('#bar2 .pk-line'); pg.wait_for_timeout(100)
+    assert pg.locator('#bar2 .pk-slot').first.is_visible()
+    pg.mouse.click(700, 600); pg.wait_for_timeout(100)
+    assert not pg.locator('#bar2 .pk-slot').first.is_visible()
+    # 3. в списке одно поле «Новая задача»; «Спланировать» только в канбане
+    assert pg.locator('#view .qa').count() == 1 and not pg.locator('#plbtn').is_visible()
+    # 4. скоро начало — оранжевая подпись «через …» (23:30 — не скоро, но подпись есть при ≤3 ч)
+    ev("()=>{byId('t2').at=(()=>{const d=new Date(NOW()+30*60000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})();save();render()}"); pg.wait_for_timeout(150)
+    cd = pg.locator('#view .cdn.soon')
+    assert cd.count() == 1 and 'через' in cd.inner_text(), cd.count()
+    assert 'До ·' not in (pg.inner_text('body')), 'баннер «До · задача» убран'
+    # 6. канбан: «Спланировать» есть, подписи доски нет, «Проекты» на месте, таймлайн свёрнут и открывается
+    ev("()=>{UI.sys='работа';UI.env='kanban';render()}"); pg.wait_for_timeout(200)
+    assert pg.locator('#plbtn').is_visible()
+    ev("()=>{S.tasks.push(Object.assign(task({name:'Свободная',min:10}),{id:'k1',type:'работа',status:'todo',where:'',project:''}),Object.assign(task({name:'С датой',min:10,at:'23:40'}),{id:'k2',type:'работа',status:'todo',where:'',project:''}));save();render()}"); pg.wait_for_timeout(150)
+    # значок даты — только у карточки с датой
+    assert pg.locator('#view .card[data-cid=k1] .ind-cal').count() == 0 and pg.locator('#view .card[data-cid=k2] .ind-cal').count() == 1
+    heads = [h.strip().lower() for h in ev("()=>[...document.querySelectorAll('#view .ghead')].map(h=>h.textContent)")]
+    assert heads == ['проекты'], heads
+    assert pg.locator('#rail .rl-open').is_visible() and pg.locator('#rail .tl').count() == 0
+    pg.locator('#rail .rl-open').click(); pg.wait_for_timeout(200)
+    assert pg.locator('#rail .tl').is_visible()
+    # 7. Главная: компактные виджеты — «Недели» отдельным блоком нет, Финансы на месте, вопросы дня — низкие строки
+    ev("()=>{UI.view='home';render()}"); pg.wait_for_timeout(200)
+    assert pg.locator('.hweek').count() == 0 and pg.locator('.hmydays').count() == 1 and pg.locator('.hfin').count() == 1
+    assert 'неделя' in pg.inner_text('.hmydays').lower()
+    h = pg.locator('.qd .qd-c').first.bounding_box()['height']
+    assert h <= 60, h
+    assert pg.evaluate("()=>document.documentElement.scrollHeight<=innerHeight+2"), 'Главная помещается в экран'
+    assert errs == [], errs
+    print("ERRORS:", errs)
+    br.close()

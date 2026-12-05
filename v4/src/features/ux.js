@@ -29,3 +29,12 @@ document.addEventListener("keydown",(e)=>{
   const k=e.key.toLowerCase();
   if((k==="n"||k==="т")&&(!UI.view||UI.view==="tasks")){const q=document.querySelector('#view .qa input');if(q){e.preventDefault();q.focus();q.scrollIntoView({block:"center"})}}
   else if(k===" "&&typeof PK_HOVER!=="undefined"&&PK_HOVER){const t=byId(PK_HOVER);if(t&&!t.done&&!isCheck(t)){e.preventDefault();toggleT(t);render()}}});
+
+/* ---------- меню «⋯» верхней панели: редкие кнопки (LifeCore, сводка, уведомления) ---------- */
+{const mb=document.getElementById("morebtn"),mp=document.getElementById("more");
+  const moreShut=()=>{mp.hidden=true;mb.setAttribute("aria-expanded","false")};
+  mb.onclick=(e)=>{e.stopPropagation();if(!mp.hidden){moreShut();return}
+    const r=mb.getBoundingClientRect();mp.style.top=(r.bottom+6)+"px";mp.style.left=Math.max(8,Math.min(innerWidth-mp.offsetWidth-8,r.right-200))+"px";mp.hidden=false;mb.setAttribute("aria-expanded","true");
+    const w=mp.offsetWidth;mp.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px"};
+  document.addEventListener("pointerdown",(e)=>{if(!mp.hidden&&!e.target.closest("#more,#morebtn,#npop,#ppop"))moreShut()});
+  document.addEventListener("pointerdown",(e)=>{if(UI.pkOpen&&!e.target.closest(".pk-thin,.pop")){UI.pkOpen=false;document.querySelectorAll(".pk-thin.open").forEach((x)=>x.classList.remove("open"))}})}

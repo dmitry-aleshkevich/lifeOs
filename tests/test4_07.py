@@ -15,8 +15,8 @@ with sync_playwright() as p:
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(1500)
         pg.add_style_tag(content="*{font-family:Arial,'Liberation Sans'!important}")   # одинаковые метрики шрифта на Mac и на GitHub
-        lab = pg.locator('.pk-lab').bounding_box()
-        assert lab['width'] >= 160 and lab['height'] <= 70, (w, lab)
+        lab = pg.locator('.pk-line').bounding_box()
+        assert lab['width'] >= 120 and lab['height'] <= 70, (w, lab)   # тонкая строка «Три дела»
         if w < 500:
             # семь пунктов в один ряд, значок над подписью, подписи не обрезаны
             m = pg.evaluate("""()=>[...document.querySelectorAll('#viewSeg button')].map(b=>{const r=b.getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();
@@ -24,7 +24,7 @@ with sync_playwright() as p:
             assert len(m) == 7 and all(x['r'] <= w + 0.5 and x['l'] >= 0 for x in m), (w, m)
             assert len({x['t'] for x in m}) == 1 and len({x['h'] for x in m}) == 1 and all(x['mid'] < 2 and x['under'] and not x['cut'] for x in m), (w, m)
             # кнопки под переключателем вида доходят до правого края ровно
-            rows = pg.evaluate("""()=>{const o={};[...document.querySelectorAll('#bar2>.fbtn')].filter(b=>b.offsetParent).forEach(b=>{const r=b.getBoundingClientRect(),k=Math.round(r.top);o[k]=Math.max(o[k]||0,r.right)});
+            rows = pg.evaluate("""()=>{const o={};[...document.querySelectorAll('#bar2>.fbtn,#bar2>.pk-thin')].filter(b=>b.offsetParent).forEach(b=>{const r=b.getBoundingClientRect(),k=Math.round(r.top);o[k]=Math.max(o[k]||0,r.right)});
               return {right:document.getElementById('bar2').getBoundingClientRect().right,rows:Object.values(o)}}""")
             assert all(abs(x - rows['right']) < 2 for x in rows['rows']), (w, rows)
             assert pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), w

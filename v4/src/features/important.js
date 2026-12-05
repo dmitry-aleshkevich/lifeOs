@@ -85,7 +85,7 @@ function pickChoose(type,mode,x,y,old){const day=dayISO();
   popup(x,y,it)}
 
 /* полоска над списком и канбаном */
-function pickStrip(host,type){
+function pickStrip(host,type,thin){
   type=type||UI.sys;const day=dayISO(),list=pickList(type,day),s=pickStats(type,day),lv=pickLevel(s.done),work=type==="работа";
   const w=el("section","pk"+(work?" work":""));w.dataset.sys=type;
   const top=el("div","pk-top"),bar=el("div","pk-bar");
@@ -114,6 +114,14 @@ function pickStrip(host,type){
     c.appendChild(el("span",null,"Вчера не сделано: "+carry.map((t)=>t.name).join(", ")));
     const a=el("button","chipb on","Перенести в важные"),n=el("button","chipb","Нет");a.type=n.type="button";a.onclick=()=>pickCarryAll(type);n.onclick=()=>pickCarryNo(type);
     c.append(a,n);w.appendChild(c)}
+  if(thin){   /* тонкая строка: чёрточки и «0/3», выбор — во всплывающем списке (по наведению и по клику) */
+    w.classList.add("pk-thin");w.classList.toggle("open",!!UI.pkOpen);
+    const line=button("pk-line");line.type="button";line.title="Три дела дня: "+lv.t+" — "+lv.h;
+    const b2=el("span","pk-mini");for(let i=0;i<PICK_GOAL;i++){const t=[star,...rest][i];b2.appendChild(el("i",t&&pickDoneOn(t,day)?"on":t?"set":null))}
+    line.append(b2,el("span","pk-cnt","Три дела · "+s.done+"/"+PICK_GOAL));
+    line.onclick=(e)=>{e.stopPropagation();UI.pkOpen=!UI.pkOpen;w.classList.toggle("open",UI.pkOpen)};
+    const pop=el("div","pk-pop");[...w.children].forEach((c)=>pop.appendChild(c));pop.querySelector(".pk-top").remove();
+    w.append(line,pop)}
   host.appendChild(w);return w}
 /* задачу можно бросить в ячейку полоски */
 function pkDrop(b,mode){b.addEventListener("dragover",(e)=>e.preventDefault());b.dataset.pkmode=mode}

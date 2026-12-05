@@ -26,7 +26,7 @@ function finList(title,items,empty){const w=el("div","fin-list");w.appendChild(e
 /* Главная */
 function finBox(){
   const d=FIN_DOC,b=hBox("Финансы",d&&d.day?"замер "+dm(d.day):"","hfin");
-  if(!d){b.appendChild(el("div","fin-empty","Здесь будут остаток, траты на 3 дня вперёд, подписки и карманные траты — как только бот Finance начнёт присылать их после вечернего замера."));return b}
+  if(!d){b.appendChild(el("div","fin-empty","Ждём первый замер от бота Finance: остаток, ближайшие траты и график."));return b}
   const eye=finEye(b),body=el("div","fin fin-home");
   const left=el("div","fin-left"),tot=el("div","fin-tot");tot.append(el("small",null,"Остаток"),el("div","fin-big",usd(d.totalUsd||0)));
   if(d.deltaWeekUsd){const k=el("div","kd "+(d.deltaWeekUsd>=0?"kup":"kdn"),(d.deltaWeekUsd>=0?"↑ ":"↓ ")+usd(Math.abs(d.deltaWeekUsd)));k.appendChild(el("span",null," за неделю"));tot.appendChild(k)}

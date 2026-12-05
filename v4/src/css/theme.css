@@ -472,3 +472,63 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .kb .col h3 .tag::before{background:var(--cink,var(--muted))}
 .kb .col h3 .cnt{color:var(--muted);font-size:var(--fs-cap);font-weight:500}
 .meta .desc.kdesc{-webkit-line-clamp:4;line-clamp:4}
+
+/* ---------- 4.0: уборка экранов (Дела, канбан) ---------- */
+/* «Три дела дня» — тонкая строка в верхней панели; выбор — во всплывающем списке */
+.pk-thin{position:relative;margin:0 0 0 auto;padding:0;background:transparent;border:0;border-radius:0;gap:0;flex-direction:column}
+.pk-line{display:flex;align-items:center;gap:var(--s3);min-height:40px;padding:0 var(--s3);border:0;background:transparent;color:var(--muted);font-size:var(--fs-2);cursor:pointer;border-radius:var(--r-pill)}
+.pk-line:hover{color:var(--ink);background:var(--soft)}
+.pk-mini{display:flex;gap:3px}.pk-mini i{width:20px;height:4px;border-radius:2px;background:var(--soft)}.pk-mini i.set{background:color-mix(in srgb,var(--pk) 45%,transparent)}.pk-mini i.on{background:var(--pk)}
+.pk-pop{display:none;position:absolute;right:0;top:100%;z-index:60;width:min(420px,86vw);padding:var(--s2);margin-top:2px;background:var(--surface-3);border-radius:var(--r-card);box-shadow:0 12px 36px #000a;flex-direction:column;gap:var(--s2)}
+.pk-thin:hover .pk-pop,.pk-thin.open .pk-pop{display:flex}
+.pk-pop .pk-row{grid-template-columns:1fr}
+.pk-pop .pk-slot{min-height:40px}
+#bar2{align-items:center}
+/* меню «⋯» */
+.morepop{position:fixed;z-index:80;display:flex;flex-direction:column;gap:var(--s1);padding:var(--s2);background:var(--surface-3);border-radius:var(--r-card);box-shadow:0 12px 36px #000a}
+.morepop[hidden]{display:none}
+.morepop .fbtn{justify-content:flex-start;border-color:transparent;background:transparent;min-height:36px;white-space:nowrap}
+.morepop .fbtn:hover{background:var(--soft)}
+#morebtn{min-width:40px;padding:0 var(--s3)}
+/* редкие настройки списка — тихим текстом */
+.hdrow{margin:0 0 var(--s1)}
+.hdrow .chipb,.ghead .gday{background:transparent!important;border-color:transparent!important;color:var(--muted)!important;font-weight:400!important;padding:2px 8px!important}
+.hdrow .chipb:hover,.ghead .gday:hover{color:var(--ink)!important}
+/* скоро начало — оранжевым */
+.at.cdn.soon{color:var(--accent);font-weight:500}
+
+/* ---------- 4.0: Главная — компактные виджеты ---------- */
+.hgreet{flex-direction:row;align-items:baseline;gap:var(--s3);margin:0 0 var(--s3);flex-wrap:wrap}
+.hgreet h2{order:0;font-size:var(--fs-block);margin:0;font-weight:600}.hgreet small{order:1}
+.hnext{margin-left:auto;order:2;color:var(--muted);font-size:var(--fs-2)}.hnext b{color:var(--accent);font-weight:500}
+/* вопросы дня — одна строка */
+.qd{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:var(--s2);margin:0 0 var(--s3)}
+.qd-c{padding:0 var(--s3) 0 var(--s3);min-height:44px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface-2)}
+.qd-c.empty{border-style:solid}
+.qd-ck{width:20px;height:20px;border-width:1.5px;font-size:11px}
+.qd-t{flex-direction:row;align-items:center;gap:var(--s3)}
+.qd-t small{text-transform:none;letter-spacing:0;font-weight:500;font-size:var(--fs-2);white-space:nowrap;width:104px;flex:none}
+.qd-t b{font-size:var(--fs-1);font-weight:500;flex:1;min-width:0}
+.qd-q{display:none}
+.qd-in{margin:0;min-height:32px;flex:1;border:0;background:transparent;border-bottom:1px dashed var(--line);border-radius:0;padding:0 2px}
+.qd-in:focus{border-bottom-color:var(--accent);outline:0}
+.qd-x{align-self:center}
+.qd-c.habit .qd-t{flex-wrap:wrap}.qd-c.habit .qd-t>div{margin:0!important}.qd-c.habit .qd-t b{flex:none}
+.qd-c.habit .fbtn{min-height:28px;font-size:var(--fs-cap);padding:0 var(--s3)}
+/* виджеты */
+.hbox{border-radius:20px;padding:var(--s4) var(--s5);gap:var(--s1);border-color:transparent}
+.hb-h h3{font-size:var(--fs-2);font-weight:600}
+.hpick .pk-lab{display:none}.hpick .pk-top{margin:0}.hpick .pk-bar{max-width:72px;flex:none}.hpick .pk-bar i{height:4px}
+.hpick .hb-h{align-items:center}
+.hgo{min-height:44px}
+.hrw{min-height:40px}
+.fin-big{font-size:28px}
+.fin-home{grid-template-columns:minmax(180px,1fr) minmax(0,1fr);gap:var(--s4)}
+.hfin{grid-column:span 5}.hmydays{grid-column:span 4}.hhab{grid-column:span 3}
+.hpick{grid-column:span 6}
+@media (max-width:1399px){.hfin{grid-column:span 12}.hmydays{grid-column:span 7}.hhab{grid-column:span 5}}
+@media (max-width:760px){.hpick,.hmydays,.hhab,.hfin{grid-column:span 12}}
+.wk .dc{gap:2px}.wk .dc i{height:5px}
+.hhab .hb{min-height:30px}
+.qd-c.habit{flex-wrap:wrap;padding-top:var(--s2);padding-bottom:var(--s2)}
+.qd-c.habit .qd-q{display:block;flex:1 0 100%;order:9;font-size:var(--fs-cap);color:var(--muted)}

@@ -19,7 +19,7 @@ with sync_playwright() as p:
       add('Налоги',{min:30},{due:'2026-12-01'});
       S.tasks.find(t=>t.id==='Блог').since='2026-11-28';save();render()}""")
     pg.clock.run_for(300)
-    pg.click('#bfbtn'); pg.clock.run_for(200)
+    pg.eval_on_selector('#more','e=>{if(e.hidden)document.getElementById("morebtn").click()}'); pg.click('#bfbtn'); pg.clock.run_for(200)
     txt = pg.evaluate("()=>briefingText()")
     assert 'СЕГОДНЯ В ПЛАНЕ' in txt and 'Блог (60 мин)' in txt, txt
     assert 'ЗАВИСШИЕ' in txt and 'Блог (60 мин) — 4 дн.' in txt, txt

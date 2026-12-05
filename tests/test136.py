@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.mouse.click(5, 5)
     # LifeCore: выбор хранится в состоянии и переживает перезагрузку даже без локальной настройки
     assert pg.evaluate("()=>S.coreShow") is None
-    pg.click('#cbtn')
+    pg.eval_on_selector('#more','e=>{if(e.hidden)document.getElementById("morebtn").click()}'); pg.click('#cbtn')
     v = pg.evaluate("()=>S.coreShow")
     assert v is False and pg.get_attribute('#cbtn', 'aria-pressed') == 'false'
     pg.evaluate("()=>localStorage.removeItem('lifeos.v2b.core')")

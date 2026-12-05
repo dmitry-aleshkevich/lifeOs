@@ -41,7 +41,7 @@ const ENVS={
       if(onlyToday&&!items.length)host.appendChild(el("div","empty","На сегодня пусто. Спланируй день в канбане или добавь задачу ниже."))
     });
     if(!any)host.appendChild(el("div","empty","В этой системе пока нет задач."));
-    host.appendChild(qaBox("bottom"));
+    /* 4.0: поле «Новая задача» одно — сверху */
   }},
   timeline:{name:"Таймлайн",render(host){
     const H0=8,H1=23,PX=tlPx(),MINH=Math.max(30,Math.round(50*Math.min(1,PX/56)));
@@ -86,7 +86,7 @@ const ENVS={
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
       const dv=button("ib danger","🗑");dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
-    board(work?"Сейчас в работе":"План","status",STAT,inStat,(k)=>work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
+    board("","status",STAT,inStat,(k)=>work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
     pcols.push(["","Без проекта","gray"]);
     board("Проекты","project",pcols,inProj,(k)=>({project:k,where:""}));

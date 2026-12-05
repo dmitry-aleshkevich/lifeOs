@@ -16,8 +16,8 @@ with sync_playwright() as p:
     assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&t.link).length")==6   # шаги Готовка, Обед/Ужин, Посуда на обед и ужин
     assert pg.locator("#view .card[data-cid]:has-text('ядро')").count()==3
     # фильтр LifeCore скрывает ядро
-    pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==0 and pg.locator("#view .card[data-cid=a]").count()==1
-    pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==3
+    pg.eval_on_selector('#more','e=>{if(e.hidden)document.getElementById("morebtn").click()}'); pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==0 and pg.locator("#view .card[data-cid=a]").count()==1
+    pg.eval_on_selector('#more','e=>{if(e.hidden)document.getElementById("morebtn").click()}'); pg.click("#cbtn");assert pg.locator("#view .card:has-text('ядро')").count()==3
     # на следующий день блоки пересоздаются без дублей, невыполненные вчерашние убираются
     pg.evaluate("()=>{window.__off+=864e5;render()}");pg.wait_for_timeout(200)
     assert pg.evaluate("()=>S.tasks.filter(t=>t.tpl&&!t.link).map(t=>t.tplDay).every(d=>d==='2026-11-26')")

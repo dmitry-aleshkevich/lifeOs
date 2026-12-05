@@ -1,9 +1,12 @@
 /* ---------- правая колонка: таймлайн дня с тем же управлением, что и вид «Таймлайн» ----------
    Настоящие карточки задач: перетаскивание (и из списка/канбана), длительность за нижний край, выделение, ПКМ, раскрытие,
    Shift+колесо — масштаб. Задачи «чужой» системы серые, LifeCore пунктиром. Перетаскивание и изменение длины — в ui/list-drag.js */
-const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0,shut:!!read("lifeos.v4.railshut")};
-function railToggle(){RAIL.shut=!RAIL.shut;RAIL.auto=!RAIL.shut;write("lifeos.v4.railshut",RAIL.shut)
-  logA("таймлайн справа: "+(RAIL.shut?"скрыт":"открыт"));render()}
+const RAIL={px:read("lifeos.v4.railpx")||56,auto:true,top:0,shut:!!read("lifeos.v4.railshut"),kOpen:!!read("lifeos.v4.railk")};
+/* на канбане таймлайн по умолчанию свёрнут (колонкам нужно место), открывается стрелкой и помнится отдельно */
+const railKb=()=>(!UI.view||UI.view==="tasks")&&UI.env==="kanban";
+const railIsShut=()=>railKb()?!RAIL.kOpen:RAIL.shut;
+function railToggle(){if(railKb()){RAIL.kOpen=!RAIL.kOpen;write("lifeos.v4.railk",RAIL.kOpen);RAIL.auto=RAIL.kOpen}else{RAIL.shut=!RAIL.shut;RAIL.auto=!RAIL.shut;write("lifeos.v4.railshut",RAIL.shut)}
+  logA("таймлайн справа: "+(railIsShut()?"скрыт":"открыт"));render()}
 const railChev=(d)=>'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
 const railMin=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");if(!m)return null;const v=+m[1]*60+ +m[2];return v<240?v+1440:v};
 const railHm=(v)=>String(Math.floor(v/60)%24).padStart(2,"0")+":"+String(v%60).padStart(2,"0");
@@ -30,7 +33,7 @@ function railToday(t){const day=dayISO();
   if(t.done)reopen(t)}
 /* перетаскивание над правой колонкой: линия с временем под курсором и зона «убрать время» */
 function railTarget(d){
-  const r=document.getElementById("rail");if(!r||r.hidden||RAIL.shut)return false;
+  const r=document.getElementById("rail");if(!r||r.hidden||railIsShut())return false;
   const box=r.getBoundingClientRect(),off=r.querySelector(".rl-off"),tip=r.querySelector(".rl-tip");
   const inside=d.x>=box.left&&d.x<=box.right&&d.y>=box.top&&d.y<=box.bottom;
   if(off){off.hidden=!d.group.some((t)=>t.at);off.classList.remove("on")}
@@ -53,8 +56,8 @@ function railDragDone(){const r=document.getElementById("rail");if(!r)return;con
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
   const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="closed"));
-  r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&RAIL.shut);if(!show){r.innerHTML="";return}
-  if(RAIL.shut){r.innerHTML="";const o=button("rl-open");o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
+  r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&railIsShut());if(!show){r.innerHTML="";return}
+  if(railIsShut()){r.innerHTML="";const o=button("rl-open");o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
   if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
   const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
@@ -62,7 +65,7 @@ function railPaint(){
   const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(28,...items.map((i)=>Math.ceil(i.z/60)));
   const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
-  const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"),el("small",null,mine==="дела"?"рабочие — серым":mine==="работа"?"дела — серым":"дела и работа"));r.appendChild(h);
+  const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"));r.appendChild(h);
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}

@@ -29,19 +29,19 @@ function untilInfo(t){
   const mins=Math.ceil(dl/60000);
   const fm=(n)=>n<60?n+" мин":Math.floor(n/60)+" ч"+(n%60?" "+(n%60)+" мин":"");
   if(mins>180||mins<-720)return null;
-  if(mins>0)return {txt:"через "+fm(mins),late:false};
+  if(mins>0)return {txt:"через "+fm(mins),late:false,soon:mins<=60};
   if(mins===0)return {txt:"сейчас",late:false};
   if(t.nolate)return null;
   return {txt:"⚠ "+fm(-mins),late:true}}
 function atSpan(t,opt){
   if(opt&&opt.noAt)return null;
   const u=untilInfo(t);if(!u)return null;
-  const sp=el("span","at cdn"+(u.late?" late":""),u.txt);sp.dataset.cd=t.id;sp.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала ("+t.at+")";
+  const sp=el("span","at cdn"+(u.late?" late":"")+(u.soon?" soon":""),u.txt);sp.dataset.cd=t.id;sp.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала ("+t.at+")";
   if(u.late)sp.onclick=(e)=>{e.stopPropagation();const r=sp.getBoundingClientRect();popup(r.left,r.bottom+4,[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
   return sp}
 function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
-  if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
+  if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.classList.toggle("soon",!!u.soon);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){

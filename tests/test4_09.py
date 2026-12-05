@@ -19,9 +19,11 @@ with sync_playwright() as p:
     go = lambda v, e: (ev("a=>{UI.view=a[0];UI.env=a[1];render()}", [v, e]), pg.clock.run_for(200))
     box = lambda s: pg.locator(s).bounding_box()
     clear = lambda: ev("()=>{const r=document.getElementById('rail').getBoundingClientRect(),v=document.getElementById('view').getBoundingClientRect();return v.right<=r.left+1}")
+    ev("()=>{RAIL.kOpen=true}")   # на канбане таймлайн по умолчанию свёрнут — открываем для проверки
     for v, e in VIEWS:
         go(v, e)
         assert pg.locator('#rail .tl').is_visible() and clear(), (v, e)
+    ev("()=>{RAIL.kOpen=false}")
     go('tasks', 'list')
     wide = box('#view')['width']
     pg.locator('#rail .rl-shut').click(); pg.clock.run_for(200)

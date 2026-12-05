@@ -103,7 +103,7 @@ function card(t,opt={}){
 /* общий канбан: используют «Дела/Работа» и редактор сценариев; различаются только фильтром, колонками и записью при броске */
 function kbBoard(host,o){
   const {id,cols,pick,addOpts,base}=o,work=UI.sys==="работа";
-  if(o.headEl)host.appendChild(o.headEl);else host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));
+  if(o.headEl)host.appendChild(o.headEl);else if(o.label!=="")host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));   /* 4.0: у доски статусов подписи нет — колонки говорят сами */
   const kb=el("div","kb"+(o.kbCls?" "+o.kbCls:""));
   cols.forEach(([k,title,color])=>{
     const items=base().filter((t)=>pick(t,k));

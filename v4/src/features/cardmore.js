@@ -35,7 +35,7 @@ function cardInds(t,li){
   const w=el("span","inds");
   const add=(k,title,cls)=>{const b=button("ind ind-"+k+(cls?" "+cls:""));b.innerHTML=indSvg(k);b.setAttribute("aria-label",title);
     b.onclick=(e)=>{e.stopPropagation();moreShow(t,li)};w.appendChild(b);return b};
-  if(!t.done){const set=!!(t.at||t.due);add("cal",set?"Дата: "+whenTxt(t):"Без даты",set?"set":"")}
+  if(!t.done&&(t.at||t.due))add("cal","Дата: "+whenTxt(t),"set")   /* без даты значка нет — дату ставят в меню ⋯ карточки */
   if(t.check&&t.check.length){const b=add("check","Чек-лист: показать или скрыть",CKS.has(t.id)?"set on":"");
     b.onclick=(e)=>{e.stopPropagation();moreClose();if(CKS.has(t.id))CKS.delete(t.id);else CKS.add(t.id);saveCks();render()}}
   if(t.push&&!t.done)add("push","Пуш в Telegram "+pushLabel(t.push.before),"bellm");

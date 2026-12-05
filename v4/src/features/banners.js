@@ -7,7 +7,7 @@ function dnbData(){
   if(UI.view&&UI.view!=="tasks")return null;
   const ph=S.day.phase;if(ph==="closed"||morningOn())return null;
   let nx=null;
-  mine().forEach((t)=>{if(t.tpl)return;const dl=startDelta(t);if(dl===null||dl>36e5||dl<-3*36e5||(dl<0&&t.nolate))return;   /* 4.0: «до задачи» — за час, опоздание — до 3 часов */if(!nx||Math.abs(dl)<Math.abs(nx.dl))nx={t,dl}});
+  /* 4.0: баннер «До · задача» убран — время до начала и опоздание видны на самой карточке */
   let ev=null;
   const items=rItems("evening");
   if(ph==="evening"||(ph==="day"&&isEvening()&&items.length)){

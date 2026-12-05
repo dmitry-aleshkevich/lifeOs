@@ -8,7 +8,7 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=d
   S.tasks=[];add('rec',{min:30},{type:'работа',where:'',project:'yt'});add('voice',{min:30},{type:'работа',where:'',project:'yt'});
   add('fix',{min:15},{type:'работа',where:'',project:'yt',link:'voice',rel:'post'});
   add('call',{min:30,at:'13:00'},{type:'дела',where:'today',due:d});add('mail',{min:30,at:'14:00'},{type:'дела',where:'today',due:d});
-  UI.view='tasks';UI.sys='работа';UI.env='kanban';save();render()}"""
+  UI.view='tasks';UI.sys='работа';UI.env='kanban';RAIL.kOpen=true;save();render()}"""
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=1440, height=1000)).new_page()

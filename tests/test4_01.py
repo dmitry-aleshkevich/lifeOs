@@ -43,6 +43,7 @@ with sync_playwright() as p:
     assert pick('c')[1] is True and pick('b')[1] is False
     # пустая ячейка полоски: выбор из сегодняшних
     ev("()=>setPick(byId('c'),null)")
+    ev("()=>{UI.pkOpen=true;render()}")
     slot = pg.locator('.pk:not(.work) .pk-slot.empty').first
     slot.click()
     assert pg.locator('.pop button', has_text='c').count() >= 1
@@ -56,7 +57,7 @@ with sync_playwright() as p:
     ev("()=>{complete(byId('b'));complete(byId('c'))}")
     assert ev("()=>window.__confetti||0") == conf + 1 and 'Отличный' in pg.inner_text('#note2')
     assert ev("()=>pickStats('дела')") == {"picked": 3, "done": 3, "star": 1}
-    assert ev("()=>S.days['2026-12-02'].dela.done") == 3 and 'Отличный' in pg.inner_text('.pk:not(.work) .pk-lab')
+    assert ev("()=>S.days['2026-12-02'].dela.done") == 3 and 'Отличный' in pg.get_attribute('.pk:not(.work) .pk-line','title')
     # серия: вчера и позавчера «не зря», сегодня отлично; у работы выходные без выбора — отдых
     ev("""()=>{S.days['2026-12-01']={dela:{picked:1,done:1},work:{picked:1,done:1}};S.days['2026-11-30']={dela:{picked:2,done:1},work:{picked:1,done:2}};
       S.days['2026-11-29']={dela:{picked:0,done:0}};S.days['2026-11-28']={dela:{done:1}};S.days['2026-11-27']={work:{done:1}};save()}""")

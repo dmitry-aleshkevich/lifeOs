@@ -21,13 +21,13 @@ with sync_playwright() as p:
     side = pg.locator('#viewSeg').bounding_box()
     assert side['x'] < 40 and side['width'] < 110 and side['height'] > 700, side
     assert pg.locator('#viewSeg button').first.inner_text() == 'Главная' and pg.locator('#viewSeg button svg').count() == 7
-    assert pg.locator('.versw a[href="../"]').count() == 1
+    assert pg.locator('.versw').count() == 0
     # правый таймлайн: свои цветные, рабочие серые; пересечения — рядом
     assert pg.locator('#rail').is_visible()
     assert 'off' in pg.get_attribute('#rail .slot[data-rid=w]', 'class') and 'dela' in pg.get_attribute('#rail .slot[data-rid=a]', 'class')
     ra, rb = pg.locator('#rail .slot[data-rid=a]').bounding_box(), pg.locator('#rail .slot[data-rid=b]').bounding_box()
     assert ra['x'] + ra['width'] <= rb['x'] + 1, (ra, rb)
-    ev("()=>{UI.sys='работа';UI.env='kanban';render()}")
+    ev("()=>{UI.sys='работа';UI.env='kanban';RAIL.kOpen=true;render()}")
     assert 'work' in pg.get_attribute('#rail .slot[data-rid=w]', 'class') and 'off' in pg.get_attribute('#rail .slot[data-rid=a]', 'class')
     # масштаб: Shift + колесо
     px = ev("()=>RAIL.px")

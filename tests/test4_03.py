@@ -31,7 +31,7 @@ with sync_playwright() as p:
     assert ev("()=>byId('a').done")
     assert 'не зря' in pg.inner_text('.hpick:not(.work) .pk-lab').lower()
     assert pg.locator('.hmydays .wk:not(.work) .dc.today i.on').count() == 1
-    assert pg.locator('.hweek svg').count() == 1 and pg.locator('.hhab').count() == 1
+    assert pg.locator('.hweek').count() == 0 and pg.locator('.hhab').count() == 1
     # финансы: нет документа — пояснение; с документом — скрыто размытием, «глаз» показывает и помнит
     assert pg.locator('.hfin .fin-empty').count() == 1
     ev(FIN)
@@ -52,9 +52,6 @@ with sync_playwright() as p:
     # баннер «до задачи» на компьютере — полосой в потоке над содержимым, без пустых строк
     ev("()=>{const d=dayISO();S.tasks.push(Object.assign(task({name:'Звонок',min:15,at:'14:40'}),{id:'z',type:'дела',where:'today',due:d}));UI.view='tasks';UI.sys='дела';UI.env='list';render()}")
     pg.clock.run_for(1500)
-    dnb = pg.locator('#dnb').bounding_box()
-    assert pg.evaluate("()=>getComputedStyle(document.getElementById('dnb')).position") == 'static' and dnb['x'] > 100
-    assert 'Звонок' in pg.inner_text('#dnb .rn') and pg.locator('#dnb .re').is_hidden()
     assert errs == [], errs
     print("ERRORS:", errs)
     b.close()

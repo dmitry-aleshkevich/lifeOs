@@ -3,7 +3,7 @@
    ✕ убирает баннер до завтра; привычка остаётся. */
 const QD={draft:{},edit:null};
 function qdInput(day,k,value,done){
-  const i=el("input","qd-in");i.type="text";i.maxLength=200;i.value=value;i.placeholder=value?"":"Впиши ответ";i.setAttribute("aria-label",DQ[k].ask);i.dataset.q=k;
+  const i=el("input","qd-in");i.type="text";i.maxLength=200;i.value=value;i.placeholder=value?"":DQ[k].ask;i.setAttribute("aria-label",DQ[k].ask);i.dataset.q=k;
   let over=false;const put=(ok)=>{if(over)return;over=true;const v=i.value.trim();delete QD.draft[day+k];QD.edit=null;
     if(ok&&v&&v!==dailyText(day,k)){dailySet(day,k,v);logA("ответ: "+DQ[k].name);save()}render()};
   i.oninput=()=>{QD.draft[day+k]=i.value};

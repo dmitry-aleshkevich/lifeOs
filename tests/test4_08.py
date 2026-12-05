@@ -22,11 +22,10 @@ with sync_playwright() as p:
     card = lambda i: pg.locator('#view .card[data-cid=%s]' % i)
     ind = lambda i, k: card(i).locator('.ind-%s' % k)
     # в покое: у пустой — только серый календарь; у полной — цветной календарь, чек-лист и пуш; превью описания (2 строки) без «ещё», «1/2» на карточке нет
-    assert ind('free', 'cal').count() == 1 and 'set' not in ind('free', 'cal').get_attribute('class') and card('free').locator('.ind').count() == 1
+    assert ind('free', 'cal').count() == 0 and card('free').locator('.ind').count() == 0   # без даты значка календаря нет
     assert 'set' in ind('full', 'cal').get_attribute('class') and card('full').locator('.ind').count() == 3
     assert card('full').locator('.desc.kdesc').count() == 1 and card('full').locator('.cktag').count() == 0 and 'Крупные' in card('full').inner_text()
     col = lambda i: ev("i=>getComputedStyle(document.querySelector('#view .card[data-cid='+i+'] .ind-cal')).color", i)
-    assert col('free') != col('full')
     assert card('done').locator('.ind-cal').count() == 0 and pg.locator('.tmore').count() == 0
     # наведение на значки — выпадашка; карточки не двигаются
     y0 = card('free').bounding_box()
@@ -45,18 +44,7 @@ with sync_playwright() as p:
     pg.locator('.tmore button', has_text='Перенести').click(); pg.clock.run_for(300)
     assert ev("()=>[UI.open,UI.dt]") == ['full', 'full'] and pg.locator('#view .dtbox').count() == 1 and pg.locator('.tmore').count() == 0
     ev("()=>{UI.open=null;UI.dt=null;render()}")
-    # без даты: «На сейчас» ставит сегодня и ближайшие 5 минут, задача уходит «В работу»; Ctrl+Z возвращает
-    pg.mouse.move(700, 5); ind('free', 'cal').hover(); pg.clock.run_for(400)
-    t = pg.locator('.tmore').inner_text(); assert 'Без даты' in t and 'На сейчас' in t and 'Выбрать' in t and 'Перенести' not in t, t
-    pg.locator('.tmore button', has_text='На сейчас').click(); pg.clock.run_for(300)
-    assert ev("()=>[byId('free').at,byId('free').due,byId('free').status]") == ['12:05', '2026-12-02', 'todo'], ev("()=>JSON.stringify(byId('free'))")
-    assert 'set' in ind('free', 'cal').get_attribute('class')
-    pg.keyboard.press('Control+z'); pg.clock.run_for(200); assert ev("()=>!byId('free').at&&!byId('free').due")
-    # «Выбрать» открывает тот же выбор
-    pg.mouse.move(700, 5); ind('free', 'cal').hover(); pg.clock.run_for(400)
-    pg.locator('.tmore button', has_text='Выбрать').click(); pg.clock.run_for(300)
-    assert ev("()=>UI.dt") == 'free'
-    ev("()=>{UI.open=null;UI.dt=null;render()}")
+    # без даты значка календаря нет (дату ставят в меню ⋯ карточки)
     # значок чек-листа показывает пункты под карточкой, как раньше «1/2»
     ind('full', 'check').click(); pg.clock.run_for(200)
     assert card('full').locator('.cklist .ckrow').count() == 2
