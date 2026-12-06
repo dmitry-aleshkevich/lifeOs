@@ -1,4 +1,4 @@
-const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap};
+const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage};
 function boot(){
   const v1=read(V1);
   if(!v1){document.getElementById("view").innerHTML=

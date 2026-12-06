@@ -42,7 +42,16 @@ function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),
 function hWeek(){const s=weekScore(),b=hBox("Неделя",Math.round(s.pct*100)+"%","hweek");
   const w=el("div","hw");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
   const lg=el("div","lgs");s.rows.forEach(([n,v,c])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.append(i,el("span",null,n),el("b",null,v));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
-function hHabits(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
+/* привычки на неделю: размер M и больше — таблица «привычка × день недели» (пн–вс), S — только сегодня */
+function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({length:7},(_,i)=>addDays(m0,i)),hs=(S.habits||[]).filter((x)=>days.some((d)=>habitApplies(x,d)));
+  let hit=0,all=0;days.forEach((d)=>hs.forEach((x)=>{if(d<=day&&habitApplies(x,d)){all++;if(habitHit(x,d))hit++}}));
+  const b=hBox("Привычки · неделя",hit+" из "+all,"hhab hhw"),g=el("div","hw-g");
+  g.appendChild(el("i","hw-n"));days.forEach((d)=>g.appendChild(el("i","hw-d"+(d===day?" t":""),WD2[fromISO(d).getDay()])));
+  hs.forEach((x)=>{g.appendChild(el("span","hw-n",x.name));days.forEach((d)=>{const ap=habitApplies(x,d),on=ap&&habitHit(x,d);
+    const c=el("i","hw-c"+(!ap?" na":on?" on":d>day?" fut":" off")+(d===day?" t":""),!ap?"·":on?"✓":"");c.dataset.hid=x.id;c.dataset.day=d;g.appendChild(c)})});
+  b.appendChild(g);b.onclick=()=>{if(!UI.homeEdit){UI.view="habits";render()}};b.title="Открыть привычки";return b}
+function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
+  const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
   const b=hBox("Привычки",done+" из "+list.length,"hhab");
   list.slice(0,7).forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}

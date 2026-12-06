@@ -5,9 +5,10 @@ const HW={
   pkw:{t:"Три дела · Работа",size:"M",make:()=>hPicks("работа")},
   fin:{t:"Финансы",size:"XL",make:()=>finBox()},
   days:{t:"Мои дни",size:"M",make:()=>hDays()},
-  hab:{t:"Привычки",size:"S",make:()=>hHabits()},
+  hab:{t:"Привычки",size:"S",make:(w)=>hHabits(w)},
   year:{t:"Привычки · год",size:"L",make:()=>hYear()},
   now:{t:"Сейчас",size:"S",make:()=>hNow()},
+  cal:{t:"Календарь",size:"S",make:()=>hCal()},
   cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hCounter(w)}};
 function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
     S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["prog","M"],["pkd","M"],["pkw","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
@@ -44,6 +45,19 @@ function hNow(){const t=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),b=hBox("Се�
   else b.appendChild(el("div","hn-e","Таймер не идёт"));
   const nx=homeNext();if(nx){const d=el("small","hn-x");d.textContent="Дальше · "+nx;b.appendChild(d)}
   return b}
+/* календарь месяца: сегодня — кружок, точки — запланированные траты (оранжевая) и подписки (синяя) из bot-finance; нажатие — Итоги → месяц вперёд */
+const MONTHS_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+function hCal(){const t=dayISO(),d0=fromISO(t),y=d0.getFullYear(),mo=d0.getMonth(),pre=y+"-"+pad2(mo+1)+"-";
+  const b=hBox(MONTHS_RU[mo],"","hcal"),g=el("div","hc-g"),pl=new Set(),sb=new Set();
+  if(FIN_DOC){(FIN_DOC.planned||[]).forEach((x)=>{if(x&&x.day&&x.day.startsWith(pre))pl.add(x.day)});(FIN_DOC.subs||[]).forEach((x)=>{if(x&&x.day&&x.day.startsWith(pre))sb.add(x.day)})}
+  ["п","в","с","ч","п","с","в"].forEach((n)=>g.appendChild(el("i","hc-h",n)));
+  const off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
+  for(let i=0;i<off;i++)g.appendChild(el("i","hc-e"));
+  for(let k=1;k<=n;k++){const day=pre+pad2(k),c=el("i","hc-d"+(day===t?" t":"")+(pl.has(day)?" p":"")+(sb.has(day)?" s":""),String(k));c.dataset.day=day;g.appendChild(c)}
+  b.appendChild(g);
+  const nx=FIN_DOC?finEvents(FIN_DOC,31).slice(0,3):[];
+  if(nx.length){const l=el("div","hc-nx");nx.forEach((x)=>l.appendChild(el("small",null,dm(x.day)+" · "+x.name)));b.appendChild(l)}
+  b.onclick=()=>{if(!UI.homeEdit){UI.view="stats";render()}};return b}
 /* привычки за год: клетка — день, яркость — доля сделанных */
 function hYear(){const b=hBox("Привычки · год","","hyear"),g=el("div","yr"),today=dayISO(),hs=S.habits||[];
   const end=fromISO(today),start=addDays(today,-(52*7+end.getDay()));let full=0;

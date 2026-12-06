@@ -25,3 +25,15 @@ function stuckBox(t,n){
   const ok=el("button","chipb on","Добавить"),no=el("button","chipb","Не сейчас");ok.type=no.type="button";ok.onclick=add;
   no.onclick=()=>{pushUndo();stuckLater(t);UI.stuck=null;logA("маленький шаг отложен "+nmq(t));save();render()};
   r.append(inp,ok,no);w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
+
+/* «Жду»: маленькое окошко «чьего или чего жду» на карточке со статусом «Жду» (Работа) или в колонке «Жду» (Дела) */
+const waitOn=(t)=>!t.done&&(t.type==="работа"?t.status==="wait":t.where==="wait");
+function waitBox(t){
+  const w=el("div","waitb");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
+  const edit=UI.waitEdit===t.id;
+  if(!edit){const b=button("wtq"+(t.waitFor?" has":""),t.waitFor?"⏳ Жду: "+t.waitFor:"＋ Чьего жду?");b.title="Кого или чего жду — нажми, чтобы изменить";b.onclick=()=>{UI.waitEdit=t.id;render()};w.appendChild(b);return w}
+  const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder="Кого или чего жду?";inp.value=t.waitFor||"";
+  let fin=false;const done=(keep)=>{if(fin)return;fin=true;UI.waitEdit=null;if(keep){const v=inp.value.trim();if(v!==(t.waitFor||"")){pushUndo();if(v)t.waitFor=v;else delete t.waitFor;logA("жду: "+nmq(t));save()}}render()};
+  inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter")done(true);else if(e.key==="Escape")done(false)};
+  inp.onblur=()=>done(true);
+  w.appendChild(inp);setTimeout(()=>inp.focus(),0);return w}

@@ -182,6 +182,8 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 .pop button:hover{background:var(--surface-2)}
 .pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .pop.flyout{z-index:66;max-height:calc(100vh - 16px);overflow:auto}
+.waitb{flex:0 0 100%;width:100%;order:3;margin-top:4px;cursor:default}.waitb .wtq{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;text-align:left}.waitb .wtq.has{color:#B79CFF;font-weight:700}
+.waitb .wti{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;padding:5px 8px}
 .stuck{flex:0 0 100%;width:100%;order:3;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;cursor:default}
 .stuck .stq{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;text-align:left;padding:2px 0;cursor:pointer}
 .stf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stf .sti{flex:1 1 160px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;padding:7px 10px}

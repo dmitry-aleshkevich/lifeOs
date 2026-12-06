@@ -225,6 +225,8 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 .pop button:hover{background:var(--surface-2)}
 .pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .pop.flyout{z-index:66;max-height:calc(100vh - 16px);overflow:auto}
+.waitb{flex:0 0 100%;width:100%;order:3;margin-top:4px;cursor:default}.waitb .wtq{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;text-align:left}.waitb .wtq.has{color:#B79CFF;font-weight:700}
+.waitb .wti{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;padding:5px 8px}
 .stuck{flex:0 0 100%;width:100%;order:3;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;cursor:default}
 .stuck .stq{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;text-align:left;padding:2px 0;cursor:pointer}
 .stf{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.stf .sti{flex:1 1 160px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;padding:7px 10px}
@@ -1127,6 +1129,37 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .dlg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:#ffffff14}
 .dlg span:nth-child(2)::before{background:color-mix(in srgb,var(--done) 40%,transparent)}.dlg span:nth-child(3)::before{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
 @media(min-width:1100px){#dnb.tn:not(.min) :is(.dx,.dc){position:static;order:2;margin:0}#dnb.tn:not(.min) .re{order:0}#dnb.tn:not(.min) .dsc{order:5}}
+
+.fin-mh{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;margin-bottom:var(--s3)}.fin-mh h5{margin:0}.fin-tg{display:flex;gap:6px;margin-left:auto}
+.fin-tbl{display:flex;flex-direction:column}
+.fmr{display:grid;grid-template-columns:130px 1fr auto;gap:var(--s4);align-items:center;padding:9px var(--s3);border-bottom:1px solid var(--line)}.fmr.today{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:var(--r-field)}
+.fmr .fd b{display:block;font-size:var(--fs-2)}.fmr .fd small{color:var(--muted);font-size:11px}.fmr .fa{font-style:normal;font-weight:800;white-space:nowrap}.fmr .fa.in{color:var(--done)}
+.ftag{display:inline-block;border-radius:6px;padding:2px 7px;font-size:11px;margin-right:8px}
+.ftag.pl,.fcc.pl{background:color-mix(in srgb,var(--accent) 20%,transparent);color:color-mix(in srgb,var(--accent) 70%,#fff)}.ftag.sub,.fcc.sub{background:color-mix(in srgb,var(--work) 22%,transparent);color:color-mix(in srgb,var(--work) 60%,#fff)}.ftag.in,.fcc.in{background:color-mix(in srgb,var(--done) 20%,transparent);color:var(--done)}
+.fin-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.fch{color:var(--muted);font-size:11px;text-align:center}
+.fcd{min-height:78px;background:var(--surface);border-radius:10px;padding:5px;display:flex;flex-direction:column;gap:3px;min-width:0}.fcd.past{opacity:.4}.fcd.today{outline:2px solid var(--accent)}
+.fcn{color:var(--muted);font-weight:700;font-size:11px}.fcc{border-radius:6px;padding:2px 5px;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.fmr{grid-template-columns:84px 1fr auto;gap:var(--s2)}.fcd{min-height:56px}.fcc{font-size:9.5px}}
+
+.hcal{cursor:pointer}.hcal .hc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:4px;text-align:center;font-size:11px}.hcal .hc-g i{font-style:normal;height:20px;line-height:20px;border-radius:50%;position:relative;color:var(--ink)}
+.hcal .hc-h{color:var(--muted);font-size:9.5px;height:14px!important;line-height:14px!important}.hcal .hc-d.t{background:var(--accent);color:var(--accent-ink);font-weight:800}
+.hcal .hc-d.p::after,.hcal .hc-d.s::after{content:"";position:absolute;left:50%;bottom:-1px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}.hcal .hc-d.s::after{background:var(--work)}.hcal .hc-d.p.s::after{margin-left:-5px;box-shadow:6px 0 0 var(--work)}
+.hcal .hc-nx{display:none;flex-direction:column;gap:2px;margin-top:8px;color:var(--muted)}.hgrid>.hcal.hs-M .hc-nx,.hgrid>.hcal.hs-L .hc-nx,.hgrid>.hcal.hs-XL .hc-nx{display:flex}
+.hgrid>.hcal.hs-M .hc-g,.hgrid>.hcal.hs-L .hc-g,.hgrid>.hcal.hs-XL .hc-g{font-size:13px}.hgrid>.hcal.hs-M .hc-g i,.hgrid>.hcal.hs-L .hc-g i,.hgrid>.hcal.hs-XL .hc-g i{height:26px;line-height:26px}
+
+.hhw .hw-g{display:grid;grid-template-columns:minmax(90px,1.6fr) repeat(7,minmax(0,1fr));gap:4px 3px;align-items:center;margin-top:4px}
+.hhw .hw-n{font-size:var(--fs-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal}.hhw .hw-d{font-style:normal;color:var(--muted);font-size:11px;text-align:center}.hhw .hw-d.t{color:var(--accent);font-weight:800}
+.hhw .hw-c{font-style:normal;height:24px;line-height:24px;text-align:center;border-radius:7px;background:var(--soft);font-size:12px}
+.hhw .hw-c.on{background:color-mix(in srgb,var(--done) 30%,transparent);color:var(--done);font-weight:800}.hhw .hw-c.na{background:transparent;color:var(--muted);opacity:.5}.hhw .hw-c.fut{opacity:.45}.hhw .hw-c.off{background:color-mix(in srgb,var(--danger) 14%,transparent)}.hhw .hw-c.t{outline:1px solid var(--accent)}
+
+.pgw{display:flex;flex-direction:column;gap:var(--s4);max-width:1000px}.pg-top{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap}.pg-top h2{margin:0;flex:1}.pg-ti{flex:1}.pg-ti h2{margin:0}.pg-ti small{color:var(--muted)}
+.pgc{display:flex;align-items:center;gap:var(--s4);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);padding:var(--s4) var(--s5);cursor:pointer}.pgc.fin{opacity:.6}.pgc-t{flex:1;min-width:0}.pgc-t b{display:block}.pgc-t small{color:var(--muted)}.pgc .cnt-bar{width:140px;flex:none}
+.pg-cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:var(--s5);align-items:start}@media (max-width:900px){.pg-cols{grid-template-columns:1fr}}
+.pg-days .pd{cursor:pointer}.pg-days .pd.open{background:color-mix(in srgb,var(--go,#A596FF) 12%,transparent)}.pg-days .prg-step{padding:6px 12px 12px 40px}
+.pg-side .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);padding:var(--s3) var(--s4);margin-bottom:var(--s3)}.pg-side .stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.pg-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.pg-dots i{width:14px;height:14px;border-radius:4px;background:var(--soft)}.pg-dots i.y{background:var(--done)}.pg-dots i.y.h{background:var(--accent)}.pg-dots i.n{outline:2px solid #A596FF}
+.pg-nt{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:8px;resize:vertical}
+.pgw .prg-b{flex:none;padding:8px 16px;white-space:nowrap}.pgw .prggo.big{display:inline-block;width:auto;margin:0;padding:10px 24px}.pgw .prg-btns{align-items:center;margin-top:var(--s3)}.pgw .prg-btns .prg-b{padding:10px 18px}.pgc .prggo{margin-left:0;padding:6px 14px}
 </style>
 </head>
 <body>
@@ -2814,7 +2847,7 @@ function migrate(v1){
 }
 
 let S=null;
-const UI=(()=>{const u={sys:"дела",env:"list",view:"tasks"},r=read("lifeos.v2b.ui")||{};if(["home","tasks","habits","stats","plan","scen","map"].includes(r.view))u.view=r.view;
+const UI=(()=>{const u={sys:"дела",env:"list",view:"tasks"},r=read("lifeos.v2b.ui")||{};if(["home","tasks","habits","stats","plan","scen","map","prog"].includes(r.view))u.view=r.view;
   if(r.sys==="дела"||r.sys==="работа")u.sys=r.sys;if(["list","kanban","timeline","calendar"].includes(r.env))u.env=r.env;return u})();
 const ENVBY=(()=>{const e=read("lifeos.v2b.envby")||{};if(!e[UI.sys])e[UI.sys]=UI.env;return e})();
 const setEnvBy=(sys,env)=>{ENVBY[sys]=env;write("lifeos.v2b.envby",ENVBY)};
@@ -3669,7 +3702,7 @@ function rowWithKids(host,t,o={}){
     g.append(el("span","sg-a","↓"),el("span","sg-p","+"));
     g.onclick=(e)=>{e.stopPropagation();UI.sub={id:a.id,rel,dur:0,txt:""};render()};host.appendChild(g)};
   const seq=[...pre,t,...post];
-  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}
+  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}{if(waitOn(t))c.appendChild(waitBox(t))}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
     if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});
@@ -5327,6 +5360,18 @@ function stuckBox(t,n){
   const ok=el("button","chipb on","Добавить"),no=el("button","chipb","Не сейчас");ok.type=no.type="button";ok.onclick=add;
   no.onclick=()=>{pushUndo();stuckLater(t);UI.stuck=null;logA("маленький шаг отложен "+nmq(t));save();render()};
   r.append(inp,ok,no);w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
+
+/* «Жду»: маленькое окошко «чьего или чего жду» на карточке со статусом «Жду» (Работа) или в колонке «Жду» (Дела) */
+const waitOn=(t)=>!t.done&&(t.type==="работа"?t.status==="wait":t.where==="wait");
+function waitBox(t){
+  const w=el("div","waitb");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
+  const edit=UI.waitEdit===t.id;
+  if(!edit){const b=button("wtq"+(t.waitFor?" has":""),t.waitFor?"⏳ Жду: "+t.waitFor:"＋ Чьего жду?");b.title="Кого или чего жду — нажми, чтобы изменить";b.onclick=()=>{UI.waitEdit=t.id;render()};w.appendChild(b);return w}
+  const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder="Кого или чего жду?";inp.value=t.waitFor||"";
+  let fin=false;const done=(keep)=>{if(fin)return;fin=true;UI.waitEdit=null;if(keep){const v=inp.value.trim();if(v!==(t.waitFor||"")){pushUndo();if(v)t.waitFor=v;else delete t.waitFor;logA("жду: "+nmq(t));save()}}render()};
+  inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter")done(true);else if(e.key==="Escape")done(false)};
+  inp.onblur=()=>done(true);
+  w.appendChild(inp);setTimeout(()=>inp.focus(),0);return w}
 /* ---------- сводка фактов дня: текст, который можно вставить в чат (и позже отдать модели в боте) ----------
    Считает код, а не модель: зависшие задачи, сроки, нагрузка по проектам, важное, привычки, вчерашний итог. */
 function briefingText(){
@@ -5429,6 +5474,35 @@ function finBox(){
   left.append(tot,finList("Запланировано на 3 дня",finSoon(d.planned,3),"Ничего не запланировано"));
   const subs=finSoon(d.subs,3);if(subs.length)left.appendChild(finList("Подписки на 3 дня",subs,""));
   body.append(left,finPocket(d,14,140));finVeil(b,body,eye);return b}
+/* Итоги → «Месяц вперёд»: траты из плана, подписки и доходы по дням — список (как таблица) или календарь на 5 недель; выбор помнится */
+const FINV={mode:read("lifeos.v4.finmode")==="cal"?"cal":"list"};
+const FIN_WD=["вс","пн","вт","ср","чт","пт","сб"],FIN_TAG={pl:["Трата","pl"],sub:["Подписка","sub"],in:["Доход","in"]};
+function finEvents(d,days){const t=dayISO(),end=addDays(t,days),ev=[];
+  finSoon(d.planned,days).forEach((x)=>ev.push({day:x.day,k:"pl",name:x.name||x.note||"",amount:x.amount}));
+  finSoon(d.subs,days).forEach((x)=>ev.push({day:x.day,k:"sub",name:x.name||x.note||"",amount:x.amount}));
+  (d.income||[]).filter((x)=>x&&x.day>=t&&x.day<=end).forEach((x)=>ev.push({day:x.day,k:"in",name:x.name||x.note||"Доход",amount:x.amount}));
+  return ev.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0)}
+function finRel(day){const n=daysSince(dayISO(),day);return n===0?"сегодня":n===1?"завтра":"через "+n+" "+stuckWord(n)}
+function finMonth(d){
+  const w=el("div","fin-mo"),h=el("div","fin-mh");h.appendChild(el("h5",null,"Месяц вперёд"));
+  const tg=el("div","fin-tg");[["list","Список по дням"],["cal","Календарь"]].forEach(([k,t])=>{const b=button("chipb"+(FINV.mode===k?" on":""),t);b.dataset.fm=k;b.onclick=()=>{FINV.mode=k;write("lifeos.v4.finmode",k);render()};tg.appendChild(b)});
+  h.appendChild(tg);w.appendChild(h);
+  const ev=finEvents(d,35),t=dayISO();
+  if(FINV.mode==="list"){
+    if(!ev.length){w.appendChild(el("div","fin-empty","В ближайший месяц списаний и трат нет"));return w}
+    const L=el("div","fin-tbl");let prev="";
+    ev.forEach((x)=>{const r=el("div","fmr"+(x.day===t?" today":""));const dt=el("div","fd");
+      if(x.day!==prev){dt.append(el("b",null,dm(x.day)),el("small",null,FIN_WD[fromISO(x.day).getDay()]+" · "+finRel(x.day)))}prev=x.day;
+      const nm=el("div","fn2");nm.append(el("span","ftag "+FIN_TAG[x.k][1],FIN_TAG[x.k][0]),document.createTextNode(x.name));
+      r.append(dt,nm,el("em","fa"+(x.k==="in"?" in":""),(x.k==="in"?"+":"")+(x.amount||"")));L.appendChild(r)});
+    w.appendChild(L);return w}
+  const g=el("div","fin-cal");FIN_WD.slice(1).concat(FIN_WD[0]).forEach((n)=>g.appendChild(el("div","fch",n)));
+  const m0=mondayOf(t);
+  for(let i=0;i<35;i++){const day=addDays(m0,i),c=el("div","fcd"+(day<t?" past":"")+(day===t?" today":""));
+    c.appendChild(el("span","fcn",String(+day.slice(8,10))+(i===0||day.slice(8,10)==="01"?" "+["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][+day.slice(5,7)-1]:"")));
+    ev.filter((x)=>x.day===day).forEach((x)=>{const ch=el("div","fcc "+FIN_TAG[x.k][1]);ch.textContent=x.name+(x.amount?" · "+x.amount:"");ch.title=x.name+" "+(x.amount||"");c.appendChild(ch)});
+    g.appendChild(c)}
+  w.appendChild(g);return w}
 /* Итоги: всё, что есть в таблице */
 function finStatsBox(){
   const d=FIN_DOC,b=hBox("Финансы",d&&d.day?"замер "+dm(d.day):"нет данных","hfin st4-fin");
@@ -5447,9 +5521,9 @@ function finStatsBox(){
   const side=el("div","fin-side");side.appendChild(el("h5",null,"Счета"));
   (d.accounts||[]).forEach((a)=>{const r=el("div","acc");r.append(el("span",null,a.name),el("b",null,a.amount),el("em",null,a.usd!=null?usd(a.usd):""));side.appendChild(r)});
   row.appendChild(side);body.appendChild(row);
+  body.appendChild(finMonth(d));
   const lists=el("div","fin-3");
-  lists.append(finList("Запланированные траты",finSoon(d.planned,30),"Ничего не запланировано"),finList("Подписки",finSoon(d.subs,31),"В ближайший месяц списаний нет"),
-    finList("Доходы",(d.income||[]).slice(-6).reverse(),"Пока нет"));
+  lists.append(finList("Последние доходы",(d.income||[]).slice(-6).reverse(),"Пока нет"));
   body.appendChild(lists);finVeil(b,body,eye);return b}
 async function finInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
@@ -5499,7 +5573,16 @@ function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),
 function hWeek(){const s=weekScore(),b=hBox("Неделя",Math.round(s.pct*100)+"%","hweek");
   const w=el("div","hw");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
   const lg=el("div","lgs");s.rows.forEach(([n,v,c])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.append(i,el("span",null,n),el("b",null,v));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
-function hHabits(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
+/* привычки на неделю: размер M и больше — таблица «привычка × день недели» (пн–вс), S — только сегодня */
+function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({length:7},(_,i)=>addDays(m0,i)),hs=(S.habits||[]).filter((x)=>days.some((d)=>habitApplies(x,d)));
+  let hit=0,all=0;days.forEach((d)=>hs.forEach((x)=>{if(d<=day&&habitApplies(x,d)){all++;if(habitHit(x,d))hit++}}));
+  const b=hBox("Привычки · неделя",hit+" из "+all,"hhab hhw"),g=el("div","hw-g");
+  g.appendChild(el("i","hw-n"));days.forEach((d)=>g.appendChild(el("i","hw-d"+(d===day?" t":""),WD2[fromISO(d).getDay()])));
+  hs.forEach((x)=>{g.appendChild(el("span","hw-n",x.name));days.forEach((d)=>{const ap=habitApplies(x,d),on=ap&&habitHit(x,d);
+    const c=el("i","hw-c"+(!ap?" na":on?" on":d>day?" fut":" off")+(d===day?" t":""),!ap?"·":on?"✓":"");c.dataset.hid=x.id;c.dataset.day=d;g.appendChild(c)})});
+  b.appendChild(g);b.onclick=()=>{if(!UI.homeEdit){UI.view="habits";render()}};b.title="Открыть привычки";return b}
+function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
+  const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
   const b=hBox("Привычки",done+" из "+list.length,"hhab");
   list.slice(0,7).forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
@@ -5571,9 +5654,10 @@ const HW={
   pkw:{t:"Три дела · Работа",size:"M",make:()=>hPicks("работа")},
   fin:{t:"Финансы",size:"XL",make:()=>finBox()},
   days:{t:"Мои дни",size:"M",make:()=>hDays()},
-  hab:{t:"Привычки",size:"S",make:()=>hHabits()},
+  hab:{t:"Привычки",size:"S",make:(w)=>hHabits(w)},
   year:{t:"Привычки · год",size:"L",make:()=>hYear()},
   now:{t:"Сейчас",size:"S",make:()=>hNow()},
+  cal:{t:"Календарь",size:"S",make:()=>hCal()},
   cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hCounter(w)}};
 function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
     S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["prog","M"],["pkd","M"],["pkw","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
@@ -5610,6 +5694,19 @@ function hNow(){const t=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),b=hBox("Се�
   else b.appendChild(el("div","hn-e","Таймер не идёт"));
   const nx=homeNext();if(nx){const d=el("small","hn-x");d.textContent="Дальше · "+nx;b.appendChild(d)}
   return b}
+/* календарь месяца: сегодня — кружок, точки — запланированные траты (оранжевая) и подписки (синяя) из bot-finance; нажатие — Итоги → месяц вперёд */
+const MONTHS_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+function hCal(){const t=dayISO(),d0=fromISO(t),y=d0.getFullYear(),mo=d0.getMonth(),pre=y+"-"+pad2(mo+1)+"-";
+  const b=hBox(MONTHS_RU[mo],"","hcal"),g=el("div","hc-g"),pl=new Set(),sb=new Set();
+  if(FIN_DOC){(FIN_DOC.planned||[]).forEach((x)=>{if(x&&x.day&&x.day.startsWith(pre))pl.add(x.day)});(FIN_DOC.subs||[]).forEach((x)=>{if(x&&x.day&&x.day.startsWith(pre))sb.add(x.day)})}
+  ["п","в","с","ч","п","с","в"].forEach((n)=>g.appendChild(el("i","hc-h",n)));
+  const off=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate();
+  for(let i=0;i<off;i++)g.appendChild(el("i","hc-e"));
+  for(let k=1;k<=n;k++){const day=pre+pad2(k),c=el("i","hc-d"+(day===t?" t":"")+(pl.has(day)?" p":"")+(sb.has(day)?" s":""),String(k));c.dataset.day=day;g.appendChild(c)}
+  b.appendChild(g);
+  const nx=FIN_DOC?finEvents(FIN_DOC,31).slice(0,3):[];
+  if(nx.length){const l=el("div","hc-nx");nx.forEach((x)=>l.appendChild(el("small",null,dm(x.day)+" · "+x.name)));b.appendChild(l)}
+  b.onclick=()=>{if(!UI.homeEdit){UI.view="stats";render()}};return b}
 /* привычки за год: клетка — день, яркость — доля сделанных */
 function hYear(){const b=hBox("Привычки · год","","hyear"),g=el("div","yr"),today=dayISO(),hs=S.habits||[];
   const end=fromISO(today),start=addDays(today,-(52*7+end.getDay()));let full=0;
@@ -5717,25 +5814,48 @@ function progSheet(t){const p=progOf(t);if(!p)return;closePop();const b=el("div"
   b.appendChild(el("div","prg-tt",t.name));b.appendChild(progStepBox(p,t.pi|0));
   if(!t.done&&(progStep(p).guide||[]).length){const g=button("prggo big","▶ Веди меня");g.onclick=()=>{b.remove();guideRun(t)};b.appendChild(g)}
   b.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(b)}
-/* экран программы: этапы, дни с оценками, пауза, удалить */
-function progView(p){closePop();const b=el("div","pop prgsheet");
-  const h=el("div","prg-top");h.append(el("b",null,(p.icon||"◎")+" "+p.name));const x=button("prg-x","✕");x.onclick=()=>b.remove();h.appendChild(x);b.appendChild(h);
-  b.appendChild(el("div","prg-h",p.done?"завершена "+p.done:p.paused?"на паузе":"день "+Math.min(p.pos+1,p.steps.length)+" из "+p.steps.length+" · пропуск не сгорает"));
-  const stages=[];p.steps.forEach((s,i)=>{const k=s.stage||"";let g=stages[stages.length-1];if(!g||g.k!==k){g={k,a:i,n:0};stages.push(g)}g.n++});
-  if(stages.length>1){const r=el("div","prg-ph");stages.forEach((g)=>{const d=el("div"),i=el("i"),f=Math.max(0,Math.min(1,(p.pos-g.a)/g.n));i.style.setProperty("--f",(f*100)+"%");d.append(i,el("small",null,g.k));r.appendChild(d)});b.appendChild(r)}
-  const L=el("div","prg-days");p.steps.forEach((s,i)=>{const l=(p.log||[]).find((x)=>x.i===i),r=el("div","pd"+(i<p.pos?" ok":i===p.pos?" now":""));
-    r.append(el("span",null,i<p.pos?"✓":i===p.pos?"●":"○"),el("b",null,"День "+(i+1)+" · "+progName(p,s)),el("small",null,l&&l.fb?{easy:"легко",ok:"норм",hard:"тяжело"}[l.fb]:i===p.pos?"следующий":""));L.appendChild(r)});
-  b.appendChild(L);
-  const bt=el("div","prg-btns"),ps=button("prg-b",p.paused?"▶ Продолжить":"⏸ Пауза"),dl=button("prg-b","🗑 Удалить");
-  ps.onclick=()=>{p.paused=!p.paused;if(p.paused)S.tasks=S.tasks.filter((t)=>!(t.prog===p.id&&!t.done));b.remove();save();render()};
-  dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"»?"))return;S.programs=S.programs.filter((q)=>q!==p);S.tasks=S.tasks.filter((t)=>!(t.prog===p.id&&!t.done));b.remove();save();render()};
-  bt.append(ps,dl);b.appendChild(bt);b.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(b)}
+/* ---------- страница «Программы»: список и страница каждой программы (этапы, дни, оценки, календарь, заметки) ---------- */
+function progOpen(p){UI.view="prog";UI.progId=p?p.id:null;UI.progDay=null;render()}
+const progTodayTask=(p)=>S.tasks.find((t)=>t.prog===p.id&&t.pday===dayISO());
+function progStatus(p){return p.done?"завершена "+p.done:p.paused?"на паузе":"день "+Math.min(p.pos+1,p.steps.length)+" из "+p.steps.length}
+function progStages(p){const st=[];p.steps.forEach((s,i)=>{const k=s.stage||"";let g=st[st.length-1];if(!g||g.k!==k){g={k,a:i,n:0};st.push(g)}g.n++});return st}
+function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.id===UI.progId);if(UI.progId&&!p)UI.progId=null;
+  const w=el("div","pgw"),top=el("div","pg-top"),back=button("prg-b",p?"‹ Программы":"‹ Главная");
+  back.onclick=()=>{if(p)UI.progId=null;else UI.view="home";render()};top.appendChild(back);
+  if(!p){top.appendChild(el("h2",null,"Программы"));const add=button("prggo","＋ Программа");add.onclick=progAdd;top.appendChild(add);w.appendChild(top);
+    if(!S.programs.length)w.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
+    S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
+      const tx=el("div","pgc-t");tx.append(el("b",null,(q.icon||"◎")+" "+q.name),el("small",null,progStatus(q)+(td&&!q.paused?(td.done?" · сегодня ✓":" · сегодня: "+td.name):"")));
+      const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);c.append(tx,bar);
+      if(td&&!td.done&&(progStep(q).guide||[]).length){const g=button("prggo","▶ Веди меня");g.onclick=(e)=>{e.stopPropagation();guideRun(td)};c.appendChild(g)}
+      c.onclick=()=>progOpen(q);w.appendChild(c)});
+    v.appendChild(w);return}
+  const ti=el("div","pg-ti");ti.append(el("h2",null,(p.icon||"◎")+" "+p.name),el("small",null,progStatus(p)));top.appendChild(ti);w.appendChild(top);
+  const st=progStages(p);if(st.length>1){const r=el("div","prg-ph");st.forEach((g)=>{const d=el("div"),i=el("i"),f=Math.max(0,Math.min(1,(p.pos-g.a)/g.n));i.style.setProperty("--f",(f*100)+"%");d.append(i,el("small",null,g.k));r.appendChild(d)});w.appendChild(r)}
+  const cols=el("div","pg-cols"),L=el("div","pg-days");
+  p.steps.forEach((s,i)=>{const l=(p.log||[]).find((x)=>x.i===i),open=UI.progDay===i,r=el("div","pd"+(i<p.pos?" ok":i===p.pos&&!p.done?" now":"")+(open?" open":""));
+    r.append(el("span",null,i<p.pos?"✓":i===p.pos&&!p.done?"●":"○"),el("b",null,"День "+(i+1)+" · "+progName(p,s)),el("small",null,l&&l.fb?{easy:"легко",ok:"норм",hard:"тяжело"}[l.fb]:i===p.pos&&!p.done?"следующий":""));
+    r.onclick=()=>{UI.progDay=open?null:i;render()};L.appendChild(r);if(open)L.appendChild(progStepBox(p,i))});
+  cols.appendChild(L);
+  const R=el("div","pg-side"),box=(a,b)=>{const x=el("div","stat");x.append(el("small",null,a),typeof b==="string"?el("b",null,b):b);R.appendChild(x);return x};
+  const lg=p.log||[],cnt=(k)=>lg.filter((x)=>x.fb===k).length;
+  box("Пройдено",Math.min(p.pos,p.steps.length)+" из "+p.steps.length+(p.start?" · с "+dm(p.start):""));
+  box("Как идёт",cnt("easy")+" легко · "+cnt("ok")+" норм · "+cnt("hard")+" тяжело");
+  const dots=el("div","pg-dots");p.steps.forEach((s,i)=>{const l=lg.find((x)=>x.i===i);dots.appendChild(el("i",i<p.pos?(l&&l.fb==="hard"?"y h":"y"):i===p.pos&&!p.done?"n":""))});box("Календарь программы",dots);
+  const nt=el("textarea","pg-nt");nt.placeholder="Как ощущения? Что заметил?";nt.value=p.notes||"";nt.onblur=()=>{if(nt.value!==(p.notes||"")){p.notes=nt.value;save()}};nt.onclick=(e)=>e.stopPropagation();box("Заметки",nt);
+  cols.appendChild(R);w.appendChild(cols);
+  const bt=el("div","prg-btns"),td=progTodayTask(p);
+  if(td&&!td.done&&(progStep(p).guide||[]).length){const g=button("prggo big","▶ Веди меня");g.onclick=()=>guideRun(td);bt.appendChild(g)}
+  const ps=button("prg-b",p.paused?"▶ Продолжить":"⏸ Пауза"),dl=button("prg-b","🗑 Удалить");
+  ps.onclick=()=>{p.paused=!p.paused;if(p.paused)S.tasks=S.tasks.filter((t)=>!(t.prog===p.id&&!t.done));else progTasks();save();render()};
+  dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"»?"))return;S.programs=S.programs.filter((q)=>q!==p);S.tasks=S.tasks.filter((t)=>!(t.prog===p.id&&!t.done));UI.progId=null;save();render()};
+  bt.append(ps,dl);w.appendChild(bt);v.appendChild(w)}
 /* добавить программу: вставить код из чата */
 function progAdd(){closePop();const b=el("div","pop prgsheet");const h=el("div","prg-top");h.append(el("b",null,"＋ Программа"));const x=button("prg-x","✕");x.onclick=()=>b.remove();h.appendChild(x);b.appendChild(h);
   b.appendChild(el("div","prg-h","Попроси Claude в чате составить программу и вставь сюда код, который он даст."));
   const ta=el("textarea","prg-ta");ta.placeholder='{"name":"Ледяная ванна","steps":[…]}';b.appendChild(ta);
   const err=el("div","prg-stop");err.hidden=true;b.appendChild(err);
-  const ok=button("prggo big","Добавить");ok.onclick=()=>{try{const p=progImport(ta.value);b.remove();save();render();progView(p)}catch(e){err.hidden=false;err.textContent="Не получилось прочитать код: "+e.message}};
+  const ok=button("prggo big","Добавить");ok.onclick=()=>{try{const p=progImport(ta.value);b.remove();save();progOpen(p)}catch(e){err.hidden=false;err.textContent="Не получилось прочитать код: "+e.message}};
   b.appendChild(ok);
   const ex=button("prg-b","Пример: ❄ Ледяная ванна за 4 недели");ex.style.marginTop="8px";ex.onclick=()=>{ta.value=JSON.stringify(progSampleIce())};b.appendChild(ex);
   b.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(b);ta.focus()}
@@ -5746,6 +5866,7 @@ function progImport(txt){const o=typeof txt==="string"?JSON.parse(txt.slice(txt.
   progEnsure().push(p);progTasks();return p}
 /* виджет на главной */
 function hProg(){const list=progEnsure().filter((p)=>!p.done),b=hBox("Программы",list.length?"активных "+list.length:"","hprog");
+  b.querySelector(".hb-h h3").style.cursor="pointer";b.querySelector(".hb-h h3").title="Все программы";b.querySelector(".hb-h h3").onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(null)};
   const add=button("cnt-gear","＋");add.title="Добавить программу";add.onclick=(e)=>{e.stopPropagation();progAdd()};b.querySelector(".hb-h").appendChild(add);
   if(!list.length)b.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
   list.forEach((p)=>{const r=el("div","hpr"),f=Math.min(1,p.pos/p.steps.length),s=progStep(p),today=S.tasks.find((t)=>t.prog===p.id&&t.pday===dayISO());
@@ -5753,7 +5874,7 @@ function hProg(){const list=progEnsure().filter((p)=>!p.done),b=hBox("Прогр
     const tx=el("div","hpr-t");tx.append(el("b",null,(p.icon||"◎")+" "+p.name),el("small",null,(p.paused?"пауза · ":"")+"день "+Math.min(p.pos+1,p.steps.length)+"/"+p.steps.length+(today?today.done?" · сегодня ✓":" · сегодня: "+s.t:"")));
     r.append(tx,bar);
     if(today&&!today.done&&(s.guide||[]).length){const g=button("prggo","▶");g.title="Веди меня";g.onclick=(e)=>{e.stopPropagation();guideRun(today)};r.appendChild(g)}
-    r.onclick=()=>{if(!UI.homeEdit)progView(p)};b.appendChild(r)});
+    r.onclick=()=>{if(!UI.homeEdit)progOpen(p)};b.appendChild(r)});
   return b}
 HW.prog={t:"Программы",size:"M",make:()=>hProg()};
 
@@ -6219,8 +6340,8 @@ function fsPaint(){
   w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",leftOf(t)<0&&!t.tm.sw);
   const b=w.querySelector(".fb");const run=!!t.tm.run;
   if(b.dataset.run!==String(run)){b.dataset.run=String(run);b.innerHTML="";
-    const p=button("chipb",run?"❚❚ Пауза":"▶ Продолжить");p.id="fspause";p.onclick=()=>{toggleT(t);fsPaint()};
-    const d=button("chipb on","✓ Готово");d.id="fsdone";d.onclick=()=>{complete(t);if(FS.id===t.id)FS.id=null;fsPaint()}   /* следующая задача, запущенная после «Готово», остаётся на весь экран */;b.append(p,d)}}
+    const p=button("chipb",run?"❚❚ Пауза":"▶ Продолжить");p.id="fspause";p.onclick=()=>{const c=FS.id&&byId(FS.id);if(c)toggleT(c);fsPaint()};
+    const d=button("chipb on","✓ Готово");d.id="fsdone";d.onclick=()=>{const c=FS.id&&byId(FS.id);if(!c)return;const id=c.id;complete(c);if(FS.id===id)FS.id=null;fsPaint()}   /* следующая задача, запущенная после «Готово», остаётся на весь экран */;b.append(p,d)}}
 (function(){const st=startT;startT=function(t){st(t);if(FSON&&t&&!t.done){FS.id=t.id;fsPaint()}}})();
 setInterval(()=>{if(FS.id)fsPaint()},500);
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&FS.id){FS.id=null;fsPaint()}});
@@ -6298,7 +6419,7 @@ function renderStats4(v){ensureExtras();
   v.appendChild(w)}
 const _renderStatsOld=renderStats;
 renderStats=function(v){renderStats4(v);_renderStatsOld(v)};
-const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap};
+const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage};
 function boot(){
   const v1=read(V1);
   if(!v1){document.getElementById("view").innerHTML=

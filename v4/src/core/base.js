@@ -25,7 +25,7 @@ function migrate(v1){
 }
 
 let S=null;
-const UI=(()=>{const u={sys:"дела",env:"list",view:"tasks"},r=read("lifeos.v2b.ui")||{};if(["home","tasks","habits","stats","plan","scen","map"].includes(r.view))u.view=r.view;
+const UI=(()=>{const u={sys:"дела",env:"list",view:"tasks"},r=read("lifeos.v2b.ui")||{};if(["home","tasks","habits","stats","plan","scen","map","prog"].includes(r.view))u.view=r.view;
   if(r.sys==="дела"||r.sys==="работа")u.sys=r.sys;if(["list","kanban","timeline","calendar"].includes(r.env))u.env=r.env;return u})();
 const ENVBY=(()=>{const e=read("lifeos.v2b.envby")||{};if(!e[UI.sys])e[UI.sys]=UI.env;return e})();
 const setEnvBy=(sys,env)=>{ENVBY[sys]=env;write("lifeos.v2b.envby",ENVBY)};

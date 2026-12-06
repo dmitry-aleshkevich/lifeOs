@@ -15,8 +15,7 @@ with sync_playwright() as p:
     pg.eval_on_selector(".hprog .cnt-gear", "e=>e.click()")
     pg.locator(".prgsheet .prg-b").click(force=True)
     pg.locator(".prgsheet .prggo.big").click(force=True)
-    pg.wait_for_selector(".prg-days")
-    pg.click(".prg-x")
+    pg.wait_for_selector(".pg-days")      # после импорта открывается страница программы
     assert pg.evaluate("()=>S.programs.length") == 1
     t = pg.evaluate("()=>S.tasks.filter(t=>t.prog).map(t=>t.name)")
     assert t == ["Контрастный душ · 5 мин"], t
