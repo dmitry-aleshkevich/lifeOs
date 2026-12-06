@@ -12,8 +12,13 @@ with sync_playwright() as p:
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(800)
     ev = pg.evaluate
+    # существующая раскладка без календаря: он добавляется один раз, рядом с «Сейчас»; убранный — не возвращается
+    ev("()=>{S.home={ws:[{id:'n',kind:'now',size:'S',cfg:null},{id:'k',kind:'pkd',size:'M',cfg:null}]};UI.view='home';render()}"); pg.clock.run_for(200)
+    assert ev("()=>S.home.ws.map(w=>w.kind).join()") == 'now,cal,pkd' and pg.locator('.hcal').count() == 1
+    ev("()=>{S.home.ws=S.home.ws.filter(w=>w.kind!=='cal');render()}"); pg.clock.run_for(100)
+    assert pg.locator('.hcal').count() == 0
     ev("""()=>{FIN_DOC={day:'2026-12-01',planned:[{day:'2026-12-10',name:'Квартира',amount:'$520'}],subs:[{day:'2026-12-12',name:'Spotify',amount:'$10'},{day:'2026-12-10',name:'iCloud',amount:'$3'}],income:[],accounts:[],pocket:[]};
-      S.home={ws:[{id:'c1',kind:'cal',size:'S',cfg:null}]};UI.view='home';UI.homeEdit=false;save();render()}""")
+      S.home={calAdded:true,ws:[{id:'c1',kind:'cal',size:'S',cfg:null}]};UI.view='home';UI.homeEdit=false;save();render()}""")
     pg.clock.run_for(300)
     w = pg.locator('.hcal')
     assert w.count() == 1 and 'Декабрь' in w.locator('.hb-h').inner_text()
@@ -23,7 +28,7 @@ with sync_playwright() as p:
     # 1 декабря 2026 — вторник: одна пустая клетка перед первым числом
     assert w.locator('.hc-e').count() == 1
     # в галерее «Изменить» есть календарь, добавляется
-    ev("()=>{S.home={ws:[]};UI.homeEdit=true;render()}"); pg.clock.run_for(100)
+    ev("()=>{S.home={calAdded:true,ws:[]};UI.homeEdit=true;render()}"); pg.clock.run_for(100)
     pg.click('.hw-add:has-text("Календарь")'); pg.clock.run_for(100)
     assert pg.locator('.hcal').count() == 1
     # нажатие открывает Итоги

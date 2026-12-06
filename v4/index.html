@@ -5776,8 +5776,10 @@ const HW={
   cal:{t:"Календарь",size:"S",make:()=>hCal()},
   cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hCounter(w)}};
 function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
-    S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["prog","M"],["pkd","M"],["pkw","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
+    S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["cal","S"],["prog","M"],["pkd","M"],["pkw","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
       .map(([kind,size,cfg],i)=>({id:"w"+i,kind,size,cfg:cfg||null}))}}
+  /* один раз у всех: «Календарь» S рядом с «Сейчас» (убрать можно через «Изменить»; второй раз не добавляется) */
+  if(!S.home.calAdded){S.home.calAdded=true;if(!S.home.ws.some((w)=>w.kind==="cal")){const i=S.home.ws.findIndex((w)=>w.kind==="now");S.home.ws.splice(i<0?S.home.ws.length:i+1,0,{id:"w"+Date.now().toString(36),kind:"cal",size:"S",cfg:null})}save()}
   S.home.ws=S.home.ws.filter((w)=>HW[w.kind]);return S.home.ws}
 function hwSave(){save();render()}
 function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classList.toggle("hedit",edit);
