@@ -188,4 +188,5 @@
 **Общие помощники 4.0** — в `v4/src/core/head.js` (первый файл склейки): `read`/`write`/`writeRaw` (localStorage), `el`/`button` (элементы), даты `pad2`, `isoOf`, `dayOf` (день со сменой в 04:00), `fromISO`, `addDays`, `mondayOf`; в `core/timer.js` — `byId`, `kidsOf`, `hasKids`. Новый код берёт их, а не пишет свои копии. Все файлы склеиваются в один скрипт, поэтому проверки `typeof f==="function"` не нужны.
 
 **Правый таймлайн, значки канбана, выпадашка:** `v4/src/features/rail.js`, `cardmore.js`; редактор пушей — `pushes.js`; два вопроса — `daily.js`, `screens/home-daily.js`.
+**Главная — виджеты и Программы (07.12):** `v4/src/features/homegrid.js` — реестр `HW` (вид → функция блока, размер), раскладка в `S.home.ws` [{id,kind,size,cfg}], режим «Изменить», счётчики (`cfg` счётчика). `features/programs.js` — `S.programs` (шаги с инструкцией `guide`), задача дня `prg-<id>-<день>` создаётся в `render()` (`progTasks`), отметка двигает `pos`; режим «Веди меня» (`guideRun`: голос, таймеры, Wake Lock).
 
