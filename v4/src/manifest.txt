@@ -50,6 +50,8 @@ ui/charts.js
 features/finance.js
 screens/home.js
 screens/home-daily.js
+features/homegrid.js
+features/programs.js
 features/nowbar.js
 features/important.js
 features/ux.js

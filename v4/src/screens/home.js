@@ -52,8 +52,8 @@ function homeNext(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)retu
 function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
   {const nx=homeNext();if(nx){const n=el("div","hnext");n.append(document.createTextNode("Дальше · "),el("b",null,nx));g.appendChild(n)}}
-  v.appendChild(g);
+  g.appendChild(hwEditBtn());v.appendChild(g);
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
-  grid.append(hPicks("дела"),hPicks("работа"),finBox(),hDays(),hHabits());
+  renderHomeGrid(grid);
   v.appendChild(grid)}
