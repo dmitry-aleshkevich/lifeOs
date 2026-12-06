@@ -1,7 +1,35 @@
 /* плавающее окно «Дальше / Вечер» (как баннер в v1): тикает, сворачивается в пилюлю «–», на телефоне — полоска сверху */
-const DNB={min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})(),off:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.off)})()};
+const DNB={open:false,min:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.min)})(),off:(()=>{const v=read("lifeos.v2b.dnb");return !!(v&&v.day===dayISO()&&v.off)})()};
 const saveDnb=()=>{write("lifeos.v2b.dnb",{day:dayISO(),min:DNB.min,off:DNB.off})};
 const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60,p=(n)=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(s2):p(m)+":"+p(s2)};
+/* вечер: баннер с 21:00 считает время до вечерней рутины (за час до отбоя из привычки «Отбой до ЧЧ:ММ», по умолчанию 02:00),
+   тон зелёный → жёлтый → оранжевый → красный (запас: время до рутины минус длительность дел) → фиолетовый (рутина, счёт до отбоя) */
+const BED_LEAD=60;
+const evDur=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r+" мин":""):r+" мин"};
+function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
+function evData(ph,items){
+  const n=NOW(),b=new Date(n);if(b.getHours()<4)b.setDate(b.getDate()-1);b.setHours(21,0,0,0);
+  const rel=n-b.getTime(),bedMs=bedRel()*6e4,routMs=Math.max(0,bedMs-BED_LEAD*6e4),toR=routMs-rel,toB=bedMs-rel;
+  const todo=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&!t.tpl);
+  const left=todo.length,rest=todo.reduce((a,t)=>a+(t.min||10),0),inEv=ph==="evening";
+  let tone,p,ms,lbl,head,over=false,slack=toR/6e4-rest;
+  const bm=(1260+bedMs/6e4)%1440,bedAt=pad2(Math.floor(bm/60))+":"+pad2(bm%60);
+  if(toB<=0){tone="hot";over=true;ms=-toB;p=0;lbl="🌙 Отбой был в "+bedAt;head="Пора спать"}
+  else if(inEv||toR<=0){tone="go";ms=toB;p=Math.min(1,toB/(BED_LEAD*6e4));lbl="🌙 До отбоя";head=inEv?"Вечерняя рутина":"Пора начинать вечер"}
+  else{lbl="🌙 До вечерней рутины";ms=toR;p=Math.min(1,toR/Math.max(1,routMs));
+    const lm=toR/6e4;
+    if(lm<=30||slack<0)tone="hot";else if(lm<=90||slack<=30)tone="warm";else if(lm<=180)tone="note";else tone="calm";
+    head=tone==="hot"?(slack<0&&lm>30?"Всего не успеть — выбери главное":"Закрывай начатое"):tone==="warm"?"Пора собираться, закрывай главное":tone==="note"?"Вечер приближается":"Можно спокойно работать"}
+  const gap=!left||over||tone==="go"?"":(slack>=0?" · запас "+evDur(slack):" · не хватает "+evDur(-slack));
+  const sub=inEv?"Вечерняя рутина: ещё "+items.filter((t)=>!t.done).length
+    :(left?"Дел ещё на "+evDur(rest)+gap:"Дела закрыты — можно на вечернюю рутину")+" · важных "+pickStats("дела").done+" из 3";
+  return {ms,lbl,over,late:tone==="hot",go:ph==="day",sub,tone,p,head,rest,slack,rel,routMs,bedMs}}
+function evScale(e){
+  const T=e.routMs/6e4,now=Math.max(0,Math.min(T,e.rel/6e4)),ns=T-Math.min(T,e.rest),pc=(v)=>(v/T*100).toFixed(2)+"%",nd=Math.max(ns,now);
+  let tk="",lb="";for(let h=0;h*60<T;h++){if(h)tk+='<i class="tk" style="left:'+pc(h*60)+'"></i>';lb+='<span style="left:'+pc(h*60)+'">'+pad2(((21+h)%24))+':00</span>'}
+  return '<div class="dtr"><b class="pa" style="width:'+pc(now)+'"></b>'+(ns>now?'<b class="fr" style="left:'+pc(now)+';width:'+pc(ns-now)+'"></b>':'')
+    +(T-nd>0&&e.rest?'<b class="nd'+(e.slack<0?" ov":"")+'" style="left:'+pc(nd)+';width:'+pc(T-nd)+'"></b>':"")+tk+'<s class="nw" style="left:'+pc(now)+'"></s></div>'
+    +'<div class="dlb">'+lb+'</div><div class="dlg"><span>прошло</span><span>свободно</span><span>нужно на дела</span></div>'}
 function dnbData(){
   if(!S||!S.day||DNB.off)return null;   /* «×» — убрать окно до завтра */
   if(UI.view&&UI.view!=="tasks")return null;
@@ -11,21 +39,17 @@ function dnbData(){
   let ev=null;
   const items=rItems("evening");
   if(ph==="evening"||(ph==="day"&&isEvening()&&items.length)){
-    const n=new Date(NOW()),e=new Date(n);e.setHours(24,0,0,0);let ms=e-n,lbl="🌙 До конца дня",over=false,late=ms<=36e5;
-    if(n.getHours()<4){const since=n-new Date(n.getFullYear(),n.getMonth(),n.getDate(),0,0,0,0),G=30*6e4;   /* после полуночи: 30 минут до овертайма, потом секундомер */
-      if(since<G){ms=G-since;lbl="🌙 До овертайма";late=true}else{ms=since-G;lbl="🌙 Овертайм";late=true;over=true}}
-    const left=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&!t.tpl).length;
-    ev={ms,lbl,over,late,go:ph==="day",sub:ph==="evening"?"Вечерняя рутина: ещё "+items.filter((t)=>!t.done).length:(left?"Успей закончить дела: ещё "+left:"Дела закрыты — можно на вечернюю рутину")+(ph==="day"?" · важных "+pickStats("дела").done+" из 3":"")}}
+    ev=evData(ph,items)}
   return (nx||ev)?{nx,ev}:null}
 function paintDnb(){
   let w=document.getElementById("dnb");
   if(!w){w=el("div","dnb");w.id="dnb";w.hidden=true;
-    w.innerHTML='<button class="dx" type="button" aria-label="Свернуть">–</button><button class="dc" type="button" aria-label="Убрать до завтра" title="Убрать до завтра">×</button><div class="dm" hidden></div>'
+    w.innerHTML='<div class="dln"></div><button class="dx" type="button" aria-label="Свернуть">–</button><button class="dc" type="button" aria-label="Убрать до завтра" title="Убрать до завтра">×</button><div class="dm" hidden></div>'
       +'<div class="dr rn" hidden><div class="dl"></div><div class="dt"></div></div>'
-      +'<div class="dr re" hidden><div class="dl">🌙 До конца дня</div><div class="dt"></div><div class="ds"></div></div>';
+      +'<div class="dr re" hidden><div class="dl">🌙 До конца дня</div><div class="dt"></div><div class="ds"></div></div><div class="dsc"></div>';
     w.querySelector(".dx").onclick=(e)=>{e.stopPropagation();DNB.min=true;saveDnb();paintDnb()};
     w.querySelector(".dc").onclick=(e)=>{e.stopPropagation();DNB.off=true;saveDnb();paintDnb()};
-    w.onclick=()=>{if(DNB.min){DNB.min=false;saveDnb();paintDnb()}};
+    w.onclick=()=>{if(DNB.min){DNB.min=false;saveDnb();paintDnb()}else if(w.classList.contains("tn")){DNB.open=!DNB.open;paintDnb()}};
     document.body.appendChild(w)}
   const d=dnbData();
   if(!d||!d.ev){const g0=document.getElementById("evb");if(g0)g0.remove()}
@@ -38,11 +62,17 @@ function paintDnb(){
     rn.querySelector(".dt").textContent=(late?"+":"")+hms(Math.abs(d.nx.dl))}
   if(d.ev){re.querySelector(".dl").textContent=d.ev.lbl;re.querySelector(".dt").textContent=(d.ev.over?"+":"")+hms(d.ev.ms);re.querySelector(".ds").textContent=d.ev.sub;
     w.classList.toggle("late",d.ev.late);
+    ["calm","note","warm","hot","go"].forEach((t)=>w.classList.toggle("t-"+t,d.ev.tone===t));
+    w.classList.add("tn");w.classList.toggle("open",DNB.open);
+    w.classList.toggle("thin",d.ev.tone==="calm"&&!DNB.open&&!DNB.min);
+    re.querySelector(".ds").textContent=d.ev.head+" · "+d.ev.sub;
+    w.querySelector(".dln").style.width=(d.ev.p*100).toFixed(1)+"%";
+    if(DNB.open&&!DNB.min)w.querySelector(".dsc").innerHTML=evScale(d.ev);
     let g=re.querySelector("#evb");
     if(d.ev.go&&!g){g=button("evb dgo","🌙 Начать вечер");g.id="evb";
       g.onclick=(e)=>{e.stopPropagation();S.day.evening=true;S.day.phase="evening";save();render()};re.appendChild(g)}
     else if(!d.ev.go&&g)g.remove()}
-  else w.classList.remove("late");
+  else{w.classList.remove("late","tn","thin","open")}
   if(DNB.min)dm.textContent=(d.nx&&(d.nx.dl<0?"+":"")+hms(Math.abs(d.nx.dl)))||("🌙 "+(d.ev.over?"+":"")+hms(d.ev.ms));
   /* на телефоне полоска занимает место сверху — сдвигаем содержимое */
   /* компьютер (4.0): полоса в потоке над содержимым, а не плавающая карточка */
