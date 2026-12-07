@@ -1262,7 +1262,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hend.hot{color:var(--accent);font-weight:800;font-size:13px}
 @media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
 </style>
-<script>window.LIFEOS_BUILD="c099d29e98"</script>
+<script>window.LIFEOS_BUILD="4ee6314714"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -5283,7 +5283,9 @@ function taskEventsApply(d){
     else if(ev.done&&!t.done){markDone(t);if(ev.spent>0)t.spent=ev.spent;logA("отмечено в боте "+nmq(t))}});
   Object.entries(d.taskRuns||{}).filter(([,r])=>r&&r.at).sort((a,b)=>a[1].at-b[1].at).forEach(([id,r])=>{const t=byId(id),k="run:"+id;
     if(!t||t.done||r.at<=Math.max(seen[k]||0,t.tm&&t.tm.at||0))return;seen[k]=+r.at;timerApply(t,r);ch=true});
-  const old=NOW()-9*864e5;Object.keys(seen).forEach((k)=>{if(seen[k]<old)delete seen[k]});
+  /* память чистим, только когда события уже нет в документе: иначе старое «перенести» сработало бы второй раз (08.12) */
+  const live=new Set(evs.map((e)=>e.kind+":"+e.item));Object.keys(d.taskRuns||{}).forEach((id)=>live.add("run:"+id));
+  const old=NOW()-9*864e5;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k))delete seen[k]});
   return ch}
 /* поставить задаче таймер, присланный ботом; остальные бегущие ставятся на паузу */
 function timerApply(t,r){const at=+r.at||0;
@@ -5316,7 +5318,9 @@ function planApply(d){
     if(p.src==="planner"){add.push(planItemTask(x,p,at));return}
     /* 4.0: всё из «Плана дня» — важное на сегодня, главное — ★ */
     add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
-  const old=NOW()-30*864e5;let ch=add.length>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old){delete seen[k];ch=true}});
+  /* память чистим, только когда пункта уже нет в документе: иначе удалённая задача вернулась бы через 30 дней (08.12) */
+  const live=new Set();d.proposals.forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)}));
+  const old=NOW()-30*864e5;let ch=add.length>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k)){delete seen[k];ch=true}});
   if(add.length){/* свежий план — сверху, главное дело первым */
     const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
     logA("план из бота: "+add.length)}
