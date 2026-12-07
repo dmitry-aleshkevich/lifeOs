@@ -101,6 +101,10 @@ function card(t,opt={}){
   return li}
 
 /* общий канбан: используют «Дела/Работа» и редактор сценариев; различаются только фильтром, колонками и записью при броске */
+/* 08.12: свёрнутые колонки канбана (на устройстве): «Готово» свёрнута по умолчанию, проекты сворачиваются тумблером и остаются на месте */
+const KBF=read("lifeos.v4.kbfold")||{};
+const kbFolded=(fk)=>fk in KBF?!!KBF[fk]:/^status:done$/.test(fk);
+function kbFold(fk,v){KBF[fk]=v;write("lifeos.v4.kbfold",KBF);render()}
 function kbBoard(host,o){
   const {id,cols,pick,addOpts,base}=o,work=UI.sys==="работа";
   if(o.headEl)host.appendChild(o.headEl);else if(o.label!=="")host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));   /* 4.0: у доски статусов подписи нет — колонки говорят сами */
@@ -112,14 +116,18 @@ function kbBoard(host,o){
     c.style.setProperty("--cln","color-mix(in srgb, var(--pc-"+col+") 22%, var(--line))");
     c.style.setProperty("--ctag","var(--pc-"+col+"-bg)");
     c.style.setProperty("--cink","var(--pc-"+col+")");
-    const h=el("h3");
+    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||(id==="status"&&k==="done")),folded=canFold&&kbFolded(fk);
+    if(folded)c.classList.add("kfold");
     if(o.colHead)o.colHead(h,k,items,c);
     else{h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0);h.appendChild(el("span","hsum",Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}
       if(id==="status"&&((work&&k==="todo")||(!work&&k==="today")||k==="done")){
         const b=button("clr","Очистить");b.title=k==="done"?"Убрать выполненные с доски":"Вернуть задачи в проекты";
         b.onclick=()=>clearColumn(k);h.appendChild(b)}
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
+    if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
+      fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.appendChild(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
     c.appendChild(h);
+    if(folded){if(o.colFoot)o.colFoot(c,k);kb.appendChild(c);return}
     items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
       const add=button("add","+ Задача");add.dataset.a="addtask";

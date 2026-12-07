@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ev(SEED)
     pg.clock.run_for(300)
     # колонки канбана не уже 300
-    assert min(c['width'] for c in [pg.locator('.col[data-board=status]').nth(i).bounding_box() for i in range(4)]) >= 299
+    assert min(c['width'] for c in [pg.locator('.col[data-board=status]:not(.kfold)').nth(i).bounding_box() for i in range(3)]) >= 299
     # кнопка свернуть с подписью, работает в канбане
     tg = pg.locator('.col .card[data-cid=voice] .ftog')
     assert tg.get_attribute('aria-label').startswith('Скрыть') and tg.inner_text().strip() == ''

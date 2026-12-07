@@ -720,3 +720,12 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .feed .ghead.fsub{margin:8px 0 0 62px}
 @media (max-width:640px){.feed .frow{grid-template-columns:42px minmax(0,1fr);column-gap:8px}.feed .ftime{font-size:12px;padding-top:18px}
   .feed .fnow{margin-left:50px}.feed .fnow .fnt{left:-50px;width:42px}.feed .ghead.fsub{margin-left:50px}}
+/* 08.12 · свёрнутые колонки канбана: «Готово» и проекты — узкая полоса на своём месте */
+.kb .col h3 .kft{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:15px;font-weight:700;padding:0 4px;flex:none;line-height:1}
+.kb .col h3 .kft:hover{color:var(--ink)}
+.kb .col:not(.kfold) h3 .kft{opacity:0;transition:opacity .15s}.kb .col:not(.kfold):hover h3 .kft,.kb .col h3 .kft:focus-visible{opacity:1}
+@media (hover:none){.kb .col:not(.kfold) h3 .kft{opacity:.7}}
+.kb .col.kfold,.kb .col.kfold:not([data-board=scen]){flex:0 0 52px;min-width:52px;max-width:52px;padding:10px 0;cursor:pointer;align-self:stretch}
+.kb .col.kfold h3{writing-mode:vertical-rl;margin:0 auto;padding:4px 0;gap:8px;align-items:center}
+.kb .col.kfold h3 .hsum,.kb .col.kfold h3 .clr,.kb .col.kfold h3 .hprice,.kb .col.kfold h3 .grip{display:none}
+.kb .col.kfold h3 .kft{writing-mode:horizontal-tb;order:-1}

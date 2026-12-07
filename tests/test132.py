@@ -23,7 +23,7 @@ with sync_playwright() as p:
             assert not over and (r['x'] + r['width'] <= fab['x'] or fab['x'] + fab['width'] <= r['x']), (w, sel, r, fab)
         assert pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), w
     # канбан на всю ширину окна: не уезжает вбок, прокрученный до конца — крестик последней колонки свободен
-    pg.evaluate("()=>{S.tasks=[task({name:'Готовая задача',min:15},{type:'дела',where:'today',done:true})];UI.env='kanban';save();render()}")
+    pg.evaluate("()=>{KBF['status:done']=false;S.tasks=[task({name:'Готовая задача',min:15},{type:'дела',where:'today',done:true})];UI.env='kanban';save();render()}")
     pg.wait_for_selector('.col[data-key=done] .card')
     for w in (520, 700, 900, 1100, 1200, 1239, 1300):
         pg.set_viewport_size(dict(width=w, height=800))
