@@ -20,8 +20,11 @@ rd = lambda p: p.read_text('utf8')
 s = rd(d / 'shell.html')
 s = s.replace('/*@CSS*/', ''.join(rd(f) for f in files['css'])).replace('/*@LIB*/', ''.join(rd(f) for f in files['lib'])).replace('/*@JS*/', ''.join(rd(f) for f in files['js']))
 (R / 'v4' / 'build.html').write_text(s, 'utf8')
-cloud = rd(R / 'v2b' / 'cloud.html')
+import hashlib, json
+build = hashlib.sha1((s + rd(d / 'cloud.html')).encode('utf8')).hexdigest()[:10]   # версия сборки: вкладка со старой версией не пишет и перезагружается (v4/src/cloud.html)
+cloud = '<script>window.LIFEOS_BUILD=%s</script>\n' % json.dumps(build) + rd(d / 'cloud.html')
 assert s.count('</head>') == 1 and s.count('<title>') == 1
 out = s.replace('</head>', cloud + '\n</head>').replace('<title>', '<link rel="manifest" href="../manifest.json"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="icon" href="../icon-512.png"><meta name="apple-mobile-web-app-title" content="LifeOS"><title>', 1)
 (R / 'v4' / 'index.html').write_text(out, 'utf8')
-print('built v4', len(s), len(out))
+(R / 'v4' / 'version.json').write_text(json.dumps({'build': build}) + '\n', 'utf8')
+print('built v4', len(s), len(out), build)

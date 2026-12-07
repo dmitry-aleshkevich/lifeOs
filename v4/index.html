@@ -1262,6 +1262,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hend.hot{color:var(--accent);font-weight:800;font-size:13px}
 @media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
 </style>
+<script>window.LIFEOS_BUILD="c099d29e98"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -1277,6 +1278,35 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   var URL_ = "https://grdmuoeqxdcovgmxahmv.supabase.co", KEY = "sb_publishable_tf9GYeFiGu3cw6hbDzs1Pg_i5EujOM4", T = "lifeos_docs", DOC = "os2", LK = "lifeos.v2b", AK = "lifeos.v2b.syncAt";
   var sb = window.supabase.createClient(URL_, KEY), uid = null, subs = [], chan = null, armed = false, frozen = false, timer = null, lastInput = Date.now();
   var rawSet = Storage.prototype.setItem;
+  /* 08.12: защита от старых вкладок. Сборка знает свою версию (LIFEOS_BUILD), сайт — текущую (version.json).
+     Вкладка со старым кодом перестаёт писать (и локально, и в облако), не разбирает документы бота и перезагружается на новую версию. */
+  var BUILD = window.LIFEOS_BUILD || "", stale = false, verAt = 0, verBusy = null;
+  function verCheck(force) {
+    if (!BUILD || stale) return Promise.resolve(stale);
+    if (!force && Date.now() - verAt < 20000) return Promise.resolve(false);
+    if (verBusy) return verBusy;
+    verAt = Date.now();
+    verBusy = fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.build && j.build !== BUILD) goStale(j.build);
+      return stale;
+    }).catch(function () { return false; }).then(function (v) { verBusy = null; return v; });
+    return verBusy;
+  }
+  function goStale(b) {
+    stale = true; frozen = true;
+    var k = "lifeos.reloadFor";
+    if (sessionStorage.getItem(k) === b) { staleNote(); return; }   /* уже перезагружались ради этой версии — без петли, просим обновить вручную */
+    sessionStorage.setItem(k, b);
+    var go = function () { location.replace(location.pathname + "?v=" + b); };
+    if (document.hidden || Date.now() - lastInput > 3000) go(); else setTimeout(go, 3000);
+  }
+  function staleNote() {
+    if (document.getElementById("staleNote")) return;
+    var n = document.createElement("div"); n.id = "staleNote";
+    n.style.cssText = "position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:500;background:#F0703C;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:12px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.4)";
+    n.textContent = "Вышла новая версия LifeOS — нажми, чтобы обновить. Изменения здесь не сохраняются.";
+    n.onclick = function () { location.reload(); }; document.body.appendChild(n);
+  }
   function gate(html, bind) { var g = document.getElementById("sbGate"); if (!g) { g = document.createElement("div"); g.id = "sbGate"; document.body.appendChild(g); } g.innerHTML = '<div class="sb">' + html + "</div>"; bind(g); }
   function closeGate() { var g = document.getElementById("sbGate"); if (g) g.remove(); }
   function login() {
@@ -1302,6 +1332,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   function schedule() { clearTimeout(timer); timer = setTimeout(push, 900); }
   async function push() {
     if (!uid || frozen) return;
+    if (await verCheck(false)) return;
     try { var s = JSON.parse(localStorage.getItem(LK) || "null"); if (!s) return;
       var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: localAt(), s: s }, updated_at: new Date().toISOString() });
       if (r.error) throw r.error; } catch (x) { setTimeout(push, 8000); }
@@ -1324,6 +1355,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
     if (!uid || !armed || frozen || resyncing || document.hidden) return;
     resyncing = true;
     try {
+      if (await verCheck(true)) return;
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
       var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily", "bot-finance"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
@@ -1333,6 +1365,9 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   ["focus", "pageshow", "online"].forEach(function (n) { addEventListener(n, resync); });
   var ready = (async function () {
     if (!document.body) await new Promise(function (r) { document.addEventListener("DOMContentLoaded", r); });
+    if (await verCheck(true)) return new Promise(function () {});
+    sessionStorage.removeItem("lifeos.reloadFor");
+    setInterval(function () { verCheck(true); }, 5 * 60000);
     var s = (await sb.auth.getSession()).data.session;
     uid = s ? s.user.id : await login(); closeGate();
     try {
@@ -1342,8 +1377,11 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
     armed = true; if (!localAt() && localStorage.getItem(LK)) rawSet.call(localStorage, AK, String(Date.now())); push(); pullMap();
     chan = sb.channel("lifeos2-" + uid).on("postgres_changes", { event: "*", schema: "public", table: T, filter: "user_id=eq." + uid }, function (p) {
       var row = p.new && p.new.id ? p.new : p.old;
-      if (row && row.id === DOC && p.eventType !== "DELETE" && takeRemote(row)) return;
-      subs.forEach(function (f) { f(p.eventType, row); });
+      verCheck(false).then(function (old) {
+        if (old) return;
+        if (row && row.id === DOC && p.eventType !== "DELETE" && takeRemote(row)) return;
+        subs.forEach(function (f) { f(p.eventType, row); });
+      });
     }).subscribe();
     return uid;
   })();
