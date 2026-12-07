@@ -40,7 +40,7 @@ function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),
   rows.push(["Привычки",hd+" из "+hp,"var(--done)"]);
   return{pct:max?sum/max:0,rows}}
 function hWeek(){const s=weekScore(),b=hBox("Неделя",Math.round(s.pct*100)+"%","hweek");
-  const w=el("div","hw");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
+  const w=el("div","hwk");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
   const lg=el("div","lgs");s.rows.forEach(([n,v,c])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.append(i,el("span",null,n),el("b",null,v));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
 /* привычки на неделю: размер M и больше — таблица «привычка × день недели» (пн–вс), S — только сегодня */
 function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({length:7},(_,i)=>addDays(m0,i)),hs=(S.habits||[]).filter((x)=>days.some((d)=>habitApplies(x,d)));
@@ -53,7 +53,9 @@ function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({leng
 function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
   const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
   const b=hBox("Привычки",done+" из "+list.length,"hhab");
-  list.slice(0,7).forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
+  const sh=list.slice().sort((a,c)=>(habitHit(a,day)?1:0)-(habitHit(c,day)?1:0)).slice(0,4);   /* в S влезает 4 строки: сначала неотмеченные */
+  sh.forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
+  if(list.length>sh.length)b.appendChild(el("small","hb-more","ещё "+(list.length-sh.length)));
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
 /* ближайшая задача со временем сегодня (любая система): «Зал через 59 мин» */
 function homeNext(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});

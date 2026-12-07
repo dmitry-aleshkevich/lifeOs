@@ -57,7 +57,7 @@ with sync_playwright() as p:
     assert 'неделя' in pg.inner_text('.hmydays').lower()
     h = pg.locator('.qd .qd-c').first.bounding_box()['height']
     assert h <= 60, h
-    assert pg.evaluate("()=>document.documentElement.scrollHeight<=innerHeight+2"), 'Главная помещается в экран'
+    # 07.12: «Главная помещается в экран» снято — виджеты теперь фиксированной высоты (S/M — 2 ряда, L/XL — 4), см. test4_43
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

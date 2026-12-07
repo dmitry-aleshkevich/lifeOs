@@ -22,20 +22,21 @@ function scenInit(){ensureExtras();if(Array.isArray(S.scen)){scenMigrate();retur
     .concat(tp.map((t)=>({id:String(t.id||"t-"+uid()),kind:"custom",name:String(t.name||"Сценарий"),icon:"",versions:[{id:"std",name:"Стандарт",mode:t.mode==="check"?"check":"sub",items:strip(t.items).map(scenItem)}]})));
   scenMigrate();save()}
 const scenDefaultVer=(sc)=>{if(sc.kind!=="morning")return sc.versions[0].id;const id=[1,3,5].includes(new Date(NOW()).getDay())?"fast":"home";return (sc.versions.find((v)=>v.id===id)||sc.versions[0]).id};
-/* применить версию: утро заменяет невыполненные пункты, вечер добавляется вниз, свой сценарий — задачей в «Сегодня» */
-function scenApply(sc,ver){scenInit();pushUndo();BATCH=true;
+/* применить версию: утро заменяет невыполненные пункты; вечер — добавляется вниз («Добавить в вечер»), а при выборе версии на экране вечера (swap) тоже заменяет невыполненные, выполненные остаются и не дублируются; свой сценарий — задачей в «Сегодня» */
+function scenApply(sc,ver,swap){scenInit();pushUndo();BATCH=true;
   try{const base=sc.kind==="custom"?{type:"дела",where:"today"}:{type:"дела",where:"today",routine:sc.kind};
     const all=scenTasks(sc,ver),roots=all.filter((t)=>!t.link);
     const clone=(t)=>task({name:t.name,min:t.min,desc:t.desc,at:t.at||"",check:(t.check||[]).map((c)=>({text:c.text||c.t||c.name||"",done:false}))},Object.assign({ord:S.tasks.length,src:t.id},base));
-    if(sc.kind==="morning")S.tasks=S.tasks.filter((t)=>!(t.routine==="morning"&&!t.done));
-    roots.forEach((r)=>{const par=clone(r),kids=all.filter((k)=>k.link===r.id);
+    if(sc.kind==="morning"||(sc.kind==="evening"&&swap))S.tasks=S.tasks.filter((t)=>!(t.routine===sc.kind&&!t.done));
+    const doneNm=new Set(sc.kind==="evening"&&swap?S.tasks.filter((t)=>t.routine==="evening"&&t.done).map((t)=>t.name):[]);
+    roots.filter((r)=>!doneNm.has(r.name)).forEach((r)=>{const par=clone(r),kids=all.filter((k)=>k.link===r.id);
       S.tasks.push(...kids.filter((k)=>k.rel==="pre").map((k)=>Object.assign(clone(k),{link:par.id,rel:"pre"})),par,...kids.filter((k)=>k.rel!=="pre").map((k)=>Object.assign(clone(k),{link:par.id,rel:"post"})))});
     if(sc.kind!=="custom"){S.day.scen=S.day.scen||{};S.day.scen[sc.kind]=ver.id}
   }finally{BATCH=false}
   logA("сценарий «"+sc.name+"» · "+ver.name);save();render()}
 function scenChips(host,k){scenInit();const sc=S.scen.find((x)=>x.kind===k);if(!sc||sc.versions.length<2)return;
   const row=el("div","scchips");row.id="scchips";const cur=S.day.scen&&S.day.scen[k],def=scenDefaultVer(sc);
-  sc.versions.forEach((v)=>{const b=button("chipb"+(cur===v.id?" on":""),v.name+(!cur&&v.id===def?" ★":""));b.dataset.ver=v.id;b.onclick=()=>scenApply(sc,v);row.appendChild(b)});host.appendChild(row)}
+  sc.versions.forEach((v)=>{const b=button("chipb"+(cur===v.id?" on":""),v.name+(!cur&&v.id===def?" ★":""));b.dataset.ver=v.id;b.onclick=()=>scenApply(sc,v,true);row.appendChild(b)});host.appendChild(row)}
 const SCH=read("lifeos.v2b.schide")||{};
 const scOpen=new Set();
 function scenCopyVer(sc,from,nv){const map={};

@@ -707,7 +707,7 @@ body.xview #view:has(.hgrid){max-width:none}
 .dc i{width:100%;max-width:40px;height:10px;border-radius:5px;background:var(--soft)}.dc i.on{background:color-mix(in srgb,var(--accent) 55%,transparent)}.dc.great i.on{background:var(--accent)}
 .wk.work .dc i.on{background:color-mix(in srgb,var(--work) 55%,transparent)}.wk.work .dc.great i.on{background:var(--work)}
 .dc.rest i{background:transparent;border:1px dashed var(--ring)}.dc small{font-size:11px;color:var(--muted)}
-.hw{display:flex;align-items:center;gap:var(--s4);flex:1}.lgs{flex:1;display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.hwk{display:flex;align-items:center;gap:var(--s4);flex:1}.lgs{flex:1;display:flex;flex-direction:column;gap:var(--s2);min-width:0}
 .lg{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-cap)}.lg i{width:8px;height:8px;border-radius:3px;flex:none}.lg span{flex:1;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lg b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .hhab .hb{display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-2);color:var(--muted);font-weight:600}.hhab .hb i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ring);display:grid;place-items:center;font-style:normal;font-size:10px;flex:none}
 .hhab .hb.on{color:var(--ink)}.hhab .hb.on i{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -1160,6 +1160,18 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .pg-dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.pg-dots i{width:14px;height:14px;border-radius:4px;background:var(--soft)}.pg-dots i.y{background:var(--done)}.pg-dots i.y.h{background:var(--accent)}.pg-dots i.n{outline:2px solid #A596FF}
 .pg-nt{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:13px;padding:8px;resize:vertical}
 .pgw .prg-b{flex:none;padding:8px 16px;white-space:nowrap}.pgw .prggo.big{display:inline-block;width:auto;margin:0;padding:10px 24px}.pgw .prg-btns{align-items:center;margin-top:var(--s3)}.pgw .prg-btns .prg-b{padding:10px 18px}.pgc .prggo{margin-left:0;padding:6px 14px}
+
+/* Главная · размеры как на Mac: высоту задаёт размер виджета, а не самый высокий сосед по ряду. S и M — 2 ряда, L и XL — 4 ряда */
+.hgrid{--hrow:112px;grid-auto-rows:var(--hrow)}
+.hgrid>.hbox{grid-row:span 2;min-height:0;overflow:hidden}
+.hgrid>.hbox.hs-L,.hgrid>.hbox.hs-XL{grid-row:span 4;min-height:0}
+.hgrid>.hw-gal{grid-row:span 2;align-content:flex-start;overflow:auto}
+@media (max-width:760px){.hgrid{--hrow:100px}}
+.hhab .hb{align-self:stretch}.hhab .hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hhab .hb-more{color:var(--muted);font-size:var(--fs-cap);padding-left:28px}
+.hyear .yr{grid-template-rows:repeat(7,auto);margin-top:auto;margin-bottom:auto}
+/* узкий экран: S — по два в ряд, M и больше — на всю ширину (без дыр справа) */
+@media (max-width:1100px){.hgrid>.hbox.hs-S{grid-column:span 6}.hgrid>.hbox.hs-M,.hgrid>.hbox.hs-L,.hgrid>.hbox.hs-XL{grid-column:span 12}}
+.cnt-cells.cubes{width:fit-content;max-width:100%}
 </style>
 </head>
 <body>
@@ -4851,20 +4863,21 @@ function scenInit(){ensureExtras();if(Array.isArray(S.scen)){scenMigrate();retur
     .concat(tp.map((t)=>({id:String(t.id||"t-"+uid()),kind:"custom",name:String(t.name||"Сценарий"),icon:"",versions:[{id:"std",name:"Стандарт",mode:t.mode==="check"?"check":"sub",items:strip(t.items).map(scenItem)}]})));
   scenMigrate();save()}
 const scenDefaultVer=(sc)=>{if(sc.kind!=="morning")return sc.versions[0].id;const id=[1,3,5].includes(new Date(NOW()).getDay())?"fast":"home";return (sc.versions.find((v)=>v.id===id)||sc.versions[0]).id};
-/* применить версию: утро заменяет невыполненные пункты, вечер добавляется вниз, свой сценарий — задачей в «Сегодня» */
-function scenApply(sc,ver){scenInit();pushUndo();BATCH=true;
+/* применить версию: утро заменяет невыполненные пункты; вечер — добавляется вниз («Добавить в вечер»), а при выборе версии на экране вечера (swap) тоже заменяет невыполненные, выполненные остаются и не дублируются; свой сценарий — задачей в «Сегодня» */
+function scenApply(sc,ver,swap){scenInit();pushUndo();BATCH=true;
   try{const base=sc.kind==="custom"?{type:"дела",where:"today"}:{type:"дела",where:"today",routine:sc.kind};
     const all=scenTasks(sc,ver),roots=all.filter((t)=>!t.link);
     const clone=(t)=>task({name:t.name,min:t.min,desc:t.desc,at:t.at||"",check:(t.check||[]).map((c)=>({text:c.text||c.t||c.name||"",done:false}))},Object.assign({ord:S.tasks.length,src:t.id},base));
-    if(sc.kind==="morning")S.tasks=S.tasks.filter((t)=>!(t.routine==="morning"&&!t.done));
-    roots.forEach((r)=>{const par=clone(r),kids=all.filter((k)=>k.link===r.id);
+    if(sc.kind==="morning"||(sc.kind==="evening"&&swap))S.tasks=S.tasks.filter((t)=>!(t.routine===sc.kind&&!t.done));
+    const doneNm=new Set(sc.kind==="evening"&&swap?S.tasks.filter((t)=>t.routine==="evening"&&t.done).map((t)=>t.name):[]);
+    roots.filter((r)=>!doneNm.has(r.name)).forEach((r)=>{const par=clone(r),kids=all.filter((k)=>k.link===r.id);
       S.tasks.push(...kids.filter((k)=>k.rel==="pre").map((k)=>Object.assign(clone(k),{link:par.id,rel:"pre"})),par,...kids.filter((k)=>k.rel!=="pre").map((k)=>Object.assign(clone(k),{link:par.id,rel:"post"})))});
     if(sc.kind!=="custom"){S.day.scen=S.day.scen||{};S.day.scen[sc.kind]=ver.id}
   }finally{BATCH=false}
   logA("сценарий «"+sc.name+"» · "+ver.name);save();render()}
 function scenChips(host,k){scenInit();const sc=S.scen.find((x)=>x.kind===k);if(!sc||sc.versions.length<2)return;
   const row=el("div","scchips");row.id="scchips";const cur=S.day.scen&&S.day.scen[k],def=scenDefaultVer(sc);
-  sc.versions.forEach((v)=>{const b=button("chipb"+(cur===v.id?" on":""),v.name+(!cur&&v.id===def?" ★":""));b.dataset.ver=v.id;b.onclick=()=>scenApply(sc,v);row.appendChild(b)});host.appendChild(row)}
+  sc.versions.forEach((v)=>{const b=button("chipb"+(cur===v.id?" on":""),v.name+(!cur&&v.id===def?" ★":""));b.dataset.ver=v.id;b.onclick=()=>scenApply(sc,v,true);row.appendChild(b)});host.appendChild(row)}
 const SCH=read("lifeos.v2b.schide")||{};
 const scOpen=new Set();
 function scenCopyVer(sc,from,nv){const map={};
@@ -5571,7 +5584,7 @@ function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),
   rows.push(["Привычки",hd+" из "+hp,"var(--done)"]);
   return{pct:max?sum/max:0,rows}}
 function hWeek(){const s=weekScore(),b=hBox("Неделя",Math.round(s.pct*100)+"%","hweek");
-  const w=el("div","hw");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
+  const w=el("div","hwk");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
   const lg=el("div","lgs");s.rows.forEach(([n,v,c])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.append(i,el("span",null,n),el("b",null,v));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
 /* привычки на неделю: размер M и больше — таблица «привычка × день недели» (пн–вс), S — только сегодня */
 function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({length:7},(_,i)=>addDays(m0,i)),hs=(S.habits||[]).filter((x)=>days.some((d)=>habitApplies(x,d)));
@@ -5584,7 +5597,9 @@ function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({leng
 function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
   const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)),done=list.filter((x)=>habitHit(x,day)).length;
   const b=hBox("Привычки",done+" из "+list.length,"hhab");
-  list.slice(0,7).forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
+  const sh=list.slice().sort((a,c)=>(habitHit(a,day)?1:0)-(habitHit(c,day)?1:0)).slice(0,4);   /* в S влезает 4 строки: сначала неотмеченные */
+  sh.forEach((x)=>{const on=habitHit(x,day),r=el("div","hb"+(on?" on":""));r.append(el("i",null,on?"✓":""),el("span",null,x.name));b.appendChild(r)});
+  if(list.length>sh.length)b.appendChild(el("small","hb-more","ещё "+(list.length-sh.length)));
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
 /* ближайшая задача со временем сегодня (любая система): «Зал через 59 мин» */
 function homeNext(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
