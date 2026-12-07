@@ -5058,6 +5058,10 @@ function botRunApply(r,today){
 function planApply(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
   const seen=S.planSeen||(S.planSeen={}),add=[];
+  /* 07.12, один раз: план из чата, принятый старой версией (открытая до обновления вкладка), стал весь «важным» — снять, кроме main */
+  if(!S.plPickFix&&d.proposals.some((p)=>p&&p.src==="planner")){S.plPickFix=1;let n=0;
+    d.proposals.forEach((p)=>{if(p&&p.src==="planner"&&Array.isArray(p.items))p.items.forEach((x)=>{const t=x&&!x.main&&byId(String(x.id));if(t&&t.pick&&!t.pick.star){delete t.pick;n++}})});
+    if(n)logA("план из чата: снято важных "+n);save()}
   d.proposals.slice().sort((a,b)=>((b&&b.at)||0)-((a&&a.at)||0)).forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{
     if(!x||!x.id||!String(x.name||"").trim()||seen[x.id])return;seen[x.id]=NOW();
     if(byId(String(x.id)))return;

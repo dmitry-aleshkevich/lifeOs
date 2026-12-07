@@ -34,5 +34,26 @@ with sync_playwright() as p:
     pg.evaluate("()=>planApply(" + DOC + ")")                                       # удалённая не возвращается
     assert pg.evaluate("()=>!byId('pl-1-1')")
     assert errs == [], errs
+    br.close()
+
+# один раз: план из чата, принятый старой версией (всё важное), чинится — важное остаётся только у main
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    pg = br.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.clock.install(time="2026-12-07T18:00:00")
+    pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
+    pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(800)
+    pg.evaluate("""()=>{const d='2026-12-07';['a','b','c'].forEach((k)=>S.tasks.push(task({id:'pl-x-'+k,name:k,min:30,at:'19:00'},{type:'дела',where:'today',pick:{day:d,star:k==='c',at:1}})));
+      S.planSeen={'pl-x-a':1,'pl-x-b':1,'pl-x-c':1};S.tasks.push(task({id:'mine',name:'моё',min:10},{type:'дела',where:'today',pick:{day:d,star:false,at:1}}));delete S.plPickFix;save()}""")
+    DOC2 = "{proposals:[{id:'pl-x',src:'planner',day:'2026-12-07',at:1,items:[{id:'pl-x-a',name:'a',min:30},{id:'pl-x-b',name:'b',min:30},{id:'pl-x-c',name:'c',min:30,main:true}]}]}"
+    pg.evaluate("()=>planApply(" + DOC2 + ")")
+    picks = pg.evaluate("()=>S.tasks.filter(t=>t.pick).map(t=>t.id).sort()")
+    assert picks == ['mine', 'pl-x-c'], picks
+    pg.evaluate("()=>{byId('pl-x-a').pick={day:'2026-12-07',star:false,at:2};save()}")   # сам отметил потом — второй раз не снимается
+    pg.evaluate("()=>planApply(" + DOC2 + ")")
+    assert pg.evaluate("()=>!!byId('pl-x-a').pick")
+    assert errs == [], errs
     print("ERRORS:", errs)
     br.close()
