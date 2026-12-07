@@ -776,3 +776,4 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hhead .hd{justify-self:center}
 .hend.hot{color:var(--accent);font-weight:800;font-size:13px}
 @media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
+@media (max-width:600px){body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}

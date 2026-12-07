@@ -108,7 +108,7 @@ function mpStartEdit(it) {
 const mpB2D = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 async function mpExport() {
   const out = [...mpItems.values()].map((it) => { const r = mpStrip(it); if (r.src && r.src.startsWith("data:")) { r.data = r.src; delete r.src; } return r; });
-  const text = JSON.stringify({ app: "wishmap", v: 2, items: out }), name = "Карта желаний " + new Date().toISOString().slice(0, 10) + ".json";
+  const text = JSON.stringify({ app: "wishmap", v: 2, items: out }), name = "Карта желаний " + isoOf(new Date(NOW())) + ".json";
   try {
     const dl = await window.claude?.use("downloads");
     if (dl) { await dl.save({ filename: name, data: text }); mpToast("Сохранено: " + out.length); return; }

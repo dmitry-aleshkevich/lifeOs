@@ -1261,6 +1261,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hhead .hd{justify-self:center}
 .hend.hot{color:var(--accent);font-weight:800;font-size:13px}
 @media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
+@media (max-width:600px){body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -3923,7 +3924,7 @@ const ENVS={
     const withAt=mine().filter((t)=>t.at),none=mine().filter((t)=>!t.at&&!t.link);
     const wrap=el("div","tl");
     for(let h=H0;h<=H1;h++){const r=el("div","hr");r.style.height=PX+"px";r.appendChild(el("span",null,String(h).padStart(2,"0")+":00"));wrap.appendChild(r)}
-    const now=new Date(),nm=now.getHours()+now.getMinutes()/60;
+    const now=new Date(NOW()),nm=now.getHours()+now.getMinutes()/60;
     if(nm>=H0&&nm<=H1){const n=el("div","now");n.style.top=((nm-H0)*PX)+"px";n.dataset.th=nm-H0;wrap.appendChild(n)}
     /* пересекающиеся задачи встают рядом, колонками (как в календарях), а не друг на друге */
     const its=[];
@@ -4775,7 +4776,7 @@ function mpStartEdit(it) {
 const mpB2D = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); });
 async function mpExport() {
   const out = [...mpItems.values()].map((it) => { const r = mpStrip(it); if (r.src && r.src.startsWith("data:")) { r.data = r.src; delete r.src; } return r; });
-  const text = JSON.stringify({ app: "wishmap", v: 2, items: out }), name = "Карта желаний " + new Date().toISOString().slice(0, 10) + ".json";
+  const text = JSON.stringify({ app: "wishmap", v: 2, items: out }), name = "Карта желаний " + isoOf(new Date(NOW())) + ".json";
   try {
     const dl = await window.claude?.use("downloads");
     if (dl) { await dl.save({ filename: name, data: text }); mpToast("Сохранено: " + out.length); return; }

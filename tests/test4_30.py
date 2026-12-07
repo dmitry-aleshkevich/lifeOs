@@ -36,6 +36,7 @@ with sync_playwright() as p:
     # 3. в списке одно поле «Новая задача»; «Спланировать» только в канбане
     assert pg.locator('#view .qa').count() == 1 and not pg.locator('#plbtn').is_visible()
     # 4. скоро начало — оранжевая подпись «через …» (23:30 — не скоро, но подпись есть при ≤3 ч)
+    ev("()=>{window.__off=Date.parse('2026-12-07T14:00:00')-Date.now()}")   # не зависеть от настоящих часов (после 03:30 «через 30 мин» — уже следующий день)
     ev("()=>{byId('t2').at=(()=>{const d=new Date(NOW()+30*60000);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')})();save();render()}"); pg.wait_for_timeout(150)
     cd = pg.locator('#view .cdn.soon')
     assert cd.count() == 1 and 'через' in cd.inner_text(), cd.count()

@@ -62,7 +62,7 @@ const ENVS={
     const withAt=mine().filter((t)=>t.at),none=mine().filter((t)=>!t.at&&!t.link);
     const wrap=el("div","tl");
     for(let h=H0;h<=H1;h++){const r=el("div","hr");r.style.height=PX+"px";r.appendChild(el("span",null,String(h).padStart(2,"0")+":00"));wrap.appendChild(r)}
-    const now=new Date(),nm=now.getHours()+now.getMinutes()/60;
+    const now=new Date(NOW()),nm=now.getHours()+now.getMinutes()/60;
     if(nm>=H0&&nm<=H1){const n=el("div","now");n.style.top=((nm-H0)*PX)+"px";n.dataset.th=nm-H0;wrap.appendChild(n)}
     /* пересекающиеся задачи встают рядом, колонками (как в календарях), а не друг на друге */
     const its=[];
