@@ -1,6 +1,20 @@
 /* показ завершённых в списке Дел: запоминается на устройстве */
 const HD={hide:!!read("lifeos.v4.hidedone")};
 function hdToggle(){HD.hide=!HD.hide;writeRaw("lifeos.v4.hidedone",HD.hide?"1":"");render()}
+/* 4.0 (08.12): «Сегодня» в Делах — лента дня: время колонкой слева, линия «сейчас», дела без времени — отдельной группой внизу.
+   Задачи со временем идут по времени (после полуночи — в конце дня), без времени — в своём порядке. */
+const feedMin=(at)=>{const [h,m]=at.split(":").map(Number);return (h<4?h+24:h)*60+m};
+function feedRender(host,items){
+  const isAt=(t)=>/^\d\d:\d\d$/.test(t.at||""),timed=items.filter(isAt).sort((a,b)=>feedMin(a.at)-feedMin(b.at)),loose=items.filter((t)=>!isAt(t));
+  const f=el("div","feed");host.appendChild(f);
+  const d=new Date(NOW()),nm=(d.getHours()<4?d.getHours()+24:d.getHours())*60+d.getMinutes();
+  let put=false;const putNow=()=>{put=true;const n=el("div","fnow");n.appendChild(el("span","fnt",String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")));f.appendChild(n)};
+  const row=(t,tm)=>{const r=el("div","frow");const tl=el("span","ftime"+(tm&&!t.done&&feedMin(t.at)<nm?" past":""),tm?t.at:"");r.appendChild(tl);
+    const body=el("div","fbody");rowWithKids(body,t);r.appendChild(body);f.appendChild(r)};
+  timed.forEach((t)=>{if(!put&&feedMin(t.at)>nm)putNow();row(t,true)});
+  if(timed.length&&!put)putNow();
+  if(loose.length){const h=el("div","ghead fsub");h.appendChild(el("span",null,timed.length?"Без времени":"Сегодня без времени"));
+    h.appendChild(el("span",null,loose.length+" · "+loose.reduce((a,t)=>a+(t.done?0:t.min),0)+" мин"));f.appendChild(h);loose.forEach((t)=>row(t,false))}}
 const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
@@ -37,7 +51,7 @@ const ENVS={
       if(k==="today"){const gb=button("chipb gday","📅 День в календарь");gb.title="Все задачи сегодня со временем — в Google Calendar";
         gb.onclick=async(e)=>{e.stopPropagation();let n=0;for(const t of mine().filter((x)=>x.at&&!x.done&&(x.where==="today"||x.due===dayISO()))){if(await toCalendar(t))n++;else break}if(n)note("В календаре: "+n);else if(!mine().some((x)=>x.at&&!x.done))note("Нет сегодняшних задач со временем")};h.insertBefore(gb,h.lastChild)}
       host.appendChild(h);
-      if(op)items.forEach((t)=>rowWithKids(host,t));
+      if(op){if(onlyToday&&k==="today")feedRender(host,items);else items.forEach((t)=>rowWithKids(host,t))}
       if(onlyToday&&!items.length)host.appendChild(el("div","empty","На сегодня пусто. Спланируй день в канбане или добавь задачу ниже."))
     });
     if(!any)host.appendChild(el("div","empty","В этой системе пока нет задач."));

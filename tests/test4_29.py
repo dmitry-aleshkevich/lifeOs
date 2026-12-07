@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # 1. в списке Дел только сегодняшние (и сделанные сегодня); кнопки «Сегодня» нет, группы Завтра/Дела/Жду не показываются
     assert set(names()) == {'Сегодняшняя', 'Сделанная сегодня'}, names()
     assert pg.locator('#tbtn').count() == 0
-    assert ev("()=>[...document.querySelectorAll('#view .ghead')].map(h=>h.dataset.where)") == ['today']
+    assert ev("()=>[...document.querySelectorAll('#view .ghead[data-where]')].map(h=>h.dataset.where)") == ['today']
     # 2. новая задача из списка попадает в «Сегодня» и видна
     ev("()=>{UI.qa.top.txt='Новая из списка';addQuick('top',false)}"); pg.wait_for_timeout(150)
     assert 'Новая из списка' in names()

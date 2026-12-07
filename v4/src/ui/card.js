@@ -31,8 +31,7 @@ function untilInfo(t){
   if(mins>180||mins<-720)return null;
   if(mins>0)return {txt:"через "+fm(mins),late:false,soon:mins<=60};
   if(mins===0)return {txt:"сейчас",late:false};
-  if(t.nolate)return null;
-  return {txt:"⚠ "+fm(-mins),late:true}}
+  return null}   /* 08.12: опоздание не показываем — время видно в ленте дня, таймер в кнопке */
 function atSpan(t,opt){
   if(opt&&opt.noAt)return null;
   const u=untilInfo(t);if(!u)return null;

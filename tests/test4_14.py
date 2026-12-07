@@ -1,4 +1,4 @@
-# 4.0 · значок опоздания, «завершённые» в Делах, окно-баннер с «×», фокус на весь экран
+# 4.0 · опоздание без значка (лента дня), «завершённые» в Делах, окно-баннер с «×», фокус на весь экран
 from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();S.tasks=[];
@@ -18,13 +18,10 @@ with sync_playwright() as p:
     pg.clock.run_for(800)
     ev = pg.evaluate
     ev(SEED); pg.clock.run_for(300)
-    # опоздание — значок ⚠ вместо слова, по нажатию меню; «Убрать метку» прячет
-    late = pg.locator('.card[data-cid=Поздно] .cdn.late')
-    assert late.count() == 1 and late.inner_text().startswith('⚠') and 'опоздание' not in late.inner_text()
-    late.click(); pg.clock.run_for(100)
-    assert pg.locator('.pop button', has_text='Убрать метку').count() == 1
-    pg.click('.pop button:has-text("Убрать метку")'); pg.clock.run_for(100)
-    assert pg.locator('.card[data-cid=Поздно] .cdn').count() == 0 and ev("()=>byId('Поздно').nolate") is True
+    # опоздание (08.12): без «⚠» и меню — в ленте дня время просто оранжевое
+    assert pg.locator('.cdn.late').count() == 0
+    assert pg.locator('.frow:has(.card[data-cid=Поздно]) .ftime.past').inner_text() == '08:00'
+    assert pg.locator('.fnow').count() == 1
     # завершённые: скрыть и показать
     assert pg.locator('.card[data-cid=Сделано]').count() == 1
     pg.click('#hdtog'); pg.clock.run_for(100)

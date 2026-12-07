@@ -1,4 +1,4 @@
-# телефон: у опаздывающей задачи название не сжимается в столбик, таймлайн не шире экрана, меню поверх боковых кнопок
+# телефон: в ленте дня (время колонкой слева) название не сжимается в столбик, таймлайн не шире экрана, меню поверх боковых кнопок
 from playwright.sync_api import sync_playwright
 from paths import URL
 with sync_playwright() as p:
@@ -17,16 +17,12 @@ with sync_playwright() as p:
     pg.clock.run_for(500)
     card = pg.locator('.card[data-cid=a]').first
     nm = card.locator('.nm').bounding_box()
-    assert nm['width'] >= 170 and nm['height'] <= 70, nm
-    late = card.locator('.cdn').bounding_box()
-    c = card.bounding_box()
-    assert late['y'] >= nm['y'] + nm['height'] - 2 and late['x'] + late['width'] <= c['x'] + c['width'], (late, nm, c)
+    assert nm['width'] >= 140 and nm['height'] <= 70, nm
     # раскрытая карточка: панель остаётся ниже подписи
     card.locator('.nm').tap()
     pg.evaluate("()=>{UI.open='a';render()}")
     pan = card.locator('.panel').bounding_box()
-    late = card.locator('.cdn').bounding_box()
-    assert pan['y'] >= late['y'] + late['height'] - 2, (pan, late)
+    assert pan['y'] >= nm['y'] + nm['height'] - 2, (pan, nm)
     pg.evaluate("()=>{UI.open=null;UI.env='timeline';render()}")
     pg.clock.run_for(500)
     assert pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), "таймлайн шире экрана"

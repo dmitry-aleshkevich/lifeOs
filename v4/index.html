@@ -1192,6 +1192,19 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hgrid>.hmydays:not(.hs-L):not(.hs-XL) .wk+.wk{margin-top:0}.hgrid>.hmydays:not(.hs-L):not(.hs-XL) .wkh small{display:none}.hgrid>.hmydays:not(.hs-L):not(.hs-XL) .wkd{gap:3px}
 .hgrid .hw-ctl{top:auto;bottom:8px;right:50%;transform:translateX(50%);padding:3px;border-radius:11px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.35)}.hgrid .hw-ctl button{padding:3px 6px}
 .hgrid.hedit>.hbox>.hb-h{padding-left:26px}
+/* 08.12 · лента дня в «Сегодня» (Дела · Список) */
+.feed{display:flex;flex-direction:column}
+.feed .frow{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:10px;align-items:start}
+.feed .fbody{display:flex;flex-direction:column;min-width:0}
+.feed .ftime{font-size:13px;font-weight:600;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;padding-top:20px;line-height:1}
+.feed .ftime.past{color:var(--accent)}
+.feed .cdn{display:none}
+.feed .fnow{position:relative;height:2px;background:var(--accent);margin:4px 0 14px 62px;border-radius:2px}
+.feed .fnow::after{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.feed .fnow .fnt{position:absolute;left:-62px;top:-8px;width:52px;text-align:right;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.feed .ghead.fsub{margin:8px 0 0 62px}
+@media (max-width:640px){.feed .frow{grid-template-columns:42px minmax(0,1fr);column-gap:8px}.feed .ftime{font-size:12px;padding-top:18px}
+  .feed .fnow{margin-left:50px}.feed .fnow .fnt{left:-50px;width:42px}.feed .ghead.fsub{margin-left:50px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -3048,8 +3061,7 @@ function untilInfo(t){
   if(mins>180||mins<-720)return null;
   if(mins>0)return {txt:"через "+fm(mins),late:false,soon:mins<=60};
   if(mins===0)return {txt:"сейчас",late:false};
-  if(t.nolate)return null;
-  return {txt:"⚠ "+fm(-mins),late:true}}
+  return null}   /* 08.12: опоздание не показываем — время видно в ленте дня, таймер в кнопке */
 function atSpan(t,opt){
   if(opt&&opt.noAt)return null;
   const u=untilInfo(t);if(!u)return null;
@@ -3902,6 +3914,20 @@ const tlPx=()=>{const v=+read("lifeos.v2b.tlpx");return v>=24&&v<=160?v:56};
 /* показ завершённых в списке Дел: запоминается на устройстве */
 const HD={hide:!!read("lifeos.v4.hidedone")};
 function hdToggle(){HD.hide=!HD.hide;writeRaw("lifeos.v4.hidedone",HD.hide?"1":"");render()}
+/* 4.0 (08.12): «Сегодня» в Делах — лента дня: время колонкой слева, линия «сейчас», дела без времени — отдельной группой внизу.
+   Задачи со временем идут по времени (после полуночи — в конце дня), без времени — в своём порядке. */
+const feedMin=(at)=>{const [h,m]=at.split(":").map(Number);return (h<4?h+24:h)*60+m};
+function feedRender(host,items){
+  const isAt=(t)=>/^\d\d:\d\d$/.test(t.at||""),timed=items.filter(isAt).sort((a,b)=>feedMin(a.at)-feedMin(b.at)),loose=items.filter((t)=>!isAt(t));
+  const f=el("div","feed");host.appendChild(f);
+  const d=new Date(NOW()),nm=(d.getHours()<4?d.getHours()+24:d.getHours())*60+d.getMinutes();
+  let put=false;const putNow=()=>{put=true;const n=el("div","fnow");n.appendChild(el("span","fnt",String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")));f.appendChild(n)};
+  const row=(t,tm)=>{const r=el("div","frow");const tl=el("span","ftime"+(tm&&!t.done&&feedMin(t.at)<nm?" past":""),tm?t.at:"");r.appendChild(tl);
+    const body=el("div","fbody");rowWithKids(body,t);r.appendChild(body);f.appendChild(r)};
+  timed.forEach((t)=>{if(!put&&feedMin(t.at)>nm)putNow();row(t,true)});
+  if(timed.length&&!put)putNow();
+  if(loose.length){const h=el("div","ghead fsub");h.appendChild(el("span",null,timed.length?"Без времени":"Сегодня без времени"));
+    h.appendChild(el("span",null,loose.length+" · "+loose.reduce((a,t)=>a+(t.done?0:t.min),0)+" мин"));f.appendChild(h);loose.forEach((t)=>row(t,false))}}
 const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
@@ -3938,7 +3964,7 @@ const ENVS={
       if(k==="today"){const gb=button("chipb gday","📅 День в календарь");gb.title="Все задачи сегодня со временем — в Google Calendar";
         gb.onclick=async(e)=>{e.stopPropagation();let n=0;for(const t of mine().filter((x)=>x.at&&!x.done&&(x.where==="today"||x.due===dayISO()))){if(await toCalendar(t))n++;else break}if(n)note("В календаре: "+n);else if(!mine().some((x)=>x.at&&!x.done))note("Нет сегодняшних задач со временем")};h.insertBefore(gb,h.lastChild)}
       host.appendChild(h);
-      if(op)items.forEach((t)=>rowWithKids(host,t));
+      if(op){if(onlyToday&&k==="today")feedRender(host,items);else items.forEach((t)=>rowWithKids(host,t))}
       if(onlyToday&&!items.length)host.appendChild(el("div","empty","На сегодня пусто. Спланируй день в канбане или добавь задачу ниже."))
     });
     if(!any)host.appendChild(el("div","empty","В этой системе пока нет задач."));

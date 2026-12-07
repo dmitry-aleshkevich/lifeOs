@@ -29,9 +29,10 @@ with sync_playwright() as p:
     assert rows[0] == ["p-1-1", "Ролик про часы", 60, "", "today", False] and rows[1][3] == "18:00", rows
     # на экране тот же порядок, и бот видит их в bot-plan
     names = pg.eval_on_selector_all('#view .card[data-cid] .nm', "a=>a.map(x=>x.textContent)")
+    # лента дня (08.12): сначала со временем, потом без времени в своём порядке
     order = [n for n in names if n in ("Ролик про часы", "Позвонить маме", "Старая")]
-    assert order == ["Ролик про часы", "Позвонить маме", "Старая"], names
-    assert [x["name"] for x in pg.evaluate("()=>window.__db['bot-plan'].today")][:3] == order
+    assert order == ["Позвонить маме", "Ролик про часы", "Старая"], names
+    assert [x["name"] for x in pg.evaluate("()=>window.__db['bot-plan'].today")][:3] == ["Ролик про часы", "Позвонить маме", "Старая"]
     # повторное чтение и перезагрузка не дублируют; удалённая задача не возвращается
     pg.evaluate(BACK)
     pg.clock.run_for(3000)
