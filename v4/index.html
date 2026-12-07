@@ -250,6 +250,8 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 /* телефон: скрытое в баннере скрыто, свёрнутый баннер — внизу слева, чтобы не перекрывать название и выбор версии */
 #dnb[hidden],#dnb [hidden]{display:none!important}
 @media(max-width:480px){#dnb.min{top:auto;right:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+.dtp-grid .dd{width:30px;height:30px;max-width:100%;padding:0;justify-self:center;line-height:30px} /* кружок не растягивается в овал */
 /* ---------- окружения ---------- */
 .kb::-webkit-scrollbar{height:8px}.kb::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 .ghead{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 8px;display:flex;justify-content:space-between}
@@ -1172,6 +1174,24 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 /* узкий экран: S — по два в ряд, M и больше — на всю ширину (без дыр справа) */
 @media (max-width:1100px){.hgrid>.hbox.hs-S{grid-column:span 6}.hgrid>.hbox.hs-M,.hgrid>.hbox.hs-L,.hgrid>.hbox.hs-XL{grid-column:span 12}}
 .cnt-cells.cubes{width:fit-content;max-width:100%}
+
+/* 07.12 · Главная — плитки фиксированного размера (вариант A): S 1×1, M 2×1, L 2×2, XL 4×2 (2×2 при двух клетках) */
+.hgrid{gap:12px;grid-template-columns:repeat(var(--n,4),var(--u,170px));grid-auto-rows:var(--u,170px);justify-content:center}
+.hgrid>.hbox.hs-S{grid-column:span 1;grid-row:span 1}
+.hgrid>.hbox.hs-M{grid-column:span 2;grid-row:span 1}
+.hgrid>.hbox.hs-L{grid-column:span 2;grid-row:span 2}
+.hgrid>.hbox.hs-XL{grid-column:span 4;grid-row:span 2}
+.hgrid.n2>.hbox.hs-XL{grid-column:span 2}
+.hgrid>.hw-gal{grid-column:1/-1;grid-row:span 1}
+.hgrid>.hbox{padding:14px 16px}
+.hcal .hc-g{gap:1px 0}.hcal .hc-g i{height:16px;line-height:16px;width:16px;justify-self:center;font-size:10.5px}.hcal .hc-h{height:12px!important;line-height:12px!important}
+.hgrid>.hcal.hs-M .hc-g i,.hgrid>.hcal.hs-L .hc-g i,.hgrid>.hcal.hs-XL .hc-g i{width:24px;height:24px;line-height:24px}
+.hgrid>.hhab .hb{min-height:22px;font-size:13px}.hgrid>.hhab .hb i{width:16px;height:16px}.hgrid>.hhab .hb-more{padding-left:24px}
+.hgrid>.hmydays:not(.hs-L):not(.hs-XL){display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-content:start}
+.hgrid>.hmydays:not(.hs-L):not(.hs-XL)>.hb-h{grid-column:1/-1}
+.hgrid>.hmydays:not(.hs-L):not(.hs-XL) .wk+.wk{margin-top:0}.hgrid>.hmydays:not(.hs-L):not(.hs-XL) .wkh small{display:none}.hgrid>.hmydays:not(.hs-L):not(.hs-XL) .wkd{gap:3px}
+.hgrid .hw-ctl{top:auto;bottom:8px;right:50%;transform:translateX(50%);padding:3px;border-radius:11px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);box-shadow:0 2px 10px rgba(0,0,0,.35)}.hgrid .hw-ctl button{padding:3px 6px}
+.hgrid.hedit>.hbox>.hb-h{padding-left:26px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -5727,7 +5747,15 @@ function renderHome(v){ensureExtras();
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
   renderHomeGrid(grid);
-  v.appendChild(grid)}
+  v.appendChild(grid);hgWatch(grid)}
+/* плитки как на iPhone/Mac: клетка 170×170, клеток в ряду чётное число (2/4/6/8), сетка по центру; на узком экране — 2 клетки поуже */
+const HG_U=170;let HG_RO=null,HG_EL=null;
+function hgFit(g){const W=g.clientWidth;if(!W)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12;
+  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):HG_U;
+  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.classList.toggle("n2",n<4)}
+function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
+  if(!HG_RO)HG_RO=new ResizeObserver((es)=>es.forEach((e)=>hgFit(e.target)));
+  if(HG_EL&&HG_EL!==g)HG_RO.unobserve(HG_EL);HG_EL=g;HG_RO.observe(g)}
 /* ---------- Главная: два баннера дня — «Делать крутое» и «Не делать тупое» ----------
    Есть ответ — карточка с кружком отметки слева (как у задачи), клик по тексту правит. Нет ответа — вопрос и поле.
    ✕ убирает баннер до завтра; привычка остаётся. */

@@ -207,3 +207,5 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 /* телефон: скрытое в баннере скрыто, свёрнутый баннер — внизу слева, чтобы не перекрывать название и выбор версии */
 #dnb[hidden],#dnb [hidden]{display:none!important}
 @media(max-width:480px){#dnb.min{top:auto;right:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
+
+.dtp-grid .dd{width:30px;height:30px;max-width:100%;padding:0;justify-self:center;line-height:30px} /* кружок не растягивается в овал */

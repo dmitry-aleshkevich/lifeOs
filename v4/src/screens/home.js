@@ -67,4 +67,12 @@ function renderHome(v){ensureExtras();
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
   renderHomeGrid(grid);
-  v.appendChild(grid)}
+  v.appendChild(grid);hgWatch(grid)}
+/* плитки как на iPhone/Mac: клетка 170×170, клеток в ряду чётное число (2/4/6/8), сетка по центру; на узком экране — 2 клетки поуже */
+const HG_U=170;let HG_RO=null,HG_EL=null;
+function hgFit(g){const W=g.clientWidth;if(!W)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12;
+  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):HG_U;
+  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.classList.toggle("n2",n<4)}
+function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
+  if(!HG_RO)HG_RO=new ResizeObserver((es)=>es.forEach((e)=>hgFit(e.target)));
+  if(HG_EL&&HG_EL!==g)HG_RO.unobserve(HG_EL);HG_EL=g;HG_RO.observe(g)}

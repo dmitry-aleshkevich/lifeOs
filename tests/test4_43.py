@@ -1,14 +1,17 @@
-# 4.0 · Главная: высоту виджета задаёт размер (S, M — 2 ряда, L, XL — 4), а не самый высокий сосед; узкий экран без дыр; «Привычки · год» не схлопывается
+# 4.0 · Главная: плитки фиксированного размера (вариант A, 07.12) — S 170×170, M 2×1, L 2×2, XL 4×2;
+# при сжатии меняется только число клеток в ряду (чётное), размеры виджетов те же; на телефоне XL → 2×2;
+# «Привычки» S — 4 строки + «ещё N»; «Привычки · год» не схлопывается; кружок «сегодня» круглый (виджет и выбор даты)
 from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;
   S.habits=[1,2,3,4,5,6,7,8].map(i=>({id:'h'+i,name:'Привычка '+i}));
   S.home={calAdded:true,ws:[['cnt','S',{name:'Новый год',date:'2027-01-01'}],['now','S'],['cal','S'],['hab','S'],['prog','M'],['pkd','M'],['pkw','M'],['days','M'],['year','M'],['fin','XL']].map(([kind,size,cfg],i)=>({id:'w'+i,kind,size,cfg:cfg||null}))};
   UI.view='home';UI.homeEdit=false;save();render()}"""
-BOX = "()=>[...document.querySelectorAll('.hgrid>.hbox')].map(b=>{const r=b.getBoundingClientRect();return {s:(b.className.match(/hs-(\\w+)/)||[])[1],w:Math.round(r.width),h:Math.round(r.height),x:Math.round(r.left)}})"
+BOX = "()=>[...document.querySelectorAll('.hgrid>.hbox')].map(b=>{const r=b.getBoundingClientRect();return {s:(b.className.match(/hs-(\\w+)/)||[])[1],w:Math.round(r.width),h:Math.round(r.height)}})"
+U, G = 170, 12
 with sync_playwright() as p:
     br = p.chromium.launch()
-    for W in (1600, 800):
+    for W in (1600, 1100, 390):
         pg = br.new_context(viewport=dict(width=W, height=1000)).new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -18,22 +21,30 @@ with sync_playwright() as p:
         pg.wait_for_selector('#viewSeg button')
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(300)
-        bs = pg.evaluate(BOX)
-        sm = {b['h'] for b in bs if b['s'] in ('S', 'M')}
-        big = {b['h'] for b in bs if b['s'] in ('L', 'XL')}
-        assert len(sm) == 1, (W, bs)                     # все S и M одной высоты
-        assert len(big) == 1 and abs(list(big)[0] - 2 * list(sm)[0]) < 30, (W, bs)
-        if W == 800:
-            gw = pg.evaluate("()=>document.querySelector('.hgrid').getBoundingClientRect().width")
-            for b in bs:
-                if b['s'] == 'S': assert abs(b['w'] - (gw - 12) / 2) < 12, (b, gw)
-                else: assert abs(b['w'] - gw) < 2, (b, gw)
+        n = int(pg.evaluate("()=>getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--n')"))
+        assert n >= 2 and n % 2 == 0, (W, n)
+        u = int(pg.evaluate("()=>parseInt(getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--u'))"))
+        if n > 2: assert u == U, (W, u)
+        want = {'S': (u, u), 'M': (2*u+G, u), 'L': (2*u+G, 2*u+G), 'XL': ((4*u+3*G) if n >= 4 else (2*u+G), 2*u+G)}
+        for b in pg.evaluate(BOX):
+            ew, eh = want[b['s']]
+            assert abs(b['w'] - ew) <= 2 and abs(b['h'] - eh) <= 2, (W, n, b, (ew, eh))
         # «Привычки» S: 4 строки и «ещё 4»
         assert pg.locator('.hhab .hb').count() == 4 and pg.locator('.hhab .hb-more').inner_text() == 'ещё 4'
         # «Привычки · год»: сетка видна
         assert pg.evaluate("()=>document.querySelector('.hyear .yr').getBoundingClientRect().height") > 40
-        # содержимое виджета слева, а не по центру (класс .hw больше не центрирует)
-        assert pg.evaluate("()=>getComputedStyle(document.querySelector('.hgrid>.hbox')).alignItems") != 'center'
+        # кружок «сегодня» в календаре — круг
+        r = pg.evaluate("()=>{const b=document.querySelector('.hcal .hc-d.t').getBoundingClientRect();return [b.width,b.height]}")
+        assert abs(r[0] - r[1]) < 1, r
         assert errs == [], errs
+    # выбор даты: кружок дня — круг даже в широкой колонке
+    pg.set_viewport_size(dict(width=1600, height=1000))
+    pg.evaluate("""()=>{S.tasks.push(Object.assign(task({name:'Т',min:10}),{id:'dp1',type:'дела',where:'today'}));UI.sys='дела';UI.env='list';UI.view='дела';UI.open='dp1';UI.dt='dp1';UI.dtd=null;save();render()}""")
+    pg.clock.run_for(300)
+    assert pg.locator('.dtp-grid .dd').count() == 42
+    for q in ('.dtp-grid .dd', '.dtp-grid .dd.tdy'):
+        r = pg.evaluate("(q)=>{const b=document.querySelector(q).getBoundingClientRect();return [b.width,b.height]}", q)
+        assert abs(r[0] - r[1]) < 1, (q, r)
+    assert errs == [], errs
     print("ERRORS:", errs)
     br.close()
