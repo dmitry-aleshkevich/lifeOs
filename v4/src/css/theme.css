@@ -753,3 +753,11 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   .fab{display:none}
   body:not(.qa-on) .qa[data-pos=top]{display:none}
 }
+/* 08.12 · таймлайн справа: сценарии узкой полосой слева (штриховка, одно название), метка времени у линии «сейчас» */
+#rail .tl .slot.lane .card{background:repeating-linear-gradient(135deg,#ffffff0a 0 6px,transparent 6px 12px)!important;border:1px dashed #ffffff2e!important;box-shadow:none!important;padding:4px 6px!important;min-height:0}
+#rail .tl .slot.lane .card>:not(.txt),#rail .tl .slot.lane .card .txt>:not(.nm){display:none!important}
+#rail .tl .slot.lane .nm{font-size:11px!important;font-weight:600;color:var(--muted);white-space:normal;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#rail .tl .slot.lane>:not(.card){display:none}
+#rail .tl .slot.lane .rs{display:block}
+.rl-now::after{content:attr(data-t);position:absolute;left:-42px;top:-8px;font-size:10.5px;font-weight:800;line-height:16px;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:0 4px;font-variant-numeric:tabular-nums}
+#rail .tl:has(.slot.lane) .slot.short:not(.lane) .rl-time{display:none}

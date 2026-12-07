@@ -1238,6 +1238,14 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   .fab{display:none}
   body:not(.qa-on) .qa[data-pos=top]{display:none}
 }
+/* 08.12 · таймлайн справа: сценарии узкой полосой слева (штриховка, одно название), метка времени у линии «сейчас» */
+#rail .tl .slot.lane .card{background:repeating-linear-gradient(135deg,#ffffff0a 0 6px,transparent 6px 12px)!important;border:1px dashed #ffffff2e!important;box-shadow:none!important;padding:4px 6px!important;min-height:0}
+#rail .tl .slot.lane .card>:not(.txt),#rail .tl .slot.lane .card .txt>:not(.nm){display:none!important}
+#rail .tl .slot.lane .nm{font-size:11px!important;font-weight:600;color:var(--muted);white-space:normal;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#rail .tl .slot.lane>:not(.card){display:none}
+#rail .tl .slot.lane .rs{display:block}
+.rl-now::after{content:attr(data-t);position:absolute;left:-42px;top:-8px;font-size:10.5px;font-weight:800;line-height:16px;color:var(--accent-ink);background:var(--accent);border-radius:6px;padding:0 4px;font-variant-numeric:tabular-nums}
+#rail .tl:has(.slot.lane) .slot.short:not(.lane) .rl-time{display:none}
 </style>
 </head>
 <body>
@@ -6323,16 +6331,19 @@ function railPaint(){
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
-  if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;wr.appendChild(n)}
-  /* пересекающиеся встают рядом колонками */
+  if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;n.dataset.t=railHm(nm);wr.appendChild(n)}
+  /* 08.12: сценарии (LifeCore: обед, зал, ужин) — узкой полосой слева, задачи — справа и друг с другом колонками; ничего не перекрывается */
+  const lane=items.some((i)=>i.t.tpl),L0=lane?112:46;
   {let grp=[],end=-1;const flush=()=>{const n=Math.max(1,...grp.map((i)=>i.c+1));grp.forEach((i)=>{i.n=n})};
-    items.forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}
+    items.filter((i)=>!(lane&&i.t.tpl)).forEach((i)=>{if(grp.length&&i.a>=end){flush();grp=[];end=-1}
       const used=new Set(grp.filter((g)=>g.z>i.a).map((g)=>g.c));let c=0;while(used.has(c))c++;i.c=c;grp.push(i);end=Math.max(end,i.z)});flush()}
   items.forEach(({t,a,z,c,n})=>{
-    const own=!mine||t.type===mine,hh=Math.max((z-a)*k-2,20);
-    const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+((t.tm&&t.tm.run)||boxRun(t)?" run":""));
+    const own=!mine||t.type===mine,hh=Math.max((z-a)*k-2,20),ln=lane&&!!t.tpl;
+    const s=el("div","slot "+(own?(t.tpl?"core":t.type==="работа"?"work":"dela"):"off")+(ln?" lane":"")+(hh<34?" short":"")+(n>1?" narrow":"")+(t.done?" done":"")+((t.tm&&t.tm.run)||boxRun(t)?" run":""));
     s.style.top=((a-h0*60)*k+1)+"px";s.style.height=hh+"px";s.dataset.rid=t.id;
-    if(n>1){s.style.left="calc(46px + (100% - 46px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - 46px) / "+n+" - 3px)"}
+    if(ln){s.style.left="46px";s.style.right="auto";s.style.width="62px"}
+    else if(n>1){s.style.left="calc("+L0+"px + (100% - "+L0+"px) * "+c/n+")";s.style.right="auto";s.style.width="calc((100% - "+L0+"px) / "+n+" - 3px)"}
+    else if(lane){s.style.left=L0+"px"}
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
     const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
