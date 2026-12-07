@@ -19,9 +19,9 @@ with sync_playwright() as p:
     ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();S.days={};
       S.tasks=[Object.assign(task({name:'Почта',min:20}),{id:'a',type:'дела',where:'today'}),Object.assign(task({name:'Монтаж',min:60}),{id:'w',type:'работа',status:'todo'})];
       UI.view='home';save();render()}""")
-    # пусто: крупная кнопка выбора главного в каждой системе
-    assert pg.locator('.hpick .hgo').count() == 2
-    pg.locator('.hpick:not(.work) .hgo').click()
+    # пусто (08.12): вместо виджета — пунктирная плитка «Главное дело» / «Главное по работе», по нажатию выбор
+    assert pg.locator('.hghost.go', has_text='Главное').count() == 2
+    pg.locator('.hghost.go:not(.work)', has_text='Главное').click()
     pg.locator('.pop button', has_text='Почта').click()
     assert ev("()=>isStar(byId('a'))") and pg.locator('.hpick:not(.work) .hrw').count() == 1
     # таймер с Главной: идёт на кнопке строки (большой полосы сверху нет), «Готово» — отметка в строке
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     assert pg.locator('.hmydays .wk:not(.work) .dc.today i.on').count() == 1
     assert pg.locator('.hweek').count() == 0 and pg.locator('.hhab').count() == 1
     # финансы: нет документа — пояснение; с документом — скрыто размытием, «глаз» показывает и помнит
-    assert pg.locator('.hfin .fin-empty').count() == 1
+    assert pg.locator('.hghost', has_text='Финансы').count() == 1   # без замера — пунктирная плитка (08.12)
     ev(FIN)
     assert pg.locator('.hfin .fin.veil').count() == 1 and pg.locator('.hfin .fin-show').is_visible()
     pg.click('.hfin .fin-show')

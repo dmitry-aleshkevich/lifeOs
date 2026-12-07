@@ -13,7 +13,9 @@ with sync_playwright() as p:
     # по умолчанию: счётчик «Новый год», Сейчас, три дела, финансы
     assert pg.locator(".hcnt").count() == 1
     assert "новый год" in pg.inner_text(".hcnt").lower()
-    assert pg.locator(".hnow").count() == 1 and pg.locator(".hfin.hs-XL").count() == 1
+    assert pg.locator(".hnow").count() == 1 and pg.locator(".hghost.hs-S", has_text='Финансы').count() == 1   # пусто — плитка S (08.12)
+    pg.evaluate("()=>{UI.homeEdit=true;render()}"); assert pg.locator(".hfin.hs-XL").count() == 1   # в «Изменить» — свой размер
+    pg.evaluate("()=>{UI.homeEdit=false;render()}")
     # кубики: 7 в строке — колонки не шире 14px
     pg.evaluate("()=>{const w=S.home.ws.find(x=>x.kind==='cnt');w.cfg.view='cubes';w.cfg.per=7;w.cfg.from='2026-11-01';render()}")
     wd = pg.evaluate("()=>document.querySelector('.cnt-cells.cubes').getBoundingClientRect().width")

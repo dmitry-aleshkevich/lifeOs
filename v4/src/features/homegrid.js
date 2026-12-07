@@ -18,8 +18,9 @@ function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
   S.home.ws=S.home.ws.filter((w)=>HW[w.kind]);return S.home.ws}
 function hwSave(){save();render()}
 function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classList.toggle("hedit",edit);
-  ws.forEach((w,i)=>{let b;try{b=HW[w.kind].make(w)}catch(e){b=hBox(HW[w.kind].t,"")}
-    b.classList.add("hw","hs-"+w.size);b.dataset.wid=w.id;
+  ws.forEach((w,i)=>{let b,gh=null;try{gh=!edit&&HW_EMPTY[w.kind]&&HW_EMPTY[w.kind].e()?HW_EMPTY[w.kind]:null}catch(e){gh=null}
+    try{b=gh?hGhost(gh):HW[w.kind].make(w)}catch(e){b=hBox(HW[w.kind].t,"")}
+    b.classList.add("hw","hs-"+(gh?"S":w.size));b.dataset.wid=w.id;
     if(edit){b.draggable=true;
       const c=el("div","hw-ctl");HW_SIZES.forEach((s)=>{const x=button("hw-sz"+(s===w.size?" on":""),s);x.onclick=(e)=>{e.stopPropagation();w.size=s;hwSave()};c.appendChild(x)});
       const l=button("hw-mv","‹"),r=button("hw-mv","›");l.title="Левее";r.title="Правее";
@@ -38,6 +39,17 @@ function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classLis
     Object.keys(HW).forEach((k)=>{if(!HW[k].many&&ws.some((w)=>w.kind===k))return;const x=button("hw-add",HW[k].t);
       x.onclick=()=>{const w={id:"w"+Date.now().toString(36),kind:k,size:HW[k].size,cfg:k==="cnt"?{name:"Новый счётчик",date:addDays(dayISO(),30)}:null};ws.push(w);save();render();if(k==="cnt")setTimeout(()=>cntEdit(w),0)};g.appendChild(x)});
     grid.appendChild(g)}}
+/* 08.12: виджет без данных — маленькая пунктирная плитка S с действием; данные появились — снова своего размера (размер в «Изменить» не меняется) */
+const hasPick=(type)=>pickList(type,dayISO()).length>0,pickGo=(type)=>(b)=>{const r=b.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};
+const HW_EMPTY={
+  prog:{e:()=>!progEnsure().some((p)=>!p.done),ic:"＋",t:"Программа",h:"напиши в чате, чему научиться",go:()=>progAdd()},
+  pkd:{e:()=>!hasPick("дела"),ic:"★",t:"Главное дело",h:"выбрать на сегодня",go:pickGo("дела")},
+  pkw:{e:()=>!hasPick("работа"),ic:"★",t:"Главное по работе",h:"выбрать на сегодня",go:pickGo("работа"),work:true},
+  fin:{e:()=>!FIN_DOC,ic:"₫",t:"Финансы",h:"после первого замера"},
+  hab:{e:()=>!(S.habits||[]).length,ic:"✓",t:"Привычки",h:"добавить первую",go:()=>{UI.view="habits";render()}},
+  year:{e:()=>!(S.habits||[]).length||!Object.values(S.habitLog||{}).some((a)=>Array.isArray(a)&&a.length),ic:"◎",t:"Год привычек",h:"с первой отметки",go:()=>{UI.view="habits";render()}}};
+function hGhost(g){const b=el("div","hbox hghost"+(g.work?" work":""));b.append(el("span","hg-ic",g.ic),el("b",null,g.t),el("small",null,g.h));
+  if(g.go){b.classList.add("go");b.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();g.go(b)}}return b}
 function hwEditBtn(){const b=button("hw-edit"+(UI.homeEdit?" on":""),UI.homeEdit?"Готово":"Изменить");b.onclick=()=>{UI.homeEdit=!UI.homeEdit;render()};return b}
 
 /* «Сейчас»: задача с таймером и следующая по времени */

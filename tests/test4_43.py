@@ -4,7 +4,7 @@
 from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;
-  S.habits=[1,2,3,4,5,6,7,8].map(i=>({id:'h'+i,name:'Привычка '+i}));
+  S.habits=[1,2,3,4,5,6,7,8].map(i=>({id:'h'+i,name:'Привычка '+i}));S.habitLog={[addDays(dayISO(),-1)]:['h1']};
   S.home={calAdded:true,ws:[['cnt','S',{name:'Новый год',date:'2027-01-01'}],['now','S'],['cal','S'],['hab','S'],['prog','M'],['pkd','M'],['pkw','M'],['days','M'],['year','M'],['fin','XL']].map(([kind,size,cfg],i)=>({id:'w'+i,kind,size,cfg:cfg||null}))};
   UI.view='home';UI.homeEdit=false;save();render()}"""
 BOX = "()=>[...document.querySelectorAll('.hgrid>.hbox')].map(b=>{const r=b.getBoundingClientRect();return {s:(b.className.match(/hs-(\\w+)/)||[])[1],w:Math.round(r.width),h:Math.round(r.height)}})"

@@ -10,9 +10,9 @@ with sync_playwright() as p:
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.evaluate("()=>{window.__off=Date.parse('2026-12-07T12:00:00')-Date.now();UI.view='home';render()}")
-    assert pg.locator(".hprog").count() == 1
+    assert pg.locator(".hghost.go", has_text='Программа').count() == 1   # пусто (08.12) — плитка «＋ Программа»
     # импорт через окно «＋ Программа»
-    pg.eval_on_selector(".hprog .cnt-gear", "e=>e.click()")
+    pg.locator(".hghost.go", has_text='Программа').click()
     pg.locator(".prgsheet .prg-b").click(force=True)
     pg.locator(".prgsheet .prggo.big").click(force=True)
     pg.wait_for_selector(".pg-days")      # после импорта открывается страница программы

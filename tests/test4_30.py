@@ -53,7 +53,7 @@ with sync_playwright() as p:
     assert pg.locator('#rail .tl').is_visible()
     # 7. Главная: компактные виджеты — «Недели» отдельным блоком нет, Финансы на месте, вопросы дня — низкие строки
     ev("()=>{UI.view='home';render()}"); pg.wait_for_timeout(200)
-    assert pg.locator('.hweek').count() == 0 and pg.locator('.hmydays').count() == 1 and pg.locator('.hfin').count() == 1
+    assert pg.locator('.hweek').count() == 0 and pg.locator('.hmydays').count() == 1 and pg.locator('.hghost', has_text='Финансы').count() == 1
     assert 'неделя' in pg.inner_text('.hmydays').lower()
     h = pg.locator('.qd .qd-c').first.bounding_box()['height']
     assert h <= 60, h
