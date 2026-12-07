@@ -5176,14 +5176,25 @@ function planApply(d){
   const seen=S.planSeen||(S.planSeen={}),add=[];
   d.proposals.slice().sort((a,b)=>((b&&b.at)||0)-((a&&a.at)||0)).forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{
     if(!x||!x.id||!String(x.name||"").trim()||seen[x.id])return;seen[x.id]=NOW();
+    if(byId(String(x.id)))return;
+    const at=/^\d\d:\d\d$/.test(x.time||"")?x.time:"";
+    if(p.src==="planner"){add.push(planItemTask(x,p,at));return}
     /* 4.0: всё из «Плана дня» — важное на сегодня, главное — ★ */
-    if(!byId(String(x.id)))add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at:/^\d\d:\d\d$/.test(x.time||"")?x.time:""},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
+    add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
   const old=NOW()-30*864e5;let ch=add.length>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old){delete seen[k];ch=true}});
   if(add.length){/* свежий план — сверху, главное дело первым */
     const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
     logA("план из бота: "+add.length)}
   if(ch){save();render()}
-  if(add.length)note("План из бота добавлен: "+add.length)}
+  if(add.length)note((d.proposals.some((p)=>p&&p.src==="planner")?"План из чата добавлен: ":"План из бота добавлен: ")+add.length)}
+/* чат-планировщик (src:"planner", INTEGRATION.md п. 6.1): свой день (day), Работа или Дела, пуш до начала; важным становится только main */
+function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x.day||"")?x.day:p.day,day=!dd||dd<today?today:dd,work=x.type==="работа";
+  const t=task({id:x.id,name:String(x.name).trim(),min:x.min,at},work?{type:"работа",status:"todo",where:""}:{type:"дела",where:"today"});
+  if(work)t.due=day;else dueSync(t,day);
+  if(x.push!==undefined&&x.push!==null&&at&&+x.push>=0)t.push={before:+x.push};
+  if(x.main&&day===today)t.pick={day,star:true,at:NOW()};
+  if(x.note)t.desc=String(x.note);
+  return t}
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});

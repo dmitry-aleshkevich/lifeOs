@@ -34,7 +34,7 @@
 - **2.0 (`v2b/src/`, корневой `index.html`) не развиваем и правки туда не повторяем.** Корневой `index.html` — только переход на `/v4/` (06.12); старый 2.0 лежит в `archive/index-2.0.html`.
 - Старые версии (v1, бета) — только архив в `archive/`. Тесты старых версий — `archive/tests-old/`.
 - **Перед пушем:** `python3 build_v4.py`, зелёный `run_v4.sh`, commit и push в `main`.
-- Бот: контракт `INTEGRATION.md`; приложение пишет `os2`, `bot-morning`, `bot-plan` (`v4/src/sync/bot.js`), бот пишет только `bot-checkins`/`bot-settings`/`bot-plan-proposals`/`bot-daily`. Формат меняем только добавлением полей и сначала в `INTEGRATION.md`. Секреты в репозиторий не писать.
+- Бот: контракт `INTEGRATION.md`; приложение пишет `os2`, `bot-morning`, `bot-plan` (`v4/src/sync/bot.js`), бот пишет только `bot-checkins`/`bot-settings`/`bot-plan-proposals`/`bot-daily`. В `bot-plan-proposals` также пишет чат-планировщик (`/Users/dmitry/dev/lifeos-planner`, INTEGRATION.md п. 6.1). Формат меняем только добавлением полей и сначала в `INTEGRATION.md`. Секреты в репозиторий не писать.
 
 ## Команда «идём в новый чат»
 
