@@ -1214,6 +1214,15 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .kb .col.kfold h3{writing-mode:vertical-rl;margin:0 auto;padding:4px 0;gap:8px;align-items:center}
 .kb .col.kfold h3 .hsum,.kb .col.kfold h3 .clr,.kb .col.kfold h3 .hprice,.kb .col.kfold h3 .grip{display:none}
 .kb .col.kfold h3 .kft{writing-mode:horizontal-tb;order:-1}
+/* 08.12 · полоса «Дальше» под приветствием (не налезает на «Изменить») */
+.hnext{order:initial;margin:0 0 var(--s3);display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;cursor:pointer;color:var(--ink);font-size:var(--fs-1)}
+.hnext .hn-l{color:var(--muted);font-size:var(--fs-2)}
+.hnext b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
+.hnext .hn-in{color:var(--accent);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hnext .mins{flex:none}
+.hgreet{padding-right:110px}
+.head[hidden]{display:none!important}
+@media (max-width:640px){.hnext .hn-l{display:none}.hnext{padding-left:12px;gap:8px}.hnext .hn-in{font-size:12px}}
 </style>
 </head>
 <body>
@@ -4214,6 +4223,8 @@ function render(){
   write("lifeos.v2b.ui",{sys:UI.sys,env:UI.env,view:UI.view})
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
   seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render()});
+  /* 08.12: заголовок — название экрана, а не «LifeOS»; на Главной его роль играет приветствие */
+  {const hd=document.querySelector(".head h1"),nv=VIEWS_NAV.find((x)=>x[0]===(onT?UI.sys:UI.view));if(hd){hd.textContent=nv?nv[1]:"LifeOS";hd.parentNode.parentNode.hidden=UI.view==="home"}}
   const es=document.getElementById("envSeg");es.hidden=!onT;es.innerHTML="";
   ["list","kanban","week","calendar"].forEach((k)=>{const b=button("ico");b.dataset.env=k;b.title=ENVS[k].name;b.setAttribute("aria-label",ENVS[k].name);b.setAttribute("aria-pressed",k===UI.env);
     b.innerHTML=ENV_ICO[k]+'<span class="sr">'+ENVS[k].name+'</span>';b.onclick=()=>{logA("окружение: "+ENVS[k].name);UI.env=k;setEnvBy(UI.sys,k);render()};es.appendChild(b)});
@@ -5680,12 +5691,15 @@ function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
   if(list.length>sh.length)b.appendChild(el("small","hb-more","ещё "+(list.length-sh.length)));
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
 /* ближайшая задача со временем сегодня (любая система): «Зал через 59 мин» */
-function homeNext(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
-  if(!best)return null;const u=untilInfo(best.t);return u?best.t.name+" "+u.txt:null}
+function homeNextT(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
+  if(!best)return null;const u=untilInfo(best.t);return u?{t:best.t,u}:null}
+function homeNext(){const n=homeNextT();return n?n.t.name+" "+n.u.txt:null}
 function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
-  {const nx=homeNext();if(nx){const n=el("div","hnext");n.append(document.createTextNode("Дальше · "),el("b",null,nx));g.appendChild(n)}}
   g.appendChild(hwEditBtn());v.appendChild(g);
+  /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */
+  {const nx=homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
+    const go=pillBtn(nx.t,"","Запустить таймер");n.appendChild(go);n.onclick=(e)=>{if(e.target.closest(".mins"))return;UI.sys=nx.t.type==="работа"?"работа":"дела";UI.view="tasks";UI.env="list";render()};v.appendChild(n)}}
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
   renderHomeGrid(grid);

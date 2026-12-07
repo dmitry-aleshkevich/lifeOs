@@ -58,12 +58,15 @@ function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
   if(list.length>sh.length)b.appendChild(el("small","hb-more","ещё "+(list.length-sh.length)));
   b.onclick=()=>{UI.view="habits";render()};b.title="Открыть привычки";return b}
 /* ближайшая задача со временем сегодня (любая система): «Зал через 59 мин» */
-function homeNext(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
-  if(!best)return null;const u=untilInfo(best.t);return u?best.t.name+" "+u.txt:null}
+function homeNextT(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
+  if(!best)return null;const u=untilInfo(best.t);return u?{t:best.t,u}:null}
+function homeNext(){const n=homeNextT();return n?n.t.name+" "+n.u.txt:null}
 function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
-  {const nx=homeNext();if(nx){const n=el("div","hnext");n.append(document.createTextNode("Дальше · "),el("b",null,nx));g.appendChild(n)}}
   g.appendChild(hwEditBtn());v.appendChild(g);
+  /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */
+  {const nx=homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
+    const go=pillBtn(nx.t,"","Запустить таймер");n.appendChild(go);n.onclick=(e)=>{if(e.target.closest(".mins"))return;UI.sys=nx.t.type==="работа"?"работа":"дела";UI.view="tasks";UI.env="list";render()};v.appendChild(n)}}
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
   renderHomeGrid(grid);

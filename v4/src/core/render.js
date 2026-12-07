@@ -3,6 +3,8 @@ function render(){
   write("lifeos.v2b.ui",{sys:UI.sys,env:UI.env,view:UI.view})
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
   seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render()});
+  /* 08.12: заголовок — название экрана, а не «LifeOS»; на Главной его роль играет приветствие */
+  {const hd=document.querySelector(".head h1"),nv=VIEWS_NAV.find((x)=>x[0]===(onT?UI.sys:UI.view));if(hd){hd.textContent=nv?nv[1]:"LifeOS";hd.parentNode.parentNode.hidden=UI.view==="home"}}
   const es=document.getElementById("envSeg");es.hidden=!onT;es.innerHTML="";
   ["list","kanban","week","calendar"].forEach((k)=>{const b=button("ico");b.dataset.env=k;b.title=ENVS[k].name;b.setAttribute("aria-label",ENVS[k].name);b.setAttribute("aria-pressed",k===UI.env);
     b.innerHTML=ENV_ICO[k]+'<span class="sr">'+ENVS[k].name+'</span>';b.onclick=()=>{logA("окружение: "+ENVS[k].name);UI.env=k;setEnvBy(UI.sys,k);render()};es.appendChild(b)});

@@ -729,3 +729,12 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .kb .col.kfold h3{writing-mode:vertical-rl;margin:0 auto;padding:4px 0;gap:8px;align-items:center}
 .kb .col.kfold h3 .hsum,.kb .col.kfold h3 .clr,.kb .col.kfold h3 .hprice,.kb .col.kfold h3 .grip{display:none}
 .kb .col.kfold h3 .kft{writing-mode:horizontal-tb;order:-1}
+/* 08.12 · полоса «Дальше» под приветствием (не налезает на «Изменить») */
+.hnext{order:initial;margin:0 0 var(--s3);display:flex;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;cursor:pointer;color:var(--ink);font-size:var(--fs-1)}
+.hnext .hn-l{color:var(--muted);font-size:var(--fs-2)}
+.hnext b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
+.hnext .hn-in{color:var(--accent);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hnext .mins{flex:none}
+.hgreet{padding-right:110px}
+.head[hidden]{display:none!important}
+@media (max-width:640px){.hnext .hn-l{display:none}.hnext{padding-left:12px;gap:8px}.hnext .hn-in{font-size:12px}}
