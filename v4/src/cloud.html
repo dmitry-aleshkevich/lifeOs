@@ -124,7 +124,7 @@
   function snapDoc(id, row) { return { id: id, exists: !!row, data: function () { return row ? row.data : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
   function docRef(id) {
     return {
-      set: async function (d) { var r = await sb.from(T).upsert({ user_id: uid, id: id, data: d, updated_at: new Date().toISOString() }); if (r.error) throw r.error; },
+      set: async function (d) { if (frozen || stale) return; var r = await sb.from(T).upsert({ user_id: uid, id: id, data: d, updated_at: new Date().toISOString() }); if (r.error) throw r.error; },
       delete: async function () { var r = await sb.from(T).delete().eq("id", id); if (r.error) throw r.error; },
       onSnapshot: function (cb, err) {
         sb.from(T).select("id,data").eq("id", id).maybeSingle().then(function (r) { if (r.error) { err && err(r.error); return; } cb(snapDoc(id, r.data)); });

@@ -57,5 +57,7 @@ function botHabits(day){const y=addDays(day,-1);
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
-      if(BOT_LAST[id]===key)continue;BOT_LAST[id]=key;await col.doc(id).set(d)}}catch{}}
+      if(BOT_LAST[id]===key)continue;BOT_LAST[id]=key;
+      /* не записалось (сеть) — забыть отпечаток, чтобы следующая синхронизация повторила, и попробовать через 30 с (08.12) */
+      try{await col.doc(id).set(d)}catch(e){delete BOT_LAST[id];clearTimeout(BOT_T);BOT_T=setTimeout(botPush,30000)}}}catch{}}
 function botSync(){if(!window.claude)return;clearTimeout(BOT_T);BOT_T=setTimeout(botPush,1500)}

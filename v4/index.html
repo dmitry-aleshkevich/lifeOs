@@ -1262,7 +1262,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hend.hot{color:var(--accent);font-weight:800;font-size:13px}
 @media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
 </style>
-<script>window.LIFEOS_BUILD="4ee6314714"</script>
+<script>window.LIFEOS_BUILD="397e2bcbd3"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -1389,7 +1389,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   function snapDoc(id, row) { return { id: id, exists: !!row, data: function () { return row ? row.data : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
   function docRef(id) {
     return {
-      set: async function (d) { var r = await sb.from(T).upsert({ user_id: uid, id: id, data: d, updated_at: new Date().toISOString() }); if (r.error) throw r.error; },
+      set: async function (d) { if (frozen || stale) return; var r = await sb.from(T).upsert({ user_id: uid, id: id, data: d, updated_at: new Date().toISOString() }); if (r.error) throw r.error; },
       delete: async function () { var r = await sb.from(T).delete().eq("id", id); if (r.error) throw r.error; },
       onSnapshot: function (cb, err) {
         sb.from(T).select("id,data").eq("id", id).maybeSingle().then(function (r) { if (r.error) { err && err(r.error); return; } cb(snapDoc(id, r.data)); });
@@ -5247,7 +5247,9 @@ function botHabits(day){const y=addDays(day,-1);
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
-      if(BOT_LAST[id]===key)continue;BOT_LAST[id]=key;await col.doc(id).set(d)}}catch{}}
+      if(BOT_LAST[id]===key)continue;BOT_LAST[id]=key;
+      /* не записалось (сеть) — забыть отпечаток, чтобы следующая синхронизация повторила, и попробовать через 30 с (08.12) */
+      try{await col.doc(id).set(d)}catch(e){delete BOT_LAST[id];clearTimeout(BOT_T);BOT_T=setTimeout(botPush,30000)}}}catch{}}
 function botSync(){if(!window.claude)return;clearTimeout(BOT_T);BOT_T=setTimeout(botPush,1500)}
 /* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 5) ---------- */
 /* привычки из бота (kind «habit», INTEGRATION.md п. 0.12): ✓ / ✕ / «не считать» за любой день; каждое событие — один раз, по времени (at) */

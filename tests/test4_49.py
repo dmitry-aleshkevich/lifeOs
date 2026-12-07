@@ -39,6 +39,11 @@ with sync_playwright() as p:
     # 3) после перезагрузки версия всё ещё «старая» (кэш): без петли — плашка, записи нет
     assert pg.locator('#staleNote').count() == 1, pg.url
     assert not any(t["name"] == "Из старой" for t in pg.evaluate("()=>window.__db.os2.s.tasks"))
+    # документы для бота старая вкладка тоже не пишет
+    before = pg.evaluate("()=>JSON.stringify(window.__db['bot-plan'])")
+    pg.evaluate("()=>{S.tasks.push(Object.assign(task({name:'Для бота',min:5}),{type:'дела',where:'today'}));botPush()}")
+    pg.wait_for_timeout(800)
+    assert pg.evaluate("()=>JSON.stringify(window.__db['bot-plan'])") == before
     assert errs == [], errs
     print("ERRORS:", errs)
     b.close()
