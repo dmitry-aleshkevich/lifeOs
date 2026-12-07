@@ -59,5 +59,6 @@ features/rail.js
 features/week.js
 features/fsfocus.js
 features/cardmore.js
+features/tabbar.js
 screens/stats4.js
 core/boot.js

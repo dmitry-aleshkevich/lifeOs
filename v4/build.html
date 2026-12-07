@@ -1223,6 +1223,21 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hgreet{padding-right:110px}
 .head[hidden]{display:none!important}
 @media (max-width:640px){.hnext .hn-l{display:none}.hnext{padding-left:12px;gap:8px}.hnext .hn-in{font-size:12px}}
+/* 08.12 · телефон: нижняя панель и «＋» */
+#viewSeg .tbmore,#addfab{display:none}
+@media (max-width:600px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #bar1{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;margin:0!important;padding:0}
+  #viewSeg{margin:0!important;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #viewSeg button[data-k=scen],#viewSeg button[data-k=stats],#viewSeg button[data-k=map]{display:none}
+  #viewSeg .tbmore{display:flex}
+  #viewSeg button{min-height:50px;font-size:10px;border-radius:12px;background:transparent!important;color:var(--muted)}
+  #viewSeg button[aria-pressed=true]{color:var(--accent)!important}
+  #addfab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:56;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:28px;font-weight:400;line-height:1;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 45%,transparent);cursor:pointer}
+  #addfab[hidden]{display:none}
+  .fab{display:none}
+  body:not(.qa-on) .qa[data-pos=top]{display:none}
+}
 </style>
 </head>
 <body>
@@ -4223,6 +4238,7 @@ function render(){
   write("lifeos.v2b.ui",{sys:UI.sys,env:UI.env,view:UI.view})
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
   seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render()});
+  tabMore(onT);
   /* 08.12: заголовок — название экрана, а не «LifeOS»; на Главной его роль играет приветствие */
   {const hd=document.querySelector(".head h1"),nv=VIEWS_NAV.find((x)=>x[0]===(onT?UI.sys:UI.view));if(hd){hd.textContent=nv?nv[1]:"LifeOS";hd.parentNode.parentNode.hidden=UI.view==="home"}}
   const es=document.getElementById("envSeg");es.hidden=!onT;es.innerHTML="";
@@ -6510,6 +6526,31 @@ function cardInds(t,li){
 document.addEventListener("pointerdown",(e)=>{if(MORE.el&&!e.target.closest(".tmore,.inds"))moreClose()},true);
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&MORE.el)moreClose()},true);
 addEventListener("scroll",(e)=>{if(MORE.el&&!(e.target.closest&&e.target.closest(".tmore")))moreClose()},true);
+/* ---------- 08.12 · телефон: нижняя панель (Главная, Дела, Работа, Привычки, «Ещё») и круглая «＋» ----------
+   На компьютере и планшете всё как раньше: «Ещё» и «＋» спрятаны стилями (theme.css, max-width:600px). */
+const TAB_MORE=["scen","stats","map"];
+function tabMore(onT){
+  const vs=document.getElementById("viewSeg");if(!vs)return;
+  [...vs.children].forEach((b,i)=>{const k=VIEWS_NAV[i]&&VIEWS_NAV[i][0];if(k)b.dataset.k=k});
+  const cur=onT?UI.sys:UI.view,b=el("button","tbmore");b.dataset.k="more";b.title="Ещё";
+  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><span>Ещё</span>';
+  b.setAttribute("aria-pressed",TAB_MORE.includes(cur));
+  b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();
+    const go=(k)=>()=>{UI.view=k;render()},fb=(k)=>()=>{const x=document.querySelector('#fab [data-kind='+k+']');if(x)x.click()};
+    popup(Math.max(8,r.right-210),Math.max(8,r.top-230),[...TAB_MORE.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),"-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])};
+  vs.appendChild(b);
+  let f=document.getElementById("addfab");
+  if(!f){f=button("addfab","＋");f.id="addfab";f.title="Новая задача";f.setAttribute("aria-label","Новая задача");f.onclick=addFab;document.body.appendChild(f)}
+  f.hidden=UI.view==="map"}
+/* «＋»: открыть поле «Новая задача» в списке текущей системы (с Главной и других экранов — в Делах) */
+function addFab(){
+  if(!(UI.view==="tasks"&&UI.env==="list")){if(UI.view!=="tasks"){UI.sys=UI.sys==="работа"?"работа":"дела";UI.view="tasks"}UI.env="list";setEnvBy(UI.sys,"list");render()}
+  document.body.classList.add("qa-on");scrollTo(0,0);
+  const inp=document.querySelector('.qa[data-pos=top] input');if(inp)inp.focus()}
+/* поле ушло из фокуса пустым — снова прячем (список перерисовывается после Enter, поэтому слушаем документ) */
+document.addEventListener("focusout",(e)=>{if(!e.target.closest||!e.target.closest(".qa[data-pos=top]"))return;
+  setTimeout(()=>{const a=document.activeElement,inp=document.querySelector('.qa[data-pos=top] input');
+    if(a&&a.closest&&a.closest(".qa[data-pos=top]"))return;if(!inp||!inp.value.trim())document.body.classList.remove("qa-on")},200)});
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

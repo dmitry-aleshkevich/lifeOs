@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.evaluate("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks=[];
       for(let i=0;i<14;i++)S.tasks.push(task({name:'Задача '+i,min:15},{type:'дела',where:'today',ord:i}));
       UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}""")
-    for w in (520, 700, 900, 1100, 1200, 1239, 1300):
+    for w in (700, 900, 1100, 1200, 1239, 1300):
         pg.set_viewport_size(dict(width=w, height=800))
         pg.wait_for_timeout(150)
         fab = pg.locator('.fab').bounding_box()
@@ -25,7 +25,7 @@ with sync_playwright() as p:
     # канбан на всю ширину окна: не уезжает вбок, прокрученный до конца — крестик последней колонки свободен
     pg.evaluate("()=>{KBF['status:done']=false;S.tasks=[task({name:'Готовая задача',min:15},{type:'дела',where:'today',done:true})];UI.env='kanban';save();render()}")
     pg.wait_for_selector('.col[data-key=done] .card')
-    for w in (520, 700, 900, 1100, 1200, 1239, 1300):
+    for w in (700, 900, 1100, 1200, 1239, 1300):
         pg.set_viewport_size(dict(width=w, height=800))
         pg.wait_for_timeout(150)
         m = pg.evaluate("""()=>{const k=document.querySelector('.kb'),r=(e)=>e.getBoundingClientRect();k.scrollLeft=0;

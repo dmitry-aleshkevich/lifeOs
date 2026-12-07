@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # боковая панель: слева, сверху «Главная», у пунктов значки
     side = pg.locator('#viewSeg').bounding_box()
     assert side['x'] < 40 and side['width'] < 110 and side['height'] > 700, side
-    assert pg.locator('#viewSeg button').first.inner_text() == 'Главная' and pg.locator('#viewSeg button svg').count() == 7
+    assert pg.locator('#viewSeg button').first.inner_text() == 'Главная' and pg.locator('#viewSeg button:not(.tbmore) svg').count() == 7
     assert pg.locator('.versw').count() == 0
     # правый таймлайн: свои цветные, рабочие серые; пересечения — рядом
     assert pg.locator('#rail').is_visible()

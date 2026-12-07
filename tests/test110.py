@@ -40,7 +40,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{UI.env='list';UI.open='s1';render()}");pg.wait_for_timeout(200)
     small=pg.evaluate("()=>[...document.querySelectorAll('input,textarea,select')].filter(n=>!['checkbox','radio','range','color'].includes(n.type)&&parseFloat(getComputedStyle(n).fontSize)<16).map(n=>n.className||n.tagName)")
     assert small==[],small
-    pg.click('#fab button >> nth=0');pg.wait_for_timeout(250)
+    pg.evaluate("()=>fbOpen('bug')");pg.wait_for_timeout(250)
     small=pg.evaluate("()=>[...document.querySelectorAll('.fbpop textarea,.fbpop input')].map(n=>parseFloat(getComputedStyle(n).fontSize))")
     assert small and min(small)>=16,small
     assert errs==[],errs

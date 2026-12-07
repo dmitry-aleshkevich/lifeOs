@@ -35,9 +35,9 @@ with sync_playwright() as p:
     assert all(x['l'] >= x['label'] and x['right'] <= 390 for x in m), m
     assert all(x['nh'] <= 40 and x['over'] <= 1 for x in m if x['w'] <= 170), m
     assert pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth")
-    # меню у нижних кнопок оказывается сверху
+    # меню у нижних кнопок оказывается поверх «＋» (08.12: кнопки чата на телефоне нет — она в «Ещё»)
     pg.evaluate("()=>{UI.env='list';render();taskMenu(byId('a'),380,740)}")
-    top = pg.evaluate("""()=>{const f=document.querySelector('.fab').getBoundingClientRect(),m=document.querySelector('.pop').getBoundingClientRect();
+    top = pg.evaluate("""()=>{const f=document.getElementById('addfab').getBoundingClientRect(),m=document.querySelector('.pop').getBoundingClientRect();
       const x=Math.max(f.left,m.left)+8,y=Math.max(f.top,m.top)+8;if(x>Math.min(f.right,m.right)||y>Math.min(f.bottom,m.bottom))return 'no-overlap';
       return document.elementFromPoint(x,y).closest('.pop')?'pop':'fab'}""")
     assert top == 'pop', top

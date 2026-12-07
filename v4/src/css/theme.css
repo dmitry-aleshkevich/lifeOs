@@ -738,3 +738,18 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hgreet{padding-right:110px}
 .head[hidden]{display:none!important}
 @media (max-width:640px){.hnext .hn-l{display:none}.hnext{padding-left:12px;gap:8px}.hnext .hn-in{font-size:12px}}
+/* 08.12 · телефон: нижняя панель и «＋» */
+#viewSeg .tbmore,#addfab{display:none}
+@media (max-width:600px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #bar1{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;margin:0!important;padding:0}
+  #viewSeg{margin:0!important;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-radius:0;border:0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  #viewSeg button[data-k=scen],#viewSeg button[data-k=stats],#viewSeg button[data-k=map]{display:none}
+  #viewSeg .tbmore{display:flex}
+  #viewSeg button{min-height:50px;font-size:10px;border-radius:12px;background:transparent!important;color:var(--muted)}
+  #viewSeg button[aria-pressed=true]{color:var(--accent)!important}
+  #addfab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:56;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);font-size:28px;font-weight:400;line-height:1;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 45%,transparent);cursor:pointer}
+  #addfab[hidden]{display:none}
+  .fab{display:none}
+  body:not(.qa-on) .qa[data-pos=top]{display:none}
+}
