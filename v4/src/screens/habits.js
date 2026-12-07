@@ -18,7 +18,7 @@ function renderHabits(v){ensureExtras();
     else{nm.appendChild(el("span",null,h.name));if(h.auto)nm.appendChild(el("span","auto","отмечается само"));else if(h.days&&h.days.length||h.at)nm.appendChild(el("span","auto",[h.days&&h.days.length?PLAN_DAYS.filter((d)=>h.days.includes(d)).map((d)=>WD[d]).join(" / "):"",h.at?"в "+h.at:""].filter(Boolean).join(" · ")))}
     r.appendChild(nm);
     days.forEach((d)=>{const b=button("dot","✓");const on=habitDone(h.id,d),hit=habitHit(h,d),ap=habitApplies(h,d);
-      b.classList.toggle("on",on);b.classList.toggle("caught",hit&&!on);b.classList.toggle("off",!ap&&!on);if(hit&&!on)b.title="Засчитано: сделано позже, в свободный день";   /* отметка стоит только в тот день, когда сделал; пропущенный слот, закрытый позже, — бледный */b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
+      b.classList.toggle("on",on);b.classList.toggle("td",d===today);b.classList.toggle("caught",hit&&!on);b.classList.toggle("off",!ap&&!on);if(hit&&!on)b.title="Засчитано: сделано позже, в свободный день";   /* отметка стоит только в тот день, когда сделал; пропущенный слот, закрытый позже, — бледный */b.disabled=d>today;b.dataset.d=d;b.setAttribute("aria-label",h.name+", "+WD[fromISO(d).getDay()]);
       if(h.daily){const x=dailyText(d,h.daily);b.title=x?fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()]+": "+x:"Ответа в этот день нет";if(!x)b.disabled=true}
       b.onclick=()=>{setHabit(h.id,d,!on);save();render()};r.appendChild(b)});
     const st=el("div","hend");
@@ -28,7 +28,7 @@ function renderHabits(v){ensureExtras();
       const x=button("ib danger",habArm===h.id?"Удалить?":"🗑");x.setAttribute("aria-label","Удалить привычку");
       x.onclick=()=>{if(habArm!==h.id){habArm=h.id;render();return}S.habits=S.habits.filter((q)=>q!==h);habArm=null;save();render()};
       st.append(up,dn);if(!h.daily)st.append(x)}
-    else{const n=streakOf(h);st.className="hend streak"+(n>=3?" hot":"");st.textContent=n?n+" дн":"—"}
+    else{const n=streakOf(h);st.className="hend streak"+(n?" hot":"");st.textContent=n?"🔥 "+n:"—";if(n)st.title="Серия: "+n+" дн"}
     r.appendChild(st);wrap.appendChild(r);
     if(habEdit&&!h.daily){const dr=el("div","hdays");dr.appendChild(el("span","muted","Дни:"));
       PLAN_DAYS.forEach((d)=>{const b=el("button","chipb"+((!h.days||!h.days.length||h.days.includes(d))?" on":""),WD[d]);b.type="button";b.dataset.day=d;

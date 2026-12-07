@@ -767,3 +767,12 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hghost.work .hg-ic{color:var(--work)}
 .hghost b{color:var(--ink);font-weight:600;font-size:var(--fs-2)}.hghost small{font-size:12px;line-height:1.3}
 .hghost.go{cursor:pointer}.hghost.go:hover{border-color:color-mix(in srgb,var(--ink) 32%,transparent);color:var(--ink)}
+/* 08.12 · Привычки и Итоги: одна ширина с верхними блоками; отметки крупнее, сегодня подсвечено, серия с огоньком */
+.xcol{max-width:none}
+.hrow{grid-template-columns:minmax(140px,1.6fr) repeat(7,40px) 70px;gap:8px}
+.dot{width:34px;height:34px;border-color:color-mix(in srgb,var(--ink) 22%,transparent);justify-self:center}
+.dot.td:not(.on){border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.dot:not(:disabled):not(.on):hover{border-color:var(--done)}
+.hhead .hd{justify-self:center}
+.hend.hot{color:var(--accent);font-weight:800;font-size:13px}
+@media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
