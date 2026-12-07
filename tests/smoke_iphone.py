@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg = b.new_context(**p.devices["iPhone 13"]).new_page()
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b'))localStorage.setItem('lifeos.v1',%s)" % json.dumps(json.dumps(V1)))
-    pg.goto(URL + "/v2b/build.html"); pg.wait_for_selector("#viewSeg button")
+    pg.goto(URL + "/v4/build.html"); pg.wait_for_selector("#viewSeg button")
     assert pg.locator("#viewSeg button").count() >= 6, "нет вкладок"
     for name in ["Работа", "Сценарии", "Привычки", "Итоги", "Карта", "Дела"]:
         pg.locator("#viewSeg button", has_text=name).dispatch_event("click"); pg.wait_for_timeout(150)

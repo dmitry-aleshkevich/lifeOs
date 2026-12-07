@@ -14,8 +14,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python3 build_v2b.py && python3 build_pages.py && python3 build_v4.py
-      - name: Тесты в Chrome
-        run: cd tests && RETRY=1 ./run_tests.sh
+      # 2.0 не развиваем (решение 06.12): тесты гоняются только на сборке 4.0
       - name: Тесты в Chrome на сборке 4.0
         run: cd tests && RETRY=1 ./run_v4.sh
 
@@ -34,4 +33,4 @@ jobs:
         continue-on-error: true
         run: |
           sed -i -E 's#p\.chromium\.launch\(\)#p.webkit.launch()#' tests/test*.py
-          cd tests && RETRY=1 ./run_tests.sh
+          cd tests && RETRY=1 ./run_v4.sh
