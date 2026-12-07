@@ -718,8 +718,8 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .feed .fnow::after{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .feed .fnow .fnt{position:absolute;left:-62px;top:-8px;width:52px;text-align:right;font-size:12px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
 .feed .ghead.fsub{margin:8px 0 0 62px}
-@media (max-width:640px){.feed .frow{grid-template-columns:42px minmax(0,1fr);column-gap:8px}.feed .ftime{font-size:12px;padding-top:18px}
-  .feed .fnow{margin-left:50px}.feed .fnow .fnt{left:-50px;width:42px}.feed .ghead.fsub{margin-left:50px}}
+@media (max-width:640px){.feed .frow{grid-template-columns:38px minmax(0,1fr);column-gap:6px}.feed .ftime{font-size:12px;padding-top:18px}
+  .feed .fnow{margin-left:44px}.feed .fnow .fnt{left:-44px;width:38px}.feed .ghead.fsub{margin-left:44px}}
 /* 08.12 · свёрнутые колонки канбана: «Готово» и проекты — узкая полоса на своём месте */
 .kb .col h3 .kft{border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:15px;font-weight:700;padding:0 4px;flex:none;line-height:1}
 .kb .col h3 .kft:hover{color:var(--ink)}
