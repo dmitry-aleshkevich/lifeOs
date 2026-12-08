@@ -1317,6 +1317,13 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .mztz{opacity:.35;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
 .mzmore,.mzempty{display:block;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 0 0;text-align:center;cursor:pointer}
 @media (max-width:600px){.mzw{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px}.mzw.open{width:calc(100vw - 24px);max-height:60vh;overflow:auto}}
+/* 09.12: части проекта — тонкая линия с названием */
+.col .part{display:flex;align-items:center;gap:6px;margin:10px 2px 6px;font-size:12px;font-weight:700;color:var(--ink-2,var(--ink));cursor:pointer;user-select:none}
+.col .part::after{content:"";flex:1;height:1px;background:var(--line)}
+.col .part .ar,.col .part .c{color:var(--muted);font-weight:600}.col .part .ar{width:10px}
+.col .part.shut{opacity:.6}
+.col .part .pnin{font:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink);width:140px}
+.col h3 .kpm{opacity:.55}.col h3 .kpm:hover{opacity:1}
 </style>
 </head>
 <body>
@@ -3643,9 +3650,12 @@ function kbBoard(host,o){
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
       fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.appendChild(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
+    if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Части проекта";mb.setAttribute("aria-label",mb.title);
+      mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
     if(folded){if(o.colFoot)o.colFoot(c,k);kb.appendChild(c);return}
-    items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
+    if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true});
+    else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
       const add=button("add","+ Задача");add.dataset.a="addtask";
       const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
@@ -3693,7 +3703,7 @@ function dropKanban(d,t,o,after){
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}
-  else{t.project=key;if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
+  else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=partAt(col,d.y);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){
@@ -6762,6 +6772,32 @@ function mzPaint(){
 function mzBtnPaint(){const b=document.getElementById("mzbtn");if(!b)return;b.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");
   b.classList.toggle("on",MZ.show);b.setAttribute("aria-pressed",MZ.show);b.textContent=MZ.show?"⚡ Минутки":"⚡ Минутки скрыты"}
 document.getElementById("mzbtn").onclick=()=>{MZ.show=!MZ.show;write("lifeos.v4.mzshow",MZ.show);render()};
+/* ---------- 09.12: части проекта — колонка проекта делится на 2–5 частей (p.parts [{id,name}], у задачи t.part) ----------
+   Без частей разделителей нет. Часть — тонкая линия с названием: ▾/▸ сворачивает (помнит устройство), двойной клик — переименовать.
+   Меню ⋯ в шапке проекта: разделить, добавить часть, удалить часть (задачи — в соседнюю), убрать разделение */
+const projParts=(pid)=>{const p=S.projects.find((x)=>x.id===pid);return p&&Array.isArray(p.parts)&&p.parts.length?p.parts:null};
+const partOf=(t,parts)=>parts.some((x)=>x.id===t.part)?t.part:parts[0].id;
+function partsRender(c,pid,items,opt){const parts=projParts(pid);
+  parts.forEach((pt)=>{const its=items.filter((t)=>partOf(t,parts)===pt.id),fk="part:"+pid+":"+pt.id,shut=kbFolded(fk);
+    const h=el("div","part"+(shut?" shut":""));h.dataset.part=pt.id;
+    const ar=el("span","ar",shut?"▸":"▾"),nm=el("span","pn",pt.name);nm.title="Двойной клик — переименовать";
+    h.append(ar,nm,el("span","c",String(its.length)));
+    let tm=null;   /* одиночный клик сворачивает с паузой — двойной успевает переименовать */
+    h.onclick=(e)=>{if(swallow||e.target.closest("input"))return;e.stopPropagation();clearTimeout(tm);if(e.detail>1)return;tm=setTimeout(()=>kbFold(fk,!shut),260)};
+    nm.ondblclick=(e)=>{e.stopPropagation();clearTimeout(tm);const i=el("input","pnin");i.type="text";i.value=pt.name;i.maxLength=40;nm.replaceWith(i);i.focus();i.select();
+      let fin=false;const done=(ok)=>{if(fin)return;fin=true;const v=i.value.trim();if(ok&&v&&v!==pt.name){pushUndo();pt.name=v;logA("часть переименована: "+v);save()}render()};
+      i.onkeydown=(ev)=>{ev.stopPropagation();if(ev.key==="Enter")done(true);else if(ev.key==="Escape")done(false)};i.onblur=()=>done(true)};
+    c.appendChild(h);if(!shut)its.forEach((t)=>rowWithKids(c,t,opt))})}
+function partsMenu(pid,x,y){const p=S.projects.find((q)=>q.id===pid);if(!p)return;const parts=projParts(pid),items=[];
+  const mk=(n)=>({id:"pt-"+uid(),name:"Часть "+n});
+  if(!parts){[2,3,4,5].forEach((n)=>items.push(["⫶ Разделить на "+n,()=>{pushUndo();p.parts=Array.from({length:n},(_,i)=>mk(i+1));logA("проект «"+p.name+"» разделён на "+n);save();render()}]))}
+  else{if(parts.length<5)items.push(["＋ Добавить часть",()=>{pushUndo();parts.push(mk(parts.length+1));save();render()}]);
+    if(parts.length>1)parts.forEach((pt,i)=>items.push(["Удалить «"+pt.name+"»",()=>{pushUndo();const to=parts[i?i-1:1].id;
+      S.tasks.forEach((t)=>{if(t.project===pid&&partOf(t,parts)===pt.id)t.part=to});p.parts=parts.filter((q)=>q!==pt);save();render()}]));
+    items.push("-",["Убрать разделение",()=>{pushUndo();delete p.parts;S.tasks.forEach((t)=>{if(t.project===pid)delete t.part});logA("проект «"+p.name+"»: без частей");save();render()}])}
+  popup(x,y,items)}
+/* куда бросили в колонке проекта с частями: последняя линия части выше курсора */
+function partAt(col,y){let id=null;col.querySelectorAll(".part").forEach((h)=>{if(h.getBoundingClientRect().top<y)id=h.dataset.part});return id||(col.querySelector(".part")||{}).dataset?.part||null}
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

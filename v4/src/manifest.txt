@@ -61,5 +61,6 @@ features/fsfocus.js
 features/cardmore.js
 features/tabbar.js
 features/minutka.js
+features/parts.js
 screens/stats4.js
 core/boot.js

@@ -832,3 +832,10 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .mztz{opacity:.35;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
 .mzmore,.mzempty{display:block;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 0 0;text-align:center;cursor:pointer}
 @media (max-width:600px){.mzw{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px}.mzw.open{width:calc(100vw - 24px);max-height:60vh;overflow:auto}}
+/* 09.12: части проекта — тонкая линия с названием */
+.col .part{display:flex;align-items:center;gap:6px;margin:10px 2px 6px;font-size:12px;font-weight:700;color:var(--ink-2,var(--ink));cursor:pointer;user-select:none}
+.col .part::after{content:"";flex:1;height:1px;background:var(--line)}
+.col .part .ar,.col .part .c{color:var(--muted);font-weight:600}.col .part .ar{width:10px}
+.col .part.shut{opacity:.6}
+.col .part .pnin{font:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink);width:140px}
+.col h3 .kpm{opacity:.55}.col h3 .kpm:hover{opacity:1}

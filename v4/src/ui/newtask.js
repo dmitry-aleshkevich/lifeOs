@@ -130,9 +130,12 @@ function kbBoard(host,o){
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
       fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.appendChild(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
+    if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Части проекта";mb.setAttribute("aria-label",mb.title);
+      mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
     if(folded){if(o.colFoot)o.colFoot(c,k);kb.appendChild(c);return}
-    items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
+    if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true});
+    else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
       const add=button("add","+ Задача");add.dataset.a="addtask";
       const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
@@ -180,7 +183,7 @@ function dropKanban(d,t,o,after){
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}
-  else{t.project=key;if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
+  else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=partAt(col,d.y);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){
