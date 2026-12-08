@@ -777,3 +777,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hend.hot{color:var(--accent);font-weight:800;font-size:13px}
 @media(max-width:560px){.hrow{grid-template-columns:minmax(90px,1fr) repeat(7,28px) 44px;gap:3px}.dot{width:26px;height:26px}}
 @media (max-width:600px){body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
+/* 08.12 · «со вчера» без красного: серая метка, нажатие убирает */
+.card.carry{border-color:var(--line);box-shadow:none}
+.carrytag{font:inherit;font-size:11px;font-weight:600;color:var(--muted);background:var(--soft);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
+.carrytag:hover{color:var(--ink)}
