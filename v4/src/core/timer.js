@@ -53,7 +53,7 @@ function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
 function pillTime(t){const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}
 function pillText(t){
   /* значок ▶/❚❚ рисует стиль (кружок слева), в тексте только время */
-  const m=t.tm;if(!m)return t.min?t.min+" мин":"старт";
+  const m=t.tm;if(!m)return t.min?String(t.min):"старт";
   return pillTime(t)}
 function paintPill(b,t){
   const m=t.tm,l=leftOf(t),over=!!m&&!m.sw&&l<0;

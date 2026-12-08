@@ -63,6 +63,7 @@ function cardBase(t,opt={}){
   /* 08.12: «со вчера» — спокойная серая метка, по нажатию убирается навсегда для этой задачи */
   if(t.carry&&!t.done&&t.where==="today"){const cg=button("carrytag","со вчера ✕");cg.title="Убрать метку";cg.setAttribute("aria-label","Убрать метку «со вчера»");
     cg.onclick=(e)=>{e.stopPropagation();delete t.carry;save();render()};meta.appendChild(cg)}
+  if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
   {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
     og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
@@ -86,12 +87,13 @@ function cardBase(t,opt={}){
     li.classList.add("v");
     const top=el("div","top");top.appendChild(li.firstChild);top.appendChild(txt);
     if(!t.done&&!isCheck(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
+    if(!t.done&&!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
     li.appendChild(top);
     if(t.min){const pr=el("div","prog"),i=el("i");
       i.style.width=Math.min(100,Math.round((spentOf(t)/60000)/t.min*100))+"%";pr.appendChild(i);li.appendChild(pr)}
     if(!(t.min||(checkTxt(t)&&!quiet)||atSpan(t,opt)))return li;
     const r2=el("div","row2");
-    r2.appendChild(el("span","pmeta",t.min?Math.round(spentOf(t)/60000)+" из "+t.min+" мин":""));
+    r2.appendChild(el("span","pmeta",t.min?Math.round(spentOf(t)/60000)+" из "+t.min:""));
     if(checkTxt(t)&&!quiet)r2.appendChild(ckTag(t));
     const right=el("div","r2r");
     {const a=atSpan(t,opt);if(a)right.appendChild(a)}
@@ -103,7 +105,7 @@ function cardBase(t,opt={}){
   {const a=atSpan(t,opt);if(a)li.appendChild(a)}
   if(t.done){const sp=t.spent||0;
     if(sp>0||t.min){const c=el("span","mins done-t"+(t.min&&sp>t.min*60000?" late":" early"),fmtSpent(sp));li.appendChild(c)}}
-  else if(!isCheck(t))li.appendChild(pillBtn(t,opt.hot?" hot":""));
+  else if(!isCheck(t)){if(!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!opt.rail)li.appendChild(mzZap(t));li.appendChild(pillBtn(t,opt.hot?" hot":""))}
   return li;
 }
 

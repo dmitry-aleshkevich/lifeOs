@@ -43,5 +43,9 @@ const boxRun=(t)=>!!(t.box&&S.tasks.some((k)=>k.link===t.id&&k.tm&&k.tm.run&&!k.
 function boxSegs(slot,t,k){if(!t.box)return;let cur=0;
   S.tasks.filter((x)=>x.link===t.id&&!ownTime(x)).forEach((x)=>{const m=x.min>0?x.min:10,g=el("div","kseg"+(x.done?" done":"")+(x.tm&&x.tm.run?" run":""));
     g.style.top=(cur*k)+"px";g.style.height=(m*k)+"px";g.title=x.name+" · "+m+" мин";g.appendChild(el("span",null,x.name));slot.appendChild(g);cur+=m})}
+/* 09.12: минутка — задача на 1 мин (Дела или Работа, верхнего уровня): живёт в виджете «⚡ Минутка» и колонке канбана, из списков, фокуса и плана скрыта */
+const isMinT=(t)=>!!t&&t.min===1&&!t.link&&!t.routine&&!t.tpl&&!t.tplVer&&(t.type==="дела"||t.type==="работа");
+const MZ_PL={"дом":"🏠","комп":"💻","путь":"🚶"};
+const placeOf=(t)=>MZ_PL[t.place]?t.place:t.type==="работа"?"комп":"дом";
 const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&!t.tplVer&&(CORE.show||!t.tpl));   /* рутины живут в своих группах «Утро»/«Вечер» */
 

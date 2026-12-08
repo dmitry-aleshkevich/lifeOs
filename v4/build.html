@@ -1283,6 +1283,40 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 #rail .rl-pin.drag{cursor:grabbing}#rail .rl-pin.drag i{transform:scale(1.15)}
 #rail .rl-pin.ghost{opacity:.35;pointer-events:none;z-index:1}
 #rail .rl-pin:focus-visible i{outline:2px solid var(--ink);outline-offset:2px}
+/* 09.12: плотные карточки — информации столько же, меньше воздуха. Канбан: ▶ в строку с названием, чипы строкой ниже; ⋯ — кружок в углу */
+.card{padding:7px 9px 7px 11px;gap:9px;border-radius:12px}
+.card>.ck,.card .top>.ck{width:20px;height:20px;min-width:20px;font-size:11px}
+.card.v{padding:7px 8px 7px 11px;gap:0;border-radius:12px}
+.card.v .top{row-gap:3px;align-items:center}
+.card.v .top>.ck{align-self:center;margin-top:0;margin-right:9px}
+.card.v .top .pkm{align-self:center;margin-top:0}
+.card.v .top .nm{grid-column:2 / 4;padding-right:6px;font-size:14px;-webkit-line-clamp:2}
+.card.v .top .pkm~.nm{grid-column:3 / 4}
+.card.v .top>.mins,.card.v .top:not(:has(.meta))>.mins{grid-column:4;grid-row:1;align-self:center}
+.card.v .top .meta{grid-column:2 / 5;grid-row:2}
+.card.v>.more{top:-8px;right:10px;width:22px;height:22px;font-size:13px;border:1px solid var(--line);background:var(--surface);opacity:0}
+@media (hover:hover){.card.v:hover>.more{opacity:1}}
+@media (hover:none){.card.v>.more{opacity:.9}}
+.card.v .row2{margin-top:4px}
+.kb .col .card+.card,.col>.card{margin-bottom:5px}
+/* 09.12: минутки */
+.zap{flex:none;width:26px;height:26px;border-radius:50%;border:1px dashed color-mix(in srgb,#E8B43A 60%,transparent);background:transparent;color:#E8B43A;font-size:12px;cursor:pointer;display:grid;place-items:center;padding:0}
+.zap:hover{background:color-mix(in srgb,#E8B43A 15%,transparent)}
+.card.v .top>.zap{grid-column:4;grid-row:2;justify-self:end;margin-top:3px}
+.mzpl{border:0;background:color-mix(in srgb,#E8B43A 14%,transparent);border-radius:999px;padding:1px 7px;font-size:12px;cursor:pointer;line-height:1.5}
+.mzw{position:fixed;top:12px;right:16px;z-index:60}
+.mzpill{border:1px solid color-mix(in srgb,#E8B43A 45%,transparent);background:color-mix(in srgb,#E8B43A 14%,var(--surface));color:#E8B43A;font:inherit;font-weight:800;font-size:13px;border-radius:999px;padding:6px 14px;cursor:pointer;box-shadow:0 6px 20px #0006}
+.mzw.open{width:310px;background:color-mix(in srgb,#E8B43A 6%,var(--surface));border:1px solid color-mix(in srgb,#E8B43A 35%,transparent);border-radius:18px;padding:12px;box-shadow:0 12px 40px #0009}
+.mzhd{display:flex;align-items:center;gap:8px}.mzhd b{font-size:14px}
+.mzx{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+.mzseg{display:flex;gap:4px;margin:10px 0 6px}.mzseg button{flex:1;border:0;border-radius:10px;padding:6px 0;background:var(--soft);color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+.mzseg button.on{background:#E8B43A;color:#1a1400;font-weight:800}
+.mzi{display:flex;align-items:center;gap:8px;padding:6px 2px;border-top:1px solid var(--line);font-size:13.5px}
+.mzi>.ck{width:18px;height:18px;min-width:18px}.mznm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mzi>.mins{flex:none;transform:scale(.88);transform-origin:right center}
+.mztz{opacity:.35;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
+.mzmore,.mzempty{display:block;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 0 0;text-align:center;cursor:pointer}
+@media (max-width:600px){.mzw{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px}.mzw.open{width:calc(100vw - 24px);max-height:60vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -1296,6 +1330,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 <div class="bar" id="bar2">
   <div class="seg" id="envSeg"></div>
   <button class="fbtn" id="fbtn" type="button" hidden>🔥 Фокус</button>
+  <button class="fbtn" id="mzbtn" type="button" hidden title="Минутки на канбане: показать или скрыть">⚡ Минутки</button>
   <button class="fbtn" id="plbtn" type="button" hidden title="Расставить задачи без времени по свободным окнам">✨ Спланировать</button>
   <button class="fbtn" id="morebtn" type="button" title="Ещё: LifeCore, сводка, уведомления" aria-label="Ещё" aria-expanded="false">⋯</button>
   <div id="more" class="morepop" hidden>
@@ -2988,6 +3023,10 @@ const boxRun=(t)=>!!(t.box&&S.tasks.some((k)=>k.link===t.id&&k.tm&&k.tm.run&&!k.
 function boxSegs(slot,t,k){if(!t.box)return;let cur=0;
   S.tasks.filter((x)=>x.link===t.id&&!ownTime(x)).forEach((x)=>{const m=x.min>0?x.min:10,g=el("div","kseg"+(x.done?" done":"")+(x.tm&&x.tm.run?" run":""));
     g.style.top=(cur*k)+"px";g.style.height=(m*k)+"px";g.title=x.name+" · "+m+" мин";g.appendChild(el("span",null,x.name));slot.appendChild(g);cur+=m})}
+/* 09.12: минутка — задача на 1 мин (Дела или Работа, верхнего уровня): живёт в виджете «⚡ Минутка» и колонке канбана, из списков, фокуса и плана скрыта */
+const isMinT=(t)=>!!t&&t.min===1&&!t.link&&!t.routine&&!t.tpl&&!t.tplVer&&(t.type==="дела"||t.type==="работа");
+const MZ_PL={"дом":"🏠","комп":"💻","путь":"🚶"};
+const placeOf=(t)=>MZ_PL[t.place]?t.place:t.type==="работа"?"комп":"дом";
 const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&!t.tplVer&&(CORE.show||!t.tpl));   /* рутины живут в своих группах «Утро»/«Вечер» */
 
 /* ---------- одна карточка на все окружения ---------- */
@@ -3055,6 +3094,7 @@ function cardBase(t,opt={}){
   /* 08.12: «со вчера» — спокойная серая метка, по нажатию убирается навсегда для этой задачи */
   if(t.carry&&!t.done&&t.where==="today"){const cg=button("carrytag","со вчера ✕");cg.title="Убрать метку";cg.setAttribute("aria-label","Убрать метку «со вчера»");
     cg.onclick=(e)=>{e.stopPropagation();delete t.carry;save();render()};meta.appendChild(cg)}
+  if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
   {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
     og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
@@ -3078,12 +3118,13 @@ function cardBase(t,opt={}){
     li.classList.add("v");
     const top=el("div","top");top.appendChild(li.firstChild);top.appendChild(txt);
     if(!t.done&&!isCheck(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
+    if(!t.done&&!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
     li.appendChild(top);
     if(t.min){const pr=el("div","prog"),i=el("i");
       i.style.width=Math.min(100,Math.round((spentOf(t)/60000)/t.min*100))+"%";pr.appendChild(i);li.appendChild(pr)}
     if(!(t.min||(checkTxt(t)&&!quiet)||atSpan(t,opt)))return li;
     const r2=el("div","row2");
-    r2.appendChild(el("span","pmeta",t.min?Math.round(spentOf(t)/60000)+" из "+t.min+" мин":""));
+    r2.appendChild(el("span","pmeta",t.min?Math.round(spentOf(t)/60000)+" из "+t.min:""));
     if(checkTxt(t)&&!quiet)r2.appendChild(ckTag(t));
     const right=el("div","r2r");
     {const a=atSpan(t,opt);if(a)right.appendChild(a)}
@@ -3095,7 +3136,7 @@ function cardBase(t,opt={}){
   {const a=atSpan(t,opt);if(a)li.appendChild(a)}
   if(t.done){const sp=t.spent||0;
     if(sp>0||t.min){const c=el("span","mins done-t"+(t.min&&sp>t.min*60000?" late":" early"),fmtSpent(sp));li.appendChild(c)}}
-  else if(!isCheck(t))li.appendChild(pillBtn(t,opt.hot?" hot":""));
+  else if(!isCheck(t)){if(!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!opt.rail)li.appendChild(mzZap(t));li.appendChild(pillBtn(t,opt.hot?" hot":""))}
   return li;
 }
 
@@ -3154,7 +3195,7 @@ function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
 function pillTime(t){const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}
 function pillText(t){
   /* значок ▶/❚❚ рисует стиль (кружок слева), в тексте только время */
-  const m=t.tm;if(!m)return t.min?t.min+" мин":"старт";
+  const m=t.tm;if(!m)return t.min?String(t.min):"старт";
   return pillTime(t)}
 function paintPill(b,t){
   const m=t.tm,l=leftOf(t),over=!!m&&!m.sw&&l<0;
@@ -3231,12 +3272,12 @@ const dayISO=()=>dayOf(NOW());
 let F=Object.assign({on:false,preset:"n3",day:"",ids:{}},read(FK)||{});
 const saveF=()=>{write(FK,F)};
 function workQueue(){
-  const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived);
+  const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived&&!isMinT(t));
   const cur=w.filter((t)=>t.status==="doing"||(t.status==="wait"&&t.tm)),nxt=w.filter((t)=>t.status==="todo");
   return {cur,nxt,all:cur.concat(nxt)}}
 function candidates(sys){
   if(sys==="работа")return workQueue().all;
-  return S.tasks.filter((t)=>t.type===sys&&!t.routine&&!t.link&&!t.tpl&&!t.done&&(t.where||"")==="today")}
+  return S.tasks.filter((t)=>t.type===sys&&!t.routine&&!t.link&&!t.tpl&&!t.done&&(t.where||"")==="today"&&!isMinT(t))}
 function focusCompute(sys){
   const pr=PRESETS.find((p)=>p[0]===F.preset)[2],c=candidates(sys),out=[];
   if(pr.n)c.slice(0,pr.n).forEach((t)=>out.push(t.id));
@@ -3533,7 +3574,7 @@ function qaBox(pos){
     if(e.key==="Enter"){if(ms.length&&!(e.ctrlKey||e.metaKey))useSug(ms[mi]);else addQuick(pos,false)}};
   inp.onblur=()=>setTimeout(()=>{sug.hidden=true},150);inp.onfocus=()=>drawSug();
   const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
-  const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur+" мин":"")};paint();
+  const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur:"")};paint();
   pl.onclick=()=>{if(!st.txt.trim()){inp.focus();return}addQuick(pos,true)};
   onMenu(pl,(x,y)=>{
     const pick=(m)=>{st.dur=m;paint();if(inp.value.trim()){st.txt=inp.value;addQuick(pos,false)}};
@@ -3647,7 +3688,8 @@ function dropKanban(d,t,o,after){
   S.tasks=S.tasks.filter((x)=>x!==t);t.link="";t.rel="";
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
-  if(board==="status"){
+  if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col}}
+  else if(board==="status"){if(key!=="done"&&isMinT(t))t.min=0;
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}
@@ -3933,7 +3975,7 @@ const ENVS={
     const onlyToday=UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer&&(t.where||"")===k&&!(HD.hide&&t.done));
+      const items=mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer&&(t.where||"")===k&&!(HD.hide&&t.done)&&!isMinT(t));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead"+(onlyToday?"":" fold"));h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);if(!onlyToday)lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
@@ -3980,18 +4022,19 @@ const ENVS={
   kanban:{name:"Канбан",render(host){
     const work=UI.sys==="работа";
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
-    const STAT=work?[["todo","В работу","blue"],["doing","В процессе","yellow"],["wait","Жду","violet"],["done","Готово","green"]]
-      :[["today","Сегодня","orange"],["tomorrow","Завтра","blue"],["backlog","Нужно делать","gray"],...S.cols.map((c)=>["c:"+c.id,c.name,"gray"]),["wait","Жду","violet"],["done","Готово","green"]];
+    const mz=MZ.show,MZC=["min","⚡ Минутка","yellow"];
+    const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","yellow"],["wait","Жду","violet"],["done","Готово","green"]]
+      :[["today","Сегодня","orange"],...(mz?[MZC]:[]),["tomorrow","Завтра","blue"],["backlog","Нужно делать","gray"],...S.cols.map((c)=>["c:"+c.id,c.name,"gray"]),["wait","Жду","violet"],["done","Готово","green"]];
     const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
-    const inStat=(t,k)=>work?t.status===k:(k==="done"?t.done:k.startsWith("c:")?(!t.done&&t.where==="backlog"&&t.col===k.slice(2)):(!t.done&&(t.where||"")===k&&!(k==="backlog"&&hasCol(t))));
-    const inProj=(t,k)=>(t.project||"")===k&&(work?!t.status:(!t.done&&!t.where));
+    const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:isMinT(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k.startsWith("c:")?(!t.done&&t.where==="backlog"&&t.col===k.slice(2)):(!t.done&&(t.where||"")===k&&!(k==="backlog"&&hasCol(t))));
+    const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?!t.status:(!t.done&&!t.where));
     const board=(label,id,cols,pick,addOpts,x)=>kbBoard(host,Object.assign({label,id,cols,pick,addOpts,base},x||{}));
     const colX=(h,k)=>{if(!k.startsWith("c:"))return;const c=S.cols.find((x)=>x.id===k.slice(2));if(!c)return;
       const tag=h.querySelector(".tag");const nm=el("input","hin vn");nm.type="text";nm.value=c.name;nm.maxLength=30;nm.setAttribute("aria-label","Название колонки");
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
       const dv=button("ib danger","🗑");dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
-    board("","status",STAT,inStat,(k)=>work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
+    board("","status",STAT,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
     pcols.push(["","Без проекта","gray"]);
     board("Проекты","project",pcols,inProj,(k)=>({project:k,where:""}));
@@ -4320,7 +4363,7 @@ function render(){
   const v=document.getElementById("view");const sx=[...v.querySelectorAll(".kb")].map((k)=>k.scrollLeft),sy=scrollY;v.innerHTML="";
   const ph=S&&S.day&&S.day.phase;document.body.classList.toggle("lock",lockedPhase());const xv=!!(S&&UI.view&&UI.view!=="tasks"&&VIEWS[UI.view]);document.body.classList.toggle("xview",xv);
   document.querySelectorAll("#bar2 .pk").forEach((x)=>x.remove());   /* тонкая полоска «трёх дел» живёт в верхней панели */
-  if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{{if(UI.sys!=="сценарий")pickStrip(document.getElementById("bar2"),UI.sys,true)}ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();paintPeek();
+  if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{{if(UI.sys!=="сценарий")pickStrip(document.getElementById("bar2"),UI.sys,true)}ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
   railPaint();nowPaint();
@@ -5500,7 +5543,7 @@ function planSlot(busy,from,len){
   return s+len<=PL_END?s:null}
 function planDay(){
   const day=dayISO(),now=planNow(),from=Math.ceil(now/PL_STEP)*PL_STEP,busy=planBusy(day,now);
-  const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)&&!t.tm&&!t.at&&t.min>0&&planIsToday(t,day));
+  const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)&&!t.tm&&!t.at&&t.min>1&&planIsToday(t,day));
   list.sort((a,b)=>(a.type==="работа")-(b.type==="работа"));
   const put=[],miss=[];
   list.forEach((t)=>{const pre=t.box?0:planKids(t,"pre"),post=t.box?0:planKids(t,"post"),len=pre+t.min+post,s=planSlot(busy,from,len);
@@ -6371,7 +6414,7 @@ function railItems(){
     if(t.archived||t.routine||t.type==="сценарий"||boxKid(t))return;
     const par=t.link?byId(t.link):null,ref=par||t;
     const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
-    const run=!!(t.tm&&t.tm.run&&!t.done);
+    const run=!!(t.tm&&t.tm.run&&!t.done);if(isMinT(t)&&!run)return;
     let a=railMin(t.at);
     if(a===null){if(!run)return;const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=m<240?m+1440:m}
     else if(!on&&!run)return;
@@ -6681,6 +6724,44 @@ function addFab(){
 document.addEventListener("focusout",(e)=>{if(!e.target.closest||!e.target.closest(".qa[data-pos=top]"))return;
   setTimeout(()=>{const a=document.activeElement,inp=document.querySelector('.qa[data-pos=top] input');
     if(a&&a.closest&&a.closest(".qa[data-pos=top]"))return;if(!inp||!inp.value.trim())document.body.classList.remove("qa-on")},200)});
+/* ---------- 09.12: «⚡ Минутка» — задачи на 1 минуту (isMinT в core/base.js) ----------
+   Виджет справа вверху (на телефоне — над нижней панелью): переключатель места, первые 3 и тизер четвёртой, ▶ запускает минуту.
+   Дома видно 🏠 и 💻, в кофейне — 💻, в пути — 🚶. Место и свёрнутость помнит устройство. Кнопка «⚡ Минутки» на канбане прячет их с досок */
+const MZ={show:read("lifeos.v4.mzshow")!==false,open:!!read("lifeos.v4.mzopen"),all:false,at:read("lifeos.v4.mzplace")||"дом"};
+const MZ_AT=[["дом","🏠 Дома",["дом","комп"]],["кофе","☕ Кофейня",["комп"]],["путь","🚶 В пути",["путь"]]];
+const mzList=()=>{const ok=(MZ_AT.find((x)=>x[0]===MZ.at)||MZ_AT[0])[2];
+  return S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived&&ok.includes(placeOf(t)))};
+/* ⚡ у задачи без времени: сделать минуткой */
+function mzZap(t){const b=button("zap","⚡");b.title="Сделать минуткой (1 мин)";b.setAttribute("aria-label",b.title);
+  b.onclick=(e)=>{e.stopPropagation();pushUndo();t.min=1;logA("минутка "+nmq(t));save();render()};return b}
+/* место минутки: нажал — следующее */
+function mzPlace(t){const k=placeOf(t),b=button("mzpl",MZ_PL[k]);b.title="Где делать: "+{"дом":"дома","комп":"за компом","путь":"в пути"}[k]+" — нажми, чтобы сменить";
+  b.onclick=(e)=>{e.stopPropagation();const ks=Object.keys(MZ_PL);t.place=ks[(ks.indexOf(k)+1)%ks.length];save();render()};return b}
+function mzPaint(){
+  let w=document.getElementById("mzw");
+  const hide=!S||(S.day&&(morningOn()||S.day.phase==="closed"||(S.day.phase==="evening"&&!peekOn())));
+  const all=S?S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived):[];
+  if(hide||!all.length){if(w)w.hidden=true;document.body.classList.remove("mz-on");return}
+  if(!w){w=el("div","mzw");w.id="mzw";document.body.appendChild(w)}
+  w.hidden=false;document.body.classList.add("mz-on");w.classList.toggle("open",MZ.open);w.innerHTML="";
+  const list=mzList();
+  if(!MZ.open){const p=button("mzpill","⚡ "+list.length);p.title="Минутки: "+list.length+" для места «"+MZ_AT.find((x)=>x[0]===MZ.at)[1]+"»";p.setAttribute("aria-label",p.title);
+    p.onclick=()=>{MZ.open=true;write("lifeos.v4.mzopen",true);mzPaint()};w.appendChild(p);return}
+  const hd=el("div","mzhd");hd.appendChild(el("b",null,"⚡ Минутка · "+list.length));
+  const x=button("mzx","свернуть –");x.onclick=()=>{MZ.open=false;MZ.all=false;write("lifeos.v4.mzopen",false);mzPaint()};hd.appendChild(x);w.appendChild(hd);
+  const seg=el("div","mzseg");MZ_AT.forEach(([k,l])=>{const b=button(k===MZ.at?"on":null,l);b.dataset.k=k;b.onclick=()=>{MZ.at=k;MZ.all=false;writeRaw("lifeos.v4.mzplace",JSON.stringify(k));mzPaint()};seg.appendChild(b)});w.appendChild(seg);
+  if(!list.length){w.appendChild(el("div","mzempty","Для этого места минуток нет."));return}
+  const ul=el("div","mzl"),show=MZ.all?list:list.slice(0,3);
+  show.forEach((t)=>{const r=el("div","mzi");r.dataset.cid=t.id;
+    const ck=button("ck","");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();pushUndo();complete(t)};
+    r.append(ck,el("span","mznm",t.name||"Без названия"),mzPlace(t),pillBtn(t,"","Старт/пауза"));ul.appendChild(r)});
+  w.appendChild(ul);
+  if(list.length>3){
+    if(!MZ.all){const t4=list[3],tz=el("div","mzi mztz");tz.appendChild(el("span","mznm",t4.name||""));ul.appendChild(tz)}
+    const more=button("mzmore",MZ.all?"свернуть ▴":"ещё "+(list.length-3)+" ▾");more.onclick=()=>{MZ.all=!MZ.all;mzPaint()};w.appendChild(more)}}
+function mzBtnPaint(){const b=document.getElementById("mzbtn");if(!b)return;b.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");
+  b.classList.toggle("on",MZ.show);b.setAttribute("aria-pressed",MZ.show);b.textContent=MZ.show?"⚡ Минутки":"⚡ Минутки скрыты"}
+document.getElementById("mzbtn").onclick=()=>{MZ.show=!MZ.show;write("lifeos.v4.mzshow",MZ.show);render()};
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

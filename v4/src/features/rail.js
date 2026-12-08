@@ -17,7 +17,7 @@ function railItems(){
     if(t.archived||t.routine||t.type==="сценарий"||boxKid(t))return;
     const par=t.link?byId(t.link):null,ref=par||t;
     const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
-    const run=!!(t.tm&&t.tm.run&&!t.done);
+    const run=!!(t.tm&&t.tm.run&&!t.done);if(isMinT(t)&&!run)return;
     let a=railMin(t.at);
     if(a===null){if(!run)return;const st=new Date(t.tm.seg-(t.acc||0)),m=st.getHours()*60+st.getMinutes();a=m<240?m+1440:m}
     else if(!on&&!run)return;

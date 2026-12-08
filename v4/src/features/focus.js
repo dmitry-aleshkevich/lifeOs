@@ -5,12 +5,12 @@ const dayISO=()=>dayOf(NOW());
 let F=Object.assign({on:false,preset:"n3",day:"",ids:{}},read(FK)||{});
 const saveF=()=>{write(FK,F)};
 function workQueue(){
-  const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived);
+  const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived&&!isMinT(t));
   const cur=w.filter((t)=>t.status==="doing"||(t.status==="wait"&&t.tm)),nxt=w.filter((t)=>t.status==="todo");
   return {cur,nxt,all:cur.concat(nxt)}}
 function candidates(sys){
   if(sys==="работа")return workQueue().all;
-  return S.tasks.filter((t)=>t.type===sys&&!t.routine&&!t.link&&!t.tpl&&!t.done&&(t.where||"")==="today")}
+  return S.tasks.filter((t)=>t.type===sys&&!t.routine&&!t.link&&!t.tpl&&!t.done&&(t.where||"")==="today"&&!isMinT(t))}
 function focusCompute(sys){
   const pr=PRESETS.find((p)=>p[0]===F.preset)[2],c=candidates(sys),out=[];
   if(pr.n)c.slice(0,pr.n).forEach((t)=>out.push(t.id));

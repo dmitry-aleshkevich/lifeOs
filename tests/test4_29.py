@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # 4. в канбане все группы на месте: планирование там
     ev(SEED); ev("()=>{UI.env='kanban';render()}"); pg.wait_for_timeout(200)
     keys = ev("()=>[...document.querySelectorAll('#view .col[data-board=status]')].map(c=>c.dataset.key)")
-    assert keys[:4] == ['today', 'tomorrow', 'backlog', 'wait'], keys
+    assert keys[:5] == ['today', 'min', 'tomorrow', 'backlog', 'wait'], keys   # 09.12: «⚡ Минутка» после «Сегодня»
     # 5. статус колонки — тихая подпись: без плашки и капса, мелко
     st = ev("""()=>{const t=document.querySelector('#view .col[data-board=status] h3 .tag'),c=getComputedStyle(t);
       return [c.textTransform,c.backgroundColor,parseFloat(c.fontSize),parseInt(c.fontWeight)]}""")

@@ -61,7 +61,7 @@ function qaBox(pos){
     if(e.key==="Enter"){if(ms.length&&!(e.ctrlKey||e.metaKey))useSug(ms[mi]);else addQuick(pos,false)}};
   inp.onblur=()=>setTimeout(()=>{sug.hidden=true},150);inp.onfocus=()=>drawSug();
   const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
-  const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur+" мин":"")};paint();
+  const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur:"")};paint();
   pl.onclick=()=>{if(!st.txt.trim()){inp.focus();return}addQuick(pos,true)};
   onMenu(pl,(x,y)=>{
     const pick=(m)=>{st.dur=m;paint();if(inp.value.trim()){st.txt=inp.value;addQuick(pos,false)}};
@@ -175,7 +175,8 @@ function dropKanban(d,t,o,after){
   S.tasks=S.tasks.filter((x)=>x!==t);t.link="";t.rel="";
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
-  if(board==="status"){
+  if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col}}
+  else if(board==="status"){if(key!=="done"&&isMinT(t))t.min=0;
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}

@@ -23,7 +23,7 @@ function planSlot(busy,from,len){
   return s+len<=PL_END?s:null}
 function planDay(){
   const day=dayISO(),now=planNow(),from=Math.ceil(now/PL_STEP)*PL_STEP,busy=planBusy(day,now);
-  const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)&&!t.tm&&!t.at&&t.min>0&&planIsToday(t,day));
+  const list=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)&&!t.tm&&!t.at&&t.min>1&&planIsToday(t,day));
   list.sort((a,b)=>(a.type==="работа")-(b.type==="работа"));
   const put=[],miss=[];
   list.forEach((t)=>{const pre=t.box?0:planKids(t,"pre"),post=t.box?0:planKids(t,"post"),len=pre+t.min+post,s=planSlot(busy,from,len);

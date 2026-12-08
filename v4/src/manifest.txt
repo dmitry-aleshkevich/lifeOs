@@ -60,5 +60,6 @@ features/week.js
 features/fsfocus.js
 features/cardmore.js
 features/tabbar.js
+features/minutka.js
 screens/stats4.js
 core/boot.js
