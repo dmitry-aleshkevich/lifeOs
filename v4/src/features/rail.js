@@ -53,13 +53,37 @@ function railTarget(d){
   if(tip){tip.hidden=d.line.hidden;tip.textContent=railHm(m);tip.style.top=(y-box.top-10)+"px"}
   return true}
 function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
+/* 08.12: булавка 🌙 — начало вечерней рутины. Тянешь — сдвиг только на сегодня (шаг 15 мин), нажал — меню:
+   сделать обычным временем или вернуть по умолчанию. Бледная булавка — где она обычно */
+function railPin(wr,h0,k){
+  const top=(rel)=>((1260+rel-h0*60)*k)+"px",cur=eveRel(),def=eveDef();
+  if(cur!==def){const g=el("div","rl-pin ghost");g.style.top=top(def);g.title="Обычно вечер с "+eveHm(def);g.appendChild(el("i",null,"🌙"));wr.appendChild(g)}
+  const p=el("div","rl-pin");p.style.top=top(cur);p.dataset.rel=cur;p.setAttribute("role","slider");p.tabIndex=0;
+  p.setAttribute("aria-label","Начало вечерней рутины");p.setAttribute("aria-valuetext",eveHm(cur));p.title="Вечер с "+eveHm(cur)+" — тяни, чтобы сдвинуть; нажми — меню";
+  const lb=el("span","lb","вечер "+eveHm(cur));p.append(el("i",null,"🌙"),lb);wr.appendChild(p);
+  const max=bedRel()-15;
+  p.addEventListener("pointerdown",(e)=>{if(e.button)return;e.preventDefault();e.stopPropagation();
+    const y0=e.clientY,r0=cur;let m=cur,moved=false;RAIL.pin=true;try{p.setPointerCapture(e.pointerId)}catch{}
+    const mv=(ev)=>{const d=ev.clientY-y0;if(!moved&&Math.abs(d)<4)return;moved=true;p.classList.add("drag");
+      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent="вечер "+eveHm(m)};
+    const up=(ev)=>{p.removeEventListener("pointermove",mv);p.removeEventListener("pointerup",up);p.removeEventListener("pointercancel",up);RAIL.pin=false;p.classList.remove("drag");
+      if(moved){if(m!==cur)eveSet("day",m);else railPaint()}else if(ev.type==="pointerup")railPinMenu(ev.clientX,ev.clientY)};
+    p.addEventListener("pointermove",mv);p.addEventListener("pointerup",up);p.addEventListener("pointercancel",up)});
+  p.addEventListener("keydown",(e)=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();e.stopPropagation();
+    eveSet("day",Math.max(0,Math.min(max,cur+(e.key==="ArrowUp"?-15:15))))});
+  ["click","dblclick","contextmenu"].forEach((ev)=>p.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="contextmenu"){e.preventDefault();railPinMenu(e.clientX,e.clientY)}}))}
+function railPinMenu(x,y){const cur=eveRel(),def=eveDef(),base=Math.max(0,bedRel()-BED_LEAD),today=cur!==def,items=[];
+  items.push(["🌙 Вечер с "+eveHm(cur)+(today?" — только сегодня":""),()=>{}]);
+  if(today)items.push(["Сделать "+eveHm(cur)+" обычным временем",()=>eveSet("def",cur)],["Сегодня как обычно ("+eveHm(def)+")",()=>eveSet("day",def)]);
+  if(cur!==base||def!==base)items.push(["Вернуть "+eveHm(base),()=>eveSet("reset")]);
+  popup(x,y,items)}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
   const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&railIsShut());if(!show){r.innerHTML="";return}
   if(railIsShut()){r.innerHTML="";const o=button("rl-open");o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
-  if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
+  if(document.body.classList.contains("drag")||document.body.classList.contains("rsz")||RAIL.pin)return;   /* во время перетаскивания колонка не перерисовывается */
   const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
   const items=railItems(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0);
   const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(28,...items.map((i)=>Math.ceil(i.z/60)));
@@ -69,6 +93,8 @@ function railPaint(){
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
+  /* 08.12: после отбоя (привычка «Отбой до ЧЧ:ММ») — штриховка «сон» */
+  {const bm=1260+bedRel();if(bm<h1*60){const z=el("div","rl-night");z.style.top=((bm-h0*60)*k)+"px";z.style.height=((h1*60-bm)*k+16)+"px";z.appendChild(el("span",null,"сон · с "+railHm(bm)));wr.appendChild(z)}}
   if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;n.dataset.t=railHm(nm);wr.appendChild(n)}
   /* 08.12: сценарии (LifeCore: обед, зал, ужин) — узкой полосой слева, задачи — справа и друг с другом колонками; ничего не перекрывается */
   const lane=items.some((i)=>i.t.tpl),L0=lane?112:46;
@@ -85,6 +111,7 @@ function railPaint(){
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
     const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
+  railPin(wr,h0,k);
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
   const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);
   if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. Перетащи задачу сюда или нажми «Спланировать»."));

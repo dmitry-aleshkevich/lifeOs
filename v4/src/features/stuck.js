@@ -4,7 +4,15 @@ const stuckActive=(t)=>!t.done&&live(t)&&(t.type==="дела"?t.where==="today":
 const daysSince=(a,b)=>Math.round((fromISO(b)-fromISO(a))/864e5);
 /* вызывается при каждом сохранении: помним, с какого дня задача «в деле»; ушла или сделана — забываем */
 function stuckMark(){if(!S)return;const day=dayISO();
-  S.tasks.forEach((t)=>{if(stuckActive(t)){if(!t.since)t.since=day}else if(t.since){delete t.since;delete t.snooze}})}
+  S.tasks.forEach((t)=>{if(stuckActive(t)){if(!t.since)t.since=day}else if(t.since){delete t.since;delete t.snooze}kbAgeMark(t,day)})}
+/* 08.12: канбан Работы — задача долго в одной колонке («В работу» 14 дн, «В процессе» и «Жду» 7 дн) получает мягкую красную метку.
+   kbSt/kbAt — в какой колонке и с какого дня; ✕ на метке (kbOff) убирает её до смены колонки; S.kbOldOff — выключить метки совсем */
+const KB_OLD={todo:14,doing:7,wait:7};
+function kbAgeMark(t,day){
+  if(t.type==="работа"&&!t.done&&live(t)&&KB_OLD[t.status]){if(t.kbSt!==t.status){t.kbAt=t.kbSt===undefined&&t.since&&t.since<day?t.since:day;t.kbSt=t.status;delete t.kbOff}}
+  else if(t.kbSt!==undefined){delete t.kbSt;delete t.kbAt;delete t.kbOff}}
+function kbOld(t){if(S.kbOldOff||!t.kbAt||t.kbSt!==t.status||t.done||t.kbOff===t.kbAt||!KB_OLD[t.status])return 0;
+  const n=daysSince(t.kbAt,dayISO());return n>=KB_OLD[t.status]?n:0}
 /* сколько дней висит, если пора предложить шаг; иначе 0 */
 function stuckDays(t){
   if(!t.since||!stuckActive(t))return 0;const day=dayISO(),n=daysSince(t.since,day);

@@ -1266,6 +1266,23 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .card.carry{border-color:var(--line);box-shadow:none}
 .carrytag{font:inherit;font-size:11px;font-weight:600;color:var(--muted);background:var(--soft);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
 .carrytag:hover{color:var(--ink)}
+/* 08.12: канбан — фокус и метка «висит долго» */
+.kb .card.fdim{opacity:.38;transition:opacity .15s}
+.kb .card.fdim:hover{opacity:.8}
+.card.kold{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 55%,transparent)}
+.oldtag{font:inherit;font-size:11px;font-weight:600;color:color-mix(in srgb,var(--pc-red) 80%,var(--ink));background:color-mix(in srgb,var(--pc-red-bg) 60%,transparent);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
+.oldtag:hover{color:var(--ink)}
+.pold{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 4px 2px;cursor:pointer}
+/* 08.12: таймлайн справа — ночь после отбоя и булавка 🌙 начала вечера */
+#rail .rl-night{position:absolute;left:46px;right:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 6px,transparent 6px 12px);border-top:2px solid color-mix(in srgb,#B9A3FF 45%,transparent)}
+#rail .rl-night span{position:absolute;left:8px;top:4px;font-size:11px;font-weight:700;color:#B9A3FF}
+#rail .rl-pin{position:absolute;left:30px;right:0;height:0;border-top:2px dashed #B9A3FF;z-index:6;cursor:grab;touch-action:none}
+#rail .rl-pin::before{content:"";position:absolute;left:0;right:0;top:-10px;height:18px}
+#rail .rl-pin i{position:absolute;left:-4px;top:-13px;width:24px;height:24px;border-radius:50%;background:#B9A3FF;display:grid;place-items:center;font-style:normal;font-size:12px;box-shadow:0 3px 10px #0007}
+#rail .rl-pin .lb{position:absolute;right:4px;top:-20px;font-size:11px;font-weight:800;color:#B9A3FF;background:var(--surface-2);padding:0 6px;border-radius:6px;pointer-events:none}
+#rail .rl-pin.drag{cursor:grabbing}#rail .rl-pin.drag i{transform:scale(1.15)}
+#rail .rl-pin.ghost{opacity:.35;pointer-events:none;z-index:1}
+#rail .rl-pin:focus-visible i{outline:2px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -3038,6 +3055,8 @@ function cardBase(t,opt={}){
   /* 08.12: «со вчера» — спокойная серая метка, по нажатию убирается навсегда для этой задачи */
   if(t.carry&&!t.done&&t.where==="today"){const cg=button("carrytag","со вчера ✕");cg.title="Убрать метку";cg.setAttribute("aria-label","Убрать метку «со вчера»");
     cg.onclick=(e)=>{e.stopPropagation();delete t.carry;save();render()};meta.appendChild(cg)}
+  {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
+    og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
   if(p&&!opt.noProject){const c=el("span","chip pc-"+p.color,p.name);meta.appendChild(c)}
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
@@ -3239,7 +3258,7 @@ function autoNext(n){
   tz._t=setTimeout(()=>tz.remove(),3000);document.body.appendChild(tz)}
 function paintFocusBtn(){
   {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");if(pl.hidden)planClose()}}
-  const b=document.getElementById("fbtn");b.hidden=UI.env!=="list";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
+  const b=document.getElementById("fbtn");b.hidden=UI.env!=="list"&&UI.env!=="kanban";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);
   b.textContent="🔥 Фокус"+(F.on?" · "+pr[1].toLowerCase():"")}
@@ -3558,6 +3577,10 @@ function card(t,opt={}){
 const KBF=read("lifeos.v4.kbfold")||{};
 const kbFolded=(fk)=>fk in KBF?!!KBF[fk]:/^status:done$/.test(fk);
 function kbFold(fk,v){KBF[fk]=v;write("lifeos.v4.kbfold",KBF);render()}
+/* 08.12: фокус на канбане — задачи вне набора бледнеют, но остаются на месте */
+function kbFocusDim(kb){if(!F.on)return;focusEnsure(UI.sys);const ids=new Set(F.ids[UI.sys]||[]);
+  kb.querySelectorAll(".card[data-cid]").forEach((c)=>{const t=byId(c.dataset.cid);if(!t)return;const top=t.link?byId(t.link)||t:t;
+    if(!ids.has(t.id)&&!ids.has(top.id))c.classList.add("fdim")})}
 function kbBoard(host,o){
   const {id,cols,pick,addOpts,base}=o,work=UI.sys==="работа";
   if(o.headEl)host.appendChild(o.headEl);else if(o.label!=="")host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));   /* 4.0: у доски статусов подписи нет — колонки говорят сами */
@@ -3589,7 +3612,7 @@ function kbBoard(host,o){
       c.appendChild(add)}
     if(o.colFoot)o.colFoot(c,k);
     kb.appendChild(c)});
-  host.appendChild(kb);
+  host.appendChild(kb);kbFocusDim(kb);
   if(id==="project")kb.querySelectorAll(".col[data-board=project]").forEach((c)=>{if(!c.dataset.key)return;
     const h=c.querySelector("h3");h.classList.add("pdrag");h.dataset.pid=c.dataset.key;{const g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");h.prepend(g)}wireColDrag(h,c,kb)});
   return kb}
@@ -4190,15 +4213,32 @@ const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600
 const BED_LEAD=60;
 const evDur=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r+" мин":""):r+" мин"};
 function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
+/* 08.12: булавка 🌙 — начало вечерней рутины в минутах от 21:00. Обычно за час до отбоя (01:00 при отбое 02:00);
+   S.eve.def — своё обычное время, S.eve.day {d,m} — сдвиг только на сегодня. Пуш «🌙 Вечер» сдвигается на столько же */
+function eveDef(){const d=S.eve&&S.eve.def;return Math.max(0,Math.min(bedRel()-15,Number.isFinite(d)?d:bedRel()-BED_LEAD))}
+function eveRel(){const e=S.eve||{};return e.day&&e.day.d===dayISO()&&Number.isFinite(e.day.m)?Math.max(0,Math.min(bedRel()-15,e.day.m)):eveDef()}
+const eveHm=(rel)=>{const v=(1260+rel)%1440;return pad2(Math.floor(v/60))+":"+pad2(v%60)};
+const hmShift=(hm,d)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(hm||"");if(!m)return hm;const v=((+m[1]*60+ +m[2]+d)%1440+1440)%1440;return pad2(Math.floor(v/60))+":"+pad2(v%60)};
+/* пуш вечера: обычное время + сдвиг обычной булавки; на сегодня — разовое время (once), если булавку сдвинули только на сегодня */
+function eveSyncPush(oldDef){const day=dayISO(),c=notifyCfg().evening,nd=eveDef();
+  if(oldDef!==undefined&&oldDef!==nd){S.notify=Object.assign(notifyCfg(),{evening:{on:c.on,time:hmShift(c.time,nd-oldDef)}})}
+  const cur=eveRel(),usual=notifyCfg().evening;
+  setOnce("evening",day,cur!==nd&&usual.on?{time:hmShift(usual.time,cur-nd)}:null)}
+function eveSet(kind,m){const old=eveDef();S.eve=Object.assign({},S.eve||{});
+  if(kind==="day"){S.eve.day={d:dayISO(),m}}
+  else if(kind==="def"){S.eve.def=m;delete S.eve.day}
+  else{delete S.eve.def;delete S.eve.day}
+  if(!Object.keys(S.eve).length)delete S.eve;
+  eveSyncPush(old);logA("вечер с "+eveHm(eveRel())+(kind==="day"?" (сегодня)":kind==="def"?" (обычно)":" (по умолчанию)"));save();render()}
 function evData(ph,items){
   const n=NOW(),b=new Date(n);if(b.getHours()<4)b.setDate(b.getDate()-1);b.setHours(21,0,0,0);
-  const rel=n-b.getTime(),bedMs=bedRel()*6e4,routMs=Math.max(0,bedMs-BED_LEAD*6e4),toR=routMs-rel,toB=bedMs-rel;
+  const rel=n-b.getTime(),bedMs=bedRel()*6e4,routMs=eveRel()*6e4,toR=routMs-rel,toB=bedMs-rel;
   const todo=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&!t.tpl);
   const left=todo.length,rest=todo.reduce((a,t)=>a+(t.min||10),0),inEv=ph==="evening";
   let tone,p,ms,lbl,head,over=false,slack=toR/6e4-rest;
   const bm=(1260+bedMs/6e4)%1440,bedAt=pad2(Math.floor(bm/60))+":"+pad2(bm%60);
   if(toB<=0){tone="hot";over=true;ms=-toB;p=0;lbl="🌙 Отбой был в "+bedAt;head="Пора спать"}
-  else if(inEv||toR<=0){tone="go";ms=toB;p=Math.min(1,toB/(BED_LEAD*6e4));lbl="🌙 До отбоя";head=inEv?"Вечерняя рутина":"Пора начинать вечер"}
+  else if(inEv||toR<=0){tone="go";ms=toB;p=Math.min(1,toB/Math.max(6e4,bedMs-routMs));lbl="🌙 До отбоя";head=inEv?"Вечерняя рутина":"Пора начинать вечер"}
   else{lbl="🌙 До вечерней рутины";ms=toR;p=Math.min(1,toR/Math.max(1,routMs));
     const lm=toR/6e4;
     if(lm<=30||slack<0)tone="hot";else if(lm<=90||slack<=30)tone="warm";else if(lm<=180)tone="note";else tone="calm";
@@ -4386,6 +4426,9 @@ function projOpen(){
   if(dela){const tabs=el("div","ptabs");[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=button(k===tab?"on":null,n);bt.dataset.tab=k;
     bt.onclick=()=>{tab=k;[...tabs.children].forEach((c)=>c.classList.toggle("on",c===bt));draw()};tabs.appendChild(bt)});pop.appendChild(tabs)}
   pa.append(addp,addc,hide,show);pop.appendChild(pa);
+  if(!dela){const lb=el("label","pold"),cb=el("input");cb.type="checkbox";cb.checked=!S.kbOldOff;
+    cb.onchange=()=>{pushUndo();if(cb.checked)delete S.kbOldOff;else S.kbOldOff=true;logA("метки «висит долго»: "+(cb.checked?"вкл":"выкл"));save();render()};
+    lb.append(cb,el("span",null,"Красная метка у задач, которые долго висят в колонке"));pop.appendChild(lb)}
   const ul=el("div","plist");pop.appendChild(ul);
   const drawCols=()=>{S.cols.forEach((c)=>{const r=el("div","prow");r.dataset.col=c.id;
     const g=el("span","pg","⋮⋮");g.setAttribute("aria-hidden","true");
@@ -5493,7 +5536,15 @@ const stuckActive=(t)=>!t.done&&live(t)&&(t.type==="дела"?t.where==="today":
 const daysSince=(a,b)=>Math.round((fromISO(b)-fromISO(a))/864e5);
 /* вызывается при каждом сохранении: помним, с какого дня задача «в деле»; ушла или сделана — забываем */
 function stuckMark(){if(!S)return;const day=dayISO();
-  S.tasks.forEach((t)=>{if(stuckActive(t)){if(!t.since)t.since=day}else if(t.since){delete t.since;delete t.snooze}})}
+  S.tasks.forEach((t)=>{if(stuckActive(t)){if(!t.since)t.since=day}else if(t.since){delete t.since;delete t.snooze}kbAgeMark(t,day)})}
+/* 08.12: канбан Работы — задача долго в одной колонке («В работу» 14 дн, «В процессе» и «Жду» 7 дн) получает мягкую красную метку.
+   kbSt/kbAt — в какой колонке и с какого дня; ✕ на метке (kbOff) убирает её до смены колонки; S.kbOldOff — выключить метки совсем */
+const KB_OLD={todo:14,doing:7,wait:7};
+function kbAgeMark(t,day){
+  if(t.type==="работа"&&!t.done&&live(t)&&KB_OLD[t.status]){if(t.kbSt!==t.status){t.kbAt=t.kbSt===undefined&&t.since&&t.since<day?t.since:day;t.kbSt=t.status;delete t.kbOff}}
+  else if(t.kbSt!==undefined){delete t.kbSt;delete t.kbAt;delete t.kbOff}}
+function kbOld(t){if(S.kbOldOff||!t.kbAt||t.kbSt!==t.status||t.done||t.kbOff===t.kbAt||!KB_OLD[t.status])return 0;
+  const n=daysSince(t.kbAt,dayISO());return n>=KB_OLD[t.status]?n:0}
 /* сколько дней висит, если пора предложить шаг; иначе 0 */
 function stuckDays(t){
   if(!t.since||!stuckActive(t))return 0;const day=dayISO(),n=daysSince(t.since,day);
@@ -6356,13 +6407,37 @@ function railTarget(d){
   if(tip){tip.hidden=d.line.hidden;tip.textContent=railHm(m);tip.style.top=(y-box.top-10)+"px"}
   return true}
 function railDragDone(){const r=document.getElementById("rail");if(!r)return;const o=r.querySelector(".rl-off"),t=r.querySelector(".rl-tip");if(o)o.hidden=true;if(t)t.hidden=true}
+/* 08.12: булавка 🌙 — начало вечерней рутины. Тянешь — сдвиг только на сегодня (шаг 15 мин), нажал — меню:
+   сделать обычным временем или вернуть по умолчанию. Бледная булавка — где она обычно */
+function railPin(wr,h0,k){
+  const top=(rel)=>((1260+rel-h0*60)*k)+"px",cur=eveRel(),def=eveDef();
+  if(cur!==def){const g=el("div","rl-pin ghost");g.style.top=top(def);g.title="Обычно вечер с "+eveHm(def);g.appendChild(el("i",null,"🌙"));wr.appendChild(g)}
+  const p=el("div","rl-pin");p.style.top=top(cur);p.dataset.rel=cur;p.setAttribute("role","slider");p.tabIndex=0;
+  p.setAttribute("aria-label","Начало вечерней рутины");p.setAttribute("aria-valuetext",eveHm(cur));p.title="Вечер с "+eveHm(cur)+" — тяни, чтобы сдвинуть; нажми — меню";
+  const lb=el("span","lb","вечер "+eveHm(cur));p.append(el("i",null,"🌙"),lb);wr.appendChild(p);
+  const max=bedRel()-15;
+  p.addEventListener("pointerdown",(e)=>{if(e.button)return;e.preventDefault();e.stopPropagation();
+    const y0=e.clientY,r0=cur;let m=cur,moved=false;RAIL.pin=true;try{p.setPointerCapture(e.pointerId)}catch{}
+    const mv=(ev)=>{const d=ev.clientY-y0;if(!moved&&Math.abs(d)<4)return;moved=true;p.classList.add("drag");
+      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent="вечер "+eveHm(m)};
+    const up=(ev)=>{p.removeEventListener("pointermove",mv);p.removeEventListener("pointerup",up);p.removeEventListener("pointercancel",up);RAIL.pin=false;p.classList.remove("drag");
+      if(moved){if(m!==cur)eveSet("day",m);else railPaint()}else if(ev.type==="pointerup")railPinMenu(ev.clientX,ev.clientY)};
+    p.addEventListener("pointermove",mv);p.addEventListener("pointerup",up);p.addEventListener("pointercancel",up)});
+  p.addEventListener("keydown",(e)=>{if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();e.stopPropagation();
+    eveSet("day",Math.max(0,Math.min(max,cur+(e.key==="ArrowUp"?-15:15))))});
+  ["click","dblclick","contextmenu"].forEach((ev)=>p.addEventListener(ev,(e)=>{e.stopPropagation();if(ev==="contextmenu"){e.preventDefault();railPinMenu(e.clientX,e.clientY)}}))}
+function railPinMenu(x,y){const cur=eveRel(),def=eveDef(),base=Math.max(0,bedRel()-BED_LEAD),today=cur!==def,items=[];
+  items.push(["🌙 Вечер с "+eveHm(cur)+(today?" — только сегодня":""),()=>{}]);
+  if(today)items.push(["Сделать "+eveHm(cur)+" обычным временем",()=>eveSet("def",cur)],["Сегодня как обычно ("+eveHm(def)+")",()=>eveSet("day",def)]);
+  if(cur!==base||def!==base)items.push(["Вернуть "+eveHm(base),()=>eveSet("reset")]);
+  popup(x,y,items)}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
   const show=matchMedia("(min-width:1100px)").matches&&!((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&railIsShut());if(!show){r.innerHTML="";return}
   if(railIsShut()){r.innerHTML="";const o=button("rl-open");o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);
     o.innerHTML=railChev("M15 6l-6 6 6 6")+"<span>Таймлайн дня</span>";o.onclick=railToggle;r.appendChild(o);return}
-  if(document.body.classList.contains("drag")||document.body.classList.contains("rsz"))return;   /* во время перетаскивания колонка не перерисовывается */
+  if(document.body.classList.contains("drag")||document.body.classList.contains("rsz")||RAIL.pin)return;   /* во время перетаскивания колонка не перерисовывается */
   const old=r.querySelector(".rl-b");if(old)RAIL.top=old.scrollTop;
   const items=railItems(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes()+(now.getHours()<4?1440:0);
   const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(28,...items.map((i)=>Math.ceil(i.z/60)));
@@ -6372,6 +6447,8 @@ function railPaint(){
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
+  /* 08.12: после отбоя (привычка «Отбой до ЧЧ:ММ») — штриховка «сон» */
+  {const bm=1260+bedRel();if(bm<h1*60){const z=el("div","rl-night");z.style.top=((bm-h0*60)*k)+"px";z.style.height=((h1*60-bm)*k+16)+"px";z.appendChild(el("span",null,"сон · с "+railHm(bm)));wr.appendChild(z)}}
   if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;n.dataset.t=railHm(nm);wr.appendChild(n)}
   /* 08.12: сценарии (LifeCore: обед, зал, ужин) — узкой полосой слева, задачи — справа и друг с другом колонками; ничего не перекрывается */
   const lane=items.some((i)=>i.t.tpl),L0=lane?112:46;
@@ -6388,6 +6465,7 @@ function railPaint(){
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
     const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
+  railPin(wr,h0,k);
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
   const tip=el("div","rl-tip");tip.hidden=true;r.appendChild(tip);
   if(!items.length)b.appendChild(el("div","rl-empty","На сегодня нет задач со временем. Перетащи задачу сюда или нажми «Спланировать»."));

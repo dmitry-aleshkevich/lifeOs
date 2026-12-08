@@ -36,6 +36,9 @@ function projOpen(){
   if(dela){const tabs=el("div","ptabs");[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=button(k===tab?"on":null,n);bt.dataset.tab=k;
     bt.onclick=()=>{tab=k;[...tabs.children].forEach((c)=>c.classList.toggle("on",c===bt));draw()};tabs.appendChild(bt)});pop.appendChild(tabs)}
   pa.append(addp,addc,hide,show);pop.appendChild(pa);
+  if(!dela){const lb=el("label","pold"),cb=el("input");cb.type="checkbox";cb.checked=!S.kbOldOff;
+    cb.onchange=()=>{pushUndo();if(cb.checked)delete S.kbOldOff;else S.kbOldOff=true;logA("метки «висит долго»: "+(cb.checked?"вкл":"выкл"));save();render()};
+    lb.append(cb,el("span",null,"Красная метка у задач, которые долго висят в колонке"));pop.appendChild(lb)}
   const ul=el("div","plist");pop.appendChild(ul);
   const drawCols=()=>{S.cols.forEach((c)=>{const r=el("div","prow");r.dataset.col=c.id;
     const g=el("span","pg","⋮⋮");g.setAttribute("aria-hidden","true");

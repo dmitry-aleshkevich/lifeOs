@@ -781,3 +781,20 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .card.carry{border-color:var(--line);box-shadow:none}
 .carrytag{font:inherit;font-size:11px;font-weight:600;color:var(--muted);background:var(--soft);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
 .carrytag:hover{color:var(--ink)}
+/* 08.12: канбан — фокус и метка «висит долго» */
+.kb .card.fdim{opacity:.38;transition:opacity .15s}
+.kb .card.fdim:hover{opacity:.8}
+.card.kold{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 55%,transparent)}
+.oldtag{font:inherit;font-size:11px;font-weight:600;color:color-mix(in srgb,var(--pc-red) 80%,var(--ink));background:color-mix(in srgb,var(--pc-red-bg) 60%,transparent);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
+.oldtag:hover{color:var(--ink)}
+.pold{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 4px 2px;cursor:pointer}
+/* 08.12: таймлайн справа — ночь после отбоя и булавка 🌙 начала вечера */
+#rail .rl-night{position:absolute;left:46px;right:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 6px,transparent 6px 12px);border-top:2px solid color-mix(in srgb,#B9A3FF 45%,transparent)}
+#rail .rl-night span{position:absolute;left:8px;top:4px;font-size:11px;font-weight:700;color:#B9A3FF}
+#rail .rl-pin{position:absolute;left:30px;right:0;height:0;border-top:2px dashed #B9A3FF;z-index:6;cursor:grab;touch-action:none}
+#rail .rl-pin::before{content:"";position:absolute;left:0;right:0;top:-10px;height:18px}
+#rail .rl-pin i{position:absolute;left:-4px;top:-13px;width:24px;height:24px;border-radius:50%;background:#B9A3FF;display:grid;place-items:center;font-style:normal;font-size:12px;box-shadow:0 3px 10px #0007}
+#rail .rl-pin .lb{position:absolute;right:4px;top:-20px;font-size:11px;font-weight:800;color:#B9A3FF;background:var(--surface-2);padding:0 6px;border-radius:6px;pointer-events:none}
+#rail .rl-pin.drag{cursor:grabbing}#rail .rl-pin.drag i{transform:scale(1.15)}
+#rail .rl-pin.ghost{opacity:.35;pointer-events:none;z-index:1}
+#rail .rl-pin:focus-visible i{outline:2px solid var(--ink);outline-offset:2px}

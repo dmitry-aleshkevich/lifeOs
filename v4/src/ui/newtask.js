@@ -105,6 +105,10 @@ function card(t,opt={}){
 const KBF=read("lifeos.v4.kbfold")||{};
 const kbFolded=(fk)=>fk in KBF?!!KBF[fk]:/^status:done$/.test(fk);
 function kbFold(fk,v){KBF[fk]=v;write("lifeos.v4.kbfold",KBF);render()}
+/* 08.12: фокус на канбане — задачи вне набора бледнеют, но остаются на месте */
+function kbFocusDim(kb){if(!F.on)return;focusEnsure(UI.sys);const ids=new Set(F.ids[UI.sys]||[]);
+  kb.querySelectorAll(".card[data-cid]").forEach((c)=>{const t=byId(c.dataset.cid);if(!t)return;const top=t.link?byId(t.link)||t:t;
+    if(!ids.has(t.id)&&!ids.has(top.id))c.classList.add("fdim")})}
 function kbBoard(host,o){
   const {id,cols,pick,addOpts,base}=o,work=UI.sys==="работа";
   if(o.headEl)host.appendChild(o.headEl);else if(o.label!=="")host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));   /* 4.0: у доски статусов подписи нет — колонки говорят сами */
@@ -136,7 +140,7 @@ function kbBoard(host,o){
       c.appendChild(add)}
     if(o.colFoot)o.colFoot(c,k);
     kb.appendChild(c)});
-  host.appendChild(kb);
+  host.appendChild(kb);kbFocusDim(kb);
   if(id==="project")kb.querySelectorAll(".col[data-board=project]").forEach((c)=>{if(!c.dataset.key)return;
     const h=c.querySelector("h3");h.classList.add("pdrag");h.dataset.pid=c.dataset.key;{const g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");h.prepend(g)}wireColDrag(h,c,kb)});
   return kb}

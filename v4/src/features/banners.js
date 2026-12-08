@@ -7,15 +7,32 @@ const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600
 const BED_LEAD=60;
 const evDur=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r+" мин":""):r+" мин"};
 function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
+/* 08.12: булавка 🌙 — начало вечерней рутины в минутах от 21:00. Обычно за час до отбоя (01:00 при отбое 02:00);
+   S.eve.def — своё обычное время, S.eve.day {d,m} — сдвиг только на сегодня. Пуш «🌙 Вечер» сдвигается на столько же */
+function eveDef(){const d=S.eve&&S.eve.def;return Math.max(0,Math.min(bedRel()-15,Number.isFinite(d)?d:bedRel()-BED_LEAD))}
+function eveRel(){const e=S.eve||{};return e.day&&e.day.d===dayISO()&&Number.isFinite(e.day.m)?Math.max(0,Math.min(bedRel()-15,e.day.m)):eveDef()}
+const eveHm=(rel)=>{const v=(1260+rel)%1440;return pad2(Math.floor(v/60))+":"+pad2(v%60)};
+const hmShift=(hm,d)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(hm||"");if(!m)return hm;const v=((+m[1]*60+ +m[2]+d)%1440+1440)%1440;return pad2(Math.floor(v/60))+":"+pad2(v%60)};
+/* пуш вечера: обычное время + сдвиг обычной булавки; на сегодня — разовое время (once), если булавку сдвинули только на сегодня */
+function eveSyncPush(oldDef){const day=dayISO(),c=notifyCfg().evening,nd=eveDef();
+  if(oldDef!==undefined&&oldDef!==nd){S.notify=Object.assign(notifyCfg(),{evening:{on:c.on,time:hmShift(c.time,nd-oldDef)}})}
+  const cur=eveRel(),usual=notifyCfg().evening;
+  setOnce("evening",day,cur!==nd&&usual.on?{time:hmShift(usual.time,cur-nd)}:null)}
+function eveSet(kind,m){const old=eveDef();S.eve=Object.assign({},S.eve||{});
+  if(kind==="day"){S.eve.day={d:dayISO(),m}}
+  else if(kind==="def"){S.eve.def=m;delete S.eve.day}
+  else{delete S.eve.def;delete S.eve.day}
+  if(!Object.keys(S.eve).length)delete S.eve;
+  eveSyncPush(old);logA("вечер с "+eveHm(eveRel())+(kind==="day"?" (сегодня)":kind==="def"?" (обычно)":" (по умолчанию)"));save();render()}
 function evData(ph,items){
   const n=NOW(),b=new Date(n);if(b.getHours()<4)b.setDate(b.getDate()-1);b.setHours(21,0,0,0);
-  const rel=n-b.getTime(),bedMs=bedRel()*6e4,routMs=Math.max(0,bedMs-BED_LEAD*6e4),toR=routMs-rel,toB=bedMs-rel;
+  const rel=n-b.getTime(),bedMs=bedRel()*6e4,routMs=eveRel()*6e4,toR=routMs-rel,toB=bedMs-rel;
   const todo=S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.done&&!t.link&&t.where==="today"&&!t.tpl);
   const left=todo.length,rest=todo.reduce((a,t)=>a+(t.min||10),0),inEv=ph==="evening";
   let tone,p,ms,lbl,head,over=false,slack=toR/6e4-rest;
   const bm=(1260+bedMs/6e4)%1440,bedAt=pad2(Math.floor(bm/60))+":"+pad2(bm%60);
   if(toB<=0){tone="hot";over=true;ms=-toB;p=0;lbl="🌙 Отбой был в "+bedAt;head="Пора спать"}
-  else if(inEv||toR<=0){tone="go";ms=toB;p=Math.min(1,toB/(BED_LEAD*6e4));lbl="🌙 До отбоя";head=inEv?"Вечерняя рутина":"Пора начинать вечер"}
+  else if(inEv||toR<=0){tone="go";ms=toB;p=Math.min(1,toB/Math.max(6e4,bedMs-routMs));lbl="🌙 До отбоя";head=inEv?"Вечерняя рутина":"Пора начинать вечер"}
   else{lbl="🌙 До вечерней рутины";ms=toR;p=Math.min(1,toR/Math.max(1,routMs));
     const lm=toR/6e4;
     if(lm<=30||slack<0)tone="hot";else if(lm<=90||slack<=30)tone="warm";else if(lm<=180)tone="note";else tone="calm";
