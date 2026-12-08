@@ -1267,7 +1267,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .carrytag{font:inherit;font-size:11px;font-weight:600;color:var(--muted);background:var(--soft);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
 .carrytag:hover{color:var(--ink)}
 </style>
-<script>window.LIFEOS_BUILD="9623355aca"</script>
+<script>window.LIFEOS_BUILD="36d65d897d"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -6134,7 +6134,8 @@ function progAsk(t){closePop();const p=el("div","pop progfb");p.appendChild(el("
 {const cb=cardBase;cardBase=function(t,opt){const li=cb(t,opt);const p=progOf(t);if(!p)return li;
   const meta=li.querySelector(".meta");const c=el("span","chip prgchip",(p.icon||"◎")+" "+p.name+" · "+((t.pi|0)+1)+"/"+p.steps.length);
   c.title="Открыть инструкцию";c.onclick=(e)=>{e.stopPropagation();progSheet(t)};
-  const nm=li.querySelector(".nm");if(nm)nm.after(c);else li.appendChild(c);
+  /* канбан (opt.v): в карточке сетка по порядку детей — лишний элемент рядом с названием сдвигал его вправо (08.12); там значок — в строку под названием */
+  const nm=li.querySelector(".nm");if(opt&&opt.v&&meta)meta.appendChild(c);else if(nm)nm.after(c);else li.appendChild(c);
   if(!t.done&&(progStep(p).guide||[]).length){const g=button("prggo","▶ Веди меня");g.onclick=(e)=>{e.stopPropagation();guideRun(t)};(meta||li).appendChild(g)}
   return li}}
 /* инструкция шага: шаги, норма, стоп, завтра */
