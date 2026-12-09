@@ -99,5 +99,11 @@ const AI_CMD=/^(перенеси|перенести|спланируй|расп�
 function aiWants(txt){const s=String(txt||"").trim();if(!s||typeof window.lifeosAiPlan!=="function")return false;
   return s.split(/\s+/).length>6||/\?\s*$/.test(s)||AI_CMD.test(s)}
 function aiVoice(){if(typeof window.lifeosAiPlan!=="function"){note("Ассистент работает только в облачной версии (с входом в аккаунт)");return}AI.autoMic=true;aiAsk()}
-function aiPaint(){}
-document.addEventListener("pointerdown",(e)=>{if(document.getElementById("aipop")&&!e.target.closest("#aipop,.qmic"))aiClose()});
+/* маленькая круглая кнопка ✦ в боковой панели под меню, на любом экране: открывает ассистента. Без облака её нет */
+function aiPaint(){let b=document.getElementById("aifab");
+  if(!b){b=button("aifab","");b.id="aifab";b.title="Ассистент: перепланировать, спросить, отметить";b.setAttribute("aria-label","Ассистент");
+    b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></svg>';
+    b.onclick=(e)=>{e.stopPropagation();if(document.getElementById("aipop")){aiClose();return}aiVoiceOff();aiAsk(null)};document.body.appendChild(b)}
+  b.hidden=typeof window.lifeosAiPlan!=="function"}
+const aiVoiceOff=()=>{AI.autoMic=false};
+document.addEventListener("pointerdown",(e)=>{if(document.getElementById("aipop")&&!e.target.closest("#aipop,.qmic,#aifab"))aiClose()});

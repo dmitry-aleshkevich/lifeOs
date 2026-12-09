@@ -879,3 +879,8 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hgrid>.hbox{min-height:170px}
 .hbox .hb-h h3{letter-spacing:.01em}
 .hghost{opacity:.75}.hghost:hover{opacity:1}
+/* 10.12 · кнопка ассистента: круглая, в боковой панели под пунктами меню, на любом экране (на телефоне не показываем) */
+#aifab{position:fixed;left:30px;top:430px;z-index:56;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--accent);display:grid;place-items:center;cursor:pointer;padding:0}
+#aifab:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#aifab[hidden]{display:none}
+@media (max-width:600px){#aifab{display:none}}

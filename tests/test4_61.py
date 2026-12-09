@@ -80,6 +80,14 @@ with sync_playwright() as p:
     r = ev("""()=>({mk:S.tasks.filter(t=>t.name==='Чекнуть монтаж').map(t=>[t.type,t.project,t.min,t.status]),
       call:S.tasks.filter(t=>t.name==='Позвонить').map(t=>t.min),rep:[byId('rep').type,byId('rep').project,byId('rep').status]})""")
     assert r == dict(mk=[['работа', 'mk', 0, 'todo']], call=[10], rep=['работа', 'mk', 'todo']), r
+    # 10.12 · круглая кнопка ✦ на любом экране открывает ассистента; без облака её нет
+    ev("()=>{aiClose();UI.view='home';render()}"); pg.clock.run_for(200)
+    assert pg.locator('#aifab').is_visible()
+    pg.click('#aifab'); pg.clock.run_for(100); assert pg.locator('#aipop textarea').count() == 1
+    pg.click('#aifab'); assert pg.locator('#aipop').count() == 0
+    ev("()=>{const f=window.lifeosAiPlan;window.lifeosAiPlan=undefined;render();window.__f=f}"); pg.clock.run_for(100)
+    assert pg.locator('#aifab').is_hidden()
+    ev("()=>{window.lifeosAiPlan=window.__f;UI.view='tasks';render()}"); pg.clock.run_for(100)
     # 10.12 · поле «Новая задача»: короткое — задача сразу; длинное, вопрос или команда — ассистенту
     ev("()=>{UI.sys='дела';UI.env='list';S.habits=[{id:'h1',name:'Зубы'}];save();render()}"); pg.clock.run_for(200)
     ev("""()=>{window.__req=null;window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Сегодня: · Зал 12:00 · Отчёт',ops:[]}}}""")
