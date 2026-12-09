@@ -53,19 +53,21 @@ function progSheet(t){const p=progOf(t);if(!p)return;closePop();const b=el("div"
 /* ---------- страница «Программы»: список и страница каждой программы (этапы, дни, оценки, календарь, заметки) ---------- */
 function progOpen(p){UI.view="prog";UI.progId=p?p.id:null;UI.progDay=null;render()}
 const progTodayTask=(p)=>S.tasks.find((t)=>t.prog===p.id&&t.pday===dayISO());
-function progStatus(p){return p.done?"завершена "+p.done:p.paused?"на паузе":"день "+Math.min(p.pos+1,p.steps.length)+" из "+p.steps.length}
+function progStatus(p){if(p.kind==="smoke")return smNow(p).tx;return p.done?"завершена "+p.done:p.paused?"на паузе":"день "+Math.min(p.pos+1,p.steps.length)+" из "+p.steps.length}
 function progStages(p){const st=[];p.steps.forEach((s,i)=>{const k=s.stage||"";let g=st[st.length-1];if(!g||g.k!==k){g={k,a:i,n:0};st.push(g)}g.n++});return st}
 function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.id===UI.progId);if(UI.progId&&!p)UI.progId=null;
   const w=el("div","pgw"),top=el("div","pg-top"),back=button("prg-b",p?"‹ Программы":"‹ Главная");
   back.onclick=()=>{if(p)UI.progId=null;else UI.view="home";render()};top.appendChild(back);
   if(!p){top.appendChild(el("h2",null,"Программы"));const add=button("prggo","＋ Программа");add.onclick=progAdd;top.appendChild(add);w.appendChild(top);
     if(!S.programs.length)w.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
-    S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
+    if(!smokeOf()){const sc=el("div","pgc"),tx=el("div","pgc-t");tx.append(el("b",null,"🚭 Бросить курить"),el("small",null,"лесенка до нуля к 01.01 · кнопка, окна, виджет"));const go=button("prggo","Запустить");go.onclick=()=>{const q=smokeAdd();progOpen(q)};sc.append(tx,go);w.appendChild(sc)}
+    S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=q.kind?0:Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
       const tx=el("div","pgc-t");tx.append(el("b",null,(q.icon||"◎")+" "+q.name),el("small",null,progStatus(q)+(td&&!q.paused?(td.done?" · сегодня ✓":" · сегодня: "+td.name):"")));
       const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);c.append(tx,bar);
       if(td&&!td.done&&(progStep(q).guide||[]).length){const g=button("prggo","▶ Веди меня");g.onclick=(e)=>{e.stopPropagation();guideRun(td)};c.appendChild(g)}
       c.onclick=()=>progOpen(q);w.appendChild(c)});
     v.appendChild(w);return}
+  if(p.kind==="smoke"){smokePage(v,p,w,top);return}
   const ti=el("div","pg-ti");ti.append(el("h2",null,(p.icon||"◎")+" "+p.name),el("small",null,progStatus(p)));top.appendChild(ti);w.appendChild(top);
   const st=progStages(p);if(st.length>1){const r=el("div","prg-ph");st.forEach((g)=>{const d=el("div"),i=el("i"),f=Math.max(0,Math.min(1,(p.pos-g.a)/g.n));i.style.setProperty("--f",(f*100)+"%");d.append(i,el("small",null,g.k));r.appendChild(d)});w.appendChild(r)}
   const cols=el("div","pg-cols"),L=el("div","pg-days");
@@ -101,7 +103,7 @@ function progImport(txt){const o=typeof txt==="string"?JSON.parse(txt.slice(txt.
   const p={id:"p"+Date.now().toString(36),name:o.name,icon:o.icon||"◎",start:o.start||dayISO(),pos:0,paused:false,done:null,log:[],steps:o.steps};
   progEnsure().push(p);progTasks();return p}
 /* виджет на главной */
-function hProg(){const list=progEnsure().filter((p)=>!p.done),b=hBox("Программы",list.length?"активных "+list.length:"","hprog");
+function hProg(){const list=progEnsure().filter((p)=>!p.done&&!p.kind),b=hBox("Программы",list.length?"активных "+list.length:"","hprog");
   b.querySelector(".hb-h h3").style.cursor="pointer";b.querySelector(".hb-h h3").title="Все программы";b.querySelector(".hb-h h3").onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(null)};
   const add=button("cnt-gear","＋");add.title="Добавить программу";add.onclick=(e)=>{e.stopPropagation();progAdd()};b.querySelector(".hb-h").appendChild(add);
   if(!list.length)b.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));

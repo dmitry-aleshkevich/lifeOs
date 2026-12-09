@@ -1,0 +1,77 @@
+/* ---------- Программа «Бросить курить» (мини-приложение внутри Программ, 09.12, срез 1) ----------
+   p={id,kind:"smoke",name,icon,steps:[],d:{ev:[{id,ts,day,v:""|"bb"|"cap"}],adj:{день:±N},bf:{день:ts «позавтракал»},ladder:[{k,a,b,name,bb,cap}]}}
+   Окно «нельзя до завтрака» кончается, когда в утреннем сценарии отмечено «Позавтракать» (или нажато «Позавтракал»), но не позже 14:00. Нарушение — просто красный день, без текстов-наказаний.
+   Срез 2: окна за 2 ч до сна и зала, якорные. Срез 3: «Хочу курить». Срез 4: бот, перенос из wanna-smoke. */
+const SM_LADDER=()=>[
+  {k:1,a:"2026-12-10",b:"2026-12-13",name:"До завтрака нельзя",bb:1,cap:null},
+  {k:2,a:"2026-12-14",b:"2026-12-17",name:"+ за 2 ч до сна и зала",bb:1,cap:null},
+  {k:3,a:"2026-12-18",b:"2026-12-22",name:"Потолок 10 в день",bb:1,cap:10},
+  {k:4,a:"2026-12-23",b:"2026-12-27",name:"Потолок 6 в день",bb:1,cap:6},
+  {k:5,a:"2026-12-28",b:"2026-12-30",name:"Только якорные · 2",bb:1,cap:2},
+  {k:6,a:"2026-12-31",b:"2026-12-31",name:"Последний день · 2",bb:1,cap:2},
+  {k:7,a:"2027-01-01",b:"2099-12-31",name:"Ноль",bb:0,cap:0}];
+const smokeOf=()=>progEnsure().find((p)=>p.kind==="smoke")||null;
+function smokeAdd(){let p=smokeOf();if(p)return p;
+  p={id:"smoke",kind:"smoke",name:"Бросить курить",icon:"🚭",start:"2026-12-10",pos:0,paused:false,done:null,log:[],steps:[],d:{ev:[],adj:{},bf:{},ladder:SM_LADDER()}};
+  S.programs.push(p);
+  /* виджет на Главной, после «Программ» */
+  const ws=hwList();if(!ws.some((w)=>w.kind==="smoke")){const i=ws.findIndex((w)=>w.kind==="prog");ws.splice(i<0?ws.length:i+1,0,{id:"w"+Date.now().toString(36),kind:"smoke",size:"M",cfg:null})}
+  save();return p}
+const smD=(p)=>{p.d=p.d||{};p.d.ev=p.d.ev||[];p.d.adj=p.d.adj||{};p.d.bf=p.d.bf||{};if(!Array.isArray(p.d.ladder))p.d.ladder=SM_LADDER();return p.d};
+const smStage=(p,day)=>smD(p).ladder.find((s)=>s.a<=day&&day<=s.b)||null;
+const smN=(p,day)=>smD(p).ev.filter((e)=>e.day===day).length+(p.d.adj[day]||0);
+function smBf(p,day){const d=smD(p);if(d.bf[day])return d.bf[day];
+  const t=S.tasks.find((x)=>x.routine==="morning"&&/^Позавтракать/.test(x.name)&&x.done&&x.doneAt&&dayOf(x.doneAt)===day);return t?t.doneAt:0}
+const smHm=(ts)=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+/* состояние сейчас: нельзя ли, сколько можно, строка статуса */
+function smNow(p){const day=dayISO(),st=smStage(p,day),n=smN(p,day),h=(new Date(NOW()).getHours()-4+24)%24;
+  const ban=!!(st&&st.bb&&!smBf(p,day)&&h<10),cap=st?st.cap:null,left=cap==null?null:cap-n;
+  let tx;if(!st)tx=day<smD(p).ladder[0].a?"Замер · с "+dm(smD(p).ladder[0].a)+" правила":"Лесенка закончилась";
+  else if(ban)tx="🚭 Нельзя до завтрака";
+  else if(cap===0)tx="Ноль — сегодня без сигарет";
+  else if(cap!=null)tx=left>0?"Можно · осталось "+left+" из "+cap:"Лимит на сегодня выбран";
+  else tx="Можно · сегодня "+n;
+  return{day,st,n,ban,cap,left,tx}}
+/* нарушение: в окне «нельзя» или сверх потолка */
+function smPress(p){const s=smNow(p),d=smD(p),v=s.ban?"bb":(s.cap!=null&&s.n>=s.cap?"cap":"");
+  pushUndo();d.ev.push({id:uid(),ts:NOW(),day:s.day,v});save();render()}
+function smBreakfast(p){pushUndo();smD(p).bf[dayISO()]=NOW();save();render()}
+/* цвет дня: g — в рамках, r — нарушил, "" — не отмечен */
+function smDay(p,day){const d=smD(p),ev=d.ev.filter((e)=>e.day===day),st=smStage(p,day),n=smN(p,day);
+  if(ev.some((e)=>e.v)||(st&&st.cap!=null&&n>st.cap))return"r";
+  if(ev.length||d.adj[day]!==undefined||(st&&st.k===7&&day<=dayISO()))return"g";return""}
+function smDots(p,days){const w=el("div","smd");for(let i=days-1;i>=0;i--){const day=addDays(dayISO(),-i),c=smDay(p,day),x=el("i",c);x.title=dm(day)+" · "+smN(p,day);w.appendChild(x)}return w}
+const smStreak=(p)=>{let n=0,day=dayISO();if(smDay(p,day)==="")day=addDays(day,-1);while(smDay(p,day)==="g"){n++;day=addDays(day,-1)}return n};
+/* виджет на Главной */
+function hSmoke(w){const p=smokeOf(),big=w&&w.size!=="S",b=hBox("🚭 Курение","","hsmoke");
+  if(!p){b.appendChild(el("div","fin-empty","Запусти программу «Бросить курить» в «Программах»."));b.onclick=()=>{if(!UI.homeEdit)progOpen(null)};return b}
+  const s=smNow(p);b.classList.toggle("ban",s.ban);const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
+  b.appendChild(el("div","sm-st",s.tx));
+  if(big){b.appendChild(el("div","sm-n",s.cap!=null?"сегодня "+s.n+" из "+s.cap:"сегодня "+s.n));b.appendChild(el("small","sm-sg",s.st?"Этап "+s.st.k+" · "+s.st.name:"Замер"))}
+  const r=el("div","sm-b"),k=button("prggo big","Покурил");k.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smPress(p)};r.appendChild(k);
+  if(s.ban){const bf=button("prg-b","Позавтракал");bf.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smBreakfast(p)};r.appendChild(bf)}
+  b.appendChild(r);if(big)b.appendChild(smDots(p,7));return b}
+HW.smoke={t:"Курение · программа",size:"M",make:(w)=>hSmoke(w)};
+/* страница программы */
+function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
+  const ti=el("div","pg-ti");ti.append(el("h2",null,"🚭 "+p.name),el("small",null,"цель — ноль с 01.01.2027"));top.appendChild(ti);w.appendChild(top);
+  const c=el("div","pgc smc"+(s.ban?" ban":""));c.append(el("b",null,s.tx),el("small",null,"сегодня "+s.n+(s.cap!=null?" из "+s.cap:"")+" · серия чистых дней: "+smStreak(p)));
+  const bt=el("div","prg-btns"),k=button("prggo big","Покурил");k.onclick=()=>smPress(p);bt.appendChild(k);
+  if(s.ban){const bf=button("prg-b","Позавтракал");bf.onclick=()=>smBreakfast(p);bt.appendChild(bf)}
+  c.appendChild(bt);w.appendChild(c);
+  /* тотал за сегодня/вчера: ± */
+  const tot=el("div","stat");tot.appendChild(el("small",null,"Поправить итог дня (если не нажимал по ходу)"));
+  [day,addDays(day,-1)].forEach((dd,i)=>{const r=el("div","sm-adj");const m=button("prg-b","−"),pl=button("prg-b","+");
+    m.onclick=()=>{d.adj[dd]=(d.adj[dd]||0)-1;save();render()};pl.onclick=()=>{d.adj[dd]=(d.adj[dd]||0)+1;save();render()};
+    r.append(el("span",null,(i?"Вчера":"Сегодня")+" · всего "+smN(p,dd)),m,pl);tot.appendChild(r)});w.appendChild(tot);
+  const ev=d.ev.filter((e)=>e.day===day);
+  if(ev.length){const L=el("div","stat");L.appendChild(el("small",null,"Сегодня"));ev.forEach((e)=>{const r=el("div","sm-ev"+(e.v?" r":""));r.append(el("span",null,smHm(e.ts)+(e.v==="bb"?" · до завтрака":e.v==="cap"?" · сверх лимита":"")));
+    const x=button("prg-x","✕");x.onclick=()=>{pushUndo();d.ev=d.ev.filter((y)=>y!==e);save();render()};r.appendChild(x);L.appendChild(r)});w.appendChild(L)}
+  const days=el("div","stat");days.append(el("small",null,"14 дней · зелёный в рамках, красный нарушил"),smDots(p,14));w.appendChild(days);
+  const lad=el("div","stat");lad.appendChild(el("small",null,"Лесенка (нажми этап — поменять даты)"));
+  d.ladder.forEach((st)=>{const r=el("div","sm-l"+(s.st&&s.st.k===st.k?" now":day>st.b?" past":""));
+    r.append(el("b",null,st.k+". "+st.name),el("small",null,dm(st.a)+(st.b!==st.a&&st.b<"2099"?"–"+dm(st.b):"")+(st.cap!=null?" · потолок "+st.cap:"")));
+    r.onclick=()=>{const x=prompt("Даты этапа «"+st.name+"»: с и по (ГГГГ-ММ-ДД ГГГГ-ММ-ДД)",st.a+" "+st.b);if(!x)return;const m=x.match(/(\d{4}-\d\d-\d\d)\D+(\d{4}-\d\d-\d\d)/);if(!m||m[1]>m[2])return;st.a=m[1];st.b=m[2];save();render()};
+    lad.appendChild(r)});w.appendChild(lad);
+  const bt2=el("div","prg-btns"),dl=button("prg-b","🗑 Удалить программу");dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"» вместе с отметками?"))return;S.programs=S.programs.filter((q)=>q!==p);S.home.ws=hwList().filter((x)=>x.kind!=="smoke");UI.progId=null;save();render()};
+  bt2.appendChild(dl);w.appendChild(bt2);v.appendChild(w)}

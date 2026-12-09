@@ -839,3 +839,10 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .col .part.shut{opacity:.6}
 .col .part .pnin{font:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink);width:140px}
 .col h3 .kpm{opacity:.55}.col h3 .kpm:hover{opacity:1}
+/* программа «Бросить курить» */
+.hsmoke .sm-st{font-weight:800;font-size:var(--fs-1);margin:4px 0}.hsmoke.ban .sm-st{color:var(--danger)}.hsmoke .sm-n{font-size:var(--fs-2)}.hsmoke .sm-sg{color:var(--muted)}
+.sm-b{display:flex;gap:8px;margin-top:8px;align-items:center}.sm-b .prggo.big{margin:0;flex:1}.sm-b .prg-b{flex:1}
+.smd{display:flex;gap:3px;margin-top:8px;flex-wrap:wrap}.smd i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1px solid var(--line)}.smd i.g{background:var(--done);border-color:var(--done)}.smd i.r{background:var(--danger);border-color:var(--danger)}
+.smc{display:flex;flex-direction:column;gap:6px}.smc.ban b{color:var(--danger)}.smc b{font-size:var(--fs-1)}
+.sm-adj,.sm-ev,.sm-l{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.sm-adj span,.sm-ev span,.sm-l b{flex:1}.sm-adj .prg-b{flex:0 0 40px}.sm-ev.r span{color:var(--danger)}
+.sm-l{cursor:pointer}.sm-l.past{opacity:.5}.sm-l.now b{color:var(--done)}.sm-l small{color:var(--muted)}
