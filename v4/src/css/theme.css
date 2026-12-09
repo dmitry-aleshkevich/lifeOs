@@ -858,3 +858,4 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .aipop textarea{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface-2);color:var(--ink);font:inherit}
 .aipop label.npr{cursor:pointer}.aipop label.npr input{flex:none}
 .aipop .aiguess{align-self:flex-start;margin:-4px 0 2px 28px;font-weight:600}
+.sm-cl{display:block;color:var(--done);font-weight:600;margin-top:2px}

@@ -10,6 +10,7 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
+    pg.evaluate("()=>{S.programs=S.programs.filter(q=>q.kind!=='smoke');S.home.ws=hwList().filter(x=>x.kind!=='smoke');save();render()}")   # без автозапуска «Бросить курить» (10.12)
     pg.clock.run_for(800)
     ev = pg.evaluate
     ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks.push(Object.assign(task({name:'Позавтракать 🍳',min:20},{routine:'morning',where:'today'}),{id:'bf'}));

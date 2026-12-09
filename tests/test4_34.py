@@ -9,6 +9,7 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));window.speechSynthesis&&(window.speechSynthesis.speak=()=>{})")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
+    pg.evaluate("()=>{S.programs=S.programs.filter(q=>q.kind!=='smoke');S.home.ws=hwList().filter(x=>x.kind!=='smoke');save();render()}")   # без автозапуска «Бросить курить» (10.12)
     pg.evaluate("()=>{window.__off=Date.parse('2026-12-07T12:00:00')-Date.now();UI.view='home';render()}")
     assert pg.locator(".hghost.go", has_text='Программа').count() == 1   # пусто (08.12) — плитка «＋ Программа»
     # импорт через окно «＋ Программа»
