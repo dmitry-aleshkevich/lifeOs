@@ -3,7 +3,7 @@
    Модель только предлагает; пишется после «Применить», отмена — Cmd+Z (одним шагом). Формат — INTEGRATION.md п. 0.14. */
 const AI={last:null,busy:false,rec:null};
 const AI_ERR={auth:"Нужно войти в облачную версию заново",limit:"Лимит запросов на сегодня исчерпан",busy:"Модель занята, попробуй через минуту",model:"Модель не найдена: проверь GEMINI_MODEL",
-  "no-key":"На сервере нет ключа Gemini",format:"Модель ответила не в том формате, повтори",payload:"Не получилось собрать запрос",server:"Ошибка сервера, повтори"};
+  "no-key":"На сервере нет ключа Gemini",format:"Модель ответила не в том формате, повтори","bad-key":"Google не принял ключ Gemini: перезапиши секрет GEMINI_PLANNER",timeout:"Модель не ответила за 45 секунд, повтори",payload:"Не получилось собрать запрос",server:"Ошибка сервера, повтори"};
 const aiHm=(ms)=>{const d=new Date(ms);return dayOf(ms)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())};
 /* что видит модель: незакрытые задачи Дел и Работы; programs/таймер — защищены от удаления */
 function aiTasks(){
@@ -59,7 +59,7 @@ async function aiRun(txt,prev){
   if(typeof window.lifeosAiPlan!=="function"){aiClose();note("ИИ-план работает только в облачной версии (с входом в аккаунт)");return}
   AI.busy=true;const pop=aiShell("Перепланировать");pop.appendChild(el("div","npn","Думаю…"));
   let res;
-  try{res=await window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks()})}
+  try{res=await Promise.race([new Promise((ok)=>setTimeout(()=>ok({ok:false,error:"timeout"}),60000)),window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks()})])}
   catch(e){res={ok:false,error:"server"}}
   AI.busy=false;
   if(!res||!res.ok){aiClose();note(AI_ERR[res&&res.error]||"Не получилось, повтори");return}
