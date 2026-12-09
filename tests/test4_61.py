@@ -1,0 +1,67 @@
+# 4.0 (10.12) · «🎤 Перепланировать»: запрос уходит в window.lifeosAiPlan (здесь — заглушка), превью с отметками, применение одним шагом отмены
+from playwright.sync_api import sync_playwright
+from paths import URL
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    pg = br.new_context(viewport=dict(width=1440, height=900)).new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.clock.install(time="2026-12-10T12:00:00")
+    pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
+    pg.goto(URL + "/v4/build.html")
+    pg.wait_for_selector('#viewSeg button')
+    pg.clock.run_for(800)
+    ev = pg.evaluate
+    ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;
+      const add=(o)=>S.tasks.push(Object.assign(task({name:o.name,min:o.min||30}),o));
+      add({id:'gym',name:'Зал',type:'дела',where:'today',due:'2026-12-10',at:'12:00',min:90});
+      add({id:'rep',name:'Отчёт',type:'дела',where:'today',due:'2026-12-10',min:60});
+      add({id:'mom',name:'Звонок маме',type:'дела',where:'today',due:'2026-12-10',min:15});
+      add({id:'apt',name:'Заехать в аптеку',type:'дела',where:'today',due:'2026-12-10',min:20});
+      add({id:'prg',name:'Душ',type:'дела',where:'today',due:'2026-12-10',prog:'x',min:5});
+      UI.sys='дела';UI.view='tasks';UI.env='list';save();render()}"""); pg.clock.run_for(400)
+    assert pg.locator('#aibtn').is_visible()
+    # без облака — понятное сообщение, окно закрыто
+    pg.click('#aibtn'); pg.fill('#aipop textarea', 'зал на 17'); pg.click('#aigo'); pg.clock.run_for(300)
+    assert pg.locator('#aipop').count() == 0 and 'облачной' in pg.inner_text('#note2')
+    # заглушка облачной функции: запоминаем запрос, отвечаем операциями
+    ev("""()=>{window.__req=null;window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Зал в 17:00, дела вечером',ops:[
+      {op:'move',id:'gym',at:'17:00',day:'2026-12-10'},
+      {op:'move',id:'rep',at:'18:30'},
+      {op:'delete',id:'apt',explicit:true},
+      {op:'delete',id:'mom',explicit:false},
+      {op:'create',name:'Чтение',at:'21:00',min:40,type:'дела',day:'2026-12-10'}]}}}""")
+    pg.click('#aibtn'); pg.fill('#aipop textarea', 'зал на 17, аптека не актуальна'); pg.click('#aigo'); pg.clock.run_for(500)
+    req = ev("()=>window.__req")
+    assert req['text'] == 'зал на 17, аптека не актуальна' and req['day'] == '2026-12-10' and req['now'].startswith('2026-12-10 ')
+    ids = [t['id'] for t in req['tasks']]
+    assert 'gym' in ids and 'apt' in ids
+    assert [t for t in req['tasks'] if t['id'] == 'prg'][0]['protected'] is True       # программа защищена
+    # превью: пять строк, прямое удаление отмечено, неявное — нет
+    rows = pg.locator('#aipop label.npr')
+    assert rows.count() == 5
+    st = [rows.nth(i).locator('input').is_checked() for i in range(5)]
+    assert st == [True, True, True, False, True], st
+    assert 'было 12:00' in rows.nth(0).inner_text() and 'Удалить' in rows.nth(2).inner_text()
+    assert pg.inner_text('#aiok').startswith('Применить (4)')
+    # применяем: зал 17:00, отчёт 18:30, аптека удалена, «Звонок маме» на месте, «Чтение» создано
+    pg.click('#aiok'); pg.clock.run_for(300)
+    r = ev("()=>({gym:byId('gym').at,rep:byId('rep').at,apt:!!byId('apt'),mom:!!byId('mom'),read:S.tasks.filter(t=>t.name==='Чтение').map(t=>[t.at,t.min,t.type,t.where])})")
+    assert r == dict(gym='17:00', rep='18:30', apt=False, mom=True, read=[['21:00', 40, 'дела', 'today']]), r
+    # Cmd+Z возвращает всё одним шагом
+    pg.keyboard.press('Control+z'); pg.clock.run_for(300)
+    r = ev("()=>({gym:byId('gym').at,rep:byId('rep').at||'',apt:!!byId('apt'),read:S.tasks.filter(t=>t.name==='Чтение').length})")
+    assert r == dict(gym='12:00', rep='', apt=True, read=0), r
+    # ошибка сервера — сообщение, ничего не меняется
+    ev("()=>{window.lifeosAiPlan=async()=>({ok:false,error:'limit'})}")
+    pg.click('#aibtn'); pg.fill('#aipop textarea', 'что-то'); pg.click('#aigo'); pg.clock.run_for(300)
+    assert 'Лимит' in pg.inner_text('#note2') and ev("()=>byId('gym').at") == '12:00'
+    # «Поправить» возвращает в поле и шлёт правку вместе с прошлым предложением
+    ev("""()=>{window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Ок',ops:[]}}}""")
+    pg.click('#aibtn'); pg.fill('#aipop textarea', 'раз'); pg.click('#aigo'); pg.clock.run_for(300)
+    assert 'Менять нечего' in pg.inner_text('#aipop')
+    pg.click('#aipop >> text=Поправить'); pg.fill('#aipop textarea', 'ещё'); pg.click('#aigo'); pg.clock.run_for(300)
+    assert 'правка к предыдущему' in ev("()=>window.__req.text")
+    assert errs == [], errs
+    print("ERRORS:", errs)
+    br.close()

@@ -854,3 +854,6 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smx-o{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;font:inherit;cursor:pointer}.smx-o.on{background:var(--done);color:#08201d;border-color:var(--done);font-weight:700}
 .smx .prg-btns{width:100%;max-width:460px}
 .smq{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:var(--r-pill);background:var(--card,#1d2027);border:1px solid var(--line);box-shadow:0 6px 24px #0006}.smq .prg-b{flex:0 0 34px;padding:4px}.smq b{min-width:20px;text-align:center}.smq-x{border:0;background:none;color:var(--muted);cursor:pointer}
+#aibtn{background:transparent;border-color:var(--line);color:var(--ink)}
+.aipop textarea{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface-2);color:var(--ink);font:inherit}
+.aipop label.npr{cursor:pointer}.aipop label.npr input{flex:none}

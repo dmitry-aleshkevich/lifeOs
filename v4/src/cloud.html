@@ -122,6 +122,13 @@
   })();
   /* перенос из Wanna smoke (тот же проект и аккаунт): его таблица entries, только чтение */
   window.lifeosWanna = async function () { await ready; var r = await sb.from("entries").select("id,data"); if (r.error) throw r.error; return r.data || []; };
+  /* ИИ-планировщик: облачная функция ai-plan (ключ модели только на сервере). Возвращает {ok, summary, ops} или {ok:false, error} */
+  window.lifeosAiPlan = async function (payload) {
+    await ready;
+    var r = await sb.functions.invoke("ai-plan", { body: payload });
+    if (r.error) { var j = null; try { j = await r.error.context.json(); } catch (x) {} return { ok: false, error: (j && j.error) || "server" }; }
+    return r.data;
+  };
   window.lifeosLogout = async function () { await sb.auth.signOut(); location.reload(); };
   function snapDoc(id, row) { return { id: id, exists: !!row, data: function () { return row ? row.data : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
   function docRef(id) {

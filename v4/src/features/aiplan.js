@@ -1,0 +1,80 @@
+/* ---------- «🎤 Перепланировать»: сказал или написал, что изменилось → ИИ предлагает операции → превью → «Применить» ----------
+   Ключ модели в приложении не лежит: запрос уходит в облачную функцию ai-plan (window.lifeosAiPlan из cloud.html).
+   Модель только предлагает; пишется после «Применить», отмена — Cmd+Z (одним шагом). Формат — INTEGRATION.md п. 0.14. */
+const AI={last:null,busy:false,rec:null};
+const AI_ERR={auth:"Нужно войти в облачную версию заново",limit:"Лимит запросов на сегодня исчерпан",busy:"Модель занята, попробуй через минуту",model:"Модель не найдена: проверь GEMINI_MODEL",
+  "no-key":"На сервере нет ключа Gemini",format:"Модель ответила не в том формате, повтори",payload:"Не получилось собрать запрос",server:"Ошибка сервера, повтори"};
+const aiHm=(ms)=>{const d=new Date(ms);return dayOf(ms)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())};
+/* что видит модель: незакрытые задачи Дел и Работы; programs/таймер — защищены от удаления */
+function aiTasks(){
+  const today=dayISO(),tm=addDays(today,1);
+  return S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)).slice(0,300).map((t)=>({
+    id:t.id,name:String(t.name||"").slice(0,80),type:t.type,day:t.due||(t.type==="дела"?(t.where==="today"?today:t.where==="tomorrow"?tm:""):""),
+    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
+function aiDayWhere(day){const today=dayISO();return day===today?"today":day===addDays(today,1)?"tomorrow":"backlog"}
+/* применяем одним шагом отмены; удаление — вместе с шагами, без вопросов */
+function aiApply(ops){
+  pushUndo();BATCH=true;let n=0;
+  try{ops.forEach((o)=>{
+    if(o.op==="move"){const t=byId(o.id);if(!t||t.done)return;
+      if(o.day)dueSync(t,o.day);if(o.at){t.at=o.at;delete t.aa}if(o.min)t.min=o.min;n++}
+    else if(o.op==="create"){const ty=o.type==="работа"?"работа":"дела",day=o.day||(ty==="дела"?dayISO():"");
+      const t=makeTask({name:o.name,min:o.min||0,at:o.at||""},ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"});
+      if(t){if(day)dueSync(t,day);if(ty==="дела")t.where=aiDayWhere(day);n++}}
+    else if(o.op==="delete"){const t=byId(o.id);if(!t||t.prog||(t.tm&&t.tm.run))return;
+      logA("удалена ИИ "+nmq(t));S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);n++}})}
+  finally{BATCH=false}
+  logA("ИИ-план: "+n+" операций");save();render();return n}
+function aiOpText(o){
+  const t=o.id?byId(o.id):null,nm=t?t.name:o.name||"";
+  if(o.op==="delete")return "🗑 Удалить: "+nm;
+  if(o.op==="create"){const p=[o.day&&o.day!==dayISO()?o.day.slice(8)+"."+o.day.slice(5,7):"",o.at||"",o.min?o.min+" мин":""].filter(Boolean);return "＋ "+nm+(p.length?" · "+p.join(" · "):"")}
+  const was=t?[t.due&&t.due!==dayISO()?t.due.slice(8)+"."+t.due.slice(5,7):"",t.at||""].filter(Boolean).join(" "):"";
+  const to=[o.day?(o.day===dayISO()?"сегодня":o.day.slice(8)+"."+o.day.slice(5,7)):"",o.at||"",o.min?o.min+" мин":""].filter(Boolean).join(" · ");
+  return nm+" → "+to+(was?"  (было "+was+")":"")}
+function aiClose(){const p=document.getElementById("aipop");if(p)p.remove();if(AI.rec){try{AI.rec.stop()}catch{}AI.rec=null}}
+function aiShell(title){
+  aiClose();const pop=el("div","npop plpop aipop");pop.id="aipop";
+  const h=el("div","nph");h.appendChild(el("b","",title));const x=button("fbx","×");x.setAttribute("aria-label","Закрыть");x.onclick=aiClose;h.appendChild(x);pop.appendChild(h);
+  pop.addEventListener("click",(e)=>e.stopPropagation());
+  pop.addEventListener("keydown",(e)=>{if(e.key==="Escape"){e.stopPropagation();aiClose()}});
+  document.body.appendChild(pop);return pop}
+function aiAsk(prev){
+  const pop=aiShell("Перепланировать");
+  const ta=el("textarea","hin ait");ta.rows=4;ta.placeholder=prev?"Что поправить?":"Например: зал переносится на 17:00, спланируй дела между 17 и 22, звонок маме не нужен";
+  ta.style.cssText="width:100%;box-sizing:border-box;resize:vertical";pop.appendChild(ta);
+  const f=el("div","plf"),go=el("button","chipb on","Составить план"),no=el("button","chipb","Отмена");go.type=no.type="button";go.id="aigo";no.onclick=aiClose;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){const mic=el("button","chipb","🎤 Говорить");mic.type="button";mic.id="aimic";
+    mic.onclick=()=>{if(AI.rec){try{AI.rec.stop()}catch{}return}
+      const r=new SR();r.lang="ru-RU";r.continuous=true;r.interimResults=false;AI.rec=r;mic.textContent="● Идёт запись… нажми, чтобы закончить";mic.classList.add("on");
+      r.onresult=(e)=>{let s="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)s+=e.results[i][0].transcript+" ";if(s)ta.value=(ta.value?ta.value.trim()+" ":"")+s.trim()};
+      r.onend=()=>{AI.rec=null;mic.textContent="🎤 Говорить";mic.classList.remove("on")};r.onerror=()=>{};try{r.start()}catch{AI.rec=null}};
+    f.appendChild(mic)}
+  else pop.appendChild(el("div","npn","Диктовка в этом браузере недоступна: нажми 🎤 на клавиатуре телефона и надиктуй в поле."));
+  go.onclick=()=>{const txt=ta.value.trim();if(!txt){ta.focus();return}aiRun(txt,prev)};
+  f.append(go,no);pop.appendChild(f);setTimeout(()=>ta.focus(),0)}
+async function aiRun(txt,prev){
+  if(AI.busy)return;
+  if(typeof window.lifeosAiPlan!=="function"){aiClose();note("ИИ-план работает только в облачной версии (с входом в аккаунт)");return}
+  AI.busy=true;const pop=aiShell("Перепланировать");pop.appendChild(el("div","npn","Думаю…"));
+  let res;
+  try{res=await window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks()})}
+  catch(e){res={ok:false,error:"server"}}
+  AI.busy=false;
+  if(!res||!res.ok){aiClose();note(AI_ERR[res&&res.error]||"Не получилось, повтори");return}
+  AI.last={text:txt,summary:res.summary||"",ops:res.ops||[]};aiPreview()}
+function aiPreview(){
+  const r=AI.last,pop=aiShell("Предложение");
+  if(r.summary)pop.appendChild(el("div","npn",r.summary));
+  const ok=el("button","chipb on","Применить");ok.type="button";ok.id="aiok";const chk=[];
+  r.ops.forEach((o,i)=>{const row=el("label","npr");row.dataset.i=i;const c=el("input");c.type="checkbox";c.checked=o.op!=="delete"||o.explicit===true;
+    c.onchange=()=>paint();chk.push(c);row.append(c,el("span","",aiOpText(o)));pop.appendChild(row)});
+  if(!r.ops.length)pop.appendChild(el("div","npn","Менять нечего."));
+  const paint=()=>{const n=chk.filter((c)=>c.checked).length;ok.textContent="Применить"+(n?" ("+n+")":"");ok.disabled=!n};paint();
+  ok.onclick=()=>{const ops=r.ops.filter((o,i)=>chk[i].checked);aiClose();const n=aiApply(ops);note("Готово: "+n+" · Cmd+Z вернёт")};
+  const f=el("div","plf"),fix=el("button","chipb","Поправить"),no=el("button","chipb","Отмена");fix.type=no.type="button";
+  fix.onclick=()=>aiAsk(r);no.onclick=aiClose;f.append(ok,fix,no);pop.appendChild(f)}
+function aiPaint(){const b=document.getElementById("aibtn");if(!b)return;b.hidden=(UI.view||"tasks")!=="tasks";if(b.hidden)aiClose()}
+document.getElementById("aibtn").onclick=(e)=>{e.stopPropagation();if(document.getElementById("aipop")){aiClose();return}aiAsk(null)};
+document.addEventListener("pointerdown",(e)=>{if(document.getElementById("aipop")&&!e.target.closest("#aipop,#aibtn"))aiClose()});
