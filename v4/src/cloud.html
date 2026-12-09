@@ -92,7 +92,7 @@
     try {
       if (await verCheck(true)) return;
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily", "bot-finance"])).data;
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily", "bot-finance", "bot-smoke-log"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }
@@ -120,6 +120,8 @@
     }).subscribe();
     return uid;
   })();
+  /* перенос из Wanna smoke (тот же проект и аккаунт): его таблица entries, только чтение */
+  window.lifeosWanna = async function () { await ready; var r = await sb.from("entries").select("id,data"); if (r.error) throw r.error; return r.data || []; };
   window.lifeosLogout = async function () { await sb.auth.signOut(); location.reload(); };
   function snapDoc(id, row) { return { id: id, exists: !!row, data: function () { return row ? row.data : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
   function docRef(id) {

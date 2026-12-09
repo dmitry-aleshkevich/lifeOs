@@ -1340,7 +1340,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smx .prg-btns{width:100%;max-width:460px}
 .smq{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:var(--r-pill);background:var(--card,#1d2027);border:1px solid var(--line);box-shadow:0 6px 24px #0006}.smq .prg-b{flex:0 0 34px;padding:4px}.smq b{min-width:20px;text-align:center}.smq-x{border:0;background:none;color:var(--muted);cursor:pointer}
 </style>
-<script>window.LIFEOS_BUILD="0fc7364082"</script>
+<script>window.LIFEOS_BUILD="bbe7c5ab18"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -1435,7 +1435,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
     try {
       if (await verCheck(true)) return;
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily", "bot-finance"])).data;
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily", "bot-finance", "bot-smoke-log"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }
@@ -1463,6 +1463,8 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
     }).subscribe();
     return uid;
   })();
+  /* перенос из Wanna smoke (тот же проект и аккаунт): его таблица entries, только чтение */
+  window.lifeosWanna = async function () { await ready; var r = await sb.from("entries").select("id,data"); if (r.error) throw r.error; return r.data || []; };
   window.lifeosLogout = async function () { await sb.auth.signOut(); location.reload(); };
   function snapDoc(id, row) { return { id: id, exists: !!row, data: function () { return row ? row.data : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
   function docRef(id) {
@@ -3809,7 +3811,7 @@ function kbBoard(host,o){
     c.style.setProperty("--cln","color-mix(in srgb, var(--pc-"+col+") 22%, var(--line))");
     c.style.setProperty("--ctag","var(--pc-"+col+"-bg)");
     c.style.setProperty("--cink","var(--pc-"+col+")");
-    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||(id==="status"&&k==="done")),folded=canFold&&kbFolded(fk);
+    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||id==="status"),folded=canFold&&kbFolded(fk);
     if(folded)c.classList.add("kfold");
     if(o.colHead)o.colHead(h,k,items,c);
     else{h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0);h.appendChild(el("span","hsum",Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}
@@ -3818,7 +3820,7 @@ function kbBoard(host,o){
         b.onclick=()=>clearColumn(k);h.appendChild(b)}
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
-      fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.appendChild(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
+      fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.prepend(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
     if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Части проекта";mb.setAttribute("aria-label",mb.title);
       mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
@@ -3833,16 +3835,26 @@ function kbBoard(host,o){
     if(o.colFoot)o.colFoot(c,k);
     kb.appendChild(c)});
   host.appendChild(kb);kbFocusDim(kb);
-  if(id==="project")kb.querySelectorAll(".col[data-board=project]").forEach((c)=>{if(!c.dataset.key)return;
-    const h=c.querySelector("h3");h.classList.add("pdrag");h.dataset.pid=c.dataset.key;{const g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");h.prepend(g)}wireColDrag(h,c,kb)});
+  /* колонки переставляются за шапку: проекты — порядок S.projects, статусы (09.12) — свой порядок на устройстве */
+  if(id==="project"||id==="status")kb.querySelectorAll(".col[data-board="+id+"]").forEach((c)=>{if(!c.dataset.key)return;
+    const h=c.querySelector("h3");h.classList.add("pdrag");if(id==="project")h.dataset.pid=c.dataset.key;{const g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");h.prepend(g)}
+    wireColDrag(h,c,kb,id,id==="project"?projMove:(a,b)=>kbOrderMove(cols.map((x)=>x[0]),a,b))});
   return kb}
-function wireColDrag(h,col,kb){
+function projMove(a0,b0){const a=S.projects.findIndex((p)=>p.id===a0),b=S.projects.findIndex((p)=>p.id===b0);
+  if(a<0||b<0)return;pushUndo();const [m]=S.projects.splice(a,1);S.projects.splice(b,0,m);save();render()}
+/* порядок колонок-статусов по системам: {работа:[ключи], дела:[ключи]}; новые ключи встают за своим прежним соседом */
+const KBO=read("lifeos.v4.kbord")||{};
+function kbOrder(stat){const sv=KBO[UI.sys];if(!Array.isArray(sv)||!sv.length)return stat;
+  const out=sv.map((k)=>stat.find((x)=>x[0]===k)).filter(Boolean);
+  stat.forEach((x,i)=>{if(out.includes(x))return;const prev=i?out.indexOf(stat[i-1]):-1;out.splice(prev+1,0,x)});return out}
+function kbOrderMove(keys,a,b){const k=keys.slice(),i=k.indexOf(a),j=k.indexOf(b);if(i<0||j<0)return;k.splice(i,1);k.splice(j,0,a);KBO[UI.sys]=k;write("lifeos.v4.kbord",KBO);render()}
+function wireColDrag(h,col,kb,board,move){board=board||"project";move=move||projMove;
   let st=null;
-  h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button")||(e.pointerType==="mouse"&&e.button!==0))return;
+  h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button,input")||(e.pointerType==="mouse"&&e.button!==0))return;
     if(e.pointerType==="mouse")e.preventDefault();
     st={x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=="mouse",tm:null,ok:e.pointerType==="mouse"};
     if(st.touch)st.tm=setTimeout(()=>{if(st){st.ok=true;col.classList.add("pdrop")}},350)});
-  const cols=()=>[...kb.querySelectorAll(".col[data-board=project]")].filter((c)=>c.dataset.key);
+  const cols=()=>[...kb.querySelectorAll(".col[data-board="+board+"]")].filter((c)=>c.dataset.key);
   const over=(x)=>{let t=null;cols().forEach((c)=>{const r=c.getBoundingClientRect();if(x>=r.left&&x<=r.right)t=c});return t};
   window.addEventListener("pointermove",(e)=>{if(!st)return;
     if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;if(!st.ok){clearTimeout(st.tm);st=null;return}st.on=true;col.classList.add("pdrop","pmove");document.body.classList.add("drag");try{getSelection().removeAllRanges()}catch{}}
@@ -3850,9 +3862,7 @@ function wireColDrag(h,col,kb){
     const t=over(e.clientX);cols().forEach((c)=>c.style.outline=c===t&&c!==col?"2px dashed var(--accent)":"")});
   const end=(e)=>{if(!st)return;clearTimeout(st.tm);const on=st.on;st=null;document.body.classList.remove("drag");cols().forEach((c)=>{c.classList.remove("pdrop","pmove");c.style.outline=""});
     if(!on)return;swallow=true;setTimeout(()=>{swallow=false},50);
-    const t=over(e.clientX);if(!t||t===col)return;
-    const a=S.projects.findIndex((p)=>p.id===col.dataset.key),b=S.projects.findIndex((p)=>p.id===t.dataset.key);
-    if(a<0||b<0)return;pushUndo();const [m]=S.projects.splice(a,1);S.projects.splice(b,0,m);save();render()};
+    const t=over(e.clientX);if(!t||t===col)return;move(col.dataset.key,t.dataset.key)};
   window.addEventListener("pointerup",end);window.addEventListener("pointercancel",()=>{if(st){clearTimeout(st.tm);st=null;document.body.classList.remove("drag");cols().forEach((c)=>c.classList.remove("pdrop","pmove"))}})}
 function clearColumn(k){pushUndo();
   const work=UI.sys==="работа";
@@ -4203,7 +4213,8 @@ const ENVS={
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
     const mz=MZ.show,MZC=["min","⚡ Минутка","yellow"];
     const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","yellow"],["wait","Жду","violet"],["done","Готово","green"]]
-      :[["today","Сегодня","orange"],...(mz?[MZC]:[]),["tomorrow","Завтра","blue"],["backlog","Нужно делать","gray"],...S.cols.map((c)=>["c:"+c.id,c.name,"gray"]),["wait","Жду","violet"],["done","Готово","green"]];
+      :[["today","Сегодня","orange"],...(mz?[MZC]:[]),["tomorrow","Завтра","blue"],["backlog","Нужно делать","gray"],...S.cols.map((c)=>["c:"+c.id,c.name,"gray"]),["wait","Жду","violet"],["done","Готово","green"]]
+    const STATO=kbOrder(STAT);
     const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
     const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:isMinT(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k.startsWith("c:")?(!t.done&&t.where==="backlog"&&t.col===k.slice(2)):(!t.done&&(t.where||"")===k&&!(k==="backlog"&&hasCol(t))));
     const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?!t.status:(!t.done&&!t.where));
@@ -4213,7 +4224,7 @@ const ENVS={
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
       const dv=button("ib danger","🗑");dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
-    board("","status",STAT,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
+    board("","status",STATO,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
     pcols.push(["","Без проекта","gray"]);
     board("Проекты","project",pcols,inProj,(k)=>({project:k,where:""}));
@@ -6394,7 +6405,7 @@ function smokeAdd(){let p=smokeOf();if(p)return p;
   S.programs.push(p);
   /* виджет на Главной, после «Программ» */
   const ws=hwList();if(!ws.some((w)=>w.kind==="smoke")){const i=ws.findIndex((w)=>w.kind==="prog");ws.splice(i<0?ws.length:i+1,0,{id:"w"+Date.now().toString(36),kind:"smoke",size:"M",cfg:null})}
-  save();return p}
+  save();setTimeout(()=>{try{smWanna()}catch{}},0);return p}
 const smD=(p)=>{p.d=p.d||{};p.d.ev=p.d.ev||[];p.d.adj=p.d.adj||{};p.d.bf=p.d.bf||{};if(!Array.isArray(p.d.ladder))p.d.ladder=SM_LADDER();
   else if(!p.d.lv2){const def=SM_LADDER();p.d.ladder=p.d.ladder.map((x)=>{const f=def.find((y)=>y.k===x.k)||{};return Object.assign({},f,{a:x.a,b:x.b})});p.d.lv2=1}
   p.d.cfg=Object.assign({bf:60,gym:120,eve:[19*60,21*60]},p.d.cfg||{});return p.d};
@@ -6411,7 +6422,7 @@ function smWin(p,day){const d=smD(p),W={},bf=smBf(p,day);
   if(bf)W.bf=[smM(bf),smM(bf)+d.cfg.bf];
   const g=(typeof dtBlocksFor==="function"?dtBlocksFor(day):[]).find((b)=>/Зал|🏋/.test(b.name)&&b.at);
   if(g){const a=+g.at.slice(0,2)*60+ +g.at.slice(3,5);W.gy=[a-120,a];W.ga=[a+(g.min||60),a+(g.min||60)+d.cfg.gym]}else W.ga=d.cfg.eve;
-  W.sl=[1260+eveRel()-120,2000];return W}
+  W.sl=[1260+(day===dayISO()?eveRel():eveDef())-120,2000];return W}
 const smIn=(w,m)=>!!w&&m>=w[0]&&m<w[1];
 function smBad(p,day,ts,st){/* код нарушения для сигареты в момент ts (учитывая уже записанные) */
   const m=smM(ts),W=smWin(p,day),d=smD(p),h=(new Date(ts).getHours()-4+24)%24;
@@ -6513,6 +6524,7 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
   const ses=d.ses||[];if(ses.length){const Q=el("div","stat"),ps=ses.filter((x)=>x.out==="passed").length;
     Q.appendChild(el("small",null,"Тяги: "+ses.length+" · отпустило "+ps));
     ses.slice(-5).reverse().forEach((x)=>Q.appendChild(el("div","sm-ev"+(x.out==="smoked"?" r":""),smHm(x.at)+" · "+dm(x.day)+" · "+(x.out==="passed"?"отпустило":"покурил")+(x.why?" · "+x.why:"")+(x.plan?" · "+x.plan:""))));w.appendChild(Q)}
+  if(d.ws&&(d.ws.days||d.ws.ses))w.appendChild(el("div","sm-ws","Из Wanna smoke перенесено: дней "+d.ws.days+", тяг "+d.ws.ses));
   const days=el("div","stat");days.append(el("small",null,"14 дней · зелёный в рамках, красный нарушил"),smDots(p,14));w.appendChild(days);
   const lad=el("div","stat");lad.appendChild(el("small",null,"Лесенка (нажми этап — поменять даты)"));
   d.ladder.forEach((st)=>{const r=el("div","sm-l"+(s.st&&s.st.k===st.k?" now":day>st.b?" past":""));
@@ -6522,6 +6534,38 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
   const bt2=el("div","prg-btns"),dl=button("prg-b","🗑 Удалить программу");dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"» вместе с отметками?"))return;S.programs=S.programs.filter((q)=>q!==p);S.home.ws=hwList().filter((x)=>x.kind!=="smoke");UI.progId=null;save();render()};
   bt2.appendChild(dl);w.appendChild(bt2);v.appendChild(w)}
 setInterval(()=>{try{if(S)smqPaint()}catch{}},30000);
+
+/* ---------- бот (INTEGRATION.md п. 0.13): bot-smoke пишет приложение, bot-smoke-log — бот ---------- */
+function smRules(p,day){const st=smStage(p,day);if(!st)return"";const W=smWin(p,day),r=[];
+  if(st.cap===0)return"Ноль — день без сигарет";
+  if(st.bb)r.push("до завтрака нельзя");if(st.sl)r.push("с "+smT(W.sl[0])+" до сна нельзя");if(st.gy&&W.gy)r.push(smT(W.gy[0])+"–"+smT(W.gy[1])+" перед залом нельзя");
+  if(st.gp)r.push("после зала одна");if(st.an)r.push("только якорные: после завтрака и после зала");if(st.cap!=null)r.push("потолок "+st.cap);
+  const t=r.join(" · ");return t.charAt(0).toUpperCase()+t.slice(1)}
+function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const today=dayISO();
+  return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",days:[today,addDays(today,1)].map((day)=>{const st=smStage(p,day),W=smWin(p,day),w=[];
+    if(st&&st.sl)w.push({kind:"sl",label:"перед сном",from:W.sl[0],to:null});if(st&&st.gy&&W.gy)w.push({kind:"gy",label:"перед залом",from:W.gy[0],to:W.gy[1]});
+    return{day,stage:st?{k:st.k,name:st.name,cap:st.cap==null?null:st.cap}:null,rules:smRules(p,day),n:smN(p,day),windows:w}})}}
+{const bd=botDocs;botDocs=function(){const o=bd(),s=smBotDoc();if(s)o["bot-smoke"]=s;return o}}
+/* события из бота: «Покурил» и тяги с ответом — по id, один раз */
+function smLogApply(doc){const p=smokeOf();if(!p||!doc||!Array.isArray(doc.events))return;const d=smD(p);d.seen=d.seen||{};let ch=false;
+  doc.events.filter((e)=>e&&e.id&&+e.at>0&&!d.seen[e.id]).sort((a,b)=>a.at-b.at).forEach((e)=>{const at=+e.at,day=dayOf(at);
+    if(e.kind==="smoke"){d.ev.push({id:e.id,ts:at,day,v:smBad(p,day,at,smStage(p,day)),by:"bot"});d.seen[e.id]=at;ch=true}
+    else if(e.kind==="crave"&&(e.out==="passed"||e.out==="smoked")){d.ses=d.ses||[];
+      d.ses.push({id:e.id,at,day,strength:0,why:"",plan:"",out:e.out,dur:Math.max(0,(+e.endsAt||at)-at),by:"bot"});
+      if(e.out==="smoked")d.ev.push({id:e.id+"-s",ts:at,day,v:smBad(p,day,at,smStage(p,day)),by:"bot"});d.seen[e.id]=at;ch=true}});
+  const old=NOW()-30*864e5;Object.keys(d.seen).forEach((k)=>{if(d.seen[k]<old)delete d.seen[k]});
+  if(ch){save();render()}}
+/* перенос истории из Wanna smoke (тот же аккаунт Supabase, таблица entries): дни d<дата> → итог дня, ses… → тяги. Один раз */
+function smWannaApply(p,rows){const d=smD(p);d.ses=d.ses||[];let days=0,ses=0;
+  (rows||[]).forEach((r)=>{const id=String(r&&r.id||""),x=r&&r.data;if(!x)return;
+    if(/^d\d{4}-\d\d-\d\d$/.test(id)){const day=id.slice(1);if(typeof x.cigs!=="number"||d.ev.some((e)=>e.day===day)||d.adj[day]!==undefined)return;d.adj[day]=x.cigs;days++}
+    else if(id.startsWith("ses")&&(x.outcome==="passed"||x.outcome==="smoked")&&+x.at>0&&!d.ses.some((s)=>s.id===id)){
+      d.ses.push({id,at:+x.at,day:dayOf(+x.at),strength:+x.strength||0,why:String(x.why||""),plan:String(x.plan||""),out:x.outcome,dur:0,by:"ws"});ses++}});
+  d.ses.sort((a,b)=>a.at-b.at);d.ws={at:NOW(),days,ses};return d.ws}
+async function smWanna(){const p=smokeOf();if(!p||smD(p).ws||typeof window.lifeosWanna!=="function")return;
+  try{const rows=await window.lifeosWanna();const r=smWannaApply(p,rows);save();render();if(r.days||r.ses)note("Перенесено из Wanna smoke: дней "+r.days+", тяг "+r.ses)}catch(e){console.error(e)}}
+if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");
+  db.collection().doc("bot-smoke-log").onSnapshot((snap)=>{if(snap&&snap.exists)try{smLogApply(snap.data())}catch(e){console.error(e)}});smWanna()}catch{}},0);
 /* ---------- полоса «Сейчас»: идущий таймер любой системы — главный баннер (PLAN-4.0.md §4, п. 1) ---------- */
 function nowTask(){return S&&S.tasks.find((t)=>t.tm&&t.tm.run&&!t.done&&t.type!=="сценарий")}
 function nowPaint(){

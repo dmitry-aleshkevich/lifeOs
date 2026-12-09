@@ -120,7 +120,7 @@ function kbBoard(host,o){
     c.style.setProperty("--cln","color-mix(in srgb, var(--pc-"+col+") 22%, var(--line))");
     c.style.setProperty("--ctag","var(--pc-"+col+"-bg)");
     c.style.setProperty("--cink","var(--pc-"+col+")");
-    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||(id==="status"&&k==="done")),folded=canFold&&kbFolded(fk);
+    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||id==="status"),folded=canFold&&kbFolded(fk);
     if(folded)c.classList.add("kfold");
     if(o.colHead)o.colHead(h,k,items,c);
     else{h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0);h.appendChild(el("span","hsum",Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}
@@ -129,7 +129,7 @@ function kbBoard(host,o){
         b.onclick=()=>clearColumn(k);h.appendChild(b)}
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
-      fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.appendChild(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
+      fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.prepend(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
     if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Части проекта";mb.setAttribute("aria-label",mb.title);
       mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
@@ -144,16 +144,26 @@ function kbBoard(host,o){
     if(o.colFoot)o.colFoot(c,k);
     kb.appendChild(c)});
   host.appendChild(kb);kbFocusDim(kb);
-  if(id==="project")kb.querySelectorAll(".col[data-board=project]").forEach((c)=>{if(!c.dataset.key)return;
-    const h=c.querySelector("h3");h.classList.add("pdrag");h.dataset.pid=c.dataset.key;{const g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");h.prepend(g)}wireColDrag(h,c,kb)});
+  /* колонки переставляются за шапку: проекты — порядок S.projects, статусы (09.12) — свой порядок на устройстве */
+  if(id==="project"||id==="status")kb.querySelectorAll(".col[data-board="+id+"]").forEach((c)=>{if(!c.dataset.key)return;
+    const h=c.querySelector("h3");h.classList.add("pdrag");if(id==="project")h.dataset.pid=c.dataset.key;{const g=el("span","grip","⋮⋮");g.setAttribute("aria-hidden","true");h.prepend(g)}
+    wireColDrag(h,c,kb,id,id==="project"?projMove:(a,b)=>kbOrderMove(cols.map((x)=>x[0]),a,b))});
   return kb}
-function wireColDrag(h,col,kb){
+function projMove(a0,b0){const a=S.projects.findIndex((p)=>p.id===a0),b=S.projects.findIndex((p)=>p.id===b0);
+  if(a<0||b<0)return;pushUndo();const [m]=S.projects.splice(a,1);S.projects.splice(b,0,m);save();render()}
+/* порядок колонок-статусов по системам: {работа:[ключи], дела:[ключи]}; новые ключи встают за своим прежним соседом */
+const KBO=read("lifeos.v4.kbord")||{};
+function kbOrder(stat){const sv=KBO[UI.sys];if(!Array.isArray(sv)||!sv.length)return stat;
+  const out=sv.map((k)=>stat.find((x)=>x[0]===k)).filter(Boolean);
+  stat.forEach((x,i)=>{if(out.includes(x))return;const prev=i?out.indexOf(stat[i-1]):-1;out.splice(prev+1,0,x)});return out}
+function kbOrderMove(keys,a,b){const k=keys.slice(),i=k.indexOf(a),j=k.indexOf(b);if(i<0||j<0)return;k.splice(i,1);k.splice(j,0,a);KBO[UI.sys]=k;write("lifeos.v4.kbord",KBO);render()}
+function wireColDrag(h,col,kb,board,move){board=board||"project";move=move||projMove;
   let st=null;
-  h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button")||(e.pointerType==="mouse"&&e.button!==0))return;
+  h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button,input")||(e.pointerType==="mouse"&&e.button!==0))return;
     if(e.pointerType==="mouse")e.preventDefault();
     st={x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=="mouse",tm:null,ok:e.pointerType==="mouse"};
     if(st.touch)st.tm=setTimeout(()=>{if(st){st.ok=true;col.classList.add("pdrop")}},350)});
-  const cols=()=>[...kb.querySelectorAll(".col[data-board=project]")].filter((c)=>c.dataset.key);
+  const cols=()=>[...kb.querySelectorAll(".col[data-board="+board+"]")].filter((c)=>c.dataset.key);
   const over=(x)=>{let t=null;cols().forEach((c)=>{const r=c.getBoundingClientRect();if(x>=r.left&&x<=r.right)t=c});return t};
   window.addEventListener("pointermove",(e)=>{if(!st)return;
     if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;if(!st.ok){clearTimeout(st.tm);st=null;return}st.on=true;col.classList.add("pdrop","pmove");document.body.classList.add("drag");try{getSelection().removeAllRanges()}catch{}}
@@ -161,9 +171,7 @@ function wireColDrag(h,col,kb){
     const t=over(e.clientX);cols().forEach((c)=>c.style.outline=c===t&&c!==col?"2px dashed var(--accent)":"")});
   const end=(e)=>{if(!st)return;clearTimeout(st.tm);const on=st.on;st=null;document.body.classList.remove("drag");cols().forEach((c)=>{c.classList.remove("pdrop","pmove");c.style.outline=""});
     if(!on)return;swallow=true;setTimeout(()=>{swallow=false},50);
-    const t=over(e.clientX);if(!t||t===col)return;
-    const a=S.projects.findIndex((p)=>p.id===col.dataset.key),b=S.projects.findIndex((p)=>p.id===t.dataset.key);
-    if(a<0||b<0)return;pushUndo();const [m]=S.projects.splice(a,1);S.projects.splice(b,0,m);save();render()};
+    const t=over(e.clientX);if(!t||t===col)return;move(col.dataset.key,t.dataset.key)};
   window.addEventListener("pointerup",end);window.addEventListener("pointercancel",()=>{if(st){clearTimeout(st.tm);st=null;document.body.classList.remove("drag");cols().forEach((c)=>c.classList.remove("pdrop","pmove"))}})}
 function clearColumn(k){pushUndo();
   const work=UI.sys==="работа";

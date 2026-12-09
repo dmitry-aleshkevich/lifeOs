@@ -17,7 +17,7 @@ function smokeAdd(){let p=smokeOf();if(p)return p;
   S.programs.push(p);
   /* виджет на Главной, после «Программ» */
   const ws=hwList();if(!ws.some((w)=>w.kind==="smoke")){const i=ws.findIndex((w)=>w.kind==="prog");ws.splice(i<0?ws.length:i+1,0,{id:"w"+Date.now().toString(36),kind:"smoke",size:"M",cfg:null})}
-  save();return p}
+  save();setTimeout(()=>{try{smWanna()}catch{}},0);return p}
 const smD=(p)=>{p.d=p.d||{};p.d.ev=p.d.ev||[];p.d.adj=p.d.adj||{};p.d.bf=p.d.bf||{};if(!Array.isArray(p.d.ladder))p.d.ladder=SM_LADDER();
   else if(!p.d.lv2){const def=SM_LADDER();p.d.ladder=p.d.ladder.map((x)=>{const f=def.find((y)=>y.k===x.k)||{};return Object.assign({},f,{a:x.a,b:x.b})});p.d.lv2=1}
   p.d.cfg=Object.assign({bf:60,gym:120,eve:[19*60,21*60]},p.d.cfg||{});return p.d};
@@ -34,7 +34,7 @@ function smWin(p,day){const d=smD(p),W={},bf=smBf(p,day);
   if(bf)W.bf=[smM(bf),smM(bf)+d.cfg.bf];
   const g=(typeof dtBlocksFor==="function"?dtBlocksFor(day):[]).find((b)=>/Зал|🏋/.test(b.name)&&b.at);
   if(g){const a=+g.at.slice(0,2)*60+ +g.at.slice(3,5);W.gy=[a-120,a];W.ga=[a+(g.min||60),a+(g.min||60)+d.cfg.gym]}else W.ga=d.cfg.eve;
-  W.sl=[1260+eveRel()-120,2000];return W}
+  W.sl=[1260+(day===dayISO()?eveRel():eveDef())-120,2000];return W}
 const smIn=(w,m)=>!!w&&m>=w[0]&&m<w[1];
 function smBad(p,day,ts,st){/* код нарушения для сигареты в момент ts (учитывая уже записанные) */
   const m=smM(ts),W=smWin(p,day),d=smD(p),h=(new Date(ts).getHours()-4+24)%24;
@@ -136,6 +136,7 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
   const ses=d.ses||[];if(ses.length){const Q=el("div","stat"),ps=ses.filter((x)=>x.out==="passed").length;
     Q.appendChild(el("small",null,"Тяги: "+ses.length+" · отпустило "+ps));
     ses.slice(-5).reverse().forEach((x)=>Q.appendChild(el("div","sm-ev"+(x.out==="smoked"?" r":""),smHm(x.at)+" · "+dm(x.day)+" · "+(x.out==="passed"?"отпустило":"покурил")+(x.why?" · "+x.why:"")+(x.plan?" · "+x.plan:""))));w.appendChild(Q)}
+  if(d.ws&&(d.ws.days||d.ws.ses))w.appendChild(el("div","sm-ws","Из Wanna smoke перенесено: дней "+d.ws.days+", тяг "+d.ws.ses));
   const days=el("div","stat");days.append(el("small",null,"14 дней · зелёный в рамках, красный нарушил"),smDots(p,14));w.appendChild(days);
   const lad=el("div","stat");lad.appendChild(el("small",null,"Лесенка (нажми этап — поменять даты)"));
   d.ladder.forEach((st)=>{const r=el("div","sm-l"+(s.st&&s.st.k===st.k?" now":day>st.b?" past":""));
@@ -145,3 +146,35 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
   const bt2=el("div","prg-btns"),dl=button("prg-b","🗑 Удалить программу");dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"» вместе с отметками?"))return;S.programs=S.programs.filter((q)=>q!==p);S.home.ws=hwList().filter((x)=>x.kind!=="smoke");UI.progId=null;save();render()};
   bt2.appendChild(dl);w.appendChild(bt2);v.appendChild(w)}
 setInterval(()=>{try{if(S)smqPaint()}catch{}},30000);
+
+/* ---------- бот (INTEGRATION.md п. 0.13): bot-smoke пишет приложение, bot-smoke-log — бот ---------- */
+function smRules(p,day){const st=smStage(p,day);if(!st)return"";const W=smWin(p,day),r=[];
+  if(st.cap===0)return"Ноль — день без сигарет";
+  if(st.bb)r.push("до завтрака нельзя");if(st.sl)r.push("с "+smT(W.sl[0])+" до сна нельзя");if(st.gy&&W.gy)r.push(smT(W.gy[0])+"–"+smT(W.gy[1])+" перед залом нельзя");
+  if(st.gp)r.push("после зала одна");if(st.an)r.push("только якорные: после завтрака и после зала");if(st.cap!=null)r.push("потолок "+st.cap);
+  const t=r.join(" · ");return t.charAt(0).toUpperCase()+t.slice(1)}
+function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const today=dayISO();
+  return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",days:[today,addDays(today,1)].map((day)=>{const st=smStage(p,day),W=smWin(p,day),w=[];
+    if(st&&st.sl)w.push({kind:"sl",label:"перед сном",from:W.sl[0],to:null});if(st&&st.gy&&W.gy)w.push({kind:"gy",label:"перед залом",from:W.gy[0],to:W.gy[1]});
+    return{day,stage:st?{k:st.k,name:st.name,cap:st.cap==null?null:st.cap}:null,rules:smRules(p,day),n:smN(p,day),windows:w}})}}
+{const bd=botDocs;botDocs=function(){const o=bd(),s=smBotDoc();if(s)o["bot-smoke"]=s;return o}}
+/* события из бота: «Покурил» и тяги с ответом — по id, один раз */
+function smLogApply(doc){const p=smokeOf();if(!p||!doc||!Array.isArray(doc.events))return;const d=smD(p);d.seen=d.seen||{};let ch=false;
+  doc.events.filter((e)=>e&&e.id&&+e.at>0&&!d.seen[e.id]).sort((a,b)=>a.at-b.at).forEach((e)=>{const at=+e.at,day=dayOf(at);
+    if(e.kind==="smoke"){d.ev.push({id:e.id,ts:at,day,v:smBad(p,day,at,smStage(p,day)),by:"bot"});d.seen[e.id]=at;ch=true}
+    else if(e.kind==="crave"&&(e.out==="passed"||e.out==="smoked")){d.ses=d.ses||[];
+      d.ses.push({id:e.id,at,day,strength:0,why:"",plan:"",out:e.out,dur:Math.max(0,(+e.endsAt||at)-at),by:"bot"});
+      if(e.out==="smoked")d.ev.push({id:e.id+"-s",ts:at,day,v:smBad(p,day,at,smStage(p,day)),by:"bot"});d.seen[e.id]=at;ch=true}});
+  const old=NOW()-30*864e5;Object.keys(d.seen).forEach((k)=>{if(d.seen[k]<old)delete d.seen[k]});
+  if(ch){save();render()}}
+/* перенос истории из Wanna smoke (тот же аккаунт Supabase, таблица entries): дни d<дата> → итог дня, ses… → тяги. Один раз */
+function smWannaApply(p,rows){const d=smD(p);d.ses=d.ses||[];let days=0,ses=0;
+  (rows||[]).forEach((r)=>{const id=String(r&&r.id||""),x=r&&r.data;if(!x)return;
+    if(/^d\d{4}-\d\d-\d\d$/.test(id)){const day=id.slice(1);if(typeof x.cigs!=="number"||d.ev.some((e)=>e.day===day)||d.adj[day]!==undefined)return;d.adj[day]=x.cigs;days++}
+    else if(id.startsWith("ses")&&(x.outcome==="passed"||x.outcome==="smoked")&&+x.at>0&&!d.ses.some((s)=>s.id===id)){
+      d.ses.push({id,at:+x.at,day:dayOf(+x.at),strength:+x.strength||0,why:String(x.why||""),plan:String(x.plan||""),out:x.outcome,dur:0,by:"ws"});ses++}});
+  d.ses.sort((a,b)=>a.at-b.at);d.ws={at:NOW(),days,ses};return d.ws}
+async function smWanna(){const p=smokeOf();if(!p||smD(p).ws||typeof window.lifeosWanna!=="function")return;
+  try{const rows=await window.lifeosWanna();const r=smWannaApply(p,rows);save();render();if(r.days||r.ses)note("Перенесено из Wanna smoke: дней "+r.days+", тяг "+r.ses)}catch(e){console.error(e)}}
+if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");
+  db.collection().doc("bot-smoke-log").onSnapshot((snap)=>{if(snap&&snap.exists)try{smLogApply(snap.data())}catch(e){console.error(e)}});smWanna()}catch{}},0);
