@@ -1369,6 +1369,9 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 #aifab:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 #aifab[hidden]{display:none}
 @media (max-width:600px){#aifab{display:none}}
+/* 10.12 · тихие плашки проектов: без цветной заливки, серый текст и цветная точка */
+.chip.pj,.card.v .top .meta .chip.pj{background:transparent!important;border:0;color:var(--muted)!important;padding:2px 4px 2px 0;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.chip.pj::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pjc,var(--pc-gray));flex:none}
 </style>
 </head>
 <body>
@@ -3150,7 +3153,7 @@ function cardBase(t,opt={}){
   {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
     og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
-  if(p&&!opt.noProject){const c=el("span","chip pc-"+p.color,p.name);meta.appendChild(c)}
+  if(p&&!opt.noProject){const c=el("span","chip pj pc-"+p.color,p.name);c.style.setProperty("--pjc","var(--pc-"+p.color+", var(--pc-gray))");meta.appendChild(c)}   /* 10.12: тихая плашка — серый текст и цветная точка */
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
   if(t.tpl&&!t.link)meta.appendChild(el("span","chip pc-gray","⚙ ядро"));
   if(t.push&&!t.done&&!quiet){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
@@ -3670,7 +3673,7 @@ function qaBox(pos){
     it.push("-",["Своё число…",()=>{const v=parseInt(prompt("Минут:","20"),10);if(v>0)pick(v)}],["Без времени (секундомер)",()=>pick(0)]);
     popup(x,y,it)});
   const mic=button("qmic","");mic.innerHTML='<svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';mic.title="Ассистент голосом: что изменилось, что сделано, вопрос";mic.setAttribute("aria-label",mic.title);mic.onclick=aiVoice;
-  w.append(inp,mic,pl,sug);return w}
+  w.append(inp);if(typeof window.lifeosAiPlan==="function")w.append(mic);w.append(pl,sug);return w}   /* микрофон — только в облачной версии */
 
 function card(t,opt={}){
   const li=cardBase(t,opt);
@@ -5378,7 +5381,7 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
-    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-daily",dailyApply)}catch{}}
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-daily",dailyApply);watch("bot-inbox",aiInboxApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);
 /* ---------- меню задачи «⋯», перенос, пуши в Telegram и настройки уведомлений ---------- */
 const PUSH_OPTS=[0,5,15,30,60];
@@ -7172,6 +7175,17 @@ function aiWants(txt){const s=String(txt||"").trim();if(!s||typeof window.lifeos
   return s.split(/\s+/).length>6||/\?\s*$/.test(s)||AI_CMD.test(s)}
 function aiVoice(){if(typeof window.lifeosAiPlan!=="function"){note("Ассистент работает только в облачной версии (с входом в аккаунт)");return}AI.autoMic=true;aiAsk()}
 /* маленькая круглая кнопка ✦ в боковой панели под меню, на любом экране: открывает ассистента. Без облака её нет */
+/* голосовое из Telegram (документ bot-inbox, INTEGRATION п. 0.14): бот расшифровал, а превью и «Применить» — здесь.
+   Берём новые за сутки по id, один раз; занято (окно открыто или идёт запрос) — подождём следующего сигнала */
+function aiInboxApply(doc){
+  if(!doc||!Array.isArray(doc.items)||typeof window.lifeosAiPlan!=="function"||!S)return;
+  S.aiSeen=S.aiSeen||{};
+  const fresh=doc.items.filter((x)=>x&&x.id&&typeof x.text==="string"&&x.text.trim()&&!S.aiSeen[x.id]&&NOW()-(+x.at||0)<864e5).sort((a,b)=>a.at-b.at);
+  if(!fresh.length||AI.busy||document.getElementById("aipop"))return;
+  fresh.forEach((x)=>{S.aiSeen[x.id]=+x.at||NOW()});
+  const old=NOW()-7*864e5;Object.keys(S.aiSeen).forEach((k)=>{if(S.aiSeen[k]<old)delete S.aiSeen[k]});
+  save();const txt=fresh.map((x)=>x.text.trim()).join(". ");
+  logA("голосовое из Telegram → ассистент");note("🎤 Из Telegram: «"+(txt.length>60?txt.slice(0,60)+"…":txt)+"»");aiRun(txt)}
 function aiPaint(){let b=document.getElementById("aifab");
   if(!b){b=button("aifab","");b.id="aifab";b.title="Ассистент: перепланировать, спросить, отметить";b.setAttribute("aria-label","Ассистент");
     b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></svg>';

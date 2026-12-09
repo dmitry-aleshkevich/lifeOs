@@ -20,11 +20,13 @@ with sync_playwright() as p:
       add({id:'apt',name:'Заехать в аптеку',type:'дела',where:'today',due:'2026-12-10',min:20});
       add({id:'prg',name:'Душ',type:'дела',where:'today',due:'2026-12-10',prog:'x',min:5});
       UI.sys='дела';UI.view='tasks';UI.env='list';save();render()}"""); pg.clock.run_for(400)
-    assert pg.locator('#aibtn').count() == 0 and pg.locator('#view .qa .qmic').is_visible()   # 10.12: кнопки нет, ассистент в поле
+    assert pg.locator('#aibtn').count() == 0 and pg.locator('#view .qa .qmic').count() == 0   # 10.12: кнопки «Перепланировать» нет; без облака нет и микрофона
     # без облака — понятное сообщение, окно закрыто
     ev("()=>aiAsk()"); pg.fill('#aipop textarea', 'зал на 17'); pg.click('#aigo'); pg.clock.run_for(300)
     assert pg.locator('#aipop').count() == 0 and 'облачной' in pg.inner_text('#note2')
     # заглушка облачной функции: запоминаем запрос, отвечаем операциями
+    ev("()=>{window.lifeosAiPlan=async()=>({ok:true,summary:'',ops:[]});render()}"); pg.clock.run_for(100)
+    assert pg.locator('#view .qa .qmic').first.is_visible()
     ev("""()=>{window.__req=null;window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Зал в 17:00, дела вечером',ops:[
       {op:'move',id:'gym',at:'17:00',day:'2026-12-10'},
       {op:'move',id:'rep',at:'18:30'},
@@ -106,6 +108,19 @@ with sync_playwright() as p:
     assert 'Сделано: Звонок маме' in t[0] and 'Запустить: Зал' in t[1] and 'Привычка: Зубы' in t[2], t
     pg.click('#aiok'); pg.clock.run_for(300)
     assert ev("()=>[byId('mom').done,!!(byId('gym').tm&&byId('gym').tm.run),habitDone('h1',dayISO())]") == [True, True, True]
+    # 10.12 · голосовое из Telegram (bot-inbox): расшифровка уходит ассистенту, превью открывается, повтор того же id — нет
+    ev("""()=>{aiClose();window.__req=null;window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Перенесу зал',ops:[{op:'move',id:'gym',at:'17:00'}]}}}""")
+    ev("""()=>aiInboxApply({items:[{id:'v1',at:Date.now(),text:'зал на пять часов',by:'bot'},{id:'old',at:Date.now()-3*864e5,text:'давнее',by:'bot'}]})"""); pg.clock.run_for(400)
+    assert ev("()=>window.__req.text") == 'зал на пять часов' and pg.locator('#aipop label.npr').count() == 1
+    assert ev("()=>Object.keys(S.aiSeen).sort().join()") == 'v1'
+    ev("()=>{aiClose();window.__req=null}")
+    ev("""()=>aiInboxApply({items:[{id:'v1',at:Date.now(),text:'зал на пять часов',by:'bot'}]})"""); pg.clock.run_for(300)
+    assert ev("()=>window.__req") is None and pg.locator('#aipop').count() == 0
+    ev("""()=>aiInboxApply({items:[{id:'v2',at:Date.now(),text:'ещё',by:'bot'}]})"""); pg.clock.run_for(300)
+    assert ev("()=>window.__req.text") == 'ещё'
+    # окно уже открыто — подождём (не помечаем прочитанным)
+    ev("""()=>aiInboxApply({items:[{id:'v3',at:Date.now(),text:'третье',by:'bot'}]})""")
+    assert ev("()=>S.aiSeen.v3") is None
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

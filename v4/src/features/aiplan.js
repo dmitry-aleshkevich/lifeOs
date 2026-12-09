@@ -100,6 +100,17 @@ function aiWants(txt){const s=String(txt||"").trim();if(!s||typeof window.lifeos
   return s.split(/\s+/).length>6||/\?\s*$/.test(s)||AI_CMD.test(s)}
 function aiVoice(){if(typeof window.lifeosAiPlan!=="function"){note("Ассистент работает только в облачной версии (с входом в аккаунт)");return}AI.autoMic=true;aiAsk()}
 /* маленькая круглая кнопка ✦ в боковой панели под меню, на любом экране: открывает ассистента. Без облака её нет */
+/* голосовое из Telegram (документ bot-inbox, INTEGRATION п. 0.14): бот расшифровал, а превью и «Применить» — здесь.
+   Берём новые за сутки по id, один раз; занято (окно открыто или идёт запрос) — подождём следующего сигнала */
+function aiInboxApply(doc){
+  if(!doc||!Array.isArray(doc.items)||typeof window.lifeosAiPlan!=="function"||!S)return;
+  S.aiSeen=S.aiSeen||{};
+  const fresh=doc.items.filter((x)=>x&&x.id&&typeof x.text==="string"&&x.text.trim()&&!S.aiSeen[x.id]&&NOW()-(+x.at||0)<864e5).sort((a,b)=>a.at-b.at);
+  if(!fresh.length||AI.busy||document.getElementById("aipop"))return;
+  fresh.forEach((x)=>{S.aiSeen[x.id]=+x.at||NOW()});
+  const old=NOW()-7*864e5;Object.keys(S.aiSeen).forEach((k)=>{if(S.aiSeen[k]<old)delete S.aiSeen[k]});
+  save();const txt=fresh.map((x)=>x.text.trim()).join(". ");
+  logA("голосовое из Telegram → ассистент");note("🎤 Из Telegram: «"+(txt.length>60?txt.slice(0,60)+"…":txt)+"»");aiRun(txt)}
 function aiPaint(){let b=document.getElementById("aifab");
   if(!b){b=button("aifab","");b.id="aifab";b.title="Ассистент: перепланировать, спросить, отметить";b.setAttribute("aria-label","Ассистент");
     b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></svg>';

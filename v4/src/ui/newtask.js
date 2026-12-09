@@ -71,7 +71,7 @@ function qaBox(pos){
     it.push("-",["Своё число…",()=>{const v=parseInt(prompt("Минут:","20"),10);if(v>0)pick(v)}],["Без времени (секундомер)",()=>pick(0)]);
     popup(x,y,it)});
   const mic=button("qmic","");mic.innerHTML='<svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';mic.title="Ассистент голосом: что изменилось, что сделано, вопрос";mic.setAttribute("aria-label",mic.title);mic.onclick=aiVoice;
-  w.append(inp,mic,pl,sug);return w}
+  w.append(inp);if(typeof window.lifeosAiPlan==="function")w.append(mic);w.append(pl,sug);return w}   /* микрофон — только в облачной версии */
 
 function card(t,opt={}){
   const li=cardBase(t,opt);
