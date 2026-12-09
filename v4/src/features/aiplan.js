@@ -6,6 +6,8 @@ const AI_ERR={auth:"Нужно войти в облачную версию за�
   "no-key":"На сервере нет ключа Gemini",format:"Модель ответила не в том формате, повтори","bad-key":"Google не принял ключ Gemini: перезапиши секрет GEMINI_PLANNER",timeout:"Модель не ответила за 45 секунд, повтори",payload:"Не получилось собрать запрос",server:"Ошибка сервера, повтори"};
 const aiHm=(ms)=>{const d=new Date(ms);return dayOf(ms)+" "+pad2(d.getHours())+":"+pad2(d.getMinutes())};
 /* что видит модель: незакрытые задачи Дел и Работы; programs/таймер — защищены от удаления */
+/* привычки на сегодня — ассистент может отметить («зубы почистил») */
+const aiHabits=()=>{const d=dayISO();return(S.habits||[]).filter((h)=>h&&h.id&&habitApplies(h,d)).slice(0,100).map((h)=>({id:h.id,name:String(h.name||"").slice(0,60),done:habitDone(h.id,d)}))};
 function aiTasks(){
   const today=dayISO(),tm=addDays(today,1);
   return S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)).slice(0,300).map((t)=>({
@@ -16,7 +18,7 @@ const aiProjects=()=>(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived).
 function aiDayWhere(day){const today=dayISO();return day===today?"today":day===addDays(today,1)?"tomorrow":"backlog"}
 /* применяем одним шагом отмены; удаление — вместе с шагами, без вопросов */
 function aiApply(ops){
-  pushUndo();BATCH=true;let n=0;
+  pushUndo();BATCH=true;let n=0;const after=[];
   try{ops.forEach((o)=>{
     if(o.op==="move"){const t=byId(o.id);if(!t||t.done)return;
       const pj=aiPrj(o.project);if(pj){if(pj.type&&pj.type!==t.type){t.type=pj.type;if(pj.type==="работа"&&!t.status)t.status="todo"}t.project=pj.id}
@@ -25,14 +27,20 @@ function aiApply(ops){
       const ctx=ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"};if(pj)ctx.project=pj.id;
       const t=makeTask({name:o.name,min:o.min||(o.useGuess?o.guess:0)||0,at:o.at||""},ctx);
       if(t){if(day)dueSync(t,day);if(ty==="дела")t.where=aiDayWhere(day);n++}}
+    else if(o.op==="done"){const t=byId(o.id);if(t&&!t.done){after.push(()=>complete(t));n++}}
+    else if(o.op==="start"){const t=byId(o.id);if(t&&!t.done){after.push(()=>startT(t));n++}}
+    else if(o.op==="habit"){const h=(S.habits||[]).find((x)=>x.id===o.habit);if(h){setHabit(h.id,dayISO(),true);logA("привычка (ИИ): "+h.name);n++}}
     else if(o.op==="delete"){const t=byId(o.id);if(!t||t.prog||(t.tm&&t.tm.run))return;
       logA("удалена ИИ "+nmq(t));S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);n++}})}
   finally{BATCH=false}
-  logA("ИИ-план: "+n+" операций");save();render();return n}
+  logA("ИИ-план: "+n+" операций");save();render();after.forEach((f)=>{try{f()}catch(e){console.error(e)}});return n}
 function aiOpText(o){const pj=aiPrj(o.project);return aiOpText0(o)+(pj?" · 📁 "+pj.name:"")}
 function aiOpText0(o){
   const t=o.id?byId(o.id):null,nm=t?t.name:o.name||"";
   if(o.op==="delete")return "🗑 Удалить: "+nm;
+  if(o.op==="done")return "✓ Сделано: "+nm;
+  if(o.op==="start")return "▶ Запустить: "+nm;
+  if(o.op==="habit"){const h=(S.habits||[]).find((x)=>x.id===o.habit);return "✓ Привычка: "+(h?h.name:o.habit)}
   if(o.op==="create"){const p=[o.day&&o.day!==dayISO()?o.day.slice(8)+"."+o.day.slice(5,7):"",o.at||"",o.min?o.min+" мин":""].filter(Boolean);return "＋ "+nm+(p.length?" · "+p.join(" · "):"")}
   const was=t?[t.due&&t.due!==dayISO()?t.due.slice(8)+"."+t.due.slice(5,7):"",t.at||""].filter(Boolean).join(" "):"";
   const to=[o.day?(o.day===dayISO()?"сегодня":o.day.slice(8)+"."+o.day.slice(5,7)):"",o.at||"",o.min?o.min+" мин":""].filter(Boolean).join(" · ");
@@ -45,10 +53,10 @@ function aiShell(title){
   pop.addEventListener("keydown",(e)=>{if(e.key==="Escape"){e.stopPropagation();aiClose()}});
   document.body.appendChild(pop);return pop}
 function aiAsk(prev){
-  const pop=aiShell("Перепланировать");
-  const ta=el("textarea","hin ait");ta.rows=4;ta.placeholder=prev?"Что поправить?":"Например: зал переносится на 17:00, спланируй дела между 17 и 22, звонок маме не нужен";
+  const pop=aiShell("Ассистент");
+  const ta=el("textarea","hin ait");ta.rows=4;ta.placeholder=prev?"Что поправить?":"Например: зал переносится на 17:00, спланируй дела между 17 и 22 · почту сделал · что у меня сегодня?";
   ta.style.cssText="width:100%;box-sizing:border-box;resize:vertical";pop.appendChild(ta);
-  const f=el("div","plf"),go=el("button","chipb on","Составить план"),no=el("button","chipb","Отмена");go.type=no.type="button";go.id="aigo";no.onclick=aiClose;
+  const f=el("div","plf"),go=el("button","chipb on","Отправить"),no=el("button","chipb","Отмена");go.type=no.type="button";go.id="aigo";no.onclick=aiClose;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){const mic=el("button","chipb","🎤 Говорить");mic.type="button";mic.id="aimic";
     mic.onclick=()=>{if(AI.rec){try{AI.rec.stop()}catch{}return}
@@ -58,20 +66,20 @@ function aiAsk(prev){
     f.appendChild(mic)}
   else pop.appendChild(el("div","npn","Диктовка в этом браузере недоступна: нажми 🎤 на клавиатуре телефона и надиктуй в поле."));
   go.onclick=()=>{const txt=ta.value.trim();if(!txt){ta.focus();return}aiRun(txt,prev)};
-  f.append(go,no);pop.appendChild(f);setTimeout(()=>ta.focus(),0)}
+  f.append(go,no);pop.appendChild(f);setTimeout(()=>{ta.focus();if(AI.autoMic){AI.autoMic=false;const m=document.getElementById("aimic");if(m)m.click()}},0)}
 async function aiRun(txt,prev){
   if(AI.busy)return;
   if(typeof window.lifeosAiPlan!=="function"){aiClose();note("ИИ-план работает только в облачной версии (с входом в аккаунт)");return}
-  AI.busy=true;const pop=aiShell("Перепланировать");pop.appendChild(el("div","npn","Думаю…"));
+  AI.busy=true;const pop=aiShell("Ассистент");pop.appendChild(el("div","npn","Думаю…"));
   let res;
-  try{res=await Promise.race([new Promise((ok)=>setTimeout(()=>ok({ok:false,error:"timeout"}),60000)),window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks(),projects:aiProjects()})])}
+  try{res=await Promise.race([new Promise((ok)=>setTimeout(()=>ok({ok:false,error:"timeout"}),60000)),window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks(),projects:aiProjects(),habits:aiHabits()})])}
   catch(e){res={ok:false,error:"server"}}
   AI.busy=false;
   if(!res||!res.ok){aiClose();note(AI_ERR[res&&res.error]||"Не получилось, повтори");return}
   AI.last={text:txt,summary:res.summary||"",ops:res.ops||[]};aiPreview()}
 function aiPreview(){
-  const r=AI.last,pop=aiShell("Предложение");
-  if(r.summary)pop.appendChild(el("div","npn",r.summary));
+  const r=AI.last,ans=!r.ops.length&&!!r.summary,pop=aiShell(ans?"Ассистент":"Предложение");
+  if(r.summary){const s=el("div","npn"+(ans?" aians":""));s.textContent=r.summary;pop.appendChild(s)}
   const ok=el("button","chipb on","Применить");ok.type="button";ok.id="aiok";const chk=[];
   r.ops.forEach((o,i)=>{const row=el("label","npr");row.dataset.i=i;const c=el("input");c.type="checkbox";c.checked=o.op!=="delete"||o.explicit===true;
     c.onchange=()=>paint();chk.push(c);row.append(c,el("span","",aiOpText(o)));pop.appendChild(row);
@@ -79,11 +87,17 @@ function aiPreview(){
     if(o.guess&&!o.min&&o.op!=="delete"){o.useGuess=false;const g=el("button","chipb aiguess");g.type="button";
       const gp=()=>{g.textContent=o.useGuess?"⏱ "+o.guess+" мин ✓ (нажми — без времени)":"⏱ Без времени · предположить "+o.guess+" мин?";g.classList.toggle("on",o.useGuess)};gp();
       g.onclick=(e)=>{e.preventDefault();o.useGuess=!o.useGuess;gp()};pop.appendChild(g)}});
-  if(!r.ops.length)pop.appendChild(el("div","npn","Менять нечего."));
+  if(!r.ops.length&&!r.summary)pop.appendChild(el("div","npn","Менять нечего."));
+  if(ans){ok.textContent="Понятно";ok.onclick=aiClose;const f=el("div","plf"),more=el("button","chipb","Спросить ещё");more.type="button";more.onclick=()=>aiAsk();f.append(ok,more);pop.appendChild(f);return}
   const paint=()=>{const n=chk.filter((c)=>c.checked).length;ok.textContent="Применить"+(n?" ("+n+")":"");ok.disabled=!n};paint();
   ok.onclick=()=>{const ops=r.ops.filter((o,i)=>chk[i].checked);aiClose();const n=aiApply(ops);note("Готово: "+n+" · Cmd+Z вернёт")};
   const f=el("div","plf"),fix=el("button","chipb","Поправить"),no=el("button","chipb","Отмена");fix.type=no.type="button";
   fix.onclick=()=>aiAsk(r);no.onclick=aiClose;f.append(ok,fix,no);pop.appendChild(f)}
-function aiPaint(){const b=document.getElementById("aibtn");if(!b)return;b.hidden=(UI.view||"tasks")!=="tasks";if(b.hidden)aiClose()}
-document.getElementById("aibtn").onclick=(e)=>{e.stopPropagation();if(document.getElementById("aipop")){aiClose();return}aiAsk(null)};
-document.addEventListener("pointerdown",(e)=>{if(document.getElementById("aipop")&&!e.target.closest("#aipop,#aibtn"))aiClose()});
+/* 10.12 (OPEN п. 42): кнопки «Перепланировать» нет — ассистент живёт в поле «Новая задача».
+   Короткая строка — обычная задача; длинная (больше 6 слов), вопрос или команда — ассистенту (с превью). Без облака — всегда задача */
+const AI_CMD=/^(перенеси|перенести|спланируй|распланируй|расставь|удали|убери|отметь|запусти|начинаю|сделал|сделала|что у меня|что сегодня|что завтра|сколько|когда|какие|покажи)/i;
+function aiWants(txt){const s=String(txt||"").trim();if(!s||typeof window.lifeosAiPlan!=="function")return false;
+  return s.split(/\s+/).length>6||/\?\s*$/.test(s)||AI_CMD.test(s)}
+function aiVoice(){if(typeof window.lifeosAiPlan!=="function"){note("Ассистент работает только в облачной версии (с входом в аккаунт)");return}AI.autoMic=true;aiAsk()}
+function aiPaint(){}
+document.addEventListener("pointerdown",(e)=>{if(document.getElementById("aipop")&&!e.target.closest("#aipop,.qmic"))aiClose()});

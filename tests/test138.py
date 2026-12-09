@@ -22,7 +22,7 @@ with sync_playwright() as p:
     pg.clock.run_for(1000)
     pg.evaluate(SEED); pg.evaluate("()=>{UI.env='kanban';render()}")   # «Спланировать» — только в канбане
     times = lambda: pg.evaluate("()=>Object.fromEntries(S.tasks.map(t=>[t.id,t.at||'']))")
-    pg.click('#plbtn')
+    pg.evaluate("()=>planOpen()")
     rows = pg.eval_on_selector_all('#plpop .plr', "a=>a.map(x=>[x.dataset.id,x.querySelector('time').textContent])")
     # занято: 15:00–15:30 звонок, 16:15–16:45 обед (LifeCore, хоть и скрыт); перерыв 10 минут
     # a (с готовкой 40 мин) не лезет до звонка и обеда; следом b и рабочая задача, дела раньше работы
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     assert times()["a"] == "", "до «Принять» ничего не меняется"
     pg.click('#plpop .fbx')
     assert pg.locator('#plpop').count() == 0 and times()["b"] == ""
-    pg.click('#plbtn')
+    pg.evaluate("()=>planOpen()")
     pg.click('#plok')
     t = times()
     span_a = [int(x[:2]) * 60 + int(x[3:]) for x in got["a"].split("–")]
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     assert t["b"] == got["b"][:5] and t["w"] == got["w"][:5] and t["long"] == "" and t["tom"] == "" and t["wp"] == "" and t["call"] == "15:00" and t["lunch"] == "16:15"
     assert pg.evaluate("()=>byId('b').due===dayISO()")
     # повторно: расставленное не двигается
-    pg.click('#plbtn')
+    pg.evaluate("()=>planOpen()")
     assert pg.locator('#plpop .plr').count() == 0 and "long" in pg.inner_text('#plpop')
     pg.click('#plpop .fbx')
     pg.evaluate("()=>undoNow()")
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     # поздно вечером — в окно до 23:00 уже не влезает
     pg.clock.set_system_time("2026-11-30T22:50:00")
     assert pg.evaluate("()=>{const p=planDay();return [p.put.length,p.miss.length]}") == [0, 4]
-    pg.evaluate("()=>{UI.env='calendar';render()}")
+    pg.evaluate("()=>{UI.view='home';render()}")   # 10.12: «Расставить по окнам» в «⋯» на любом виде задач
     assert pg.locator('#plbtn').is_hidden()
     assert errs == [], errs
     print("ERRORS:", errs)

@@ -44,7 +44,7 @@ with sync_playwright() as p:
     pg.evaluate("()=>{logT({project:'',routine:''},600000);render()}")
     pg.click("#viewSeg button:has-text('Итоги')");assert pg.locator(".tile").count()==4 and pg.locator(".brow").count()>=3
     pg.click("#wprev");assert pg.locator("#wnext").is_enabled()
-    pg.click("#viewSeg button:has-text('Сценарии')");pg.click("#scenTabs button:has-text('Шаблоны')");assert pg.locator(".dtcol").count()==4
+    pg.evaluate("()=>{UI.view='scen';render()}");pg.click("#scenTabs button:has-text('Шаблоны')");assert pg.locator(".dtcol").count()==4
     pg.click("#pladd");assert pg.locator(".dtcol").count()==5
     pg.click("#viewSeg button:has-text('Дела')");assert pg.locator("#envSeg").is_visible()
     assert errs==[],errs

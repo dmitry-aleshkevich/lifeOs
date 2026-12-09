@@ -1,4 +1,4 @@
-# 4.0 (10.12) · «🎤 Перепланировать»: запрос уходит в window.lifeosAiPlan (здесь — заглушка), превью с отметками, применение одним шагом отмены
+# 4.0 (10.12) · ассистент (раньше «🎤 Перепланировать»): запрос уходит в window.lifeosAiPlan (здесь — заглушка), превью с отметками, применение одним шагом отмены
 from playwright.sync_api import sync_playwright
 from paths import URL
 with sync_playwright() as p:
@@ -20,9 +20,9 @@ with sync_playwright() as p:
       add({id:'apt',name:'Заехать в аптеку',type:'дела',where:'today',due:'2026-12-10',min:20});
       add({id:'prg',name:'Душ',type:'дела',where:'today',due:'2026-12-10',prog:'x',min:5});
       UI.sys='дела';UI.view='tasks';UI.env='list';save();render()}"""); pg.clock.run_for(400)
-    assert pg.locator('#aibtn').is_visible()
+    assert pg.locator('#aibtn').count() == 0 and pg.locator('#view .qa .qmic').is_visible()   # 10.12: кнопки нет, ассистент в поле
     # без облака — понятное сообщение, окно закрыто
-    pg.click('#aibtn'); pg.fill('#aipop textarea', 'зал на 17'); pg.click('#aigo'); pg.clock.run_for(300)
+    ev("()=>aiAsk()"); pg.fill('#aipop textarea', 'зал на 17'); pg.click('#aigo'); pg.clock.run_for(300)
     assert pg.locator('#aipop').count() == 0 and 'облачной' in pg.inner_text('#note2')
     # заглушка облачной функции: запоминаем запрос, отвечаем операциями
     ev("""()=>{window.__req=null;window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Зал в 17:00, дела вечером',ops:[
@@ -31,7 +31,7 @@ with sync_playwright() as p:
       {op:'delete',id:'apt',explicit:true},
       {op:'delete',id:'mom',explicit:false},
       {op:'create',name:'Чтение',at:'21:00',min:40,type:'дела',day:'2026-12-10'}]}}}""")
-    pg.click('#aibtn'); pg.fill('#aipop textarea', 'зал на 17, аптека не актуальна'); pg.click('#aigo'); pg.clock.run_for(500)
+    ev("()=>aiAsk()"); pg.fill('#aipop textarea', 'зал на 17, аптека не актуальна'); pg.click('#aigo'); pg.clock.run_for(500)
     req = ev("()=>window.__req")
     assert req['text'] == 'зал на 17, аптека не актуальна' and req['day'] == '2026-12-10' and req['now'].startswith('2026-12-10 ')
     ids = [t['id'] for t in req['tasks']]
@@ -54,11 +54,11 @@ with sync_playwright() as p:
     assert r == dict(gym='12:00', rep='', apt=True, read=0), r
     # ошибка сервера — сообщение, ничего не меняется
     ev("()=>{window.lifeosAiPlan=async()=>({ok:false,error:'limit'})}")
-    pg.click('#aibtn'); pg.fill('#aipop textarea', 'что-то'); pg.click('#aigo'); pg.clock.run_for(300)
+    ev("()=>aiAsk()"); pg.fill('#aipop textarea', 'что-то'); pg.click('#aigo'); pg.clock.run_for(300)
     assert 'Лимит' in pg.inner_text('#note2') and ev("()=>byId('gym').at") == '12:00'
     # «Поправить» возвращает в поле и шлёт правку вместе с прошлым предложением
-    ev("""()=>{window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Ок',ops:[]}}}""")
-    pg.click('#aibtn'); pg.fill('#aipop textarea', 'раз'); pg.click('#aigo'); pg.clock.run_for(300)
+    ev("""()=>{window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'',ops:[]}}}""")
+    ev("()=>aiAsk()"); pg.fill('#aipop textarea', 'раз'); pg.click('#aigo'); pg.clock.run_for(300)
     assert 'Менять нечего' in pg.inner_text('#aipop')
     pg.click('#aipop >> text=Поправить'); pg.fill('#aipop textarea', 'ещё'); pg.click('#aigo'); pg.clock.run_for(300)
     assert 'правка к предыдущему' in ev("()=>window.__req.text")
@@ -69,7 +69,7 @@ with sync_playwright() as p:
         {op:'create',name:'Позвонить',type:'дела',guess:10},
         {op:'move',id:'rep',project:'mk'}]}}}""")
     ev("()=>aiClose()")
-    pg.click('#aibtn'); pg.fill('#aipop textarea', 'в модный код нужно чекнуть монтаж'); pg.click('#aigo'); pg.clock.run_for(300)
+    ev("()=>aiAsk()"); pg.fill('#aipop textarea', 'в модный код нужно чекнуть монтаж'); pg.click('#aigo'); pg.clock.run_for(300)
     assert {'id': 'mk', 'name': 'Модный код', 'type': 'работа'} in ev("()=>window.__req.projects")
     assert '📁 Модный код' in pg.locator('#aipop label.npr').nth(0).inner_text()
     g = pg.locator('#aipop .aiguess')
@@ -80,6 +80,24 @@ with sync_playwright() as p:
     r = ev("""()=>({mk:S.tasks.filter(t=>t.name==='Чекнуть монтаж').map(t=>[t.type,t.project,t.min,t.status]),
       call:S.tasks.filter(t=>t.name==='Позвонить').map(t=>t.min),rep:[byId('rep').type,byId('rep').project,byId('rep').status]})""")
     assert r == dict(mk=[['работа', 'mk', 0, 'todo']], call=[10], rep=['работа', 'mk', 'todo']), r
+    # 10.12 · поле «Новая задача»: короткое — задача сразу; длинное, вопрос или команда — ассистенту
+    ev("()=>{UI.sys='дела';UI.env='list';S.habits=[{id:'h1',name:'Зубы'}];save();render()}"); pg.clock.run_for(200)
+    ev("""()=>{window.__req=null;window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Сегодня: · Зал 12:00 · Отчёт',ops:[]}}}""")
+    q = pg.locator('#view .qa input').first
+    q.fill('Купить хлеб'); q.press('Enter'); pg.clock.run_for(300)
+    assert ev("()=>S.tasks.some(t=>t.name==='Купить хлеб')") and ev("()=>window.__req") is None
+    pg.locator('#view .qa input').first.fill('что у меня сегодня?'); pg.locator('#view .qa input').first.press('Enter'); pg.clock.run_for(400)
+    assert ev("()=>window.__req.text") == 'что у меня сегодня?' and ev("()=>window.__req.habits") == [{'id': 'h1', 'name': 'Зубы', 'done': False}]
+    assert 'Зал 12:00' in pg.inner_text('#aipop .aians') and pg.inner_text('#aiok') == 'Понятно'
+    assert not ev("()=>S.tasks.some(t=>t.name.startsWith('что у меня'))")
+    pg.click('#aiok'); assert pg.locator('#aipop').count() == 0
+    # команды: отметить сделанным, запустить таймер, отметить привычку
+    ev("""()=>{window.lifeosAiPlan=async(p)=>({ok:true,summary:'Отмечаю',ops:[{op:'done',id:'mom'},{op:'start',id:'gym'},{op:'habit',habit:'h1'}]})}""")
+    pg.locator('#view .qa input').first.fill('маме позвонил, запусти зал, зубы тоже почистил'); pg.locator('#view .qa input').first.press('Enter'); pg.clock.run_for(400)
+    t = pg.locator('#aipop label.npr').all_inner_texts()
+    assert 'Сделано: Звонок маме' in t[0] and 'Запустить: Зал' in t[1] and 'Привычка: Зубы' in t[2], t
+    pg.click('#aiok'); pg.clock.run_for(300)
+    assert ev("()=>[byId('mom').done,!!(byId('gym').tm&&byId('gym').tm.run),habitDone('h1',dayISO())]") == [True, True, True]
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

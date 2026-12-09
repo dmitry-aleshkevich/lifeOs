@@ -20,8 +20,8 @@ with sync_playwright() as p:
       S.tasks=[Object.assign(task({name:'Почта',min:20}),{id:'a',type:'дела',where:'today'}),Object.assign(task({name:'Монтаж',min:60}),{id:'w',type:'работа',status:'todo'})];
       UI.view='home';save();render()}""")
     # пусто (08.12): вместо виджета — пунктирная плитка «Главное дело» / «Главное по работе», по нажатию выбор
-    assert pg.locator('.hghost.go', has_text='Главное').count() == 2
-    pg.locator('.hghost.go:not(.work)', has_text='Главное').click()
+    assert pg.locator('.hghost.go', has_text='Тройка дня').count() == 1   # 10.12: одна тройка на день
+    pg.locator('.hghost.go', has_text='Тройка дня').click()
     pg.locator('.pop button', has_text='Почта').click()
     assert ev("()=>isStar(byId('a'))") and pg.locator('.hpick:not(.work) .hrw').count() == 1
     # таймер с Главной: идёт на кнопке строки (большой полосы сверху нет), «Готово» — отметка в строке

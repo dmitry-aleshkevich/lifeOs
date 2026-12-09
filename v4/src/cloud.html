@@ -56,11 +56,24 @@
     });
   }
   var localAt = function () { return Number(localStorage.getItem(AK)) || 0; };
+  /* 10.12, OPEN п. 28: база для слияния — состояние, которое это устройство последний раз видело в облаке (и его at) */
+  var BK = "lifeos.v2b.base", BAK = "lifeos.v2b.baseAt", DK = "lifeos.v2b.dirty", seq = 0;
+  /* «здесь есть правки, ещё не ушедшие в облако» — признак, а не время: часы на устройствах расходятся */
+  var dirty = function () { return localStorage.getItem(DK) === "1"; };
+  var baseAt = function () { return Number(localStorage.getItem(BAK)) || 0; };
+  function getBase() { try { return JSON.parse(localStorage.getItem(BK) || "null"); } catch (x) { return null; } }
+  function setBase(st, at) { try { rawSet.call(localStorage, BK, JSON.stringify(st)); rawSet.call(localStorage, BAK, String(at)); } catch (x) { try { localStorage.removeItem(BK); } catch (y) {} } }
+  /* в облаке чужая запись поверх нашей базы — сливаем по задачам, а не затираем */
+  function mergeIn(remote, base) {
+    var local = JSON.parse(localStorage.getItem(LK) || "null"), m = window.osMerge ? window.osMerge(base, local, remote) : local;
+    if (window.osReplace) window.osReplace(m); else rawSet.call(localStorage, LK, JSON.stringify(m));
+    return m;
+  }
   /* любое сохранение состояния Beta 2.0 (localStorage) уходит в облако с задержкой */
   Storage.prototype.setItem = function (k, v) {
     if (this === localStorage && k === LK) {
       if (frozen) return;
-      if (armed) { rawSet.call(this, AK, String(Date.now())); schedule(); }
+      if (armed) { rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); seq++; schedule(); }
     }
     return rawSet.call(this, k, v);
   };
@@ -69,10 +82,17 @@
     if (!uid || frozen) return;
     if (await verCheck(false)) return;
     try { var s = JSON.parse(localStorage.getItem(LK) || "null"); if (!s) return;
-      var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: localAt(), s: s }, updated_at: new Date().toISOString() });
-      if (r.error) throw r.error; } catch (x) { setTimeout(push, 8000); }
+      var cur = (await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data, at = Date.now();
+      if (cur && cur.data && cur.data.s && cur.data.at !== baseAt()) {   /* другое устройство писало после нашей базы — сливаем */
+        s = mergeIn(cur.data.s, getBase()); clearTimeout(timer);
+      }
+      if (cur && cur.data && at <= cur.data.at) at = cur.data.at + 1;
+      var my = seq;
+      var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: at, s: s }, updated_at: new Date().toISOString() });
+      if (r.error) throw r.error; setBase(s, at); rawSet.call(localStorage, AK, String(at));
+      if (my === seq) { clearTimeout(timer); localStorage.removeItem(DK); } } catch (x) { setTimeout(push, 8000); }
   }
-  function applyRemote(d) { frozen = true; rawSet.call(localStorage, LK, JSON.stringify(d.s)); rawSet.call(localStorage, AK, String(d.at)); }
+  function applyRemote(d) { frozen = true; rawSet.call(localStorage, LK, JSON.stringify(d.s)); rawSet.call(localStorage, AK, String(d.at)); setBase(d.s, d.at); }
   function reloadSoon() { if (document.hidden || Date.now() - lastInput > 8000) location.reload(); else setTimeout(reloadSoon, 4000); }
   ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, function () { lastInput = Date.now(); }, true); });
   /* карта желаний: картинки из облака — в локальный IndexedDB, чтобы карточка «Далат» работала и на этом устройстве */
@@ -83,7 +103,13 @@
     } catch (x) {}
   }
   /* свежая запись os2 из облака: применяем и перезагружаемся */
-  function takeRemote(row) { if (row && row.data && row.data.s && row.data.at > localAt()) { applyRemote(row.data); reloadSoon(); return true; } return false; }
+  function takeRemote(row) {
+    if (!(row && row.data && row.data.s)) return false;
+    if (getBase() ? row.data.at === baseAt() : row.data.at <= localAt()) return false;   /* своё эхо или уже известное */
+    if (!dirty() || !getBase()) { applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
+    mergeIn(row.data.s, getBase()); setBase(row.data.s, row.data.at);   /* новая база — облако; слитое уйдёт следующей записью */
+    return false;
+  }
   /* вернулись в приложение: пока телефон спал, сигналы realtime могли пропасть — перечитываем состояние и отметки бота */
   var resyncing = false;
   async function resync() {
@@ -107,7 +133,8 @@
     uid = s ? s.user.id : await login(); closeGate();
     try {
       var c = (await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data, la = localAt();
-      if (c && c.data && c.data.s && c.data.at > la) { applyRemote(c.data); location.reload(); return new Promise(function () {}); }
+      if (c && c.data && c.data.s && (getBase() ? c.data.at !== baseAt() && !dirty() : c.data.at > la)) { applyRemote(c.data); location.reload(); return new Promise(function () {}); }
+      if (c && c.data && c.data.s && !getBase()) setBase(c.data.s, c.data.at);
     } catch (x) {}
     armed = true; if (!localAt() && localStorage.getItem(LK)) rawSet.call(localStorage, AK, String(Date.now())); push(); pullMap();
     chan = sb.channel("lifeos2-" + uid).on("postgres_changes", { event: "*", schema: "public", table: T, filter: "user_id=eq." + uid }, function (p) {

@@ -37,6 +37,13 @@ with sync_playwright() as p:
     pd = br.new_context(viewport=dict(width=1440, height=900)).new_page()
     pd.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pd.goto(URL + "/v4/build.html"); pd.wait_for_selector('#viewSeg button'); pd.wait_for_timeout(500)
-    assert pd.locator('#viewSeg .tbmore').is_hidden() and pd.locator('#addfab').is_hidden() and pd.locator('.fab').is_visible()
+    assert pd.locator('#addfab').is_hidden() and pd.locator('.fab').is_visible()
+    # 10.12: на Mac «⋯» с Сценариями и Картой, сами вкладки скрыты
+    vis = pd.evaluate("()=>[...document.querySelectorAll('#viewSeg button')].filter(b=>b.getBoundingClientRect().width>0).map(b=>b.dataset.k)")
+    assert vis == ['home', 'дела', 'работа', 'habits', 'stats', 'more'], vis
+    pd.click('#viewSeg .tbmore'); pd.wait_for_timeout(100)
+    assert pd.locator('.pop button').all_inner_texts() == ['Сценарии', 'Карта'], pd.locator('.pop button').all_inner_texts()
+    pd.locator('.pop button', has_text='Карта').click(); pd.wait_for_timeout(200)
+    assert pd.evaluate("()=>UI.view") == 'map'
     print("ERRORS:", errs)
     br.close()

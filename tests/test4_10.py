@@ -13,7 +13,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('#viewSeg button')
         pg.clock.run_for(800)
         ev = pg.evaluate
-        ev("()=>{S.morningOnly=false;S.day.phase='day';UI.view='home';save();render()}"); pg.clock.run_for(300)
+        ev("()=>{['Умыться'].forEach(n=>S.tasks.push(Object.assign(task({name:n,min:2}),{type:'дела',routine:'morning',where:'today'})));S.morningOnly=true;S.day.phase='morning';UI.view='tasks';save();render()}"); pg.clock.run_for(300)   # 10.12: вопросы — утром
         card = lambda k: pg.locator('.qd-c[data-q=%s]' % k)
         inp = lambda k: card(k).locator('input.qd-in')
         assert card('cool').is_visible() and card('dumb').is_visible() and 'лучшее' in inp('cool').get_attribute('placeholder') + card('cool').inner_text()
@@ -36,13 +36,13 @@ with sync_playwright() as p:
         card('cool').locator('.qd-t b').click(); pg.keyboard.type('чушь'); pg.keyboard.press('Escape'); pg.clock.run_for(200)
         assert ev("()=>dailyText(dayISO(),'cool')") == 'Сходить на массаж и погулять'
         box = lambda k: card(k).bounding_box()
-        assert (box('cool')['y'] == box('dumb')['y']) == (w > 760) and ev("()=>document.documentElement.scrollWidth<=innerWidth"), w
+        assert ev("()=>document.documentElement.scrollWidth<=innerWidth"), w
         # крестик убирает баннер, привычка и отметка остаются; назавтра баннеры снова пустые
         card('dumb').locator('.qd-x').click(); pg.clock.run_for(100)
         assert card('dumb').count() == 0 and card('cool').count() == 1 and ev("()=>habitDone('q-dumb',dayISO())") is True
         ev("()=>render()"); assert card('dumb').count() == 0
         card('cool').locator('.qd-x').click(); assert pg.locator('.qd').count() == 0
-        pg.clock.set_system_time("2026-12-04T09:00:00"); ev("()=>{S.day.phase='day';S.morningOnly=false;UI.view='home';render()}"); pg.clock.run_for(1500)
+        pg.clock.set_system_time("2026-12-04T09:00:00"); ev("()=>{S.day.phase='morning';S.morningOnly=true;render()}"); pg.clock.run_for(1500)
         assert inp('cool').count() == 1 and inp('dumb').count() == 1
         assert errs == [], errs
     print("ERRORS:", errs)

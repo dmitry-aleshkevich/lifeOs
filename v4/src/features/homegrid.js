@@ -1,8 +1,7 @@
 /* ---------- Главная · виджеты как на Mac: размеры S/M/L/XL, режим «Изменить», перетаскивание, галерея, счётчики ---------- */
 const HW_SIZES=["S","M","L","XL"];
 const HW={
-  pkd:{t:"Три дела · Дела",size:"M",make:()=>hPicks("дела")},
-  pkw:{t:"Три дела · Работа",size:"M",make:()=>hPicks("работа")},
+  pk:{t:"Тройка дня",size:"M",make:()=>hPicks("all")},
   fin:{t:"Финансы",size:"XL",make:()=>finBox()},
   days:{t:"Мои дни",size:"M",make:()=>hDays()},
   hab:{t:"Привычки",size:"S",make:(w)=>hHabits(w)},
@@ -11,10 +10,14 @@ const HW={
   cal:{t:"Календарь",size:"S",make:()=>hCal()},
   cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hCounter(w)}};
 function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
-    S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["cal","S"],["prog","M"],["pkd","M"],["pkw","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
+    S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["cal","S"],["prog","M"],["pk","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
       .map(([kind,size,cfg],i)=>({id:"w"+i,kind,size,cfg:cfg||null}))}}
   /* один раз у всех: «Календарь» S рядом с «Сейчас» (убрать можно через «Изменить»; второй раз не добавляется) */
   if(!S.home.calAdded){S.home.calAdded=true;if(!S.home.ws.some((w)=>w.kind==="cal")){const i=S.home.ws.findIndex((w)=>w.kind==="now");S.home.ws.splice(i<0?S.home.ws.length:i+1,0,{id:"w"+Date.now().toString(36),kind:"cal",size:"S",cfg:null})}save()}
+  /* 10.12: «Три дела · Дела» и «· Работа» → одна «Тройка дня» */
+  if(!S.home.pk1){S.home.pk1=true;const i=S.home.ws.findIndex((w)=>w.kind==="pkd"||w.kind==="pkw");
+    if(i>=0&&!S.home.ws.some((w)=>w.kind==="pk"))S.home.ws.splice(i,0,{id:"w"+Date.now().toString(36)+"p",kind:"pk",size:"M",cfg:null});
+    save()}
   S.home.ws=S.home.ws.filter((w)=>HW[w.kind]);return S.home.ws}
 function hwSave(){save();render()}
 function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classList.toggle("hedit",edit);
@@ -43,8 +46,7 @@ function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classLis
 const hasPick=(type)=>pickList(type,dayISO()).length>0,pickGo=(type)=>(b)=>{const r=b.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};
 const HW_EMPTY={
   prog:{e:()=>!progEnsure().some((p)=>!p.done),ic:"＋",t:"Программа",h:"напиши в чате, чему научиться",go:()=>progAdd()},
-  pkd:{e:()=>!hasPick("дела"),ic:"★",t:"Главное дело",h:"выбрать на сегодня",go:pickGo("дела")},
-  pkw:{e:()=>!hasPick("работа"),ic:"★",t:"Главное по работе",h:"выбрать на сегодня",go:pickGo("работа"),work:true},
+  pk:{e:()=>!hasPick("all"),ic:"★",t:"Тройка дня",h:"выбрать главное на сегодня",go:pickGo("all")},
   fin:{e:()=>!FIN_DOC,ic:"₫",t:"Финансы",h:"после первого замера"},
   hab:{e:()=>!(S.habits||[]).length,ic:"✓",t:"Привычки",h:"добавить первую",go:()=>{UI.view="habits";render()}},
   year:{e:()=>!(S.habits||[]).length||!Object.values(S.habitLog||{}).some((a)=>Array.isArray(a)&&a.length),ic:"◎",t:"Год привычек",h:"с первой отметки",go:()=>{UI.view="habits";render()}}};

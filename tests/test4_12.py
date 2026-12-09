@@ -33,7 +33,8 @@ with sync_playwright() as p:
     assert [n[1] for n in names] == [3, 0, 2] and 'зубы' in names[0][0] and 'воды' in names[1][0] and 'лёд' in names[2][0].lower(), names
     assert pg.locator('.mscr .card').count() >= 3
     # шаг 2: одно главное и два важных, третье важное не ставится
-    assert pg.locator('.pk[data-sys=дела] .pk-slot').count() == 3 and pg.locator('.mscr #mgo').count() == 1
+    assert pg.locator('.pk[data-sys=all] .pk-slot').count() == 3 and pg.locator('.mscr #mgo').count() == 1
+    assert pg.locator('.mscr .qd-c.cool').count() == 1 and pg.locator('.mscr .qd-c.dumb').count() == 1   # 10.12: вопросы дня — утром
     ev("()=>{['A','B','C','D'].forEach(n=>S.tasks.push(Object.assign(task({name:n,min:5}),{type:'дела',where:'today',id:'x'+n})));render()}")
     ev("()=>{setPick(byId('xA'),'star');setPick(byId('xB'),'imp');setPick(byId('xC'),'imp');setPick(byId('xD'),'imp')}")
     assert ev("()=>pickList('дела').map(t=>t.name).join()")=="A,B,C" and pg.locator('#note2').count()==1

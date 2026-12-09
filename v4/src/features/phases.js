@@ -64,9 +64,8 @@ function morningScreen(v){
   w.appendChild(el("div","hub-step","1. Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
   w.appendChild(el("div","hub-step","2. Важное на сегодня: одно главное и два важных"));
-  pickStrip(w,"дела");
-  if(isWeekend(S.day.iso)&&!UI.hubWork){const b=button("chipb","Работа ▾");b.id="hubwork";b.onclick=()=>{UI.hubWork=true;render()};w.appendChild(b)}
-  else pickStrip(w,"работа");
+  {const q=dailyQs();if(q)w.appendChild(q)}   /* 10.12: два вопроса дня — здесь, рядом с тройкой (с Главной убраны) */
+  pickStrip(w,"all");
   const go=button("hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.id="mgo";go.onclick=morningStart;w.appendChild(go);
   w.appendChild(qrBox());v.appendChild(w)}
 function eveningScreen(v){

@@ -32,11 +32,11 @@ function autoNext(n){
   tz._t=setTimeout(()=>tz.remove(),3000);document.body.appendChild(tz)}
 function paintFocusBtn(){
   aiPaint();
-  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");if(pl.hidden)planClose()}}
+  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=(UI.view||"tasks")!=="tasks";if(pl.hidden)planClose()}}
   const b=document.getElementById("fbtn");b.hidden=UI.env!=="list"&&UI.env!=="kanban";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);
-  b.textContent="🔥 Фокус"+(F.on?" · "+pr[1].toLowerCase():"")}
+  b.innerHTML='<svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>';b.appendChild(document.createTextNode(" Фокус"+(F.on?" · "+pr[1].toLowerCase():"")))}
 function initFocusBtn(){const b=document.getElementById("fbtn");let fired=false;
   b.onclick=()=>{if(fired){fired=false;return}F.on=!F.on;if(F.on)focusCompute(UI.sys);saveF();render()};
   onMenu(b,(x,y)=>{fired=true;setTimeout(()=>{fired=false},400);

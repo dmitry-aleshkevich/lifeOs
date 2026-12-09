@@ -16,6 +16,7 @@ ui/menu.js
 features/focus.js
 ui/edit-select.js
 core/log-undo.js
+core/merge.js
 features/gcal.js
 ui/newtask.js
 ui/list-drag.js

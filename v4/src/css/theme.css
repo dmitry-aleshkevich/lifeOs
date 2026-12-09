@@ -739,7 +739,12 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .head[hidden]{display:none!important}
 @media (max-width:640px){.hnext .hn-l{display:none}.hnext{padding-left:12px;gap:8px}.hnext .hn-in{font-size:12px}}
 /* 08.12 · телефон: нижняя панель и «＋» */
-#viewSeg .tbmore,#addfab{display:none}
+#addfab{display:none}
+/* 10.12 (OPEN п. 42): на Mac Сценарии и Карта — в «⋯ Ещё», в шапке пять вкладок */
+#viewSeg button[data-k=scen],#viewSeg button[data-k=map]{display:none}
+#viewSeg .tbmore{display:inline-flex;align-items:center;gap:6px}
+#viewSeg .tbmore svg{width:16px;height:16px}
+@media (min-width:601px){#viewSeg .tbmore span{display:none}}
 @media (max-width:600px){
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   #bar1{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:55;margin:0!important;padding:0}
@@ -854,8 +859,23 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smx-o{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:var(--r-pill);padding:6px 12px;font:inherit;cursor:pointer}.smx-o.on{background:var(--done);color:#08201d;border-color:var(--done);font-weight:700}
 .smx .prg-btns{width:100%;max-width:460px}
 .smq{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:300;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:var(--r-pill);background:var(--card,#1d2027);border:1px solid var(--line);box-shadow:0 6px 24px #0006}.smq .prg-b{flex:0 0 34px;padding:4px}.smq b{min-width:20px;text-align:center}.smq-x{border:0;background:none;color:var(--muted);cursor:pointer}
-#aibtn{background:transparent;border-color:var(--line);color:var(--ink)}
 .aipop textarea{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface-2);color:var(--ink);font:inherit}
 .aipop label.npr{cursor:pointer}.aipop label.npr input{flex:none}
 .aipop .aiguess{align-self:flex-start;margin:-4px 0 2px 28px;font-weight:600}
 .sm-cl{display:block;color:var(--done);font-weight:600;margin-top:2px}
+/* 10.12 · ассистент в поле «Новая задача»: микрофон, ответ на вопрос */
+.qa .qmic{opacity:.7}.qa .qmic:hover{opacity:1}
+.aipop .aians{white-space:pre-line;line-height:1.45;font-size:14px;color:var(--text)}
+#more #plbtn[hidden]{display:none}
+/* 10.12 (OPEN п. 42) · причёсанный вид: иконки в кнопках, один оранжевый акцент, тихие плашки и ровные виджеты */
+.fbtn .bi{vertical-align:-3px;margin-right:2px;opacity:.85}
+.qa .qmic{width:44px;min-height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.qa .qmic:hover{color:var(--ink);background:var(--surface)}
+.qa .qmic .bi{width:18px;height:18px}
+.wk.work .wkh .n{color:var(--ink)}
+.wk.work .dc i.on{background:color-mix(in srgb,var(--ink) 45%,transparent)}.wk.work .dc.great i.on{background:var(--ink)}
+.hsmoke .prggo.big{background:var(--surface-3);color:var(--ink);border:1px solid var(--line)}
+.hsmoke .prggo.big:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.hgrid>.hbox{min-height:170px}
+.hbox .hb-h h3{letter-spacing:.01em}
+.hghost{opacity:.75}.hghost:hover{opacity:1}

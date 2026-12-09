@@ -6,10 +6,11 @@ function tabMore(onT){
   [...vs.children].forEach((b,i)=>{const k=VIEWS_NAV[i]&&VIEWS_NAV[i][0];if(k)b.dataset.k=k});
   const cur=onT?UI.sys:UI.view,b=el("button","tbmore");b.dataset.k="more";b.title="Ещё";
   b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><span>Ещё</span>';
-  b.setAttribute("aria-pressed",TAB_MORE.includes(cur));
+  b.setAttribute("aria-pressed",(innerWidth>600?["scen","map"]:TAB_MORE).includes(cur));
   b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();
     const go=(k)=>()=>{UI.view=k;render()},fb=(k)=>()=>{const x=document.querySelector('#fab [data-kind='+k+']');if(x)x.click()};
-    popup(Math.max(8,r.right-210),Math.max(8,r.top-230),[...TAB_MORE.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),"-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])};
+    const wide=innerWidth>600,ks=wide?["scen","map"]:TAB_MORE;
+    popup(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230),[...ks.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),...(wide?[]:["-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])])};
   vs.appendChild(b);
   let f=document.getElementById("addfab");
   if(!f){f=button("addfab","＋");f.id="addfab";f.title="Новая задача";f.setAttribute("aria-label","Новая задача");f.onclick=addFab;document.body.appendChild(f)}

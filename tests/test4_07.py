@@ -15,8 +15,7 @@ with sync_playwright() as p:
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(1500)
         pg.add_style_tag(content="*{font-family:Arial,'Liberation Sans'!important}")   # одинаковые метрики шрифта на Mac и на GitHub
-        lab = pg.locator('.pk-line').bounding_box()
-        assert lab['width'] >= 120 and lab['height'] <= 70, (w, lab)   # тонкая строка «Три дела»
+        assert pg.locator('.pk-line').count() == 0   # 10.12: строки «Три дела» в шапке больше нет
         if w < 500:
             # телефон (08.12): нижняя панель — пять пунктов в один ряд у нижнего края, значок над подписью, подписи не обрезаны
             m = pg.evaluate("""()=>[...document.querySelectorAll('#viewSeg button')].filter(b=>b.getBoundingClientRect().width>0).map(b=>{const r=b.getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();

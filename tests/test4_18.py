@@ -18,13 +18,13 @@ with sync_playwright() as p:
     pg.clock.run_for(300)
     star = lambda: ev("()=>S.tasks.filter(t=>t.pick&&t.pick.star).map(t=>t.name)")
     # пустая ячейка «главное» → «＋ Новая задача…» → своё название
-    ev("()=>{UI.pkOpen=true;render()}")
-    pg.locator('.pk[data-sys=дела] .pk-slot.star').click()
+    ev("()=>{['Умыться'].forEach(n=>S.tasks.push(Object.assign(task({name:n,min:2}),{type:'дела',routine:'morning',where:'today'})));S.day.phase='morning';S.morningOnly=true;render()}")
+    pg.locator('.pk[data-sys=all] .pk-slot.star').click()
     pg.get_by_role('button', name='＋ Новая задача…').click(); pg.clock.run_for(100)
     pg.locator('.pknew input').fill('Снять ролик 90 мин'); pg.keyboard.press('Enter'); pg.clock.run_for(300)
     assert star() == ['Снять ролик'] and ev("()=>byId(S.tasks.find(t=>t.name==='Снять ролик').id).min") == 90, star()
     # повторный клик по выбранному: «Выбрать другое…» заменяет, старая перестаёт быть главной
-    pg.locator('.pk[data-sys=дела] .pk-slot.star').click()
+    pg.locator('.pk[data-sys=all] .pk-slot.star').click()
     pg.get_by_role('button', name='Выбрать другое…').click(); pg.clock.run_for(100)
     pg.get_by_role('button', name='Почта', exact=True).click(); pg.clock.run_for(300)
     assert star() == ['Почта'] and ev("()=>S.tasks.filter(t=>t.pick).length") == 1, star()

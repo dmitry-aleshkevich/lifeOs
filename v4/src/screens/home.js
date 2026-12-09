@@ -12,10 +12,10 @@ function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(don
   r.append(ck,tx);if(!done&&!isCheck(t))r.appendChild(pillBtn(t,""));
   onMenu(r,(x,y)=>taskMenu(t,x,y));return r}
 function hPicks(type){const work=type==="работа",day=dayISO(),list=pickList(type,day),s=pickStats(type,day),lv=pickLevel(s.done);
-  const b=hBox(work?"Работа":"Дела","важных "+list.length,"hpick"+(work?" work":""));
+  const b=hBox(type==="all"?"Тройка дня":work?"Работа":"Дела","важных "+list.length,"hpick"+(work?" work":""));
   const top=el("div","pk-top"),bar=el("div","pk-bar");for(let i=0;i<PICK_GOAL;i++)bar.appendChild(el("i",i<s.done?"on":null));
   const lab=el("div","pk-lab");lab.append(el("b",null,lv.t),el("small",null,lv.h));top.append(bar,lab);b.appendChild(top);
-  if(!list.length){const go=button("hgo");go.append(el("span","pk-ic","★"),el("span",null,work?"Выбрать главное по работе":"Выбрать главное дело"));
+  if(!list.length){const go=button("hgo");go.append(el("span","pk-ic","★"),el("span",null,type==="all"?"Выбрать главное":work?"Выбрать главное по работе":"Выбрать главное дело"));
     go.onclick=(e)=>{e.stopPropagation();const r=go.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};b.appendChild(go)}
   else{list.forEach((t)=>b.appendChild(hRow(t)));
     if(list.length<PICK_GOAL+1){const add=button("hpadd","+ Добавить важное");add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}

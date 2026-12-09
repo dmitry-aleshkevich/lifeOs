@@ -22,9 +22,13 @@ function qdCard(day,k){
   const close=button("qd-x","✕");close.title="Скрыть до завтра";close.setAttribute("aria-label",close.title);
   close.onclick=()=>{dailyPut(day,k,{hide:true});delete QD.draft[day+k];QD.edit=null;logA("баннер скрыт: "+DQ[k].name);save();render()};
   c.appendChild(close);return c}
+/* 10.12 (OPEN п. 42): вопросы дня задаются утром, в окне выбора тройки; на Главной — только уже отвеченные (отметить кружком) */
+function dailyQs(){const day=dayISO(),w=el("div","qd");
+  Object.keys(DQ).forEach((k)=>{if(!(dailyOf(day,k)||{}).hide)w.appendChild(qdCard(day,k))});
+  return w.children.length?w:null}
 function dailyBanners(){
   const day=dayISO(),w=el("div","qd");
-  Object.keys(DQ).forEach((k)=>{if(!(dailyOf(day,k)||{}).hide)w.appendChild(qdCard(day,k))});
+  Object.keys(DQ).forEach((k)=>{const x=dailyOf(day,k)||{};if(x.text&&!x.hide)w.appendChild(qdCard(day,k))});
   habitBanners().forEach((c)=>w.appendChild(c));
   return w.children.length?w:null}
 /* привычки на Главной (INTEGRATION.md п. 0.12): вчера без ответа — один пропуск «в норме», второй подряд — жёстче;

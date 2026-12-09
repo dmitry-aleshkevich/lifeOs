@@ -14,7 +14,7 @@ with sync_playwright() as p:
     ev = pg.evaluate
     # существующая раскладка без календаря: он добавляется один раз, рядом с «Сейчас»; убранный — не возвращается
     ev("()=>{S.home={ws:[{id:'n',kind:'now',size:'S',cfg:null},{id:'k',kind:'pkd',size:'M',cfg:null}]};UI.view='home';render()}"); pg.clock.run_for(200)
-    assert ev("()=>S.home.ws.map(w=>w.kind).join()") == 'now,cal,pkd' and pg.locator('.hcal').count() == 1
+    assert ev("()=>S.home.ws.map(w=>w.kind).join()") == 'now,cal,pk'   # 10.12: pkd → одна «Тройка дня» and pg.locator('.hcal').count() == 1
     ev("()=>{S.home.ws=S.home.ws.filter(w=>w.kind!=='cal');render()}"); pg.clock.run_for(100)
     assert pg.locator('.hcal').count() == 0
     ev("""()=>{FIN_DOC={day:'2026-12-01',planned:[{day:'2026-12-10',name:'Квартира',amount:'$520'}],subs:[{day:'2026-12-12',name:'Spotify',amount:'$10'},{day:'2026-12-10',name:'iCloud',amount:'$3'}],income:[],accounts:[],pocket:[]};

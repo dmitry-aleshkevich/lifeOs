@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
     pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
-    pg.click("#viewSeg button:has-text('Сценарии')")
+    pg.evaluate("()=>{UI.view='scen';render()}")
     assert pg.locator(".scsec[data-sid]").count()==3          # Утро, Вечер, Уборка
     assert pg.locator(".scsec[data-sid=morning] .col[data-ver]").count()==3
     # пункты — обычные задачи типа «сценарий»; в списках и канбане их нет

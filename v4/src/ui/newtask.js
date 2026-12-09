@@ -47,7 +47,7 @@ function scenMatch(txt){const q=String(txt||"").trim().toLowerCase();if(q.length
     sc.versions.forEach((ver)=>{const n=scenTasks(sc,ver).length;if(n)out.push({sc,ver,n,min:scenSum(sc,ver)})})});return out}
 function qaBox(pos){
   const st=UI.qa[pos],w=el("div","qa");w.dataset.pos=pos;
-  const inp=el("input");inp.type="text";inp.placeholder="Новая задача";inp.value=st.txt;inp.setAttribute("enterkeyhint","done");
+  const inp=el("input");inp.type="text";inp.placeholder=typeof window.lifeosAiPlan==="function"?"Новая задача или спроси ассистента":"Новая задача";inp.value=st.txt;inp.setAttribute("enterkeyhint","done");
   const sug=el("div","qsug");sug.hidden=true;let ms=[],mi=0,off=false;
   const drawSug=()=>{sug.innerHTML="";ms=off?[]:scenMatch(inp.value);if(mi>=ms.length)mi=0;sug.hidden=!ms.length;
     ms.forEach((m,i)=>{const r=el("div","qs"+(i===mi?" on":""));r.dataset.sid=m.sc.id;r.dataset.ver=m.ver.id;
@@ -58,7 +58,9 @@ function qaBox(pos){
   inp.onkeydown=(e)=>{
     if(ms.length&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();mi=(mi+(e.key==="ArrowDown"?1:ms.length-1))%ms.length;drawSug();return}
     if(ms.length&&e.key==="Escape"){e.stopPropagation();off=true;drawSug();return}
-    if(e.key==="Enter"){if(ms.length&&!(e.ctrlKey||e.metaKey))useSug(ms[mi]);else addQuick(pos,false)}};
+    if(e.key==="Enter"){if(ms.length&&!(e.ctrlKey||e.metaKey))useSug(ms[mi]);
+      else if(aiWants(inp.value)){const q=inp.value.trim();st.txt="";inp.value="";aiRun(q)}   /* 10.12: ассистент в поле */
+      else addQuick(pos,false)}};
   inp.onblur=()=>setTimeout(()=>{sug.hidden=true},150);inp.onfocus=()=>drawSug();
   const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
   const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur:"")};paint();
@@ -68,7 +70,8 @@ function qaBox(pos){
     const it=[5,10,15,25,30,45,60].map((m)=>[(st.dur===m?"✓ ":"    ")+m+" мин",()=>pick(m)]);
     it.push("-",["Своё число…",()=>{const v=parseInt(prompt("Минут:","20"),10);if(v>0)pick(v)}],["Без времени (секундомер)",()=>pick(0)]);
     popup(x,y,it)});
-  w.append(inp,pl,sug);return w}
+  const mic=button("qmic","");mic.innerHTML='<svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';mic.title="Ассистент голосом: что изменилось, что сделано, вопрос";mic.setAttribute("aria-label",mic.title);mic.onclick=aiVoice;
+  w.append(inp,mic,pl,sug);return w}
 
 function card(t,opt={}){
   const li=cardBase(t,opt);
