@@ -6217,14 +6217,15 @@ function progSampleIce(){const steps=[],ct=(d,cold)=>[["Тёплая вода �
    p={id,kind:"smoke",name,icon,steps:[],d:{ev:[{id,ts,day,v:""|"bb"|"cap"}],adj:{день:±N},bf:{день:ts «позавтракал»},ladder:[{k,a,b,name,bb,cap}]}}
    Окно «нельзя до завтрака» кончается, когда в утреннем сценарии отмечено «Позавтракать» (или нажато «Позавтракал»), но не позже 14:00. Нарушение — просто красный день, без текстов-наказаний.
    Срез 2: окна за 2 ч до сна и зала, якорные. Срез 3: «Хочу курить». Срез 4: бот, перенос из wanna-smoke. */
+/* флаги этапа: bb — до завтрака, sl — за 2 ч до сна, gy — за 2 ч до зала, gp — после зала одна, an — только якорные, cap — потолок */
 const SM_LADDER=()=>[
   {k:1,a:"2026-12-10",b:"2026-12-13",name:"До завтрака нельзя",bb:1,cap:null},
-  {k:2,a:"2026-12-14",b:"2026-12-17",name:"+ за 2 ч до сна и зала",bb:1,cap:null},
-  {k:3,a:"2026-12-18",b:"2026-12-22",name:"Потолок 10 в день",bb:1,cap:10},
-  {k:4,a:"2026-12-23",b:"2026-12-27",name:"Потолок 6 в день",bb:1,cap:6},
-  {k:5,a:"2026-12-28",b:"2026-12-30",name:"Только якорные · 2",bb:1,cap:2},
-  {k:6,a:"2026-12-31",b:"2026-12-31",name:"Последний день · 2",bb:1,cap:2},
-  {k:7,a:"2027-01-01",b:"2099-12-31",name:"Ноль",bb:0,cap:0}];
+  {k:2,a:"2026-12-14",b:"2026-12-17",name:"+ за 2 ч до сна и зала",bb:1,sl:1,gy:1,cap:null},
+  {k:3,a:"2026-12-18",b:"2026-12-22",name:"Потолок 10 в день",bb:1,sl:1,gy:1,cap:10},
+  {k:4,a:"2026-12-23",b:"2026-12-27",name:"Потолок 6, после зала одна",bb:1,sl:1,gy:1,gp:1,cap:6},
+  {k:5,a:"2026-12-28",b:"2026-12-30",name:"Только якорные · 2",bb:1,sl:1,gy:1,an:1,cap:2},
+  {k:6,a:"2026-12-31",b:"2026-12-31",name:"Последний день · 2",bb:1,sl:1,gy:1,an:1,cap:2},
+  {k:7,a:"2027-01-01",b:"2099-12-31",name:"Ноль",cap:0}];
 const smokeOf=()=>progEnsure().find((p)=>p.kind==="smoke")||null;
 function smokeAdd(){let p=smokeOf();if(p)return p;
   p={id:"smoke",kind:"smoke",name:"Бросить курить",icon:"🚭",start:"2026-12-10",pos:0,paused:false,done:null,log:[],steps:[],d:{ev:[],adj:{},bf:{},ladder:SM_LADDER()}};
@@ -6232,23 +6233,52 @@ function smokeAdd(){let p=smokeOf();if(p)return p;
   /* виджет на Главной, после «Программ» */
   const ws=hwList();if(!ws.some((w)=>w.kind==="smoke")){const i=ws.findIndex((w)=>w.kind==="prog");ws.splice(i<0?ws.length:i+1,0,{id:"w"+Date.now().toString(36),kind:"smoke",size:"M",cfg:null})}
   save();return p}
-const smD=(p)=>{p.d=p.d||{};p.d.ev=p.d.ev||[];p.d.adj=p.d.adj||{};p.d.bf=p.d.bf||{};if(!Array.isArray(p.d.ladder))p.d.ladder=SM_LADDER();return p.d};
+const smD=(p)=>{p.d=p.d||{};p.d.ev=p.d.ev||[];p.d.adj=p.d.adj||{};p.d.bf=p.d.bf||{};if(!Array.isArray(p.d.ladder))p.d.ladder=SM_LADDER();
+  else if(!p.d.lv2){const def=SM_LADDER();p.d.ladder=p.d.ladder.map((x)=>{const f=def.find((y)=>y.k===x.k)||{};return Object.assign({},f,{a:x.a,b:x.b})});p.d.lv2=1}
+  p.d.cfg=Object.assign({bf:60,gym:120,eve:[19*60,21*60]},p.d.cfg||{});return p.d};
 const smStage=(p,day)=>smD(p).ladder.find((s)=>s.a<=day&&day<=s.b)||null;
 const smN=(p,day)=>smD(p).ev.filter((e)=>e.day===day).length+(p.d.adj[day]||0);
 function smBf(p,day){const d=smD(p);if(d.bf[day])return d.bf[day];
   const t=S.tasks.find((x)=>x.routine==="morning"&&/^Позавтракать/.test(x.name)&&x.done&&x.doneAt&&dayOf(x.doneAt)===day);return t?t.doneAt:0}
 const smHm=(ts)=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+/* минуты от полуночи «дня» (ночь до 04:00 — хвост вчерашнего: 24:00+) */
+const smM=(ts)=>{const d=new Date(ts),h=d.getHours();return(h<4?h+24:h)*60+d.getMinutes()};
+const smT=(m)=>{m%=1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+/* окна дня из данных LifeOS: завтрак — из утреннего сценария, зал — из расписания дня, сон — из булавки вечера */
+function smWin(p,day){const d=smD(p),W={},bf=smBf(p,day);
+  if(bf)W.bf=[smM(bf),smM(bf)+d.cfg.bf];
+  const g=(typeof dtBlocksFor==="function"?dtBlocksFor(day):[]).find((b)=>/Зал|🏋/.test(b.name)&&b.at);
+  if(g){const a=+g.at.slice(0,2)*60+ +g.at.slice(3,5);W.gy=[a-120,a];W.ga=[a+(g.min||60),a+(g.min||60)+d.cfg.gym]}else W.ga=d.cfg.eve;
+  W.sl=[1260+eveRel()-120,2000];return W}
+const smIn=(w,m)=>!!w&&m>=w[0]&&m<w[1];
+function smBad(p,day,ts,st){/* код нарушения для сигареты в момент ts (учитывая уже записанные) */
+  const m=smM(ts),W=smWin(p,day),d=smD(p),h=(new Date(ts).getHours()-4+24)%24;
+  if(!st)return"";
+  if(st.bb&&!smBf(p,day)&&h<10)return"bb";
+  if(st.sl&&smIn(W.sl,m))return"sl";
+  if(st.gy&&smIn(W.gy,m))return"gy";
+  const n=smN(p,day);if(st.cap!=null&&n>=st.cap)return"cap";
+  if(st.gp&&W.ga&&smIn(W.ga,m)&&d.ev.some((e)=>e.day===day&&smIn(W.ga,smM(e.ts))))return"gp";
+  if(st.an&&!smIn(W.bf,m)&&!smIn(W.ga,m))return"an";
+  return""}
+const SM_WHY={bb:"до завтрака",sl:"перед сном",gy:"перед залом",cap:"сверх лимита",gp:"вторая после зала",an:"не якорная"};
 /* состояние сейчас: нельзя ли, сколько можно, строка статуса */
-function smNow(p){const day=dayISO(),st=smStage(p,day),n=smN(p,day),h=(new Date(NOW()).getHours()-4+24)%24;
-  const ban=!!(st&&st.bb&&!smBf(p,day)&&h<10),cap=st?st.cap:null,left=cap==null?null:cap-n;
-  let tx;if(!st)tx=day<smD(p).ladder[0].a?"Замер · с "+dm(smD(p).ladder[0].a)+" правила":"Лесенка закончилась";
-  else if(ban)tx="🚭 Нельзя до завтрака";
+function smNow(p){const day=dayISO(),st=smStage(p,day),n=smN(p,day),m=smM(NOW()),W=smWin(p,day),cap=st?st.cap:null,left=cap==null?null:cap-n;
+  const why=st?smBad(p,day,NOW(),Object.assign({},st,{cap:null,gp:0,an:0})):"";
+  let ban=!!why,tx;
+  if(!st)tx=day<smD(p).ladder[0].a?"Замер · с "+dm(smD(p).ladder[0].a)+" правила":"Лесенка закончилась";
+  else if(why==="bb")tx="🚭 Нельзя до завтрака";
+  else if(why==="sl")tx="🚭 Нельзя: скоро сон";
+  else if(why==="gy")tx="🚭 Нельзя до "+smT(W.gy[1])+" (до зала)";
   else if(cap===0)tx="Ноль — сегодня без сигарет";
-  else if(cap!=null)tx=left>0?"Можно · осталось "+left+" из "+cap:"Лимит на сегодня выбран";
+  else if(cap!=null&&left<=0)tx="Лимит на сегодня выбран";
+  else if(st.an){const a=smIn(W.bf,m)||smIn(W.ga,m);ban=!a;tx=a?"Якорная · осталось "+left+" из "+cap:"🚭 Только якорные · осталось "+left}
+  else if(st.gp&&smIn(W.ga,m)&&smD(p).ev.some((e)=>e.day===day&&smIn(W.ga,smM(e.ts))))tx="После зала уже была · осталось "+left+" из "+cap;
+  else if(cap!=null)tx="Можно · осталось "+left+" из "+cap;
   else tx="Можно · сегодня "+n;
-  return{day,st,n,ban,cap,left,tx}}
-/* нарушение: в окне «нельзя» или сверх потолка */
-function smPress(p){const s=smNow(p),d=smD(p),v=s.ban?"bb":(s.cap!=null&&s.n>=s.cap?"cap":"");
+  return{day,st,n,ban,cap,left,tx,why,W}}
+/* нарушение: в окне «нельзя», сверх потолка и т.д. */
+function smPress(p){const s=smNow(p),d=smD(p),v=smBad(p,s.day,NOW(),s.st);
   pushUndo();d.ev.push({id:uid(),ts:NOW(),day:s.day,v});save();render()}
 function smBreakfast(p){pushUndo();smD(p).bf[dayISO()]=NOW();save();render()}
 /* цвет дня: g — в рамках, r — нарушил, "" — не отмечен */
@@ -6280,8 +6310,15 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
     m.onclick=()=>{d.adj[dd]=(d.adj[dd]||0)-1;save();render()};pl.onclick=()=>{d.adj[dd]=(d.adj[dd]||0)+1;save();render()};
     r.append(el("span",null,(i?"Вчера":"Сегодня")+" · всего "+smN(p,dd)),m,pl);tot.appendChild(r)});w.appendChild(tot);
   const ev=d.ev.filter((e)=>e.day===day);
-  if(ev.length){const L=el("div","stat");L.appendChild(el("small",null,"Сегодня"));ev.forEach((e)=>{const r=el("div","sm-ev"+(e.v?" r":""));r.append(el("span",null,smHm(e.ts)+(e.v==="bb"?" · до завтрака":e.v==="cap"?" · сверх лимита":"")));
+  if(ev.length){const L=el("div","stat");L.appendChild(el("small",null,"Сегодня"));ev.forEach((e)=>{const r=el("div","sm-ev"+(e.v?" r":""));r.append(el("span",null,smHm(e.ts)+(e.v?" · "+(SM_WHY[e.v]||"вне правил"):"")));
     const x=button("prg-x","✕");x.onclick=()=>{pushUndo();d.ev=d.ev.filter((y)=>y!==e);save();render()};r.appendChild(x);L.appendChild(r)});w.appendChild(L)}
+  if(s.st){const W=s.W,R=el("div","stat");R.appendChild(el("small",null,"Окна сегодня (из утреннего сценария, зала и вечерней булавки)"));
+    const row=(t)=>R.appendChild(el("div","sm-l",t));
+    if(s.st.bb)row("До завтрака — нельзя"+(smBf(p,day)?" (позавтракал в "+smT(smM(smBf(p,day)))+")":""));
+    if(s.st.sl)row("С "+smT(W.sl[0])+" до сна — нельзя");
+    if(s.st.gy&&W.gy)row(smT(W.gy[0])+"–"+smT(W.gy[1])+" перед залом — нельзя");
+    if(s.st.an||s.st.gp)row("Якорные: после завтрака"+(W.bf?" до "+smT(W.bf[1]):" (час)")+", "+(W.gy?"после зала":"вечером")+" "+smT(W.ga[0])+"–"+smT(W.ga[1]));
+    w.appendChild(R)}
   const days=el("div","stat");days.append(el("small",null,"14 дней · зелёный в рамках, красный нарушил"),smDots(p,14));w.appendChild(days);
   const lad=el("div","stat");lad.appendChild(el("small",null,"Лесенка (нажми этап — поменять даты)"));
   d.ladder.forEach((st)=>{const r=el("div","sm-l"+(s.st&&s.st.k===st.k?" now":day>st.b?" past":""));
