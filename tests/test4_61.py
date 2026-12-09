@@ -62,6 +62,24 @@ with sync_playwright() as p:
     assert 'Менять нечего' in pg.inner_text('#aipop')
     pg.click('#aipop >> text=Поправить'); pg.fill('#aipop textarea', 'ещё'); pg.click('#aigo'); pg.clock.run_for(300)
     assert 'правка к предыдущему' in ev("()=>window.__req.text")
+    # проект по названию и «предположить время?»: по умолчанию без времени, по нажатию — оценка модели
+    ev("""()=>{S.projects.push({id:'mk',name:'Модный код',color:'blue',type:'работа'});save();
+      window.lifeosAiPlan=async(p)=>{window.__req=p;return {ok:true,summary:'Предлагаю задачу в проект',ops:[
+        {op:'create',name:'Чекнуть монтаж',project:'mk',type:'работа',guess:30},
+        {op:'create',name:'Позвонить',type:'дела',guess:10},
+        {op:'move',id:'rep',project:'mk'}]}}}""")
+    ev("()=>aiClose()")
+    pg.click('#aibtn'); pg.fill('#aipop textarea', 'в модный код нужно чекнуть монтаж'); pg.click('#aigo'); pg.clock.run_for(300)
+    assert {'id': 'mk', 'name': 'Модный код', 'type': 'работа'} in ev("()=>window.__req.projects")
+    assert '📁 Модный код' in pg.locator('#aipop label.npr').nth(0).inner_text()
+    g = pg.locator('#aipop .aiguess')
+    assert g.count() == 2 and 'предположить 30' in g.nth(0).inner_text()
+    g.nth(1).click(); pg.clock.run_for(100)          # для «Позвонить» берём оценку
+    assert '10 мин ✓' in g.nth(1).inner_text()
+    pg.click('#aiok'); pg.clock.run_for(300)
+    r = ev("""()=>({mk:S.tasks.filter(t=>t.name==='Чекнуть монтаж').map(t=>[t.type,t.project,t.min,t.status]),
+      call:S.tasks.filter(t=>t.name==='Позвонить').map(t=>t.min),rep:[byId('rep').type,byId('rep').project,byId('rep').status]})""")
+    assert r == dict(mk=[['работа', 'mk', 0, 'todo']], call=[10], rep=['работа', 'mk', 'todo']), r
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

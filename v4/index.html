@@ -1342,8 +1342,9 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 #aibtn{background:transparent;border-color:var(--line);color:var(--ink)}
 .aipop textarea{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface-2);color:var(--ink);font:inherit}
 .aipop label.npr{cursor:pointer}.aipop label.npr input{flex:none}
+.aipop .aiguess{align-self:flex-start;margin:-4px 0 2px 28px;font-weight:600}
 </style>
-<script>window.LIFEOS_BUILD="0e98ac424a"</script>
+<script>window.LIFEOS_BUILD="90e7cbdf2a"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -7158,22 +7159,27 @@ function aiTasks(){
   const today=dayISO(),tm=addDays(today,1);
   return S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)).slice(0,300).map((t)=>({
     id:t.id,name:String(t.name||"").slice(0,80),type:t.type,day:t.due||(t.type==="дела"?(t.where==="today"?today:t.where==="tomorrow"?tm:""):""),
-    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
+    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",project:t.project||"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
+const aiPrj=(id)=>id?(S.projects||[]).find((p)=>p.id===id):null;
+const aiProjects=()=>(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived).slice(0,200).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}));
 function aiDayWhere(day){const today=dayISO();return day===today?"today":day===addDays(today,1)?"tomorrow":"backlog"}
 /* применяем одним шагом отмены; удаление — вместе с шагами, без вопросов */
 function aiApply(ops){
   pushUndo();BATCH=true;let n=0;
   try{ops.forEach((o)=>{
     if(o.op==="move"){const t=byId(o.id);if(!t||t.done)return;
-      if(o.day)dueSync(t,o.day);if(o.at){t.at=o.at;delete t.aa}if(o.min)t.min=o.min;n++}
-    else if(o.op==="create"){const ty=o.type==="работа"?"работа":"дела",day=o.day||(ty==="дела"?dayISO():"");
-      const t=makeTask({name:o.name,min:o.min||0,at:o.at||""},ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"});
+      const pj=aiPrj(o.project);if(pj){if(pj.type&&pj.type!==t.type){t.type=pj.type;if(pj.type==="работа"&&!t.status)t.status="todo"}t.project=pj.id}
+      if(o.day)dueSync(t,o.day);if(o.at){t.at=o.at;delete t.aa}const mn=o.min||(o.useGuess?o.guess:0);if(mn)t.min=mn;n++}
+    else if(o.op==="create"){const pj=aiPrj(o.project),ty=pj&&pj.type?pj.type:o.type==="работа"?"работа":"дела",day=o.day||(ty==="дела"?dayISO():"");
+      const ctx=ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"};if(pj)ctx.project=pj.id;
+      const t=makeTask({name:o.name,min:o.min||(o.useGuess?o.guess:0)||0,at:o.at||""},ctx);
       if(t){if(day)dueSync(t,day);if(ty==="дела")t.where=aiDayWhere(day);n++}}
     else if(o.op==="delete"){const t=byId(o.id);if(!t||t.prog||(t.tm&&t.tm.run))return;
       logA("удалена ИИ "+nmq(t));S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);n++}})}
   finally{BATCH=false}
   logA("ИИ-план: "+n+" операций");save();render();return n}
-function aiOpText(o){
+function aiOpText(o){const pj=aiPrj(o.project);return aiOpText0(o)+(pj?" · 📁 "+pj.name:"")}
+function aiOpText0(o){
   const t=o.id?byId(o.id):null,nm=t?t.name:o.name||"";
   if(o.op==="delete")return "🗑 Удалить: "+nm;
   if(o.op==="create"){const p=[o.day&&o.day!==dayISO()?o.day.slice(8)+"."+o.day.slice(5,7):"",o.at||"",o.min?o.min+" мин":""].filter(Boolean);return "＋ "+nm+(p.length?" · "+p.join(" · "):"")}
@@ -7207,7 +7213,7 @@ async function aiRun(txt,prev){
   if(typeof window.lifeosAiPlan!=="function"){aiClose();note("ИИ-план работает только в облачной версии (с входом в аккаунт)");return}
   AI.busy=true;const pop=aiShell("Перепланировать");pop.appendChild(el("div","npn","Думаю…"));
   let res;
-  try{res=await Promise.race([new Promise((ok)=>setTimeout(()=>ok({ok:false,error:"timeout"}),60000)),window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks()})])}
+  try{res=await Promise.race([new Promise((ok)=>setTimeout(()=>ok({ok:false,error:"timeout"}),60000)),window.lifeosAiPlan({text:prev?txt+"\n(Это правка к предыдущему предложению: "+prev.summary+")":txt,now:aiHm(NOW()),day:dayISO(),tasks:aiTasks(),projects:aiProjects()})])}
   catch(e){res={ok:false,error:"server"}}
   AI.busy=false;
   if(!res||!res.ok){aiClose();note(AI_ERR[res&&res.error]||"Не получилось, повтори");return}
@@ -7217,7 +7223,11 @@ function aiPreview(){
   if(r.summary)pop.appendChild(el("div","npn",r.summary));
   const ok=el("button","chipb on","Применить");ok.type="button";ok.id="aiok";const chk=[];
   r.ops.forEach((o,i)=>{const row=el("label","npr");row.dataset.i=i;const c=el("input");c.type="checkbox";c.checked=o.op!=="delete"||o.explicit===true;
-    c.onchange=()=>paint();chk.push(c);row.append(c,el("span","",aiOpText(o)));pop.appendChild(row)});
+    c.onchange=()=>paint();chk.push(c);row.append(c,el("span","",aiOpText(o)));pop.appendChild(row);
+    /* длительность не названа: спрашиваем, взять ли оценку модели; по умолчанию — без времени */
+    if(o.guess&&!o.min&&o.op!=="delete"){o.useGuess=false;const g=el("button","chipb aiguess");g.type="button";
+      const gp=()=>{g.textContent=o.useGuess?"⏱ "+o.guess+" мин ✓ (нажми — без времени)":"⏱ Без времени · предположить "+o.guess+" мин?";g.classList.toggle("on",o.useGuess)};gp();
+      g.onclick=(e)=>{e.preventDefault();o.useGuess=!o.useGuess;gp()};pop.appendChild(g)}});
   if(!r.ops.length)pop.appendChild(el("div","npn","Менять нечего."));
   const paint=()=>{const n=chk.filter((c)=>c.checked).length;ok.textContent="Применить"+(n?" ("+n+")":"");ok.disabled=!n};paint();
   ok.onclick=()=>{const ops=r.ops.filter((o,i)=>chk[i].checked);aiClose();const n=aiApply(ops);note("Готово: "+n+" · Cmd+Z вернёт")};
