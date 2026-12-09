@@ -28,6 +28,10 @@ with sync_playwright() as p:
     ev("()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;UI.view='home';render()}"); pg.clock.run_for(300)
     assert 'чище на 11' in pg.inner_text('.hsmoke')
     # удалил программу — после перезагрузки не возвращается
+    # 10.12: причина из бота приходит позже «Покурил» — дописывается к уже взятому событию
+    ev("()=>smLogApply({events:[{id:'kWHY',kind:'smoke',at:Date.now(),by:'bot'}]})")
+    ev("()=>smLogApply({events:[{id:'kWHY',kind:'smoke',at:Date.now(),by:'bot',why:'кофе'}]})")
+    assert ev("()=>smD(smokeOf()).ev.filter(e=>e.id==='kWHY').map(e=>e.why)") == ['кофе']
     ev("()=>{S.programs=S.programs.filter(q=>q.kind!=='smoke');S.home.ws=hwList().filter(x=>x.kind!=='smoke');save()}")
     pg.reload(); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(800)
     assert ev("()=>!smokeOf()")

@@ -175,6 +175,8 @@ function smLogApply(doc){const p=smokeOf();if(!p||!doc||!Array.isArray(doc.event
     else if(e.kind==="crave"&&(e.out==="passed"||e.out==="smoked")){d.ses=d.ses||[];
       d.ses.push({id:e.id,at,day,strength:0,why:"",plan:"",out:e.out,dur:Math.max(0,(+e.endsAt||at)-at),by:"bot"});
       if(e.out==="smoked")d.ev.push({id:e.id+"-s",ts:at,day,v:smBad(p,day,at,smStage(p,day)),by:"bot"});d.seen[e.id]=at;ch=true}});
+  /* 10.12: причина из бота может прийти позже самого «Покурил» */
+  doc.events.forEach((e)=>{if(e&&e.kind==="smoke"&&e.why){const x=d.ev.find((v)=>v.id===e.id);if(x&&!x.why){x.why=String(e.why).slice(0,40);ch=true}}});
   const old=NOW()-30*864e5;Object.keys(d.seen).forEach((k)=>{if(d.seen[k]<old)delete d.seen[k]});
   if(ch){save();render()}}
 /* перенос истории из Wanna smoke (тот же аккаунт Supabase, таблица entries): дни d<дата> → итог дня, ses… → тяги. Один раз */
