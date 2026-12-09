@@ -20,9 +20,9 @@ with sync_playwright() as p:
     ev(SEED); pg.clock.run_for(300)
     # из виджета: заголовок → список программ
     pg.click('.hprog .hb-h h3'); pg.clock.run_for(200)
-    assert ev("()=>UI.view") == 'prog' and pg.locator('.pgc').count() == 1 and 'Ледяная ванна' in pg.locator('.pgc').inner_text()
+    assert ev("()=>UI.view") == 'prog' and pg.locator('.pgc:not(.smk)').count() == 1 and 'Ледяная ванна' in pg.locator('.pgc:not(.smk)').inner_text()
     # карточка → страница программы
-    pg.click('.pgc'); pg.clock.run_for(200)
+    pg.click('.pgc:not(.smk)'); pg.clock.run_for(200)
     assert pg.locator('.pg-ti h2').inner_text().endswith('Ледяная ванна') and pg.locator('.pg-days .pd').count() == 3
     assert pg.locator('.prg-ph div').count() == 2                        # два этапа
     assert 'легко' in pg.locator('.pg-days .pd').first.inner_text()
@@ -44,11 +44,11 @@ with sync_playwright() as p:
     assert ev("()=>S.tasks.some(t=>t.prog&&!t.done)")
     # назад в список; удаление
     pg.click('.pg-top .prg-b'); pg.clock.run_for(100)
-    assert ev("()=>UI.progId") is None and pg.locator('.pgc').count() == 1
-    pg.click('.pgc'); pg.clock.run_for(100)
+    assert ev("()=>UI.progId") is None and pg.locator('.pgc:not(.smk)').count() == 1
+    pg.click('.pgc:not(.smk)'); pg.clock.run_for(100)
     pg.once("dialog", lambda d: d.accept())
     pg.click('.prg-btns .prg-b >> text=Удалить'); pg.clock.run_for(200)
-    assert ev("()=>S.programs.length") == 0 and pg.locator('.pgc').count() == 0
+    assert ev("()=>S.programs.length") == 0 and pg.locator('.pgc:not(.smk)').count() == 0
     # страница переживает перезагрузку вида
     assert ev("()=>UI.view") == 'prog'
     assert errs == [], errs
