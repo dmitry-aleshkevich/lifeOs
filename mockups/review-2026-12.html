@@ -1,0 +1,165 @@
+<!doctype html><meta charset="utf-8"><title>LifeOS — разбор 10.12, макеты</title>
+<style>
+:root{--bg:#101212;--s2:#181b1b;--s1:#1f2323;--s3:#262b2b;--ink:#f1f4f3;--mut:#8f9896;--line:#ffffff14;--acc:#F0703C;--work:#4C8DF0;--done:#6FD49B;--bad:#FF7B6B;--vio:#9b7bf0;--yel:#e8c25a}
+*{box-sizing:border-box}body{margin:0;background:#0a0b0b;color:var(--ink);font:14px/1.4 -apple-system,"SF Pro Text",system-ui,sans-serif;padding:24px}
+.frame{width:1280px;height:800px;background:var(--bg);border-radius:18px;overflow:hidden;display:flex;position:relative;margin-bottom:40px}
+.cap{color:var(--mut);font-size:13px;margin:0 0 10px 4px}.cap b{color:var(--ink)}
+.side{width:64px;padding:18px 0;display:flex;flex-direction:column;align-items:center;gap:18px;border-right:1px solid var(--line)}
+.side i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-style:normal;color:var(--mut);font-size:16px}.side i.on{background:var(--s3);color:var(--ink)}
+.main{flex:1;padding:26px 32px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.top{display:flex;align-items:center;gap:16px}.top h1{margin:0;font-size:26px;letter-spacing:-.02em}.top small{color:var(--mut)}
+.k{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:9px 14px;color:var(--mut);width:330px}
+.k kbd{margin-left:auto;font:12px ui-monospace,Menlo;color:var(--mut);background:var(--s3);border-radius:6px;padding:2px 6px}
+.card{background:var(--s2);border-radius:20px;padding:18px 20px}
+.lab{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.hero{display:grid;grid-template-columns:1fr 330px;gap:0;padding:0;overflow:hidden}
+.hero .now{padding:24px 26px;background:radial-gradient(120% 140% at 0% 0%,#F0703C22,transparent 60%)}
+.hero h2{font-size:28px;margin:8px 0 6px;letter-spacing:-.02em;line-height:1.15}.meta{color:var(--mut);display:flex;gap:10px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tm{display:flex;align-items:center;gap:22px;margin-top:18px}.big{font:700 52px/1 ui-rounded,-apple-system;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bar{height:6px;border-radius:9px;background:var(--s3);overflow:hidden;width:260px;margin-top:8px}.bar>b{display:block;height:100%;background:var(--acc)}
+.btn{border-radius:999px;padding:10px 18px;font-weight:700;background:var(--s3);color:var(--ink);display:inline-block}.btn.pri{background:var(--ink);color:#111}.btn.ok{background:var(--done);color:#08201d}
+.next{border-left:1px solid var(--line);padding:22px 22px;display:flex;flex-direction:column;gap:12px}
+.nx{display:flex;gap:12px;align-items:baseline}.nx b{font-variant-numeric:tabular-nums;width:44px;color:var(--mut);font-weight:600}.nx span{flex:1}.nx small{color:var(--mut)}
+.row{display:grid;gap:16px}
+.t3 li{list-style:none;display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.t3 li:first-child{border:0}.t3 ul{margin:10px 0 0;padding:0}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid #4a5250;flex:none;display:grid;place-items:center;font-size:11px}.ck.star{border-color:var(--acc);color:var(--acc)}.ck.on{background:var(--done);border-color:var(--done);color:#08201d}
+.t3 em{font-style:normal;color:var(--mut);margin-left:auto;font-variant-numeric:tabular-nums}
+.strip{position:relative;height:86px;margin-top:14px}
+.strip .h{position:absolute;top:0;bottom:18px;border-left:1px solid var(--line)}.strip .h span{position:absolute;bottom:-18px;left:-8px;font-size:11px;color:var(--mut)}
+.blk{position:absolute;top:10px;height:46px;border-radius:10px;padding:6px 8px;font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap}
+.nowl{position:absolute;top:0;bottom:18px;width:2px;background:var(--acc)}
+.mini{display:flex;align-items:center;gap:14px}.mini b{font-size:22px}
+.ghost{color:var(--mut);font-size:12px}
+/* kanban */
+.tb{display:flex;gap:10px;align-items:center}.seg{display:flex;background:var(--s2);border-radius:12px;padding:3px}.seg span{padding:7px 14px;border-radius:9px;color:var(--mut);font-weight:600;font-size:13px}.seg .on{background:var(--s3);color:var(--ink)}
+.chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--mut);font-weight:600;font-size:13px}.chip b{color:var(--ink)}
+.kb{display:grid;grid-template-columns:170px 1fr 1fr 1fr .8fr 56px;gap:12px;flex:1;min-height:0}
+.col{background:var(--s2);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h4{margin:2px 4px 4px;font-size:13px;display:flex;gap:8px;align-items:center}.col h4 small{margin-left:auto;color:var(--mut);font-weight:500}
+.col.focus{box-shadow:inset 0 0 0 1.5px #F0703C88;background:linear-gradient(#F0703C12,var(--s2) 40%)}
+.c{background:var(--s1);border-radius:12px;padding:10px 12px;border-left:3px solid var(--pc,#a9b2b0);display:flex;flex-direction:column;gap:4px}
+.c b{font-size:13.5px;font-weight:600}.c small{color:var(--mut);font-size:11.5px;display:flex;gap:8px}
+.mz{font-size:12.5px;padding:7px 10px;border-radius:10px;background:var(--s1);display:flex;gap:8px;align-items:center}
+.coll{writing-mode:vertical-rl;transform:rotate(180deg);display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-weight:700}
+/* palette */
+.dim{position:absolute;inset:0;background:#000a;backdrop-filter:blur(3px);display:flex;justify-content:center;padding-top:110px}
+.pal{width:640px;background:#1b1e1e;border:1px solid #ffffff1f;border-radius:18px;box-shadow:0 30px 80px #0009;overflow:hidden;height:max-content}
+.pal .in{padding:18px 20px;font-size:18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}.pal .in i{font-style:normal;color:var(--mut)}
+.pal .g{padding:8px 10px}.pal .g p{margin:6px 10px;font-size:11px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;font-weight:600}
+.it{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:10px}.it.on{background:#ffffff10}.it>span{flex:1;text-align:left}.it>span:first-child{flex:none;width:22px;text-align:center}.it small{color:var(--mut)}.it kbd{font:11px ui-monospace,Menlo;color:var(--mut);background:var(--s3);border-radius:6px;padding:2px 6px}
+.ft{display:flex;gap:18px;padding:10px 20px;border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+/* stats */
+.story{font-size:22px;line-height:1.45;letter-spacing:-.01em}.story b{color:var(--ink)}.story .g{color:var(--done)}.story .r{color:var(--bad)}.story span{color:var(--mut)}
+.hb{display:flex;align-items:center;gap:10px;margin:7px 0}.hb span{width:120px;color:var(--mut);font-size:13px}.hb i{height:14px;border-radius:6px;display:block}.hb em{font-style:normal;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:110px repeat(7,1fr);gap:6px;align-items:center;font-size:12px;color:var(--mut)}.heat i{height:18px;border-radius:5px;background:var(--s3)}
+</style>
+
+<p class="cap"><b>1. Главная → «Сегодня»</b> · одна точка «что сейчас», без трёх повторов; пустые виджеты прячутся сами; правая лента на Главной не нужна — её заменяет полоса дня</p>
+<div class="frame" id="f1">
+ <div class="side"><i class="on">⌂</i><i>☰</i><i>▣</i><i>◎</i><i>▥</i><i>⋯</i></div>
+ <div class="main">
+  <div class="top"><div><small>Понедельник, 14 декабря · 13:20</small><h1>Добрый день, Дмитрий</h1></div><div class="k">⌕ Найти, добавить, спросить…<kbd>⌘K</kbd></div></div>
+  <div class="card hero">
+   <div class="now"><span class="lab" style="color:var(--acc)">Сейчас · ★ главное</span>
+    <h2>Монтаж ролика для Модного кода</h2>
+    <div class="meta"><span class="dot" style="background:var(--work)"></span>Модный код · начал в 12:35 · план 90 мин · подзадач 2 из 5</div>
+    <div class="tm"><div><div class="big">47:12</div><div class="bar"><b style="width:48%"></b></div></div>
+     <div style="display:flex;gap:8px"><span class="btn">❚❚ Пауза</span><span class="btn">+5</span><span class="btn ok">✓ Готово</span></div></div></div>
+   <div class="next"><span class="lab">Дальше</span>
+    <div class="nx"><b>15:30</b><span>Созвон с Эроникой</span><small>через 2 ч 10</small></div>
+    <div class="nx"><b>17:00</b><span>Зал</span><small>до 18:30</small></div>
+    <div class="nx"><b>18:00</b><span>Купить продукты</span><small>40 мин</small></div>
+    <div class="nx" style="margin-top:auto"><b>⚡</b><span>2 минутки ждут</span><small>4 мин</small></div></div>
+  </div>
+  <div class="row" style="grid-template-columns:1fr 1.25fr">
+   <div class="card t3"><span class="lab">Тройка дня · 1 из 3</span><ul>
+    <li><span class="ck star">★</span>Монтаж ролика<em>90</em></li>
+    <li><span class="ck">◆</span>Созвон с Эроникой<em>45</em></li>
+    <li><span class="ck on">✓</span><s style="color:var(--mut)">Оплатить интернет</s><em>1</em></li></ul></div>
+   <div class="card"><span class="lab">День · свободно 3 ч 40</span>
+    <div class="strip" id="strip"></div></div>
+  </div>
+  <div class="row" style="grid-template-columns:repeat(3,1fr)">
+   <div class="card mini"><svg width="54" height="54"><circle cx="27" cy="27" r="22" fill="none" stroke="#6FD49B" stroke-width="7" stroke-dasharray="44 100" transform="rotate(-90 27 27)"/><circle cx="27" cy="27" r="22" fill="none" stroke="#F0703C" stroke-width="7" opacity=".6" stroke-dasharray="40 100" stroke-dashoffset="-46" transform="rotate(-90 27 27)"/></svg><div><b>3</b> <span class="ghost">сегодня · этап 2</span><div class="ghost" style="color:var(--bad)">нельзя до 17:00 — зал</div></div><span class="btn" style="margin-left:auto;padding:8px 14px">+1</span></div>
+   <div class="card mini"><div style="display:flex;gap:6px"><span class="ck on">✓</span><span class="ck on">✓</span><span class="ck on">✓</span><span class="ck">&nbsp;</span><span class="ck">&nbsp;</span></div><div><b>3/5</b> <span class="ghost">привычек</span><div class="ghost">дальше: Креатин в 23:00</div></div></div>
+   <div class="card mini"><b style="font-size:30px">18</b><div><b style="font-size:15px">дней до Нового года</b><div class="ghost">до нуля сигарет — тоже 18</div></div></div>
+  </div>
+  <div class="ghost">Скрыто, пока нет данных: Программы · Финансы · Год привычек · Мои дни</div>
+ </div>
+</div>
+
+<p class="cap"><b>2. Канбан дел</b> · твои 6 статусов влезают без прокрутки; «Готово» свёрнуто в полоску; проекты — переключатель «Группировать», а не вторая доска снизу; проект — цветная кромка карточки</p>
+<div class="frame" id="f2">
+ <div class="side"><i>⌂</i><i class="on">☰</i><i>▣</i><i>◎</i><i>▥</i><i>⋯</i></div>
+ <div class="main">
+  <div class="top"><h1>Дела</h1><div class="k">⌕ Найти, добавить, спросить…<kbd>⌘K</kbd></div></div>
+  <div class="tb"><div class="seg"><span>Список</span><span class="on">Канбан</span><span>Неделя</span><span>Календарь</span></div>
+   <span class="chip">Группировать: <b>Статус</b> · Проект</span><span class="chip">Проект: все ▾</span><span class="chip" style="margin-left:auto">+ Задача</span></div>
+  <div class="kb">
+   <div class="col"><h4>⚡ Минутка<small>3 · 3 мин</small></h4>
+    <div class="mz"><span class="ck" style="width:16px;height:16px"></span>Оплатить интернет</div><div class="mz"><span class="ck" style="width:16px;height:16px"></span>Ответить Саше</div><div class="mz"><span class="ck" style="width:16px;height:16px"></span>Скинуть счёт</div></div>
+   <div class="col"><h4><span class="dot" style="background:var(--acc)"></span>Сегодня<small>4 · 2 ч 35</small></h4>
+    <div class="c" style="--pc:#6FD49B"><b>Купить продукты</b><small>Дом · 18:00 · 40 мин</small></div>
+    <div class="c" style="--pc:#a9b2b0"><b>Записать видео-ответ</b><small>Нужно делать · 30 мин</small></div>
+    <div class="c" style="--pc:#9b7bf0"><b>Английский: урок 12</b><small>Рост · 45 мин</small></div>
+    <div class="c" style="--pc:#6FD49B"><b>Разобрать шкаф</b><small>Дом · 40 мин</small></div></div>
+   <div class="col focus"><h4><span class="dot" style="background:var(--bad)"></span>Фокус<small>1 · сейчас</small></h4>
+    <div class="c" style="--pc:#9b7bf0;background:#262019"><b>Прочитать 20 страниц</b><small>Рост · 30 мин · ▶ 12:40 осталось</small></div>
+    <div class="ghost" style="padding:4px">Фокус — максимум 3. Таймер стартует сам, когда задача сюда попадает.</div></div>
+   <div class="col"><h4><span class="dot" style="background:var(--work)"></span>Завтра<small>2</small></h4>
+    <div class="c" style="--pc:#a9b2b0"><b>Записаться к стоматологу</b><small>Нужно делать · 10 мин</small></div>
+    <div class="c" style="--pc:#e8c25a"><b>Идеи для канала</b><small>Склад · 20 мин</small></div></div>
+   <div class="col"><h4><span class="dot" style="background:var(--vio)"></span>Жду<small>1</small></h4>
+    <div class="c" style="--pc:#6FD49B"><b>Возврат с Ozon</b><small>Дом · до 16.12</small></div></div>
+   <div class="col coll"><span>Готово</span><b style="color:var(--done)">12</b></div>
+  </div>
+ </div>
+</div>
+
+<p class="cap"><b>3. ⌘K — одна команда на всё</b> · добавить, найти, перейти, запустить таймер, спросить ассистента; заменяет кнопку ✦, поле «Новая задача» в каждом виде и половину меню «⋯»</p>
+<div class="frame" id="f3">
+ <div class="side"><i class="on">⌂</i><i>☰</i><i>▣</i><i>◎</i><i>▥</i><i>⋯</i></div>
+ <div class="main" style="filter:saturate(.6)"><div class="top"><h1>Добрый день, Дмитрий</h1></div><div class="card" style="height:260px"></div><div class="row" style="grid-template-columns:1fr 1fr"><div class="card" style="height:200px"></div><div class="card" style="height:200px"></div></div></div>
+ <div class="dim"><div class="pal">
+  <div class="in"><i>⌕</i>зал на 17<span style="margin-left:auto;font-size:12px;color:var(--mut)">ассистент понял: перенос</span></div>
+  <div class="g"><p>Ассистент</p>
+   <div class="it on"><span>✦</span><span>Перенести «Зал» на 17:00 — сдвинет «Купить продукты» на 18:40</span><kbd>↵</kbd></div>
+   <p>Задача</p>
+   <div class="it"><span>＋</span><span>Новая задача «зал» · сегодня 17:00</span><kbd>⌘↵</kbd></div>
+   <p>Найдено</p>
+   <div class="it"><span>◎</span><span>Зал <small>· привычка · Пн / Ср / Пт</small></span></div>
+   <div class="it"><span>🚭</span><span>Курение: окно «перед залом» 15:00–17:00</span></div>
+   <p>Перейти</p>
+   <div class="it"><span>▥</span><span>Итоги недели</span><kbd>G I</kbd></div></div>
+  <div class="ft"><span>↵ выполнить</span><span>⇥ спросить ассистента</span><span>⌘1–5 разделы</span><span>esc закрыть</span></div>
+ </div></div>
+</div>
+
+<p class="cap"><b>4. Итоги → неделя одной историей</b> · вместо восьми плиток с нулями и двух одинаковых «Недель»: фраза-итог, куда ушло время, тепловая карта привычек; нули не показываем</p>
+<div class="frame" id="f4" style="height:560px">
+ <div class="side"><i>⌂</i><i>☰</i><i>▣</i><i>◎</i><i class="on">▥</i><i>⋯</i></div>
+ <div class="main">
+  <div class="top"><h1>Неделя 8–14 декабря</h1><span class="chip">‹</span><span class="chip">›</span><span class="chip" style="margin-left:auto">✦ Разбор недели</span></div>
+  <div class="card story"><span>Закрыл</span> <b>23 из 31</b> <span>дела, в работе</span> <b>14 ч 20</b> <span>(+2 ч к прошлой).</span> <span>Тройку дня выполнил</span> <b class="g">5 дней из 7</b><span>.</span> <span>Курение:</span> <b>9 → 3</b> <span>в день, сорвался</span> <b class="r">2 раза</b> <span>— оба перед залом.</span></div>
+  <div class="row" style="grid-template-columns:1.1fr 1fr;flex:1">
+   <div class="card"><span class="lab">Куда ушло время</span>
+    <div class="hb" style="margin-top:14px"><span>Модный код</span><i style="width:300px;background:var(--work)"></i><em>6 ч 10</em></div>
+    <div class="hb"><span>Эроника</span><i style="width:190px;background:var(--acc)"></i><em>3 ч 50</em></div>
+    <div class="hb"><span>Голубева</span><i style="width:120px;background:var(--vio)"></i><em>2 ч 25</em></div>
+    <div class="hb"><span>Рост</span><i style="width:70px;background:#c6a6ff"></i><em>1 ч 15</em></div>
+    <div class="hb"><span>Дом</span><i style="width:40px;background:var(--done)"></i><em>40 мин</em></div></div>
+   <div class="card"><span class="lab">Привычки и правила</span>
+    <div class="heat" style="margin-top:14px" id="heat"></div></div>
+  </div>
+ </div>
+</div>
+<script>
+const st=document.getElementById('strip'),H0=9,H1=24,X=(h)=>((h-H0)/(H1-H0)*100)+'%';
+for(let h=H0;h<=H1;h+=3){const d=document.createElement('div');d.className='h';d.style.left=X(h);d.innerHTML='<span>'+h+':00</span>';st.appendChild(d)}
+[[9.5,9.75,'#6FD49B55',''],[12.58,14.08,'#4C8DF055','Монтаж'],[15.5,16.25,'#4C8DF055',''],[17,18.5,'#ffffff1f','Зал'],[18.5,19.2,'#6FD49B55',''],[23,23.25,'#9b7bf077','']].forEach(([a,b,c,t])=>{const d=document.createElement('div');d.className='blk';d.style.left=X(a);d.style.width='calc('+((b-a)/(H1-H0)*100)+'% - 3px)';d.style.background=c;d.textContent=t;st.appendChild(d)});
+const n=document.createElement('div');n.className='nowl';n.style.left=X(13.33);st.appendChild(n);
+const hm=document.getElementById('heat'),R=[['Без алкоголя','1111111'],['Зал','1-1-1-0'],['Креатин','0011111'],['Утро','1101111'],['До завтрака 🚭','1110111'],['Перед залом 🚭','2-1-2-1'],['Перед сном 🚭','-111111']];
+hm.innerHTML='<span></span>'+['пн','вт','ср','чт','пт','сб','вс'].map(x=>'<span style="text-align:center">'+x+'</span>').join('');
+R.forEach(([n,s])=>{hm.innerHTML+='<span>'+n+'</span>'+[...s].map(c=>'<i style="background:'+(c==='1'?'#6FD49B':c==='2'?'#FF7B6B':c==='-'?'transparent;border:1px dashed #ffffff1a':'#262b2b')+'"></i>').join('')});
+</script>
