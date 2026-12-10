@@ -903,3 +903,5 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smcr small{margin-left:auto;color:var(--muted)}
 .smcr.ok .smcr-i{color:var(--done)}.smcr.bad .smcr-i,.smcr.bad small{color:var(--danger)}.smcr.now .smcr-i{color:var(--accent)}
 .smcl .smcl-h{margin-top:6px;color:var(--muted);font-size:12px}
+.smcnt{margin-left:auto;display:flex;align-items:center;gap:6px}.smcnt b{font-size:14px}.smcnt small{margin:0;color:var(--muted);font-size:12px}
+.smcnt-m{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;line-height:1;cursor:pointer}

@@ -53,6 +53,15 @@ with sync_playwright() as p:
     assert chips.count() == 3 and 'Завтрак' in chips.nth(0).inner_text() and 'now' in chips.nth(0).get_attribute('class')
     chips.nth(0).click(); pg.clock.run_for(200)
     assert 'ok' in pg.locator('.hsmoke .smck-i').nth(0).get_attribute('class') and ev("()=>!!smD(smokeOf()).bf[dayISO()]")
+    # счётчик в виджете: «Покурил» → +1, «−» → убирает последнюю
+    ev("()=>{smD(smokeOf()).ev=[];smD(smokeOf()).adj={};smPress(smokeOf())}"); pg.clock.run_for(200)
+    assert ev("()=>smN(smokeOf(),dayISO())") == 1 and '1' in pg.locator('.hsmoke .smcnt b').inner_text()
+    pg.locator('.hsmoke .smcnt-m').click(); pg.clock.run_for(200)
+    assert ev("()=>smN(smokeOf(),dayISO())") == 0
+    stage(3); ev("()=>{smD(smokeOf()).bf[dayISO()]=NOW()-36e5;smD(smokeOf()).adj[dayISO()]=4;render()}"); pg.clock.run_for(200)
+    assert pg.locator('.hsmoke .smcnt').inner_text().replace('\n',' ').endswith('4 из 10 ещё 6'), pg.locator('.hsmoke .smcnt').inner_text()
+    assert ev("()=>{const b=document.querySelector('.hsmoke');return b.scrollHeight<=b.clientHeight+1}")
+    stage(2); at("09:30"); ev("()=>smBreakfast(smokeOf())")
     ev("()=>{UI.view='prog';UI.progId='smoke';render()}"); pg.clock.run_for(300)
     t = pg.locator('#view').inner_text()
     assert 'Правила на сегодня · выдержано 1 из 3' in t and 'позавтракал в' in t and 'NaN' not in t, t

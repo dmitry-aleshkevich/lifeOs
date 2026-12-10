@@ -1388,8 +1388,10 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smcr small{margin-left:auto;color:var(--muted)}
 .smcr.ok .smcr-i{color:var(--done)}.smcr.bad .smcr-i,.smcr.bad small{color:var(--danger)}.smcr.now .smcr-i{color:var(--accent)}
 .smcl .smcl-h{margin-top:6px;color:var(--muted);font-size:12px}
+.smcnt{margin-left:auto;display:flex;align-items:center;gap:6px}.smcnt b{font-size:14px}.smcnt small{margin:0;color:var(--muted);font-size:12px}
+.smcnt-m{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;line-height:1;cursor:pointer}
 </style>
-<script>window.LIFEOS_BUILD="5862366da1"</script>
+<script>window.LIFEOS_BUILD="a4861be102"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -6578,6 +6580,9 @@ function smNow(p){const day=dayISO(),st=smStage(p,day),n=smN(p,day),m=smM(NOW())
 /* нарушение: в окне «нельзя», сверх потолка и т.д. */
 function smPress(p){const s=smNow(p),d=smD(p),v=smBad(p,s.day,NOW(),s.st);
   pushUndo();d.ev.push({id:uid(),ts:NOW(),day:s.day,v});save();render()}
+/* −1: убрать последнюю сегодняшнюю отметку (или поправку итога) */
+function smMinus(p){const d=smD(p),day=dayISO();if(smN(p,day)<=0)return;pushUndo();
+  const ev=d.ev.filter((e)=>e.day===day);if(ev.length&&!(d.adj[day]<0)){const l=ev[ev.length-1];d.ev=d.ev.filter((e)=>e!==l)}else d.adj[day]=(d.adj[day]||0)-1;save();render()}
 function smBreakfast(p){pushUndo();smD(p).bf[dayISO()]=NOW();save();render()}
 /* цвет дня: g — в рамках, r — нарушил, "" — не отмечен */
 function smDay(p,day){const d=smD(p),ev=d.ev.filter((e)=>e.day===day),st=smStage(p,day),n=smN(p,day);
@@ -6668,7 +6673,8 @@ function smqPaint(){let w=document.getElementById("smq");const p=smokeOf(),d=p&&
 /* виджет на Главной */
 function hSmoke(w){const p=smokeOf(),big=w&&w.size!=="S",b=hBox("🚭 Курение","","hsmoke");
   if(!p){b.appendChild(el("div","fin-empty","Запусти программу «Бросить курить» в «Программах»."));b.onclick=()=>{if(!UI.homeEdit)progOpen(null)};return b}
-  const s=smNow(p),ck=big?smCheckChips(p):null;b.classList.toggle("ban",s.ban);{const h=b.querySelector(".hb-h");if(ck&&h)h.appendChild(el("small",null,s.cap!=null?s.n+" из "+s.cap:"сегодня "+s.n))}const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
+  const s=smNow(p),ck=big?smCheckChips(p):null;b.classList.toggle("ban",s.ban);{const h=b.querySelector(".hb-h");if(ck&&h){const c=el("span","smcnt"),mn=button("smcnt-m","−");mn.title="Убрать последнюю";mn.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smMinus(p)};
+    c.append(mn,el("b",null,s.cap!=null?s.n+" из "+s.cap:"сегодня "+s.n));if(s.cap!=null)c.appendChild(el("small",null,s.left>0?"ещё "+s.left:"лимит"));h.appendChild(c)}}const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
   b.appendChild(el("div","sm-st",s.tx));
   if(ck)b.appendChild(ck);
   else if(big){b.appendChild(el("div","sm-n",s.cap!=null?"сегодня "+s.n+" из "+s.cap:"сегодня "+s.n));b.appendChild(el("small","sm-sg",s.st?"Этап "+s.st.k+" · "+s.st.name:"Замер"));

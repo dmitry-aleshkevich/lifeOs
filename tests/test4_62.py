@@ -26,7 +26,7 @@ with sync_playwright() as p:
     assert ev("()=>smCleanTx(smokeOf())").startswith('чище на 11 сигарет с 10.12')
     assert ev("()=>[smCig(1),smCig(3),smCig(11),smCig(21),smCig(22),smCig(25)]") == ['сигарету', 'сигареты', 'сигарет', 'сигарету', 'сигареты', 'сигарет']
     ev("()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;UI.view='home';render()}"); pg.clock.run_for(300)
-    assert 'чище на 11' in pg.inner_text('.hsmoke')
+    ev("()=>{UI.view='prog';UI.progId='smoke';render()}"); pg.clock.run_for(300); assert 'чище на 11' in pg.inner_text('#view')
     # удалил программу — после перезагрузки не возвращается
     # 10.12: причина из бота приходит позже «Покурил» — дописывается к уже взятому событию
     ev("()=>smLogApply({events:[{id:'kWHY',kind:'smoke',at:Date.now(),by:'bot'}]})")

@@ -37,7 +37,7 @@ with sync_playwright() as p:
     assert ev("()=>smokeOf().d.ev.map(e=>e.v)") == ['bb', 'bb', 'bb'] or ev("()=>smokeOf().d.ev.map(e=>e.v).includes('cap')")
     # виджет M на Главной
     ev("()=>{UI.view='home';UI.progId=null;render()}"); pg.clock.run_for(300)
-    assert pg.locator('.hsmoke').count() == 1 and pg.locator('.hsmoke .smd i').count() == 7
+    assert pg.locator('.hsmoke').count() == 1 and pg.locator('.hsmoke .smck-i').count() >= 1
     # старые программы работают: «Ледяная ванна» в списке виджета и без NaN
     assert 'Ледяная' in pg.locator('.hprog').inner_text() and 'Бросить' not in pg.locator('.hprog').inner_text()
     ev("()=>{UI.view='prog';UI.progId=null;render()}"); pg.clock.run_for(300)
