@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#0e1011;color:#eef0f1;font:14px -apple-system,system-ui,sans-serif;padding:28px}
+.page{background:#141618;border-radius:24px;padding:24px;width:820px}
+h2{font-size:13px;color:#8b9196;font-weight:600;margin:0 0 12px;text-transform:uppercase;letter-spacing:.06em}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 6px}.wd{text-align:center;color:#8b9196;font-size:12px}
+.c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:12px;color:#8b9196}
+.c.sel{background:#232729;color:#eef0f1}.c .st{font-size:10px;color:#ff8a3d;height:12px}
+.det{margin-top:18px;background:#1a1d1f;border-radius:18px;padding:16px 18px;display:flex;gap:18px}
+.lg{display:flex;flex-direction:column;gap:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.mut{color:#8b9196}
+</style><div class="page"><h2>Декабрь · по дням</h2><div class="g" id="g"></div>
+<div class="det"><div id="d"></div><div><b style="font-size:16px">Пн, 15 декабря · этап 2</b><div class="mut" style="margin:4px 0 10px">выкурено 9 · сорвался перед залом</div>
+<div class="lg"><span><i style="background:#3ecf8e"></i>До завтрака — выдержал <span class="mut">· завтрак 10:20</span></span><span><i style="background:#ff6b5e"></i>Перед залом — сорвался <span class="mut">· 14:10</span></span><span><i style="background:#3ecf8e"></i>Перед сном — выдержал</span></div></div></div></div>
+<script>
+const C={ok:"#3ecf8e",bad:"#ff6b5e",now:"#ff8a3d",fut:"#4a5055"};
+function ring(st,R,t){const w=R*.32,n=st.length,gap=n>1?8:0,cx=R+2,r=R-w/2;let s=`<svg width="${2*R+4}" height="${2*R+4}">`;
+ st.forEach((k,i)=>{const a0=-90+i*360/n+gap/2,a1=-90+(i+1)*360/n-gap/2,P=a=>[cx+r*Math.cos(a*Math.PI/180),cx+r*Math.sin(a*Math.PI/180)],sw=k==="fut"?w*.4:w,op=k==="now"?.6:1;
+  if(n===1)s+=`<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${C[k]}" stroke-width="${sw}" opacity="${op}"/>`;else{const[a,b]=P(a0),[c,d]=P(a1);s+=`<path d="M${a} ${b} A${r} ${r} 0 0 1 ${c} ${d}" fill="none" stroke="${C[k]}" stroke-width="${sw}" opacity="${op}"/>`}});
+ if(t)s+=`<text x="${cx}" y="${cx+5}" text-anchor="middle" fill="#eef0f1" font-size="${R*.5}" font-weight="700">${t}</text>`;return s+"</svg>"}
+const k=d=>d<10?0:d<14?1:d<18?3:d<23?4:d<28?5:5,done={10:["ok"],11:["bad"],12:["ok"],13:["ok"],14:["ok","ok","ok"],15:["ok","bad","ok"],16:["ok","ok","ok"],17:["ok","now","fut"]},
+ n={10:12,11:14,12:11,13:10,14:9,15:9,16:8,17:3},stg={10:"этап 1",14:"этап 2",18:"этап 3",23:"этап 4",28:"этап 5",31:"последний"};
+let h=["пн","вт","ср","чт","пт","сб","вс"].map(x=>`<div class="wd">${x}</div>`).join("");
+for(let i=0;i<0;i++)h+="<div></div>";
+for(let d=1;d<=31;d++){const kk=k(d);h+=`<div class="c${d===15?" sel":""}"><span class="st">${stg[d]||""}</span>${kk?ring(done[d]||Array(kk).fill("fut"),24,n[d]||""):`<svg width="52" height="52"></svg>`}<span>${d}</span></div>`}
+g.innerHTML=h;d.innerHTML=ring(done[15],46,"9");
+</script>

@@ -8,6 +8,12 @@ h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600
 .btn{flex:1;border:1px solid #2c3134;background:#232729;color:#eef0f1;border-radius:999px;padding:7px;font:inherit;font-weight:700;text-align:center}
 .btns{display:flex;gap:8px}.mut{color:#8b9196}.red{color:#ff6b5e}.lg{display:flex;flex-direction:column;gap:5px;font-size:13px}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.stp{flex:1;display:flex;align-items:center;background:#232729;border:1px solid #2c3134;border-radius:999px;overflow:hidden}
+.stp>span{width:34px;text-align:center;font-size:20px;font-weight:700;padding:3px 0;color:#eef0f1}.stp>span:last-child{background:#3ecf8e;color:#08201d}
+.stp b{flex:1;white-space:nowrap;text-align:center;font-size:16px}.stp b small{color:#8b9196;font-weight:500;font-size:12px}.stp.big>span{width:56px;font-size:24px;padding:6px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.cal .h{font-size:11px;color:#8b9196;text-align:center}
+.cell{background:#1a1d1f;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8b9196;min-height:96px;box-sizing:border-box}
+.cell b{color:#eef0f1;font-size:12px}.cell.today{outline:2px solid #ff8a3d}.cell.st{border-top:3px solid #3ecf8e33}.cell em{font-style:normal;font-size:10px;color:#ff8a3d;text-align:center;line-height:1.2}
 .page{background:#141618;border-radius:24px;padding:24px;width:820px}
 .stage{margin-top:14px}.stage b{font-size:13px}.stage .d{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 .day{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#8b9196}
@@ -25,12 +31,12 @@ h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600
    <div class="hd">🚭 Курение<small>этап 2</small></div>
    <div class="red" style="font-weight:800">Нельзя до 15:00 — зал</div>
    <div class="lg" style="margin:6px 0 auto"><span><i style="background:#3ecf8e"></i>Завтрак ✓ <span class="mut">10:40</span></span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Зал · 13–15</span><span><i style="background:#3a3f43"></i>Сон · с 23:00</span></div>
-   <div class="btns"><span class="btn">Хочу</span><span class="btn">Покурил</span></div>
+   <div class="btns"><span class="btn" style="flex:none;padding:7px 16px">Хочу</span><span class="stp"><span>−</span><b>3 <small>из 10</small></b><span>+</span></span></div>
   </div></div>
  <div class="w M" style="display:flex;flex-direction:column">
   <div class="hd">🚭 Курение<small>3 из 10 · ещё 7</small></div>
   <div style="display:flex;gap:9px;align-items:flex-end;margin:4px 0 auto" id="mB"></div>
-  <div class="btns" style="margin-top:8px"><span class="btn">Хочу</span><span class="btn">Покурил</span></div>
+  <div class="btns" style="margin-top:8px"><span class="btn" style="flex:none;padding:7px 16px">Хочу</span><span class="stp"><span>−</span><b>3 <small>из 10</small></b><span>+</span></span></div>
  </div>
 </div>
 <div class="cap">слева A: кольцо дня с числом внутри · справа B: неделя кружками, сегодня крупнее</div>
@@ -42,7 +48,7 @@ h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600
   <div class="lg"><span><i style="background:#3ecf8e"></i>Завтрак</span><span><i style="background:#3ecf8e"></i>Зал</span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Потолок · 4 из 10</span><span><i style="background:#3a3f43"></i>Сон</span></div></div>
  <div class="mut" style="font-size:12px;margin:14px 0 6px">Неделя · чистых подряд: 3</div>
  <div style="display:flex;gap:8px" id="lW"></div>
- <div class="btns" style="margin-top:auto"><span class="btn">Хочу</span><span class="btn">Покурил</span></div>
+ <div class="btns" style="margin-top:auto"><span class="btn" style="flex:none;padding:7px 16px">Хочу</span><span class="stp"><span>−</span><b>4 <small>из 10</small></b><span>+</span></span></div>
 </div></div>
 
 <h2>Страница программы</h2>
@@ -52,10 +58,9 @@ h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600
   <div style="flex:1"><div style="font-size:22px;font-weight:800">Сегодня · этап 3</div>
    <div class="mut" style="margin:4px 0 12px">4 выкурено · можно ещё 6 · чище на 112 сигарет с 10.12</div>
    <div class="lg" style="font-size:14px;gap:8px"><span><i style="background:#3ecf8e"></i>До завтрака — выдержал <span class="mut">· позавтракал в 10:40</span></span><span><i style="background:#3ecf8e"></i>Перед залом — выдержал <span class="mut">· 13:00–15:00</span></span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Потолок 10 — идёт <span class="mut">· 4 из 10</span></span><span><i style="background:#3a3f43"></i>Перед сном <span class="mut">· с 23:00</span></span></div>
-   <div class="btns" style="margin-top:16px;max-width:420px"><span class="btn">Хочу курить</span><span class="btn" style="background:#3ecf8e;color:#08201d;border:0">Покурил</span><span class="btn">−1</span></div></div>
+   <div class="btns" style="margin-top:16px;max-width:420px"><span class="btn">Хочу курить</span></div><div class="btns" style="margin-top:8px;max-width:420px"><span class="stp big"><span>−</span><b>4 <small>из 10 · ещё 6</small></b><span>+</span></span></div></div>
  </div>
- <h2 style="margin-top:26px">Путь до нуля · 10.12 → 01.01</h2>
- <div id="path"></div>
+ <h2 style="margin-top:26px">По дням · 10.12 → 01.01</h2><div class="cal" id="cal"></div>
 </div>
 <script>
 const C={ok:"#3ecf8e",bad:"#ff6b5e",now:"#ff8a3d",wait:"#3a3f43",fut:"#4a5055"};
@@ -75,6 +80,14 @@ lA.innerHTML=ring(["ok","ok","now","wait"],64,{t:"4",s:"из 10"});
 lW.innerHTML=[["ok"],["bad"],["ok"],["ok","ok","ok"],["ok","ok","ok"],["ok","ok","ok"]].map((s,i)=>day(s,15+i+"",18)).join("")+day(["ok","ok","now","wait"],"21",18);
 pT.innerHTML=ring(["ok","ok","now","wait"],96,{t:"4",s:"можно ещё 6",w:26});
 const S=[["1 · До завтрака нельзя","10–13.12",1,4,[["ok"],["bad"],["ok"],["ok"]]],["2 · + перед залом и сном","14–17.12",3,4,[["ok","ok","ok"],["ok","bad","ok"],["ok","ok","ok"],["ok","now","wait"]]],["3 · Потолок 10","18–22.12",4,5],["4 · Потолок 6, после зала одна","23–27.12",5,5],["5 · Только якорные · 2","28–31.12",5,4],["Ноль","с 01.01",1,1]];
-let d0=10;path.innerHTML=S.map(([n,dt,k,len,done])=>`<div class="stage"><b>${n}</b> <span class="cap">${dt} · ${k===1&&n==="Ноль"?"одна цель — ноль":k+" "+(k===1?"цель":k<5?"цели":"целей")}</span><div class="d">${
- Array.from({length:len},(_,i)=>{const lab=(d0>31?d0-31+".01":d0+"")+"";d0++;return day(done&&done[i]?done[i]:Array(k).fill("fut"),lab,20,{})}).join("")}</div></div>`).join("");
+
+
+const plan=[];const stg=[[10,13,1,"Этап 1 · до завтрака"],[14,17,3,"Этап 2 · + зал и сон"],[18,22,4,"Этап 3 · потолок 10"],[23,27,5,"Этап 4 · потолок 6"],[28,31,5,"Этап 5 · якорные"],[32,32,1,"Ноль"]];
+const past={10:["ok"],11:["bad"],12:["ok"],13:["ok"],14:["ok","ok","ok"],15:["ok","bad","ok"],16:["ok","ok","ok"],17:["ok","ok","ok"],18:["ok","ok","ok","ok"],19:["ok","bad","ok","ok"],20:["ok","ok","ok","ok"]};
+const cnt={10:14,11:16,12:12,13:11,14:9,15:11,16:8,17:8,18:7,19:10,20:6,21:4};
+let h=["пн","вт","ср","чт","пт","сб","вс"].map(x=>`<div class="h">${x}</div>`).join("")+"<div></div><div></div><div></div>";
+for(let d=10;d<=32;d++){const g=stg.find(x=>d>=x[0]&&d<=x[1]),st=past[d]||(d===21?["ok","ok","now","wait"]:Array(g[2]).fill("fut"));
+ const lab=d>31?"1 янв":d+" дек",cap=g[2]>=4?(d<23?"/10":d<28?"/6":"/2"):"";
+ h+=`<div class="cell${d===21?" today":""}">${g[0]===d?`<em>${g[3]}</em>`:"<em>&nbsp;</em>"}${ring(st,20,{})}<b>${lab}</b><span>${cnt[d]!=null?cnt[d]+cap:(d===21?"":"")}</span></div>`}
+cal.innerHTML=h;
 </script>
