@@ -1,0 +1,433 @@
+<!doctype html><meta charset="utf-8"><title>LifeOS — шесть направлений дизайна</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090a;color:#ddd;font:14px/1.4 -apple-system,system-ui,sans-serif;padding:24px}
+.cap{color:#9aa;font-size:13px;margin:0 0 10px 4px;max-width:1280px}.cap b{color:#fff}
+.frame{width:1280px;height:800px;border-radius:18px;overflow:hidden;position:relative;margin-bottom:44px}
+
+/* ============ 1. ГАЗЕТА ============ */
+.v1{background:#F3EFE6;color:#1c1b18;font-family:ui-serif,Georgia,"Times New Roman",serif;padding:34px 56px}
+.v1 .mast{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;font:600 11px/1 -apple-system,system-ui;letter-spacing:.18em;text-transform:uppercase;color:#5d574b}
+.v1 .mast .c{font:italic 400 22px/1 ui-serif,Georgia;letter-spacing:0;text-transform:none;color:#1c1b18}.v1 .mast .r{text-align:right}
+.v1 .rule2{border-top:3px double #1c1b18;margin:14px 0 22px}
+.v1 .kicker{font:700 11px/1 -apple-system,system-ui;letter-spacing:.2em;text-transform:uppercase;color:#B8321A}
+.v1 h1{font-size:60px;line-height:1.02;letter-spacing:-.025em;margin:12px 0 12px;font-weight:700;max-width:980px}
+.v1 .deck{font-size:21px;line-height:1.4;color:#3a372f;margin:0;max-width:860px;font-style:italic}
+.v1 .acts{display:flex;gap:26px;margin-top:16px;font:600 13px -apple-system,system-ui;letter-spacing:.06em;text-transform:uppercase}
+.v1 .acts span{border-bottom:1px solid #1c1b18;padding-bottom:2px}.v1 .acts .red{color:#B8321A;border-color:#B8321A}
+.v1 .cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;margin-top:30px;border-top:1px solid #1c1b18}
+.v1 .col{padding:16px 26px 0;border-left:1px solid #cfc7b5}.v1 .col:first-child{border-left:0;padding-left:0}
+.v1 h3{font:700 11px/1 -apple-system,system-ui;letter-spacing:.2em;text-transform:uppercase;margin:0 0 12px;color:#5d574b}
+.v1 ol{list-style:none;margin:0 0 18px;padding:0}
+.v1 .agenda li{display:flex;gap:14px;padding:5px 0;font-size:17px;border-bottom:1px dotted #cfc7b5}.v1 .agenda b{font-variant-numeric:oldstyle-nums tabular-nums;width:52px;font-weight:400;color:#5d574b}
+.v1 .agenda .done{color:#9b9384;text-decoration:line-through}.v1 .agenda .now{font-weight:700}.v1 .agenda .now i{margin-left:auto;color:#B8321A;font-size:14px}.v1 .agenda .mut{color:#9b9384}
+.v1 .three li{display:flex;gap:12px;align-items:baseline;font-size:19px;padding:7px 0}.v1 .three span{font-style:italic;color:#B8321A;width:26px}.v1 .three em{margin-left:auto;font-size:13px;color:#7b7464}
+.v1 .three .done{color:#9b9384;text-decoration:line-through}
+.v1 .small{font-size:15px;color:#3a372f;margin:0}
+.v1 .stat{display:flex;gap:14px;align-items:baseline;margin-bottom:10px}.v1 .stat b{font-size:42px;line-height:1;font-weight:700}.v1 .stat span{font-size:15px;line-height:1.3}.v1 .stat i{color:#7b7464;font-size:13px}
+.v1 blockquote{margin:14px 0 0;padding-left:14px;border-left:3px solid #B8321A;font-size:19px;font-style:italic;line-height:1.35}
+.v1 .foot{position:absolute;left:56px;right:56px;bottom:24px;display:flex;gap:28px;font:600 11px -apple-system,system-ui;letter-spacing:.16em;text-transform:uppercase;color:#7b7464;border-top:1px solid #cfc7b5;padding-top:12px}.v1 .foot b{color:#1c1b18}.v1 .foot span:last-child{margin-left:auto}
+
+/* ============ 2. ТЕРМИНАЛ ============ */
+.v2{background:#0b0d0b;color:#cfd6c8;font:13.5px/1.55 ui-monospace,"SF Mono",Menlo,monospace;display:flex;flex-direction:column}
+.v2 .g{color:#8fe07a}.v2 .a{color:#f2b34a}.v2 .r{color:#ff6b5e}.v2 .m{color:#667061}.v2 .w{color:#fff}.v2 .b{color:#7cb8ff}
+.v2 .bar{background:#8fe07a;color:#0b0d0b;padding:5px 16px;display:flex;gap:18px;font-weight:700}.v2 .bar .sp{flex:1}
+.v2 .panes{flex:1;display:grid;grid-template-columns:1.25fr 1fr;min-height:0}
+.v2 .pane{padding:16px 22px;border-right:1px solid #1d231c;overflow:hidden}.v2 .pane:last-child{border:0}
+.v2 pre{margin:0;font:inherit;white-space:pre}
+.v2 .ph{color:#667061;margin:6px 0 4px}
+.v2 .now{color:#fff;font-weight:700;font-size:16px}
+.v2 .prompt{border-top:1px solid #1d231c;padding:10px 22px 4px;font-size:15px}
+.v2 .cur{background:#8fe07a;color:#8fe07a;animation:none}
+.v2 .sug{padding:2px 22px 8px 40px}
+.v2 .keys{background:#121612;color:#667061;padding:6px 22px;display:flex;gap:22px}.v2 .keys b{color:#cfd6c8}
+
+/* ============ 3. ЦИФЕРБЛАТ ============ */
+.v3{background:radial-gradient(90% 90% at 50% 50%,#141b24,#0a0d12);color:#e8eef5;display:grid;grid-template-columns:300px 1fr 300px;padding:40px 44px;gap:10px;font-family:-apple-system,"SF Pro Display",system-ui}
+.v3 .lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7c8a99;font-weight:600}
+.v3 .date{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:6px 0 30px;line-height:1.1}
+.v3 .tri{display:flex;gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid #ffffff12}.v3 .tri b{font-size:34px;font-weight:200;color:#7c8a99;width:34px}.v3 .tri span{font-size:16px;line-height:1.25}.v3 .tri small{display:block;color:#7c8a99}
+.v3 .tri.done span{color:#7c8a99;text-decoration:line-through}.v3 .tri.st b{color:#ff9a4d}
+.v3 .dial{display:grid;place-items:center}
+.v3 .nx{display:flex;gap:12px;padding:10px 0;border-top:1px solid #ffffff12;align-items:center}.v3 .nx b{font-variant-numeric:tabular-nums;font-weight:600;width:48px}.v3 .nx i{width:10px;height:10px;border-radius:50%}
+.v3 .leg{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;font-size:12px;color:#9aa7b4}.v3 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* ============ 4. СТЕКЛО ============ */
+.v4{color:#fff;font-family:ui-rounded,-apple-system,system-ui;background:
+ radial-gradient(40% 50% at 12% 18%,#ff8a3d 0%,transparent 70%),
+ radial-gradient(45% 55% at 85% 20%,#ff3d8b 0%,transparent 70%),
+ radial-gradient(50% 60% at 30% 95%,#6a4dff 0%,transparent 70%),
+ radial-gradient(45% 55% at 92% 90%,#1fb6ff 0%,transparent 70%),#22123a;padding:38px 44px}
+.v4 .gl{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(34px) saturate(170%);-webkit-backdrop-filter:blur(34px) saturate(170%);border-radius:30px;box-shadow:0 20px 60px rgba(20,0,40,.25),inset 0 1px 0 rgba(255,255,255,.35)}
+.v4 .hi{font-size:40px;font-weight:800;letter-spacing:-.02em;margin:0}.v4 .sub{opacity:.8;font-size:16px;margin-top:4px}
+.v4 .grid{display:grid;grid-template-columns:1.45fr 1fr;gap:20px;margin-top:26px}
+.v4 .hero{padding:30px;display:flex;gap:30px;align-items:center}
+.v4 .hero h2{font-size:30px;line-height:1.1;margin:8px 0 6px;letter-spacing:-.02em}.v4 .pill{display:inline-block;padding:10px 18px;border-radius:999px;background:rgba(255,255,255,.2);font-weight:700;margin-right:8px}.v4 .pill.w{background:#fff;color:#2a1450}
+.v4 .tag{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.v4 .side{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.v4 .t{padding:20px 22px}.v4 .t b.n{font-size:40px;font-weight:800;line-height:1;display:block;margin-top:6px}.v4 .t small{opacity:.8}
+.v4 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:20px}
+.v4 .it{display:flex;gap:12px;align-items:center;padding:8px 0}.v4 .it i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:grid;place-items:center;font-style:normal;font-size:13px}.v4 .it i.on{background:#fff;color:#5a2bd8;border-color:#fff}
+.v4 .dock{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px;padding:10px;border-radius:26px}
+.v4 .dock span{padding:10px 18px;border-radius:18px;font-weight:700;font-size:14px;opacity:.85}.v4 .dock .on{background:rgba(255,255,255,.95);color:#2a1450;opacity:1}.v4 .dock .add{background:#fff;color:#2a1450;width:44px;padding:10px 0;text-align:center;font-size:18px}
+
+/* ============ 5. МОНТАЖКА ============ */
+.v5{background:#161617;color:#cfcfd2;font:12.5px/1.35 -apple-system,system-ui;display:flex;flex-direction:column;gap:6px;padding:6px}
+.v5 .pn{background:#232325;border-radius:6px;border:1px solid #2e2e31;overflow:hidden;display:flex;flex-direction:column}
+.v5 .ph{height:28px;display:flex;align-items:center;gap:14px;padding:0 10px;border-bottom:1px solid #2e2e31;color:#8d8d93;font-size:11.5px}.v5 .ph b{color:#e6e6e8;font-weight:600}
+.v5 .top{display:grid;grid-template-columns:290px 1fr 280px;gap:6px;height:372px}
+.v5 .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.v5 .bin{padding:6px 0}.v5 .bin div{display:flex;gap:8px;padding:5px 12px;align-items:center;white-space:nowrap}.v5 .bin div small{margin-left:auto;color:#8d8d93;font-family:ui-monospace,Menlo}
+.v5 .bin .f{color:#e6e6e8}.v5 .bin .sel{background:#2f3a55}
+.v5 .scr{flex:1;margin:10px;background:#0c0c0d;border-radius:4px;position:relative;display:grid;place-items:center;text-align:center}
+.v5 .scr h2{margin:0;font:800 30px/1.1 -apple-system,system-ui;letter-spacing:.02em;color:#fff;text-transform:uppercase}.v5 .scr p{margin:8px 0 0;color:#9a9aa0}
+.v5 .safe{position:absolute;inset:8% 6%;border:1px dashed #ffffff1a}
+.v5 .scr .tl{position:absolute;top:12px;left:14px;color:#ff4d3d;font-weight:700}.v5 .scr .tr{position:absolute;top:10px;right:14px;font:700 20px ui-monospace,Menlo;color:#fff}
+.v5 .scrub{position:absolute;left:14px;right:14px;bottom:14px;height:4px;background:#ffffff1f;border-radius:4px}.v5 .scrub b{display:block;height:100%;width:48%;background:#ff4d3d;border-radius:4px}
+.v5 .trans{display:flex;align-items:center;gap:16px;padding:0 14px 12px;font-size:16px;color:#e6e6e8}.v5 .trans .tc{font:600 15px ui-monospace,Menlo;color:#5aa0ff}.v5 .trans .sp{flex:1}
+.v5 .btn{font-size:12px;border:1px solid #3a3a3e;border-radius:5px;padding:4px 10px;color:#e6e6e8}.v5 .btn.go{background:#2a6b45;border-color:#2a6b45}
+.v5 .insp{padding:8px 12px;display:flex;flex-direction:column;gap:6px}.v5 .insp .k{display:flex;justify-content:space-between}.v5 .insp .k span{color:#8d8d93}.v5 .insp .k b{font-weight:500;color:#e6e6e8}
+.v5 .insp h5{margin:8px 0 2px;font-size:11px;color:#8d8d93;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.v5 .tlp{flex:1;min-height:0}
+.v5 .tlw{position:relative;flex:1}
+.v5 .ruler{position:absolute;left:150px;right:0;top:0;height:30px;border-bottom:1px solid #2e2e31}
+.v5 .trk{position:absolute;left:0;right:0;height:52px;border-bottom:1px solid #2a2a2d}
+.v5 .th{position:absolute;left:0;top:0;bottom:0;width:150px;background:#1e1e20;border-right:1px solid #2e2e31;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.v5 .th b{color:#e6e6e8;font-weight:600}.v5 .th small{color:#77777d}
+.v5 .clip{position:absolute;top:7px;height:38px;border-radius:4px;padding:4px 7px;font-size:11.5px;color:#fff;overflow:hidden;white-space:nowrap;border:1px solid #ffffff30}
+.v5 .ph2{position:absolute;top:0;bottom:0;width:2px;background:#ff4d3d;z-index:5}
+.v5 .ph2:before{content:"13:20";position:absolute;top:2px;left:-22px;width:46px;text-align:center;background:#ff4d3d;color:#fff;border-radius:3px;font:700 11px ui-monospace,Menlo;padding:2px 0}
+
+/* ============ 6. ИГРА ============ */
+.v6{background:radial-gradient(70% 80% at 20% 0%,#2a1a5e,transparent 60%),radial-gradient(60% 70% at 100% 100%,#0e3b4a,transparent 60%),#0d0a1a;color:#efeaff;font-family:ui-rounded,-apple-system,system-ui;padding:32px 40px;display:grid;grid-template-columns:300px 1fr 330px;gap:22px}
+.v6 .cd{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:22px;padding:20px}
+.v6 .lab{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a99be0}
+.v6 .ava{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#ffcc4d,#ff4dd2);display:grid;place-items:center;font-size:40px;font-weight:900;color:#1a0f33;box-shadow:0 0 0 4px #ffffff14,0 10px 30px #ff4dd255}
+.v6 .lvl{font-size:22px;font-weight:900;margin-top:12px}.v6 .lvl small{display:block;font-size:13px;font-weight:600;color:#a99be0}
+.v6 .xp{height:12px;border-radius:9px;background:#ffffff14;overflow:hidden;margin:10px 0 4px}.v6 .xp b{display:block;height:100%;background:linear-gradient(90deg,#ffcc4d,#ff4dd2)}
+.v6 .att{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:14px;font-weight:700}.v6 .att span{width:62px}.v6 .att i{flex:1;height:9px;border-radius:9px;background:#ffffff12;overflow:hidden}.v6 .att i b{display:block;height:100%}.v6 .att em{font-style:normal;color:#a99be0;font-size:12px;width:44px;text-align:right}
+.v6 .q{display:flex;gap:14px;align-items:center;background:#ffffff0a;border:1px solid #ffffff14;border-radius:16px;padding:14px 16px;margin-top:10px}
+.v6 .q .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.v6 .q b{font-size:16px}.v6 .q small{display:block;color:#a99be0;font-weight:600}.v6 .q .rw{margin-left:auto;font-weight:900;color:#ffcc4d;font-size:15px;white-space:nowrap}
+.v6 .q.main{border-color:#ffcc4d66;background:linear-gradient(90deg,#ffcc4d14,#ffffff08)}.v6 .q.done{opacity:.5}.v6 .q.done b{text-decoration:line-through}
+.v6 .boss{background:linear-gradient(160deg,#3a0f2e,#1a0f2e);border-color:#ff4d6d55}
+.v6 .hp{height:16px;border-radius:9px;background:#ffffff14;overflow:hidden;margin:10px 0 6px;position:relative}.v6 .hp b{display:block;height:100%;background:linear-gradient(90deg,#ff4d6d,#ff9a4d)}
+.v6 .fl{display:flex;gap:10px;margin-top:10px}.v6 .fl div{flex:1;background:#ffffff0a;border-radius:14px;padding:10px;text-align:center}.v6 .fl b{display:block;font-size:24px}.v6 .fl small{color:#a99be0;font-size:11.5px;font-weight:600}
+.v6 .bd{display:flex;gap:10px;margin-top:10px}.v6 .bd i{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:24px;background:#ffffff10;border:1px solid #ffffff1a}.v6 .bd i.lock{opacity:.3}
+.v3 svg text,.v4 svg text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+.v4 .hb{display:flex;justify-content:space-between;margin-top:16px}.v4 .hb div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.v4 .hb i{width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.55);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}.v4 .hb i.on{background:#fff;color:#5a2bd8;border-color:#fff;font-size:18px}
+.v6 .wk{display:flex;gap:8px;align-items:flex-end;height:84px}.v6 .wk i{flex:1;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#ff4dd2,#7b5cff)}.v6 .wk i.t{background:linear-gradient(180deg,#ffcc4d,#ff9a4d)}
+.v6 .wkl{display:flex;gap:8px;margin-top:6px}.v6 .wkl span{flex:1;text-align:center;font-size:11px;color:#a99be0;font-weight:700}
+.v6 .dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.v6 .dl span{padding:9px 14px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff14;font-weight:700;font-size:13.5px}.v6 .dl .on{background:#5dff9b14;border-color:#5dff9b44;color:#b9ffd2}.v6 .dl em{font-style:normal;color:#ffcc4d;margin-left:6px}
+.v6 .rwd{display:flex;justify-content:space-between;padding:10px 0 2px;margin-top:8px;border-top:1px solid #ffffff12;font-weight:700;font-size:14px}.v6 .rwd b{color:#ffcc4d}.v6 .rwd.lock{opacity:.45}
+
+/* ============ 7. ШВЕЙЦАРСКИЙ ПЛАКАТ ============ */
+.v7{background:#f6f6f3;color:#0a0a0a;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;padding:28px 40px;display:flex;flex-direction:column}
+.v7 .tb{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:14px;font-weight:700;padding-bottom:10px;border-bottom:3px solid #0a0a0a}.v7 .tb div:nth-child(2){text-align:center}.v7 .tb div:last-child{text-align:right}
+.v7 .main{flex:1;display:grid;grid-template-columns:1fr 380px;border-bottom:3px solid #0a0a0a}
+.v7 .l{padding:18px 40px 22px 0;border-right:1px solid #0a0a0a;display:flex;flex-direction:column}
+.v7 .lab{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}.v7 .lab i{width:12px;height:12px;background:#ff3b1f;border-radius:50%}
+.v7 .big{display:flex;align-items:flex-end;gap:18px;margin-top:6px}.v7 .big b{font-size:300px;line-height:.78;font-weight:800;letter-spacing:-.07em;margin-left:-14px}.v7 .big span{font-size:30px;font-weight:700;line-height:1.05;padding-bottom:6px}
+.v7 h2{font-size:40px;line-height:1.02;letter-spacing:-.03em;margin:26px 0 0;font-weight:800;max-width:640px}
+.v7 .pb{height:14px;background:#0a0a0a14;margin-top:auto}.v7 .pb b{display:block;height:100%;width:48%;background:#ff3b1f}
+.v7 .act{display:flex;gap:34px;margin-top:14px;font-size:16px;font-weight:700}.v7 .act span:last-child{color:#ff3b1f}
+.v7 .r{padding:18px 0 0 28px}
+.v7 .nx{display:grid;grid-template-columns:112px 1fr;padding:11px 0;border-top:1px solid #0a0a0a;align-items:baseline}.v7 .nx b{font-size:34px;font-weight:800;letter-spacing:-.03em}.v7 .nx span{font-size:17px;font-weight:500}
+.v7 .tr{display:flex;gap:14px;font-size:17px;font-weight:500;padding:6px 0}.v7 .tr span{font-weight:800;width:16px}.v7 .tr.done{color:#999;text-decoration:line-through}
+.v7 .bot{display:grid;grid-template-columns:repeat(4,1fr)}
+.v7 .c{padding:14px 18px 0 0;border-right:1px solid #0a0a0a;margin-right:18px}.v7 .c:last-child{border:0;margin:0}
+.v7 .c b{display:block;font-size:84px;line-height:.9;font-weight:800;letter-spacing:-.05em}.v7 .c span{font-size:13px;font-weight:700}.v7 .c small{display:block;font-size:13px;color:#555;margin-top:2px}
+
+/* ============ 8. ЛЕНТА С АССИСТЕНТОМ ============ */
+.v8{background:#eceef2;color:#15171c;font-family:-apple-system,system-ui,sans-serif;display:grid;grid-template-columns:1fr 360px}
+.v8 .feed{display:flex;flex-direction:column;padding:22px 34px 0 60px;gap:10px;position:relative}
+.v8 .sep{align-self:center;font-size:12px;font-weight:600;color:#7a808c;background:#dfe2e8;padding:4px 12px;border-radius:99px}
+.v8 .msg{display:flex;gap:10px;align-items:flex-end;max-width:640px}
+.v8 .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#8a5cff);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.v8 .bb{background:#fff;border-radius:18px 18px 18px 6px;padding:10px 14px;font-size:14.5px;line-height:1.4;box-shadow:0 1px 2px #0000000f}
+.v8 .bb small{display:block;color:#9aa0ab;font-size:11.5px;margin-top:3px;text-align:right}
+.v8 .me{align-self:flex-end}.v8 .me .bb{background:#2f6bff;color:#fff;border-radius:18px 18px 6px 18px}.v8 .me .bb small{color:#cfe0ff}
+.v8 .sys{align-self:center;font-size:13px;color:#5b616d}.v8 .sys b{color:#1fa463}
+.v8 .card{margin-top:8px;border:1px solid #e6e8ee;border-radius:12px;overflow:hidden}
+.v8 .card div{display:flex;gap:10px;padding:8px 12px;border-top:1px solid #eef0f4;align-items:center}.v8 .card div:first-child{border:0}
+.v8 .card i{width:20px;height:20px;border-radius:50%;border:2px solid #c5cad3;flex:none;font-style:normal;font-size:10px;display:grid;place-items:center;color:#5b616d}.v8 .card i.on{background:#1fa463;border-color:#1fa463;color:#fff}
+.v8 .card em{margin-left:auto;font-style:normal;color:#9aa0ab;font-size:12.5px}
+.v8 .btns{display:flex;gap:8px;margin-top:8px}.v8 .btns span{padding:6px 12px;border-radius:9px;background:#eef2ff;color:#2f6bff;font-weight:600;font-size:13px}
+.v8 .inp{position:absolute;left:60px;right:34px;bottom:20px;background:#fff;border-radius:16px;padding:12px 12px 12px 16px;display:flex;align-items:center;gap:12px;color:#9aa0ab;font-size:15px;box-shadow:0 2px 10px #0000000f}
+.v8 .inp b{width:36px;height:36px;border-radius:50%;background:#2f6bff;color:#fff;display:grid;place-items:center;font-size:16px}
+.v8 .side{background:#f7f8fa;border-left:1px solid #dfe2e8;padding:22px;display:flex;flex-direction:column;gap:18px}
+.v8 .pin{background:#15171c;color:#fff;border-radius:18px;padding:18px}
+.v8 .pin .t{font-size:44px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:4px}
+.v8 .lab{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a808c;margin-bottom:4px}.v8 .pin .lab{color:#ff8a4c}
+.v8 .bar{height:6px;border-radius:6px;background:#ffffff22;margin:8px 0 12px}.v8 .bar b{display:block;height:100%;width:48%;background:#ff8a4c;border-radius:6px}
+.v8 .pb{display:flex;gap:8px}.v8 .pb span{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:#ffffff1a;font-weight:600;font-size:13px}.v8 .pb span:last-child{background:#1fa463}
+.v8 .li{display:flex;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid #e6e8ee}.v8 .li b{width:44px;font-variant-numeric:tabular-nums;color:#5b616d;font-weight:600}
+.v8 .hd{display:flex;gap:8px;margin-top:6px}.v8 .hd i{width:22px;height:22px;border-radius:50%;border:2px solid #c5cad3}.v8 .hd i.on{background:#1fa463;border-color:#1fa463}
+</style>
+
+<p class="cap"><b>1. «Газета»</b> — светлая, как утренний выпуск: заголовок дня крупно, колонки, засечки, линейки. Взять: <b>текст вместо плиток</b>, «подзаголовок-совет» под текущим делом, спокойствие и иерархию.</p>
+<div class="frame v1" id="s1">
+ <div class="mast"><div>LifeOS · ежедневный выпуск</div><div class="c">Понедельник, 14 декабря 2026</div><div class="r">№ 348 · 13:20</div></div>
+ <div class="rule2"></div>
+ <div class="kicker">Сейчас · главное дня</div>
+ <h1>Монтаж ролика для Модного кода</h1>
+ <p class="deck">Прошло 43 минуты из 90, осталось 47 — до созвона с Эроникой в 15:30 успеваешь с запасом больше часа.</p>
+ <div class="acts"><span>Пауза</span><span>+5 минут</span><span class="red">Готово</span></div>
+ <div class="cols">
+  <div class="col"><h3>Расписание</h3><ol class="agenda">
+   <li class="done"><b>09:30</b>Зарядка</li><li class="now"><b>12:35</b>Монтаж ролика<i>идёт</i></li><li><b>15:30</b>Созвон с Эроникой</li><li><b>17:00</b>Зал</li><li><b>18:45</b>Купить продукты</li><li><b>23:00</b>Креатин</li><li class="mut"><b>01:00</b>Отбой</li></ol></div>
+  <div class="col"><h3>Тройка дня</h3><ol class="three">
+   <li><span>I</span>Монтаж ролика<em>90 мин</em></li><li><span>II</span>Созвон с Эроникой<em>45 мин</em></li><li class="done"><span>III</span>Оплатить интернет<em>сделано</em></li></ol>
+   <h3>Минутки</h3><p class="small">Ответить Саше · Скинуть счёт</p></div>
+  <div class="col"><h3>Сводка</h3>
+   <div class="stat"><b>3</b><span>сигареты сегодня<br><i>вчера 9 · этап 2 · нельзя 15:00–17:00</i></span></div>
+   <svg width="230" height="38" style="margin:0 0 12px"><polyline fill="none" stroke="#B8321A" stroke-width="2" points="0,6 38,2 76,12 114,14 152,19 190,14 228,32"/><circle cx="228" cy="32" r="3.5" fill="#B8321A"/></svg>
+   <div class="stat"><b>3/5</b><span>привычек<br><i>впереди зал и креатин</i></span></div>
+   <blockquote>«18 дней до Нового года — и до нуля сигарет».</blockquote></div>
+ </div>
+ <div class="foot"><b>Сегодня</b><span>Дела</span><span>Работа</span><span>Привычки</span><span>Итоги</span><span>⌘K — найти и добавить</span></div>
+</div>
+
+<p class="cap"><b>2. «Терминал»</b> — всё с клавиатуры, плотно, моноширинный шрифт, строка команд внизу. Взять: <b>командную строку с ассистентом</b>, клавиши на всё, плотный список дня одной колонкой.</p>
+<div class="frame v2" id="s2">
+ <div class="bar"><span>lifeos</span><span>пн 14.12</span><span>13:20</span><span class="sp"></span><span>⚡2</span><span>🚭 3</span><span>привычки 3/5</span><span>до НГ 18д</span></div>
+ <div class="panes">
+  <div class="pane">
+<pre><span class="m">── СЕЙЧАС ────────────────────────────────────────</span>
+<span class="now">▶ Монтаж ролика для Модного кода</span>
+  <span class="m">проект</span>   модный-код · работа · <span class="a">★ главное</span>
+  <span class="g">[███████████████░░░░░░░░░░░░░░░]</span> 48%   <span class="a">47:12</span>
+  <span class="m">старт</span>    12:35 · подзадачи 2/5 · <span class="m">[p]ауза [+]5 [d]оне</span>
+
+<span class="m">── СЕГОДНЯ ───────────────────────────── 7 · 4ч55 ──</span>
+ <span class="g">✓</span> 09:30  зарядка ...................  15м  <span class="m">рост</span>
+ <span class="g">✓</span>  ——    оплатить интернет .........   1м  <span class="m">нужно-делать</span>  <span class="b">◆</span>
+ <span class="a">▶</span> 12:35  <span class="w">монтаж ролика</span> .............  90м  <span class="m">модный-код</span>    <span class="a">★</span>
+ <span class="m">·</span> 15:30  созвон с эроникой .........  45м  <span class="m">эроника</span>       <span class="b">◆</span>
+ <span class="m">·</span> 17:00  зал .......................  90м  <span class="m">привычка</span>
+ <span class="m">·</span> 18:45  купить продукты ...........  40м  <span class="m">дом</span>
+ <span class="m">·</span> 23:00  креатин ...................   5м  <span class="m">привычка</span>
+
+<span class="m">── МИНУТКИ ───────────────────────────────────────</span>
+ <span class="m">·</span> ответить саше   <span class="m">·</span> скинуть счёт
+
+<span class="m">── ЗАВТРА · вт 15.12 ─────────────────── 3 · 1ч15 ──</span>
+ <span class="m">·</span> 10:00  записаться к стоматологу ..  10м  <span class="m">нужно-делать</span>
+ <span class="m">·</span> 12:00  английский: урок 12 .......  45м  <span class="m">рост</span>
+ <span class="m">·</span>  ——    идеи для канала ...........  20м  <span class="m">склад</span>
+
+<span class="m">── ЖДУ ──────────────────────────────────────── 1 ──</span>
+ <span class="m">·</span> 16.12  возврат с ozon ............    —  <span class="m">дом</span></pre>
+  </div>
+  <div class="pane">
+<pre><span class="m">── ПРИВЫЧКИ · неделя ─────────────────</span>
+               пн  вт  ср  чт  пт  сб  вс
+ без алкоголя  <span class="g">■   ■   ■   ■   ■   ■   ■</span>
+ утро          <span class="g">■   ■</span>   <span class="m">□</span>   <span class="g">■   ■   ■</span>   <span class="a">◌</span>
+ зал           <span class="g">■</span>   <span class="m">·</span>   <span class="g">■</span>   <span class="m">·</span>   <span class="g">■</span>   <span class="m">·</span>   <span class="m">·</span>
+ креатин       <span class="m">□   □</span>   <span class="g">■   ■   ■   ■</span>   <span class="a">◌</span>
+
+<span class="m">── КУРЕНИЕ · этап 2 ──────────────────</span>
+ сегодня <span class="w">3</span>   вчера 9   7 дней <span class="a">█ ▇ ▆ ▆ ▅ ▅ ▂</span>
+<span class="m"> 10    12    14    16    18    20    22    00</span>
+ <span class="g">✓──</span><span class="a">x</span><span class="m">───</span><span class="a">x</span><span class="m">─</span><span class="a">x</span><span class="w">│</span><span class="m">····</span><span class="r">░░░░░░</span><span class="m">··················</span><span class="r">░░░░░</span><span class="m">·</span>
+        <span class="m">сейчас</span>  <span class="r">└ нельзя 15:00–17:00 (зал)</span>
+
+<span class="m">── ДО ЦЕЛИ ───────────────────────────</span>
+ новый год     <span class="w">18 дн</span>   ноль сигарет   <span class="w">18 дн</span>
+ серия «не зря» <span class="g">4 дн</span>   часы в работе  <span class="w">1ч10</span>
+
+<span class="m">── ЖУРНАЛ ────────────────────────────</span>
+ <span class="m">13:05</span>  <span class="a">x</span> сигарета 3 <span class="m">· до запрета 1ч55</span>
+ <span class="m">12:35</span>  <span class="a">▶</span> старт: монтаж ролика
+ <span class="m">11:58</span>  <span class="g">✓</span> подзадача «звук»
+ <span class="m">10:50</span>  <span class="g">✓</span> оплатить интернет <span class="m">· тройка 1/3</span>
+ <span class="m">10:40</span>  <span class="g">✓</span> до завтрака без сигарет
+ <span class="m">09:45</span>  <span class="g">✓</span> зарядка</pre>
+  </div>
+ </div>
+ <div class="prompt"><span class="g">›</span> зал на 17<span class="cur">▌</span></div>
+ <div class="sug"><span class="m">↵</span> <span class="w">ассистент:</span> перенести «Зал» на 17:00 и «Купить продукты» на 18:45   <span class="m">⇥ ещё варианты · esc</span></div>
+ <div class="keys"><span><b>n</b> новая</span><span><b>s</b> старт</span><span><b>d</b> готово</span><span><b>f</b> фокус</span><span><b>/</b> поиск</span><span><b>g h</b> главная</span><span><b>g w</b> работа</span><span><b>?</b> все клавиши</span></div>
+</div>
+
+<p class="cap"><b>3. «Циферблат»</b> — день как часы на 24 часа: дела — дуги, сон — тень, запретные окна курения — красная штриховка, сигареты — точки, стрелка — сейчас. Взять: <b>видно весь день и свободное время одним взглядом</b>.</p>
+<div class="frame v3" id="s3">
+ <div><div class="lab">Понедельник</div><div class="date">14 декабря</div>
+  <div class="lab" style="margin-bottom:6px">Тройка дня</div>
+  <div class="tri st"><b>1</b><span>Монтаж ролика<small>идёт · осталось 47 мин</small></span></div>
+  <div class="tri"><b>2</b><span>Созвон с Эроникой<small>15:30 · 45 мин</small></span></div>
+  <div class="tri done"><b>3</b><span>Оплатить интернет<small>сделано</small></span></div>
+  <div class="leg"><span><i style="background:#4C8DF0"></i>работа</span><span><i style="background:#6FD49B"></i>дела</span><span><i style="background:#a98bff"></i>привычки</span><span><i style="background:#3a2f5a"></i>сон</span><span><i style="background:repeating-linear-gradient(45deg,#ff6b5e 0 3px,transparent 3px 6px)"></i>нельзя курить</span></div>
+ </div>
+ <div class="dial"><svg id="dial" width="620" height="620" viewBox="0 0 620 620"></svg></div>
+ <div style="padding-top:8px"><div class="lab" style="margin-bottom:6px">Дальше</div>
+  <div class="nx"><b>15:30</b><i style="background:#4C8DF0"></i>Созвон с Эроникой</div>
+  <div class="nx"><b>17:00</b><i style="background:#a98bff"></i>Зал</div>
+  <div class="nx"><b>18:45</b><i style="background:#6FD49B"></i>Купить продукты</div>
+  <div class="nx"><b>23:00</b><i style="background:#a98bff"></i>Креатин</div>
+  <div class="lab" style="margin:26px 0 8px">Свободно</div><div style="font-size:34px;font-weight:200">3 ч 40 мин</div>
+  <div class="lab" style="margin:22px 0 8px">Сегодня</div><div style="color:#9aa7b4;line-height:1.7">🚭 3 сигареты · вчера 9<br>◎ привычек 3 из 5<br>⚡ 2 минутки ждут</div></div>
+</div>
+
+<p class="cap"><b>4. «Стекло»</b> — яркий фон, матовые стеклянные карточки, круглые крупные цифры, плавающий док внизу. Взять: <b>эмоцию и «приятно открыть»</b>, крупный таймер-кольцо, док вместо боковой панели.</p>
+<div class="frame v4" id="s4">
+ <div class="hi">Добрый день, Дмитрий</div><div class="sub">Понедельник, 14 декабря · свободно 3 ч 40</div>
+ <div class="grid">
+  <div class="gl hero">
+   <svg width="190" height="190"><circle cx="95" cy="95" r="80" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="14"/><circle cx="95" cy="95" r="80" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="241 503" transform="rotate(-90 95 95)"/><text x="95" y="102" text-anchor="middle" fill="#fff" font-size="40" font-weight="800" font-family="ui-rounded,-apple-system">47:12</text><text x="95" y="128" text-anchor="middle" fill="rgba(255,255,255,.75)" font-size="14" font-family="ui-rounded,-apple-system">осталось</text></svg>
+   <div><div class="tag">Сейчас · ★ главное</div><h2>Монтаж ролика для Модного кода</h2><div style="opacity:.8;margin-bottom:18px">Модный код · подзадачи 2 из 5</div><span class="pill">❚❚ Пауза</span><span class="pill">+5</span><span class="pill w">✓ Готово</span></div>
+  </div>
+  <div class="side">
+   <div class="gl t"><div class="tag">Дальше</div><b class="n">15:30</b><small>Созвон с Эроникой</small></div>
+   <div class="gl t"><div class="tag">До Нового года</div><b class="n">18 дн</b><small>и до нуля сигарет</small></div>
+   <div class="gl t" style="grid-column:span 2;display:flex;align-items:center;gap:18px"><svg width="64" height="64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="8"/><circle cx="32" cy="32" r="26" fill="none" stroke="#fff" stroke-width="8" stroke-dasharray="54 164" stroke-linecap="round" transform="rotate(-90 32 32)"/></svg><div><div class="tag">Курение · этап 2</div><b style="font-size:26px;display:block;margin-top:2px">3 сегодня</b><small style="opacity:.8">вчера 9 · нельзя 15:00–17:00</small></div><span class="pill" style="margin-left:auto">+1</span></div>
+  </div>
+ </div>
+ <div class="row">
+  <div class="gl t"><div class="tag">Тройка дня</div><div class="it"><i class="on">★</i>Монтаж ролика</div><div class="it"><i>◆</i>Созвон с Эроникой</div><div class="it"><i class="on">✓</i><s style="opacity:.7">Оплатить интернет</s></div></div>
+  <div class="gl t"><div class="tag">Привычки · 3 из 5</div><div class="hb"><div><i class="on">✓</i>Утро</div><div><i class="on">✓</i>Без алк.</div><div><i class="on">✓</i>Зарядка</div><div><i>17:00</i>Зал</div><div><i>23:00</i>Креатин</div></div></div>
+  <div class="gl t"><div class="tag">Минутки</div><div class="it"><i></i>Ответить Саше</div><div class="it"><i></i>Скинуть счёт</div></div>
+ </div>
+ <div class="gl dock"><span class="on">Сегодня</span><span>Дела</span><span>Работа</span><span>Привычки</span><span>Итоги</span><span class="add">＋</span></div>
+</div>
+
+<p class="cap"><b>5. «Монтажка»</b> — день как проект в Premiere/After Effects: дорожки Работа, Дела, Привычки, Курение, Сон; клипы — задачи; плейхед — сейчас; монитор — текущее дело; бин — склад задач. Взять: <b>дорожки по системам и «свободные места» на таймлайне</b>, свойства задачи справа.</p>
+<div class="frame v5" id="s5">
+ <div class="top">
+  <div class="pn"><div class="ph"><b>Бин</b><span>LifeOS ▾</span></div><div class="bin">
+   <div class="f">▾ 📁 Нужно делать<small>5</small></div><div class="sel">　▭ Записаться к стоматологу<small>0:10:00</small></div><div>　▭ Записать видео-ответ<small>0:30:00</small></div>
+   <div class="f">▸ 📁 Склад<small>3</small></div><div class="f">▸ 📁 Дом<small>2</small></div><div class="f">▸ 📁 Рост<small>2</small></div>
+   <div class="f">▾ ⚡ Минутки<small>2</small></div><div>　▭ Ответить Саше<small>0:01:00</small></div><div>　▭ Скинуть счёт<small>0:01:00</small></div>
+   <div style="color:#77777d;margin-top:8px">Перетащи на дорожку — встанет во время</div></div></div>
+  <div class="pn"><div class="ph"><b>Программа: Сегодня</b><span>Монтаж ролика</span><span style="margin-left:auto" class="mono">план 01:30:00</span></div>
+   <div class="scr"><div class="safe"></div><span class="tl">● ИДЁТ</span><span class="tr">-00:47:12</span><div><h2>Монтаж ролика<br>для Модного кода</h2><p>Модный код · ★ главное дня · подзадачи 2/5</p></div><div class="scrub"><b></b></div></div>
+   <div class="trans"><span class="tc">13:20:00</span><span>⏮</span><span>◀◀</span><span style="color:#fff">❚❚</span><span>▶▶</span><span>⏭</span><span class="sp"></span><span class="btn">+5 мин</span><span class="btn go">✓ Готово</span></div></div>
+  <div class="pn"><div class="ph"><b>Свойства клипа</b></div><div class="insp">
+   <div class="k"><span>Проект</span><b>Модный код</b></div><div class="k"><span>Система</span><b>Работа</b></div><div class="k"><span>Вход / выход</span><b class="mono">12:35 → 14:05</b></div><div class="k"><span>Факт</span><b class="mono">00:42:48</b></div>
+   <h5>Подзадачи</h5><div>✓ Черновой монтаж</div><div>✓ Звук</div><div>☐ Цвет</div><div>☐ Титры</div><div>☐ Экспорт</div>
+   <h5>Эффекты</h5><div>🚭 Окно «перед залом» 15:00–17:00</div><div>⏰ Напомнить за 10 мин</div></div></div>
+ </div>
+ <div class="pn tlp"><div class="ph"><b>Таймлайн: Пн 14.12</b><span class="mono">08:00 – 02:00</span><span>свободно <b>3:40:00</b></span><span>в работе <b>1:10:00</b></span><span style="margin-left:auto">− ▭▭▭ +</span></div>
+  <div class="tlw" id="tl"></div></div>
+</div>
+
+<p class="cap"><b>6. «Игра»</b> — жизнь как RPG: уровень и опыт за сделанное, характеристики по сферам, квесты дня (Тройка), босс «Сигареты» до 1 января, серии и ачивки. Взять: <b>опыт за дела, босса для цели и ачивки</b> — мотивация без морали.</p>
+<div class="frame v6" id="s6">
+ <div class="cd"><div class="ava">Д</div><div class="lvl">Дмитрий<small>Уровень 12 · Монтажёр</small></div>
+  <div class="xp"><b style="width:78%"></b></div><div style="font-size:12px;color:#a99be0;font-weight:700">2 340 / 3 000 XP · до 13 уровня 660</div>
+  <div class="lab" style="margin:22px 0 4px">Характеристики</div>
+  <div class="att"><span>Работа</span><i><b style="width:82%;background:#4de1ff"></b></i><em>14 ч</em></div>
+  <div class="att"><span>Тело</span><i><b style="width:58%;background:#5dff9b"></b></i><em>3 зала</em></div>
+  <div class="att"><span>Рост</span><i><b style="width:36%;background:#c08bff"></b></i><em>2 ч</em></div>
+  <div class="att"><span>Дом</span><i><b style="width:48%;background:#ffcc4d"></b></i><em>5 дел</em></div>
+  <div class="att"><span>Воля</span><i><b style="width:70%;background:#ff4dd2"></b></i><em>🚭 −6</em></div><div class="lab" style="margin:26px 0 10px">Опыт за неделю</div><div class="wk"><i style="height:55%"></i><i style="height:72%"></i><i style="height:40%"></i><i style="height:100%"></i><i style="height:66%"></i><i style="height:30%"></i><i class="t" style="height:22%"></i></div><div class="wkl"><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>вс</span><span>пн</span></div><div style="font-size:12.5px;color:#a99be0;font-weight:700;margin-top:8px">сегодня +45 · рекорд — пт, 410</div></div>
+ <div><div style="display:flex;align-items:baseline;gap:14px"><div style="font-size:30px;font-weight:900">Квесты дня</div><div style="color:#a99be0;font-weight:700">понедельник · 14 декабря</div></div>
+  <div class="q main"><div class="ic" style="background:#ffcc4d22">★</div><div><b>Монтаж ролика для Модного кода</b><small>главный квест · идёт · осталось 47:12</small></div><div class="rw">+120 XP</div></div>
+  <div class="q"><div class="ic" style="background:#4de1ff22">◆</div><div><b>Созвон с Эроникой</b><small>15:30 · 45 мин</small></div><div class="rw">+60 XP</div></div>
+  <div class="q done"><div class="ic" style="background:#5dff9b22">✓</div><div><b>Оплатить интернет</b><small>выполнено в 10:50</small></div><div class="rw">+40 XP</div></div>
+  <div class="lab" style="margin:22px 0 2px">Побочные · минутки</div>
+  <div class="q" style="padding:10px 16px"><div><b style="font-size:14px">Ответить Саше</b></div><div class="rw" style="font-size:13px">+5 XP</div></div>
+  <div class="q" style="padding:10px 16px"><div><b style="font-size:14px">Скинуть счёт</b></div><div class="rw" style="font-size:13px">+5 XP</div></div><div class="lab" style="margin:22px 0 2px">Ежедневные · привычки 3 из 5</div><div class="dl"><span class="on">✓ Утро</span><span class="on">✓ Без алкоголя</span><span class="on">✓ Зарядка</span><span>Зал · 17:00<em>+30</em></span><span>Креатин · 23:00<em>+5</em></span></div></div>
+ <div style="display:flex;flex-direction:column;gap:18px">
+  <div class="cd boss"><div class="lab" style="color:#ff8aa0">Босс</div><div style="font-size:24px;font-weight:900;margin-top:4px">🚬 Сигареты</div>
+   <div class="hp"><b style="width:15%"></b></div><div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>3 / 20 в день</span><span style="color:#ff8aa0">битва 1 января · 18 дн</span></div>
+   <div style="color:#c9b9ff;font-size:13px;margin-top:10px">Этап 2: удар по боссу — не курить перед залом (15:00–17:00)</div></div>
+  <div class="cd"><div class="lab">Серии</div><div class="fl"><div><b>🔥 6</b><small>без алкоголя</small></div><div><b>🔥 5</b><small>креатин</small></div><div><b>🔥 4</b><small>«не зря»</small></div></div></div>
+  <div class="cd"><div class="lab">Ачивки</div><div class="bd"><i title="Неделя без алкоголя">🍷</i><i title="До завтрака — 4 дня">🌅</i><i title="10 часов монтажа">🎬</i><i class="lock">🏆</i><i class="lock">🚭</i></div></div><div class="cd"><div class="lab">Награды за опыт</div><div class="rwd"><span>🎬 Кино вечером</span><b>500 XP</b></div><div class="rwd"><span>🍣 Ужин в ресторане</span><b>1 500 XP</b></div><div class="rwd lock"><span>🎧 Наушники</span><b>10 000 XP</b></div></div>
+ </div>
+</div>
+
+<p class="cap"><b>7. «Швейцарский плакат»</b> — белый фон, чёрный гротеск, одна красная деталь, огромные цифры, строгая сетка без карточек. Взять: <b>одно главное число на экран</b> (47 минут), цифры вместо графиков, линии вместо рамок.</p>
+<div class="frame v7" id="s7">
+ <div class="tb"><div>lifeos</div><div>понедельник 14.12</div><div>13:20</div></div>
+ <div class="main">
+  <div class="l">
+   <div class="lab"><i></i>сейчас · главное дня</div>
+   <div class="big"><b>47</b><span>минут<br>осталось</span></div>
+   <h2>Монтаж ролика для Модного кода</h2>
+   <div style="font-size:15px;margin-top:10px;color:#444">Модный код · подзадачи 2 из 5 · с 12:35</div>
+   <div class="pb"><b></b></div>
+   <div class="act"><span>пауза</span><span>+5 минут</span><span>готово →</span></div>
+  </div>
+  <div class="r">
+   <div class="lab" style="margin-bottom:6px">дальше</div>
+   <div class="nx"><b>15:30</b><span>Созвон с Эроникой</span></div>
+   <div class="nx"><b>17:00</b><span>Зал</span></div>
+   <div class="nx"><b>18:45</b><span>Купить продукты</span></div>
+   <div class="nx" style="border-bottom:1px solid #0a0a0a"><b>23:00</b><span>Креатин</span></div>
+   <div class="lab" style="margin:22px 0 4px">тройка дня</div>
+   <div class="tr"><span>1</span>Монтаж ролика</div><div class="tr"><span>2</span>Созвон с Эроникой</div><div class="tr done"><span>3</span>Оплатить интернет</div>
+  </div>
+ </div>
+ <div class="bot">
+  <div class="c"><b>3</b><span>сигареты сегодня</span><small>вчера 9 · нельзя 15–17</small></div>
+  <div class="c"><b>3/5</b><span>привычек</span><small>впереди зал и креатин</small></div>
+  <div class="c"><b>3:40</b><span>свободно сегодня</span><small>в работе 1:10</small></div>
+  <div class="c"><b>18</b><span>дней до Нового года</span><small>и до нуля сигарет</small></div>
+ </div>
+</div>
+
+<p class="cap"><b>8. «Лента с ассистентом»</b> — день как переписка: ассистент сам пишет план, напоминания и итоги, ты отвечаешь словами, справа закреплён таймер. Взять: <b>ассистента прямо в приложении</b>, «Отменить» после каждого его действия, историю дня лентой.</p>
+<div class="frame v8" id="s8">
+ <div class="feed">
+  <div class="sep">Сегодня, 14 декабря</div>
+  <div class="msg"><div class="av">✦</div><div class="bb">Доброе утро! На сегодня 7 дел, 4 ч 55 мин. Главное — монтаж: лучше закончить до 15:00, потом созвон и зал.
+   <div class="card"><div><i>★</i>Монтаж ролика<em>90 мин</em></div><div><i>◆</i>Созвон с Эроникой<em>15:30</em></div><div><i class="on">✓</i><s style="color:#9aa0ab">Оплатить интернет</s><em>сделано</em></div></div>
+   <div class="btns"><span>Начать монтаж</span><span>Поменять тройку</span></div><small>09:05</small></div></div>
+  <div class="sys"><b>✓</b> Оплатить интернет · Тройка 1 из 3 · 10:50</div>
+  <div class="msg"><div class="av">✦</div><div class="bb">Поехали: «Монтаж ролика», 90 минут. Напомню о созвоне в 15:20.<small>12:35</small></div></div>
+  <div class="msg"><div class="av">✦</div><div class="bb">Третья сигарета — вчера к этому времени было шесть. С 15:00 до 17:00 окно «перед залом», держись.<small>13:05</small></div></div>
+  <div class="msg me"><div class="bb">зал на 17<small>13:18</small></div></div>
+  <div class="msg"><div class="av">✦</div><div class="bb">Готово: «Зал» в 17:00, «Купить продукты» сдвинул на 18:45.<div class="btns"><span>Отменить</span><span>Показать день</span></div><small>13:18</small></div></div>
+  <div class="inp">🎙 Напиши или надиктуй…<span style="margin-left:auto;font-size:12px;border:1px solid #e0e3e9;border-radius:6px;padding:2px 6px">⌘K</span><b>↑</b></div>
+ </div>
+ <div class="side">
+  <div class="pin"><div class="lab">Сейчас · ★ главное</div><div style="font-size:16px;font-weight:600">Монтаж ролика для Модного кода</div><div class="t">47:12</div><div class="bar"><b></b></div><div class="pb"><span>Пауза</span><span>+5</span><span>Готово</span></div></div>
+  <div><div class="lab">Дальше</div><div class="li"><b>15:30</b>Созвон с Эроникой</div><div class="li"><b>17:00</b>Зал</div><div class="li"><b>18:45</b>Купить продукты</div><div class="li"><b>23:00</b>Креатин</div></div>
+  <div><div class="lab">Привычки · 3 из 5</div><div class="hd"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+  <div><div class="lab">Курение</div><div style="font-size:14px"><b style="font-size:22px">3</b> сегодня · вчера 9 · нельзя 15:00–17:00</div></div>
+ </div>
+</div>
+
+<script>
+/* ---- 3: циферблат ---- */
+(function(){const s=document.getElementById('dial'),C=310,R=232,W=40,NS='http://www.w3.org/2000/svg';let h='';
+ const ang=(x)=>x/24*2*Math.PI-Math.PI/2,P=(r,x)=>[C+r*Math.cos(ang(x)),C+r*Math.sin(ang(x))];
+ const arc=(r,a,b,col,w,extra)=>{const[x0,y0]=P(r,a),[x1,y1]=P(r,b),lg=(b-a)>12?1:0;h+=`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${lg} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" ${extra||''}/>`};
+ h+=`<defs><pattern id="hz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="6" fill="#ff6b5e"/></pattern><pattern id="sl" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#241d3d"/><rect width="2" height="8" fill="#3a2f5a"/></pattern><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="620" height="620"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#ffffff0d" stroke-width="${W}"/>`;
+ arc(R,1,10,'url(#sl)',W);
+ [[9.5,9.75,'#6FD49B'],[10.83,10.9,'#6FD49B'],[15.5,16.25,'#4C8DF0'],[17,18.5,'#a98bff'],[18.75,19.42,'#6FD49B'],[23,23.15,'#a98bff']].forEach(([a,b,c])=>arc(R,a,b,c,W-6,'stroke-linecap="butt"'));
+ arc(R,12.58,14.08,'#4C8DF0',W+6,'filter="url(#glow)"');
+ const r2=R-38;h+=`<circle cx="${C}" cy="${C}" r="${r2}" fill="none" stroke="#ffffff08" stroke-width="12"/>`;
+ arc(r2,15,17,'url(#hz)',12);arc(r2,23,25,'url(#hz)',12);arc(r2,10,10.67,'#6FD49B88',12);
+ [11.17,12.33,13.08].forEach((x)=>{const[cx,cy]=P(r2,x);h+=`<circle cx="${cx}" cy="${cy}" r="6" fill="#ff9a4d" stroke="#0a0d12" stroke-width="2"/>`});
+ for(let i=0;i<24;i++){const[a,b]=P(R+26,i),[c,d]=P(R+(i%3?31:36),i);h+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#ffffff${i%3?'30':'70'}" stroke-width="${i%3?1:2}"/>`;
+  if(i%3===0){const[tx,ty]=P(R+56,i);h+=`<text x="${tx}" y="${ty+5}" text-anchor="middle" fill="#7c8a99" font-size="14" font-family="-apple-system">${String(i).padStart(2,'0')}</text>`}}
+ const now=13+20/60,[nx,ny]=P(R+20,now),[ix,iy]=P(92,now);
+ h+=`<line x1="${ix}" y1="${iy}" x2="${nx}" y2="${ny}" stroke="#ff9a4d" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/><circle cx="${nx}" cy="${ny}" r="6" fill="#ff9a4d"/>`;
+ h+=`<text x="${C}" y="${C-8}" text-anchor="middle" fill="#fff" font-size="64" font-weight="200" font-family="-apple-system,'SF Pro Display'">13:20</text>`;
+ h+=`<text x="${C}" y="${C+26}" text-anchor="middle" fill="#cfd8e3" font-size="16" font-family="-apple-system">Монтаж ролика</text>`;
+ h+=`<text x="${C}" y="${C+50}" text-anchor="middle" fill="#ff9a4d" font-size="15" font-weight="600" font-family="-apple-system">осталось 47:12</text>`;
+ s.innerHTML=h})();
+/* ---- 5: таймлайн монтажки ---- */
+(function(){const tl=document.getElementById('tl'),H0=8,H1=26,L=150,TH=66,Wd=1268-L-14,X=(x)=>L+(x-H0)/(H1-H0)*Wd;let h='<div class="ruler">';
+ for(let i=H0;i<=H1;i++){const x=X(i)-L;h+=`<div style="position:absolute;left:${x}px;bottom:0;height:${i%2?5:10}px;border-left:1px solid #555"></div>`;if(i%2===0&&i<H1)h+=`<div class="mono" style="position:absolute;left:${x+4}px;top:2px;font-size:10px;color:#8d8d93">${String(i%24).padStart(2,'0')}:00</div>`}
+ h+=`<div style="position:absolute;left:${X(12.58)-L-5}px;bottom:-3px;color:#ffcc4d;font-size:10px">★</div><div style="position:absolute;left:${X(15.5)-L-5}px;bottom:-3px;color:#5aa0ff;font-size:10px">◆</div></div>`;
+ const tr=[['V3','Работа','4 клипа'],['V2','Дела','3 клипа'],['V1','Привычки','3 клипа'],['A1','Курение','тяга и 3 сиг.'],['A2','Сон','01:00 → 10:00']];
+ tr.forEach(([k,n,s],i)=>{h+=`<div class="trk" style="top:${30+i*TH}px;height:${TH}px"><div class="th"><b>${k} · ${n}</b><small>◉ 🔒 · ${s}</small></div></div>`});
+ const clip=(row,a,b,col,t)=>{h+=`<div class="clip" style="top:${30+row*TH+9}px;height:${TH-18}px;left:${X(a)}px;width:${Math.max(6,X(b)-X(a)-2)}px;background:${col}">${t}</div>`};
+ clip(0,12.58,14.08,'#2f5fb8','Монтаж ролика · Модный код');clip(0,15.5,16.25,'#c4632e','Созвон · Эроника');clip(0,20,21,'#6b4fc4','Сценарий рилса');
+ clip(1,10.83,10.95,'#3c8f63','');clip(1,18.75,19.42,'#3c8f63','Продукты');clip(1,21.5,22,'#7d5fb0','Чтение');
+ clip(2,9.5,9.8,'#7b5fd0','');clip(2,17,18.5,'#7b5fd0','Зал');clip(2,23,23.2,'#7b5fd0','');
+ clip(4,8,10,'#2c2740','Сон');clip(4,25,26,'#2c2740','Сон');
+ const y=30+3*TH,hz='repeating-linear-gradient(45deg,#ff4d3d55 0 4px,transparent 4px 8px)';
+ [[10,10.67,'#3c8f6355'],[15,17,hz],[23,25,hz]].forEach(([a,b,c])=>{h+=`<div style="position:absolute;top:${y+9}px;height:${TH-18}px;left:${X(a)}px;width:${X(b)-X(a)}px;background:${c};border-radius:4px"></div>`});
+ const pk=[10.35,11.1,12.25,13.02];
+ for(let x=8.2;x<13.3;x+=0.06){let v=3+Math.abs(Math.sin(x*23))*3;pk.forEach(p=>{v+=26*Math.exp(-(((x-p)/0.13)**2))});h+=`<div style="position:absolute;top:${y+TH/2-v/2}px;left:${X(x)}px;width:2px;height:${v}px;background:#3d7d5a"></div>`}
+ [11.17,12.33,13.08].forEach((x)=>{h+=`<div style="position:absolute;top:${y+8}px;left:${X(x)-1}px;width:3px;height:${TH-16}px;background:#ff9a4d;border-radius:2px"></div><div style="position:absolute;top:${y-1}px;left:${X(x)-5}px;color:#ff9a4d;font-size:10px">▼</div>`});
+ h+=`<div class="ph2" style="left:${X(13.33)}px"></div>`;
+ h+=`<div style="position:absolute;left:${X(14.08)}px;width:${X(15.5)-X(14.08)}px;top:${30+TH/2-7}px;text-align:center;color:#77777d;font-size:11px">свободно 1:25</div>`;
+ tl.innerHTML=h})();
+</script>
