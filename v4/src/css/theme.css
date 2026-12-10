@@ -939,3 +939,26 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smwk .dot.ro{cursor:default}.smwk .dot.fut{opacity:.5}.smwk-c{font-weight:700;color:var(--ink)}.smwk-c.over{color:var(--danger)}.smwk-c.today{color:var(--accent)}
 .pgc.smc.ban .smcr b,.pgc.smc.ban .smstp b,.pgc.smc.ban h3{color:var(--ink)}
 .smwk-c.ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+
+/* ---------- 11.12 (OPEN п. 47) · меню слева: узкая полоска с цветными плашками; навёл мышку — выезжает поверх с подписями ---------- */
+#viewSeg button[data-k=home]{--nc:#F0703C}#viewSeg button[data-k="дела"]{--nc:#6FD49B}#viewSeg button[data-k="работа"]{--nc:#4C8DF0}
+#viewSeg button[data-k=habits]{--nc:#a98bff}#viewSeg button[data-k=stats]{--nc:#5fd0d8}#viewSeg button[data-k=scen]{--nc:#e8c547}#viewSeg button[data-k=map]{--nc:#8f9896}
+@media (min-width:1100px){
+  :root{--side-w:64px;--side-open:232px}
+  #bar1{width:var(--side-w);transition:width .16s ease .05s}
+  #bar1:hover,#bar1.open{width:var(--side-open);transition-delay:.12s}
+  #viewSeg{padding:var(--s3) 10px;overflow:hidden;transition:box-shadow .16s}
+  #bar1:hover #viewSeg,#bar1.open #viewSeg{box-shadow:24px 0 60px rgba(0,0,0,.55);background:color-mix(in srgb,var(--surface-2) 96%,#fff 4%)}
+  #viewSeg button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;height:44px;padding:0 4px;border-radius:14px;font-size:14px;font-weight:600;white-space:nowrap;background:transparent}
+  #viewSeg button svg{flex:none;width:36px;height:36px;padding:8px;border-radius:11px;background:rgba(255,255,255,.04);color:var(--muted);box-sizing:border-box}
+  #viewSeg button span{opacity:0;transition:opacity .12s}
+  #bar1:hover #viewSeg button span,#bar1.open #viewSeg button span{opacity:1;transition-delay:.12s}
+  #viewSeg button:hover{background:var(--soft)}
+  #viewSeg button:hover svg{color:var(--ink)}
+  #viewSeg button[aria-pressed=true]{background:transparent;color:var(--ink)}
+  #bar1:hover #viewSeg button[aria-pressed=true]{background:var(--soft)}
+  #viewSeg button[aria-pressed=true] svg{background:color-mix(in srgb,var(--nc,var(--accent)) 22%,transparent);color:var(--nc,var(--accent))}
+  #viewSeg .tbmore{display:flex}
+  #viewSeg .tbmore svg{width:36px;height:36px;padding:10px}
+  #viewSeg .tbmore{gap:12px}#viewSeg .tbmore span{display:inline}
+}

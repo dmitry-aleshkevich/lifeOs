@@ -24,3 +24,7 @@ function addFab(){
 document.addEventListener("focusout",(e)=>{if(!e.target.closest||!e.target.closest(".qa[data-pos=top]"))return;
   setTimeout(()=>{const a=document.activeElement,inp=document.querySelector('.qa[data-pos=top] input');
     if(a&&a.closest&&a.closest(".qa[data-pos=top]"))return;if(!inp||!inp.value.trim())document.body.classList.remove("qa-on")},200)});
+/* 11.12 · меню слева на компьютере: клик по пустому месту полоски раскрывает её, увёл мышку — сворачивается */
+{const b1=document.getElementById("bar1");if(b1){
+  b1.addEventListener("click",(e)=>{if(innerWidth>=1100&&!e.target.closest("button"))b1.classList.toggle("open")});
+  b1.addEventListener("mouseleave",()=>b1.classList.remove("open"))}}

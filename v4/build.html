@@ -1424,6 +1424,29 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smwk .dot.ro{cursor:default}.smwk .dot.fut{opacity:.5}.smwk-c{font-weight:700;color:var(--ink)}.smwk-c.over{color:var(--danger)}.smwk-c.today{color:var(--accent)}
 .pgc.smc.ban .smcr b,.pgc.smc.ban .smstp b,.pgc.smc.ban h3{color:var(--ink)}
 .smwk-c.ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
+
+/* ---------- 11.12 (OPEN п. 47) · меню слева: узкая полоска с цветными плашками; навёл мышку — выезжает поверх с подписями ---------- */
+#viewSeg button[data-k=home]{--nc:#F0703C}#viewSeg button[data-k="дела"]{--nc:#6FD49B}#viewSeg button[data-k="работа"]{--nc:#4C8DF0}
+#viewSeg button[data-k=habits]{--nc:#a98bff}#viewSeg button[data-k=stats]{--nc:#5fd0d8}#viewSeg button[data-k=scen]{--nc:#e8c547}#viewSeg button[data-k=map]{--nc:#8f9896}
+@media (min-width:1100px){
+  :root{--side-w:64px;--side-open:232px}
+  #bar1{width:var(--side-w);transition:width .16s ease .05s}
+  #bar1:hover,#bar1.open{width:var(--side-open);transition-delay:.12s}
+  #viewSeg{padding:var(--s3) 10px;overflow:hidden;transition:box-shadow .16s}
+  #bar1:hover #viewSeg,#bar1.open #viewSeg{box-shadow:24px 0 60px rgba(0,0,0,.55);background:color-mix(in srgb,var(--surface-2) 96%,#fff 4%)}
+  #viewSeg button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:44px;height:44px;padding:0 4px;border-radius:14px;font-size:14px;font-weight:600;white-space:nowrap;background:transparent}
+  #viewSeg button svg{flex:none;width:36px;height:36px;padding:8px;border-radius:11px;background:rgba(255,255,255,.04);color:var(--muted);box-sizing:border-box}
+  #viewSeg button span{opacity:0;transition:opacity .12s}
+  #bar1:hover #viewSeg button span,#bar1.open #viewSeg button span{opacity:1;transition-delay:.12s}
+  #viewSeg button:hover{background:var(--soft)}
+  #viewSeg button:hover svg{color:var(--ink)}
+  #viewSeg button[aria-pressed=true]{background:transparent;color:var(--ink)}
+  #bar1:hover #viewSeg button[aria-pressed=true]{background:var(--soft)}
+  #viewSeg button[aria-pressed=true] svg{background:color-mix(in srgb,var(--nc,var(--accent)) 22%,transparent);color:var(--nc,var(--accent))}
+  #viewSeg .tbmore{display:flex}
+  #viewSeg .tbmore svg{width:36px;height:36px;padding:10px}
+  #viewSeg .tbmore{gap:12px}#viewSeg .tbmore span{display:inline}
+}
 </style>
 </head>
 <body>
@@ -4250,10 +4273,14 @@ const HINTS={
   calendar:"Месяц или неделя. Справа склад — задачи без даты: перетащи на день. «+» на дне — новая задача.",
 };
 
-/* значки боковой панели (4.0) */
+/* значки боковой панели (11.12, набор «В — цветные плашки»): свои, сетка 24×24, линия 1.8; цвет раздела — в theme.css (--nc) */
 const NAV_ICO=(()=>{const I=(d)=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
-  return{home:I('<path d="M4 11l8-7 8 7M6 10v9h12v-9"/>'),"дела":I('<path d="M5 7h14M5 12h14M5 17h9"/>'),"работа":I('<path d="M4 8h16v11H4zM9 8V5h6v3"/>'),
-    scen:I('<path d="M6 5h12v14H6zM9 9h6M9 13h6"/>'),habits:I('<path d="M12 21a9 9 0 119-9M8.5 12l2.5 2.5L16 9"/>'),stats:I('<path d="M5 19V11M12 19V5M19 19v-6"/>'),
+  return{home:I('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'),
+    "дела":I('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>'),
+    "работа":I('<rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/>'),
+    scen:I('<path d="M5 20V5"/><path d="M5 5h11l-2 3.5 2 3.5H5"/>'),
+    habits:I('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4h-4"/><path d="m9 12 2 2 4-4"/>'),
+    stats:I('<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="15.5" y="4.5" width="3" height="12.5" rx="1"/>'),
     map:I('<path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/>')}})();
 function seg(host,items,cur,pick){
   host.innerHTML="";const nav=host.id==="viewSeg";
@@ -4621,7 +4648,7 @@ function projOpen(){
   const addc=button(null,"＋ Колонка");addc.id="addcol";
   addc.onclick=()=>{pushUndo();S.cols.push({id:"c-"+uid(),name:"Новая колонка"});logA("колонка добавлена");save();draw();render();const l=[...ul.querySelectorAll(".pnin")].pop();if(l){l.focus();l.select()}};
   h.appendChild(x);pop.appendChild(h);
-  if(dela){const tabs=el("div","ptabs");[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=button(k===tab?"on":null,n);bt.dataset.tab=k;
+  if(false&&dela){const tabs=el("div","ptabs");   /* 10.12: своих колонок у дел больше нет — вкладки не нужны */[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=button(k===tab?"on":null,n);bt.dataset.tab=k;
     bt.onclick=()=>{tab=k;[...tabs.children].forEach((c)=>c.classList.toggle("on",c===bt));draw()};tabs.appendChild(bt)});pop.appendChild(tabs)}
   pa.append(addp,addc,hide,show);pop.appendChild(pa);
   if(!dela){const lb=el("label","pold"),cb=el("input");cb.type="checkbox";cb.checked=!S.kbOldOff;
@@ -7189,6 +7216,10 @@ function addFab(){
 document.addEventListener("focusout",(e)=>{if(!e.target.closest||!e.target.closest(".qa[data-pos=top]"))return;
   setTimeout(()=>{const a=document.activeElement,inp=document.querySelector('.qa[data-pos=top] input');
     if(a&&a.closest&&a.closest(".qa[data-pos=top]"))return;if(!inp||!inp.value.trim())document.body.classList.remove("qa-on")},200)});
+/* 11.12 · меню слева на компьютере: клик по пустому месту полоски раскрывает её, увёл мышку — сворачивается */
+{const b1=document.getElementById("bar1");if(b1){
+  b1.addEventListener("click",(e)=>{if(innerWidth>=1100&&!e.target.closest("button"))b1.classList.toggle("open")});
+  b1.addEventListener("mouseleave",()=>b1.classList.remove("open"))}}
 /* ---------- 09.12: «⚡ Минутка» — задачи на 1 минуту (isMinT в core/base.js) ----------
    Виджет справа вверху (на телефоне — над нижней панелью): переключатель места, первые 3 и тизер четвёртой, ▶ запускает минуту.
    Дома видно 🏠 и 💻, в кофейне — 💻, в пути — 🚶. Место и свёрнутость помнит устройство. Кнопка «⚡ Минутки» на канбане прячет их с досок */
