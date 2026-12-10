@@ -14,6 +14,14 @@ h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.cal .h{font-size:11px;color:#8b9196;text-align:center}
 .cell{background:#1a1d1f;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8b9196;min-height:96px;box-sizing:border-box}
 .cell b{color:#eef0f1;font-size:12px}.cell.today{outline:2px solid #ff8a3d}.cell.st{border-top:3px solid #3ecf8e33}.cell em{font-style:normal;font-size:10px;color:#ff8a3d;text-align:center;line-height:1.2}
+.seg{margin-left:auto;display:flex;background:#1a1d1f;border-radius:999px;padding:3px;font-size:12px;font-weight:600}.seg span{padding:5px 12px;border-radius:999px;color:#8b9196}.seg .on{background:#2c3134;color:#eef0f1}
+.lst{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.lr{display:grid;grid-template-columns:44px 74px 1fr 70px;align-items:center;gap:12px;background:#1a1d1f;border-radius:14px;padding:8px 14px}
+.lr.today{outline:2px solid #ff8a3d}.lr .dt b{display:block;font-size:14px}.lr .dt{font-size:11px;color:#8b9196}
+.ck{display:flex;gap:14px}.ck span{display:flex;align-items:center;gap:6px;font-size:12px;color:#8b9196}
+.ck i{width:22px;height:22px;border-radius:50%;border:2px solid #3a3f43;box-sizing:border-box;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.ck .ok i{background:#3ecf8e;border-color:#3ecf8e;color:#08201d}.ck .bad i{background:#ff6b5e;border-color:#ff6b5e;color:#fff}.ck .now i{border-color:#ff8a3d}.ck .now{color:#eef0f1}
+.lr .n{text-align:right;font-weight:700}.lr .n small{color:#8b9196;font-weight:500}.lsep{font-size:11px;color:#ff8a3d;margin:8px 0 0 4px}
 .page{background:#141618;border-radius:24px;padding:24px;width:820px}
 .stage{margin-top:14px}.stage b{font-size:13px}.stage .d{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
 .day{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#8b9196}
@@ -60,7 +68,7 @@ h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600
    <div class="lg" style="font-size:14px;gap:8px"><span><i style="background:#3ecf8e"></i>До завтрака — выдержал <span class="mut">· позавтракал в 10:40</span></span><span><i style="background:#3ecf8e"></i>Перед залом — выдержал <span class="mut">· 13:00–15:00</span></span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Потолок 10 — идёт <span class="mut">· 4 из 10</span></span><span><i style="background:#3a3f43"></i>Перед сном <span class="mut">· с 23:00</span></span></div>
    <div class="btns" style="margin-top:16px;max-width:420px"><span class="btn">Хочу курить</span></div><div class="btns" style="margin-top:8px;max-width:420px"><span class="stp big"><span>−</span><b>4 <small>из 10 · ещё 6</small></b><span>+</span></span></div></div>
  </div>
- <h2 style="margin-top:26px">По дням · 10.12 → 01.01</h2><div class="cal" id="cal"></div>
+ <div style="display:flex;align-items:center;margin-top:26px"><h2 style="margin:0">По дням · 10.12 → 01.01</h2><span class="seg"><span>Календарь</span><span class="on">Список</span></span></div><div class="lst" id="lst"></div><div class="cap" style="margin:18px 0 8px">↓ тот же раздел в режиме «Календарь»</div><div class="cal" id="cal"></div>
 </div>
 <script>
 const C={ok:"#3ecf8e",bad:"#ff6b5e",now:"#ff8a3d",wait:"#3a3f43",fut:"#4a5055"};
@@ -90,4 +98,10 @@ for(let d=10;d<=32;d++){const g=stg.find(x=>d>=x[0]&&d<=x[1]),st=past[d]||(d===2
  const lab=d>31?"1 янв":d+" дек",cap=g[2]>=4?(d<23?"/10":d<28?"/6":"/2"):"";
  h+=`<div class="cell${d===21?" today":""}">${g[0]===d?`<em>${g[3]}</em>`:"<em>&nbsp;</em>"}${ring(st,20,{})}<b>${lab}</b><span>${cnt[d]!=null?cnt[d]+cap:(d===21?"":"")}</span></div>`}
 cal.innerHTML=h;
+const nm={1:["Завтрак"],3:["Завтрак","Зал","Сон"],4:["Завтрак","Зал","Лимит","Сон"]};
+let L="";for(let d=21;d>=12;d--){const g=stg.find(x=>d>=x[0]&&d<=x[1]),st=past[d]||(d===21?["ok","ok","now","wait"]:[]),names=nm[g[2]];
+ const cap=g[2]>=4?"/10":"";
+ L+=`<div class="lr${d===21?" today":""}">${ring(st,16,{})}<div class="dt"><b>${d===21?"Сегодня":d+" дек"}</b>${["пн","вт","ср","чт","пт","сб","вс"][d%7]}</div><div class="ck">${names.map((n,i)=>`<span class="${st[i]}"><i>${st[i]==="ok"?"✓":st[i]==="bad"?"✕":""}</i>${n}</span>`).join("")}</div><div class="n">${cnt[d]}<small>${cap||" шт"}</small></div></div>`;
+ if(d===g[0])L+=`<div class="lsep">↑ ${g[3]}</div>`}
+lst.innerHTML=L;
 </script>
