@@ -1483,6 +1483,42 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .hhr .hr-d.t{box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 7%,transparent)}
 .hhr .hr-st{font-size:12px;font-weight:700;text-align:right}
 .hyear .yr i{border-radius:50%}
+
+/* ---------- 11.12 (OPEN п. 47) · канбан: край карточки цветом проекта; открытая задача — панель справа без затемнения ---------- */
+.kb .card[style*="--pjc"]{box-shadow:inset 3px 0 0 var(--pjc)}
+.kb .card.peeked{outline:2px solid var(--work,#4C8DF0);outline-offset:-1px}
+#peek{display:none}
+@media (min-width:1100px){
+  :root{--peek-w:540px}
+  body.tpeek{padding-right:calc(var(--peek-w) + var(--s6) + var(--s5))}
+  body.tpeek #rail{display:none}
+  #peek{display:flex;flex-direction:column;position:fixed;right:var(--s5);top:var(--s5);bottom:var(--s5);width:var(--peek-w);z-index:45;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:-18px 0 50px rgba(0,0,0,.35);overflow:hidden}
+  #peek .pe-bar{display:flex;align-items:center;gap:6px;padding:12px 14px 8px 22px;color:var(--muted);font-size:13px}
+  #peek .pe-cr{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #peek .pe-ib{width:32px;height:32px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
+  #peek .pe-ib:hover{background:var(--soft);color:var(--ink)}
+  #peek .pe-sc{flex:1;overflow:auto;padding:4px 24px 28px}
+  #peek .pe-ti{font-size:26px;line-height:1.2;font-weight:800;margin:4px 0 14px;cursor:text}
+  #peek .nmi{font-size:22px;font-weight:700;width:100%;margin:4px 0 14px}
+  #peek .pe-ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  #peek .pe-c{border:0;border-radius:9px;padding:6px 11px;font-size:13px;font-weight:600;background:var(--soft);color:var(--ink);cursor:pointer}
+  #peek .pe-c:disabled{cursor:default;opacity:1}
+  #peek .pe-c.st,#peek .pe-c.pr{background:color-mix(in srgb,var(--k) 20%,transparent);color:var(--k)}
+  #peek .pe-c.go{background:transparent;border:1px solid var(--line);color:var(--muted)}#peek .pe-c.go:hover{color:var(--ink)}
+  #peek .panel{padding:0;margin:0;background:transparent;border:0}
+  #peek .pdesc{min-height:70px;font-size:15px;line-height:1.5;background:transparent;border:0;padding:0;resize:vertical}
+  #peek .pe-mh{margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  #peek .pe-ln{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  #peek .pe-a{background:var(--soft);border-radius:9px;padding:6px 10px;font-size:13px;color:#7fb0ff;text-decoration:none}
+  #peek .pe-mat{width:100%;min-height:120px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.5;resize:none;padding:0;outline:none}
+}
+@media (min-width:1100px){
+  #peek .pe-bar{padding-right:64px}
+  #peek .pe-clh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);padding:10px 0 6px;cursor:pointer;font-size:14px}
+  #peek .pe-clh small{margin-left:auto;color:var(--muted)}#peek .pe-tw{width:12px;color:var(--muted);font-size:11px}
+  #peek .cl .clt{background:transparent;border-color:transparent}#peek .cl .clt:hover,#peek .cl .clt:focus{border-color:var(--line)}
+  #peek .cli.done .clt{text-decoration:line-through;color:var(--muted)}
+}
 </style>
 </head>
 <body>
@@ -3404,6 +3440,7 @@ document.addEventListener("click",(e)=>{
     UI.dt=null;UI.dtd=null;render();return}
   if(UI.sub&&document.contains(e.target)&&!e.target.closest(".subqa,.plus,.pop,.toast")){UI.sub=null;render();return}
   if(!UI.open||!document.contains(e.target))return;
+  if(document.body.classList.contains("tpeek")&&!e.target.closest("#bar1"))return;   /* 11.12: панель справа не закрывается кликом по доске — ✕ или Esc */
   if(e.target.closest(".card,.pop,.toast,.qa,.bar,.head,.foot"))return;
   UI.open=null;UI.sub=null;UI.dt=null;render()});
 function onMenu(node,open){
@@ -3793,6 +3830,7 @@ function card(t,opt={}){
   li.addEventListener("click",(e)=>{if(e.target.closest("button,input,textarea,.panel"))return;
     LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}if(opt.rail){UI.ropen=UI.ropen===t.id?null:t.id}else UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
   li.dataset.cid=t.id;if(t.link)li.dataset.sub="1";
+  {const pj=t.project&&S.projects.find((x)=>x.id===t.project);if(pj)li.style.setProperty("--pjc","var(--pc-"+(pj.color||"gray")+")")}   /* 11.12: цвет проекта — край карточки на канбане */
   if(!opt.noAt){
     const kidList=t.link?[]:kidsOf(t);
     [["post","pl-bot",t.link?"Добавить шаг после этого":"Добавить подзадачу"]].forEach(([rel,cls,tt])=>{
@@ -3813,7 +3851,8 @@ function card(t,opt={}){
   lineSync(li,opt.v?null:t);
   const isOpen=opt.rail?UI.ropen===t.id:UI.open===t.id;
   if(!opt.rail&&CKS.has(t.id)&&t.check&&t.check.length&&!isOpen)li.appendChild(ckList(t));
-  if(isOpen){li.classList.add("open");li.appendChild(panel(t))}
+  if(isOpen&&!opt.rail&&typeof tpeekOn==="function"&&tpeekOn())li.classList.add("peeked");   /* 11.12: на канбане — панель справа (peek.js) */
+  else if(isOpen){li.classList.add("open");li.appendChild(panel(t))}
   return li}
 
 /* общий канбан: используют «Дела/Работа» и редактор сценариев; различаются только фильтром, колонками и записью при броске */
@@ -4584,8 +4623,8 @@ function render(){
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint();smqPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
-  railPaint();nowPaint();
-  if(UI.focusNew){const q=v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
+  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();
+  if(UI.focusNew){const q=document.querySelector("#peek .cl-new")||v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
 }
 /* ---------- «Баг» и «Заметка»: справа две кнопки, окошко, экспорт сообщения в буфер ---------- */
 const FB={bug:{k:"lifeos.v2b.bugs",title:"Баг",ph:"Что не так? (Enter — добавить, Shift+Enter — новая строка)"},note:{k:"lifeos.v2b.notes",title:"Заметка",ph:"Мысль, идея, вопрос… (Enter — добавить, Shift+Enter — новая строка)"}};
@@ -7333,6 +7372,54 @@ function cardInds(t,li){
 document.addEventListener("pointerdown",(e)=>{if(MORE.el&&!e.target.closest(".tmore,.inds"))moreClose()},true);
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&MORE.el)moreClose()},true);
 addEventListener("scroll",(e)=>{if(MORE.el&&!(e.target.closest&&e.target.closest(".tmore")))moreClose()},true);
+/* ---------- 11.12 (OPEN п. 47) · канбан на компьютере: открытая задача — панель справа, без затемнения.
+   Доска остаётся живой: клик по другой карточке переключает панель, по той же — закрывает; ✕ и Esc — закрыть.
+   Внутри: название, строка свойств, описание и чек-лист (общий panel()), «Материалы» — свободное поле t.mat со ссылками ---------- */
+const PEEK_ST={todo:["В работу","blue"],doing:["В процессе","yellow"],wait:["Жду","violet"],done:["Готово","green"]};
+const PEEK_FOLD=read("lifeos.v4.peekfold")||{};
+function tpeekOn(){return innerWidth>=1100&&(!UI.view||UI.view==="tasks")&&UI.env==="kanban"}
+function tpeekClose(){UI.open=null;UI.sub=null;UI.dt=null;render()}
+function tpeekPaint(){let d=document.getElementById("peek");const t=UI.open&&tpeekOn()?byId(UI.open):null;
+  document.body.classList.toggle("tpeek",!!t);
+  if(!t){if(d)d.remove();return}
+  const keep=d&&d.dataset.id===t.id?d.querySelector(".pe-sc").scrollTop:0;
+  if(!d){d=el("aside");d.id="peek";d.setAttribute("aria-label","Задача");d.addEventListener("click",(e)=>e.stopPropagation());
+    /* кнопки не забирают фокус: иначе поле теряет фокус, перерисовка заменяет кнопку и клик пропадает */
+    d.addEventListener("pointerdown",(e)=>{if(e.target.closest("button"))e.preventDefault()});document.body.appendChild(d)}
+  d.innerHTML="";d.dataset.id=t.id;
+  const bar=el("div","pe-bar"),crumb=el("span","pe-cr"),p=S.projects.find((x)=>x.id===t.project);
+  crumb.textContent=(t.type==="работа"?"Работа":"Дела")+(p?" › "+p.name:"");
+  const mb=button("pe-ib","⋯");mb.title="Меню задачи";mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();taskMenu(t,r.right-250,r.bottom+4)};
+  const x=button("pe-ib","✕");x.title="Закрыть (Esc)";x.setAttribute("aria-label","Закрыть");x.onclick=tpeekClose;
+  bar.append(crumb,mb,x);
+  const sc=el("div","pe-sc");
+  const h=el("h2","pe-ti");h.textContent=t.name;h.title="Нажми, чтобы переименовать";h.onclick=()=>editName(h,t);
+  /* свойства — одной строкой фишек */
+  const ch=el("div","pe-ch"),chip=(txt,cls,fn,tt)=>{const c=button("pe-c"+(cls?" "+cls:""),txt);if(tt)c.title=tt;if(fn)c.onclick=(e)=>{e.stopPropagation();fn(c)};else c.disabled=true;ch.appendChild(c);return c};
+  if(t.type==="работа"){const st=PEEK_ST[t.done?"done":t.status]||PEEK_ST.todo,c=chip(st[0],"st",(c)=>{const r=c.getBoundingClientRect();
+      popup(r.left,r.bottom+6,Object.keys(PEEK_ST).filter((k)=>k!=="done").map((k)=>[PEEK_ST[k][0],()=>{pushUndo();t.status=k;save();render()}]))},"Статус");c.style.setProperty("--k","var(--pc-"+st[1]+")")}
+  if(p){const c=chip(p.name,"pr",null,"Проект");c.style.setProperty("--k","var(--pc-"+(p.color||"gray")+")")}
+  chip((t.at||t.due)?dateLabel(t):"Без даты","",()=>{UI.dt=t.id;UI.dtd=null;render()},"Дата и время");
+  {const spent=Math.round(((t.acc||0)+(t.tm&&t.tm.run?NOW()-t.tm.seg:0))/6e4);
+    chip((spent?"⏱ "+spent+" / ":"⏱ ")+(t.min?t.min+" мин":"без оценки"),"",null,"Потрачено / оценка")}
+  if(!t.done){const r=t.tm&&t.tm.run;chip(r?"❚❚ Пауза":"▶ Старт","go",()=>{toggleT(t);render()})}
+  const pn=panel(t);sc.append(h,ch,pn);
+  /* чек-лист сворачивается (запоминается на устройстве) */
+  {const cl=pn.querySelector(".cl"),n=(t.check||[]).length,dn=(t.check||[]).filter((c)=>c.done).length;
+    if(cl&&n){const fold=!!PEEK_FOLD[t.id],hd=button("pe-clh"+(fold?" fold":""));hd.append(el("span","pe-tw",fold?"▸":"▾"),el("b",null,"Чек-лист"),el("small",null,dn+" из "+n));
+      hd.onclick=()=>{if(fold)delete PEEK_FOLD[t.id];else PEEK_FOLD[t.id]=1;write("lifeos.v4.peekfold",PEEK_FOLD);render()};cl.before(hd);if(fold)cl.style.display="none"}}
+  /* материалы */
+  const mh=el("div","pe-mh");mh.textContent="Материалы";
+  const links=(t.mat||"").match(/https?:\/\/[^\s)]+/g)||[];
+  const lw=el("div","pe-ln");links.forEach((u)=>{const a=el("a","pe-a");a.href=u;a.target="_blank";a.rel="noopener";let host=u;try{host=new URL(u).hostname.replace(/^www\./,"")}catch{}a.textContent="🔗 "+host;lw.appendChild(a)});
+  const ta=el("textarea","pe-mat");ta.placeholder="Пиши здесь… ссылки, заметки, референсы";ta.value=t.mat||"";
+  ta.addEventListener("focus",pushUndo);ta.oninput=()=>{t.mat=ta.value;if(!t.mat)delete t.mat;save();ta.style.height="auto";ta.style.height=ta.scrollHeight+"px"};ta.onchange=()=>render();
+  sc.append(mh);if(links.length)sc.append(lw);sc.append(ta);
+  d.append(bar,sc);sc.scrollTop=keep;requestAnimationFrame(()=>{ta.style.height="auto";ta.style.height=Math.max(120,ta.scrollHeight)+"px"})}
+document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!document.body.classList.contains("tpeek"))return;
+  const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable)){tg.blur();return}
+  if(document.querySelector(".pop"))return;tpeekClose()});
+addEventListener("resize",()=>{if(UI.open&&!!document.getElementById("peek")!==tpeekOn())render()});
 /* ---------- 08.12 · телефон: нижняя панель (Главная, Дела, Работа, Привычки, «Ещё») и круглая «＋» ----------
    На компьютере и планшете всё как раньше: «Ещё» и «＋» спрятаны стилями (theme.css, max-width:600px). */
 const TAB_MORE=["scen","stats","map"];

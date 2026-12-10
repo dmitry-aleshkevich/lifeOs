@@ -44,7 +44,7 @@ with sync_playwright() as p:
     assert names() == ['Ролик часы', 'Первая', 'Вторая', 'Третья'] and inp() is None, names()
     # 2. пункт чек-листа сохраняется при клике мимо; Enter по-прежнему добавляет один раз
     ev("()=>{UI.open='rc';render()}"); pg.clock.run_for(200)
-    pg.locator('#view .panel .cl-new').click(); pg.keyboard.type('пункт 1'); pg.keyboard.press('Enter'); pg.clock.run_for(200)
+    pg.locator('.panel .cl-new').click(); pg.keyboard.type('пункт 1'); pg.keyboard.press('Enter'); pg.clock.run_for(200)
     pg.keyboard.type('пункт 2'); away()
     assert ev("()=>byId('rc').check.map(c=>c.text)") == ['пункт 1', 'пункт 2'], ev("()=>JSON.stringify(byId('rc').check)")
     # …и новая подзадача тоже

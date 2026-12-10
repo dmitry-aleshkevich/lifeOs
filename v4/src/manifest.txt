@@ -62,6 +62,7 @@ features/rail.js
 features/week.js
 features/fsfocus.js
 features/cardmore.js
+features/peek.js
 features/tabbar.js
 features/minutka.js
 features/aiplan.js

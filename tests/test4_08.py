@@ -42,7 +42,7 @@ with sync_playwright() as p:
     # «Перенести» открывает выбор даты и времени
     ind('full', 'cal').hover(); pg.clock.run_for(400)
     pg.locator('.tmore button', has_text='Перенести').click(); pg.clock.run_for(300)
-    assert ev("()=>[UI.open,UI.dt]") == ['full', 'full'] and pg.locator('#view .dtbox').count() == 1 and pg.locator('.tmore').count() == 0
+    assert ev("()=>[UI.open,UI.dt]") == ['full', 'full'] and pg.locator('.dtbox').count() == 1 and pg.locator('.tmore').count() == 0
     ev("()=>{UI.open=null;UI.dt=null;render()}")
     # без даты значка календаря нет (дату ставят в меню ⋯ карточки)
     # значок чек-листа показывает пункты под карточкой, как раньше «1/2»

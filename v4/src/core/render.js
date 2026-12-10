@@ -18,6 +18,6 @@ function render(){
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(xv)VIEWS[UI.view](v);else{ENVS[UI.env].render(v)}selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint();smqPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
-  railPaint();nowPaint();
-  if(UI.focusNew){const q=v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
+  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();
+  if(UI.focusNew){const q=document.querySelector("#peek .cl-new")||v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
 }

@@ -80,6 +80,7 @@ function card(t,opt={}){
   li.addEventListener("click",(e)=>{if(e.target.closest("button,input,textarea,.panel"))return;
     LASTT=t.name;if(e.shiftKey&&SEL.size){rangeSel(t);return}if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size){toggleSel(t);return}if(opt.rail){UI.ropen=UI.ropen===t.id?null:t.id}else UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render()});
   li.dataset.cid=t.id;if(t.link)li.dataset.sub="1";
+  {const pj=t.project&&S.projects.find((x)=>x.id===t.project);if(pj)li.style.setProperty("--pjc","var(--pc-"+(pj.color||"gray")+")")}   /* 11.12: цвет проекта — край карточки на канбане */
   if(!opt.noAt){
     const kidList=t.link?[]:kidsOf(t);
     [["post","pl-bot",t.link?"Добавить шаг после этого":"Добавить подзадачу"]].forEach(([rel,cls,tt])=>{
@@ -100,7 +101,8 @@ function card(t,opt={}){
   lineSync(li,opt.v?null:t);
   const isOpen=opt.rail?UI.ropen===t.id:UI.open===t.id;
   if(!opt.rail&&CKS.has(t.id)&&t.check&&t.check.length&&!isOpen)li.appendChild(ckList(t));
-  if(isOpen){li.classList.add("open");li.appendChild(panel(t))}
+  if(isOpen&&!opt.rail&&typeof tpeekOn==="function"&&tpeekOn())li.classList.add("peeked");   /* 11.12: на канбане — панель справа (peek.js) */
+  else if(isOpen){li.classList.add("open");li.appendChild(panel(t))}
   return li}
 
 /* общий канбан: используют «Дела/Работа» и редактор сценариев; различаются только фильтром, колонками и записью при броске */

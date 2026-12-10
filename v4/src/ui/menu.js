@@ -24,6 +24,7 @@ document.addEventListener("click",(e)=>{
     UI.dt=null;UI.dtd=null;render();return}
   if(UI.sub&&document.contains(e.target)&&!e.target.closest(".subqa,.plus,.pop,.toast")){UI.sub=null;render();return}
   if(!UI.open||!document.contains(e.target))return;
+  if(document.body.classList.contains("tpeek")&&!e.target.closest("#bar1"))return;   /* 11.12: панель справа не закрывается кликом по доске — ✕ или Esc */
   if(e.target.closest(".card,.pop,.toast,.qa,.bar,.head,.foot"))return;
   UI.open=null;UI.sub=null;UI.dt=null;render()});
 function onMenu(node,open){
