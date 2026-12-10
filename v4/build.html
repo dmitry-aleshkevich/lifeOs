@@ -1423,6 +1423,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smwk .xh{align-items:center}.smwk-nav{margin-left:auto;display:flex;gap:6px}.smwk .dot.bad{background:var(--danger);border-color:var(--danger);color:#fff}
 .smwk .dot.ro{cursor:default}.smwk .dot.fut{opacity:.5}.smwk-c{font-weight:700;color:var(--ink)}.smwk-c.over{color:var(--danger)}.smwk-c.today{color:var(--accent)}
 .pgc.smc.ban .smcr b,.pgc.smc.ban .smstp b,.pgc.smc.ban h3{color:var(--ink)}
+.smwk-c.ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -4774,6 +4775,8 @@ function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
 /* утренняя и вечерняя рутина — привычки, которые отмечаются сами, когда все пункты рутины за сегодня сделаны */
 function routineHabits(){
   if(!S||!Array.isArray(S.habits)||!S.day||!S.day.iso)return;let ch=false;
+  /* 10.12, просьба Дмитрия: привычка «Креатин» каждый день в 23:00 (задача с напоминанием), один раз */
+  if(!S.creaHab&&window.claude){S.creaHab=1;if(!S.habits.some((x)=>/креатин/i.test(x.name||"")))S.habits.push({id:uid(),name:"Креатин",at:"23:00",min:5});ch=true}
   if(!S.rtHab){S.rtHab=1;HABITS_RT.forEach((h)=>{if(!S.habits.some((x)=>x.auto===h.auto))S.habits.push(Object.assign({},h))});ch=true}
   ["morning","evening"].forEach((k)=>{const h=S.habits.find((x)=>x.auto===k);if(!h)return;
     const it=rItems(k),ok=it.length>0&&it.every((t)=>t.done),was=((S.habitLog||{})[S.day.iso]||[]).includes(h.id);
@@ -6426,6 +6429,9 @@ function smPress(p){const s=smNow(p),d=smD(p),v=smBad(p,s.day,NOW(),s.st);
 /* −1: убрать последнюю сегодняшнюю отметку (или поправку итога) */
 function smMinus(p){const d=smD(p),day=dayISO();if(smN(p,day)<=0)return;pushUndo();
   const ev=d.ev.filter((e)=>e.day===day);if(ev.length&&!(d.adj[day]<0)){const l=ev[ev.length-1];d.ev=d.ev.filter((e)=>e!==l)}else d.adj[day]=(d.adj[day]||0)-1;save();render()}
+/* итог дня вручную (сегодня/вчера): поправка adj так, чтобы всего стало v */
+function smSetTotal(p,day){const n=smN(p,day),x=prompt("Сколько всего за "+(day===dayISO()?"сегодня":"вчера")+"?",String(n));if(x==null)return;const v=parseInt(x,10);if(!(v>=0)||v===n)return;
+  pushUndo();const d=smD(p);d.adj[day]=(d.adj[day]||0)+(v-n);save();render()}
 function smBreakfast(p){pushUndo();smD(p).bf[dayISO()]=NOW();save();render()}
 /* цвет дня: g — в рамках, r — нарушил, "" — не отмечен */
 function smDay(p,day){const d=smD(p),ev=d.ev.filter((e)=>e.day===day),st=smStage(p,day),n=smN(p,day);
@@ -6596,7 +6602,8 @@ function smWeek(p){const today=dayISO(),off=UI.smWk||0,mon=addDays(mondayOf(toda
   /* сигарет за день */
   const r=el("div","hrow smwk-n"),nm=el("div","hname");nm.append(el("span",null,"Сигарет"),el("span","auto","за день"));r.appendChild(nm);
   days.forEach((d)=>{const st=smStage(p,d),n=smN(p,d),cell=el("span","hd smwk-c"+(d===today?" today":"")+(st&&st.cap!=null&&n>st.cap?" over":""));
-    cell.textContent=d>today||d<(p.start||d)?"":String(n)+(st&&st.cap!=null?"/"+st.cap:"");r.appendChild(cell)});
+    cell.textContent=d>today||d<(p.start||d)?"":String(n)+(st&&st.cap!=null?"/"+st.cap:"");
+    if(edit(d)){cell.classList.add("ed");cell.title="Нажми — поправить итог дня";cell.onclick=()=>smSetTotal(p,d)}r.appendChild(cell)});
   r.appendChild(el("div","hend",""));c.appendChild(r);
   return c}
 setInterval(()=>{try{if(S)smqPaint()}catch{}},30000);

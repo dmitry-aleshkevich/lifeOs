@@ -68,6 +68,9 @@ function smPress(p){const s=smNow(p),d=smD(p),v=smBad(p,s.day,NOW(),s.st);
 /* −1: убрать последнюю сегодняшнюю отметку (или поправку итога) */
 function smMinus(p){const d=smD(p),day=dayISO();if(smN(p,day)<=0)return;pushUndo();
   const ev=d.ev.filter((e)=>e.day===day);if(ev.length&&!(d.adj[day]<0)){const l=ev[ev.length-1];d.ev=d.ev.filter((e)=>e!==l)}else d.adj[day]=(d.adj[day]||0)-1;save();render()}
+/* итог дня вручную (сегодня/вчера): поправка adj так, чтобы всего стало v */
+function smSetTotal(p,day){const n=smN(p,day),x=prompt("Сколько всего за "+(day===dayISO()?"сегодня":"вчера")+"?",String(n));if(x==null)return;const v=parseInt(x,10);if(!(v>=0)||v===n)return;
+  pushUndo();const d=smD(p);d.adj[day]=(d.adj[day]||0)+(v-n);save();render()}
 function smBreakfast(p){pushUndo();smD(p).bf[dayISO()]=NOW();save();render()}
 /* цвет дня: g — в рамках, r — нарушил, "" — не отмечен */
 function smDay(p,day){const d=smD(p),ev=d.ev.filter((e)=>e.day===day),st=smStage(p,day),n=smN(p,day);
@@ -238,7 +241,8 @@ function smWeek(p){const today=dayISO(),off=UI.smWk||0,mon=addDays(mondayOf(toda
   /* сигарет за день */
   const r=el("div","hrow smwk-n"),nm=el("div","hname");nm.append(el("span",null,"Сигарет"),el("span","auto","за день"));r.appendChild(nm);
   days.forEach((d)=>{const st=smStage(p,d),n=smN(p,d),cell=el("span","hd smwk-c"+(d===today?" today":"")+(st&&st.cap!=null&&n>st.cap?" over":""));
-    cell.textContent=d>today||d<(p.start||d)?"":String(n)+(st&&st.cap!=null?"/"+st.cap:"");r.appendChild(cell)});
+    cell.textContent=d>today||d<(p.start||d)?"":String(n)+(st&&st.cap!=null?"/"+st.cap:"");
+    if(edit(d)){cell.classList.add("ed");cell.title="Нажми — поправить итог дня";cell.onclick=()=>smSetTotal(p,d)}r.appendChild(cell)});
   r.appendChild(el("div","hend",""));c.appendChild(r);
   return c}
 setInterval(()=>{try{if(S)smqPaint()}catch{}},30000);

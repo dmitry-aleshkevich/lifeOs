@@ -36,6 +36,8 @@ function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
 /* утренняя и вечерняя рутина — привычки, которые отмечаются сами, когда все пункты рутины за сегодня сделаны */
 function routineHabits(){
   if(!S||!Array.isArray(S.habits)||!S.day||!S.day.iso)return;let ch=false;
+  /* 10.12, просьба Дмитрия: привычка «Креатин» каждый день в 23:00 (задача с напоминанием), один раз */
+  if(!S.creaHab&&window.claude){S.creaHab=1;if(!S.habits.some((x)=>/креатин/i.test(x.name||"")))S.habits.push({id:uid(),name:"Креатин",at:"23:00",min:5});ch=true}
   if(!S.rtHab){S.rtHab=1;HABITS_RT.forEach((h)=>{if(!S.habits.some((x)=>x.auto===h.auto))S.habits.push(Object.assign({},h))});ch=true}
   ["morning","evening"].forEach((k)=>{const h=S.habits.find((x)=>x.auto===k);if(!h)return;
     const it=rItems(k),ok=it.length>0&&it.every((t)=>t.done),was=((S.habitLog||{})[S.day.iso]||[]).includes(h.id);

@@ -938,3 +938,4 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .smwk .xh{align-items:center}.smwk-nav{margin-left:auto;display:flex;gap:6px}.smwk .dot.bad{background:var(--danger);border-color:var(--danger);color:#fff}
 .smwk .dot.ro{cursor:default}.smwk .dot.fut{opacity:.5}.smwk-c{font-weight:700;color:var(--ink)}.smwk-c.over{color:var(--danger)}.smwk-c.today{color:var(--accent)}
 .pgc.smc.ban .smcr b,.pgc.smc.ban .smstp b,.pgc.smc.ban h3{color:var(--ink)}
+.smwk-c.ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}

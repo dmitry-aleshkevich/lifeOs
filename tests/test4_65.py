@@ -76,6 +76,11 @@ with sync_playwright() as p:
     sl.click(); pg.clock.run_for(200)
     assert 'on' in pg.locator('#view .smwk .hrow', has_text='Перед сном').locator('.dot.td').get_attribute('class')
     assert pg.locator('#view .smwk .hrow', has_text='Сигарет').count() == 1
+    pg.once("dialog", lambda d: d.accept("7"))
+    pg.locator('#view .smwk .smwk-c.today').click(); pg.clock.run_for(200)
+    assert ev("()=>smN(smokeOf(),dayISO())") == 7
+    ev("()=>{window.claude=window.claude||{};delete S.creaHab;routineHabits()}")
+    assert ev("()=>S.habits.filter(h=>h.name==='Креатин'&&h.at==='23:00').length") == 1
     chk = ev("()=>botDocs()['bot-smoke'].days[0].checks")
     assert [c['k'] for c in chk] == ['bb', 'gy', 'sl'] and all(c['state'] == 'ok' for c in chk), chk
     assert errs == [], errs
