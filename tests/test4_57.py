@@ -41,7 +41,7 @@ with sync_playwright() as p:
     stage(7); at("12:00"); assert bad() == "cap"
     # страница программы показывает окна и не падает
     stage(2); ev("()=>{UI.view='prog';UI.progId='smoke';render()}"); pg.clock.run_for(200)
-    t = pg.locator('#view').inner_text(); assert 'Окна сегодня' in t and 'перед залом' in t and 'NaN' not in t
+    t = pg.locator('#view').inner_text(); assert 'Перед залом' in t and '13:00–15:00' in t and 'NaN' not in t
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

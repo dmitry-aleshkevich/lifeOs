@@ -20,13 +20,13 @@ with sync_playwright() as p:
     assert ev("()=>!!smokeOf()") and ev("()=>hwList().some(w=>w.kind==='smoke')")
     assert 'Нельзя до завтрака' in pg.locator('#view .smc').inner_text()
     # нажал в окне — нарушение bb
-    pg.locator('#view .smc .prggo').click(); pg.clock.run_for(200)
+    pg.locator('#view .smc .smstp-b.pl').click(); pg.clock.run_for(200)
     assert ev("()=>smokeOf().d.ev.map(e=>e.v)") == ['bb']
     assert ev("()=>smDay(smokeOf(),dayISO())") == 'r'
     # завтрак отмечен в утреннем сценарии → окно закрыто, следующая — нейтральная
     ev("()=>{markDone(byId('bf'));save();render()}"); pg.clock.run_for(200)
     assert 'Нельзя' not in pg.locator('#view .smc').inner_text() and 'Можно' in pg.locator('#view .smc').inner_text()
-    pg.locator('#view .smc .prggo').click(); pg.clock.run_for(200)
+    pg.locator('#view .smc .smstp-b.pl').click(); pg.clock.run_for(200)
     assert ev("()=>smokeOf().d.ev.map(e=>e.v)") == ['bb', '']
     # тотал: +2 за сегодня
     pg.locator('#view .sm-adj').first.get_by_text('+').click(); pg.clock.run_for(100)
@@ -37,7 +37,7 @@ with sync_playwright() as p:
     assert ev("()=>smokeOf().d.ev.map(e=>e.v)") == ['bb', 'bb', 'bb'] or ev("()=>smokeOf().d.ev.map(e=>e.v).includes('cap')")
     # виджет M на Главной
     ev("()=>{UI.view='home';UI.progId=null;render()}"); pg.clock.run_for(300)
-    assert pg.locator('.hsmoke').count() == 1 and pg.locator('.hsmoke .smck-i').count() >= 1
+    assert pg.locator('.hsmoke').count() == 1 and pg.locator('.hsmoke .smring').count() >= 1
     # старые программы работают: «Ледяная ванна» в списке виджета и без NaN
     assert 'Ледяная' in pg.locator('.hprog').inner_text() and 'Бросить' not in pg.locator('.hprog').inner_text()
     ev("()=>{UI.view='prog';UI.progId=null;render()}"); pg.clock.run_for(300)
