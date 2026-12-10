@@ -29,10 +29,7 @@ with sync_playwright() as p:
     pg.locator('.pop button', has_text='Задача на 05.12').click(); pg.keyboard.type('Дача'); pg.keyboard.press('Enter')
     assert ev("()=>S.tasks.some(t=>t.due==='2026-12-05')")
     ev("()=>{UI.env='kanban';render()}")
-    pg.locator('.col[data-board=status][data-key="c:c1"] h3').click(button='right', position=dict(x=200, y=12))
-    assert pg.locator('.pop button', has_text='Удалить колонку').count() == 1
-    pg.locator('.pop button', has_text='Удалить колонку').click()
-    assert ev("()=>S.cols.length") == 0
+    assert pg.locator('.col[data-board=status][data-key="c:c1"]').count() == 0   # 10.12: своих колонок у дел больше нет
     ev("()=>{UI.sys='работа';render()}")
     pg.on("dialog", lambda d: d.accept("150 000"))
     pg.locator('.col[data-board=project][data-key=pr] h3').click(button='right', position=dict(x=220, y=12))

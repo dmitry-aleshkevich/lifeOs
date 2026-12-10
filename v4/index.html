@@ -1425,7 +1425,7 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .pgc.smc.ban .smcr b,.pgc.smc.ban .smstp b,.pgc.smc.ban h3{color:var(--ink)}
 .smwk-c.ed{cursor:pointer;text-decoration:underline dotted;text-underline-offset:4px}
 </style>
-<script>window.LIFEOS_BUILD="f1b27e2409"</script>
+<script>window.LIFEOS_BUILD="406d322b14"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -4033,12 +4033,12 @@ function dropKanban(d,t,o,after){
   S.tasks=S.tasks.filter((x)=>x!==t);t.link="";t.rel="";
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
-  if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col}}
+  if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col;delete t.focus}}
   else if(board==="status"){if(key!=="done"&&isMinT(t))t.min=0;
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
-      if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2)}else{t.where=key;delete t.col}}}
-  else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=partAt(col,d.y);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else t.where=""}
+      if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2);delete t.focus}else if(key==="focus"){t.where="today";t.focus=true;delete t.col}else{t.where=key;delete t.col;delete t.focus}}}
+  else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=partAt(col,d.y);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else{t.where="";delete t.focus}}
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){
@@ -4369,18 +4369,18 @@ const ENVS={
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
     const mz=MZ.show,MZC=["min","⚡ Минутка","yellow"];
     const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","yellow"],["wait","Жду","violet"],["done","Готово","green"]]
-      :[["today","Сегодня","orange"],...(mz?[MZC]:[]),["tomorrow","Завтра","blue"],["backlog","Нужно делать","gray"],...S.cols.map((c)=>["c:"+c.id,c.name,"gray"]),["wait","Жду","violet"],["done","Готово","green"]]
+      :[...(mz?[MZC]:[]),["today","Сегодня","orange"],["focus","Фокус","red"],["tomorrow","Завтра","blue"],["wait","Жду","violet"],["done","Готово","green"]]   /* 10.12, Дмитрий: «Нужно делать» — проект, Фокус — то, что прямо сейчас (часть «Сегодня») */
     const STATO=kbOrder(STAT);
     const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
-    const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:isMinT(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k.startsWith("c:")?(!t.done&&t.where==="backlog"&&t.col===k.slice(2)):(!t.done&&(t.where||"")===k&&!(k==="backlog"&&hasCol(t))));
-    const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?!t.status:(!t.done&&!t.where));
+    const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:isMinT(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k==="focus"?(!t.done&&t.where==="today"&&!!t.focus):k==="today"?(!t.done&&t.where==="today"&&!t.focus):(!t.done&&(t.where||"")===k));
+    const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?!t.status:(!t.done&&(!t.where||t.where==="backlog")));
     const board=(label,id,cols,pick,addOpts,x)=>kbBoard(host,Object.assign({label,id,cols,pick,addOpts,base},x||{}));
     const colX=(h,k)=>{if(!k.startsWith("c:"))return;const c=S.cols.find((x)=>x.id===k.slice(2));if(!c)return;
       const tag=h.querySelector(".tag");const nm=el("input","hin vn");nm.type="text";nm.value=c.name;nm.maxLength=30;nm.setAttribute("aria-label","Название колонки");
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
       const dv=button("ib danger","🗑");dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
-    board("","status",STATO,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k.startsWith("c:")?{where:"backlog",col:k.slice(2)}:{where:k,col:""},work?null:{colHeadX:colX});
+    board("","status",STATO,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k==="focus"?{where:"today",focus:true}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
     pcols.push(["","Без проекта","gray"]);
     board("Проекты","project",pcols,inProj,(k)=>({project:k,where:""}));
@@ -4963,9 +4963,18 @@ function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
   if(S.bedAt&&NOW()-S.bedAt<20*36e5){S.sleep=S.sleep||{};S.sleep[dayOf(S.bedAt)]={bed:S.bedAt,wake:NOW()}}S.bedAt=0}
 
 /* утренняя и вечерняя рутина — привычки, которые отмечаются сами, когда все пункты рутины за сегодня сделаны */
+/* 10.12, Дмитрий: проекты дел — Дом, Рост, Нужно делать, Склад; остальные дела-проекты скрыты (не удалены);
+   всё из бывшей колонки «Нужно делать» и своих колонок без проекта — в проект «Нужно делать» */
+function kbProjects6(){const want=[["Дом","green"],["Рост","violet"],["Нужно делать","gray"],["Склад","yellow"]],ids={};
+  want.forEach(([n,c])=>{let p=S.projects.find((x)=>x.type==="дела"&&(x.name||"").trim().toLowerCase()===n.toLowerCase());
+    if(!p){p={id:"p-"+Math.random().toString(36).slice(2,9),name:n,color:c,type:"дела"};S.projects.push(p)}p.hidden=false;ids[n]=p.id});
+  const keep=new Set(Object.values(ids));S.projects.forEach((p)=>{if(p.type==="дела"&&!keep.has(p.id)&&!/^работа$/i.test(p.name||""))p.hidden=true});
+  S.tasks.forEach((t)=>{if(t.type!=="дела"||t.done)return;if(t.where==="backlog"||t.col){if(!t.project||!keep.has(t.project))t.project=ids["Нужно делать"];delete t.col}});
+  S.cols=[]}
 function routineHabits(){
   if(!S||!Array.isArray(S.habits)||!S.day||!S.day.iso)return;let ch=false;
   /* 10.12, просьба Дмитрия: привычка «Креатин» каждый день в 23:00 (задача с напоминанием), один раз */
+  if(!S.kb6&&window.claude){S.kb6=1;kbProjects6();ch=true}
   if(!S.creaHab&&window.claude){S.creaHab=1;if(!S.habits.some((x)=>/креатин/i.test(x.name||"")))S.habits.push({id:uid(),name:"Креатин",at:"23:00",min:5});ch=true}
   if(!S.rtHab){S.rtHab=1;HABITS_RT.forEach((h)=>{if(!S.habits.some((x)=>x.auto===h.auto))S.habits.push(Object.assign({},h))});ch=true}
   ["morning","evening"].forEach((k)=>{const h=S.habits.find((x)=>x.auto===k);if(!h)return;

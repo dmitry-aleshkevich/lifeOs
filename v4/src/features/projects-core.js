@@ -33,7 +33,7 @@ function projOpen(){
   const addc=button(null,"＋ Колонка");addc.id="addcol";
   addc.onclick=()=>{pushUndo();S.cols.push({id:"c-"+uid(),name:"Новая колонка"});logA("колонка добавлена");save();draw();render();const l=[...ul.querySelectorAll(".pnin")].pop();if(l){l.focus();l.select()}};
   h.appendChild(x);pop.appendChild(h);
-  if(dela){const tabs=el("div","ptabs");[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=button(k===tab?"on":null,n);bt.dataset.tab=k;
+  if(false&&dela){const tabs=el("div","ptabs");   /* 10.12: своих колонок у дел больше нет — вкладки не нужны */[["proj","Проекты"],["cols","Колонки"]].forEach(([k,n])=>{const bt=button(k===tab?"on":null,n);bt.dataset.tab=k;
     bt.onclick=()=>{tab=k;[...tabs.children].forEach((c)=>c.classList.toggle("on",c===bt));draw()};tabs.appendChild(bt)});pop.appendChild(tabs)}
   pa.append(addp,addc,hide,show);pop.appendChild(pa);
   if(!dela){const lb=el("label","pold"),cb=el("input");cb.type="checkbox";cb.checked=!S.kbOldOff;

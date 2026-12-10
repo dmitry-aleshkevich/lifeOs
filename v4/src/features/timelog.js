@@ -34,9 +34,18 @@ function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
   if(S.bedAt&&NOW()-S.bedAt<20*36e5){S.sleep=S.sleep||{};S.sleep[dayOf(S.bedAt)]={bed:S.bedAt,wake:NOW()}}S.bedAt=0}
 
 /* утренняя и вечерняя рутина — привычки, которые отмечаются сами, когда все пункты рутины за сегодня сделаны */
+/* 10.12, Дмитрий: проекты дел — Дом, Рост, Нужно делать, Склад; остальные дела-проекты скрыты (не удалены);
+   всё из бывшей колонки «Нужно делать» и своих колонок без проекта — в проект «Нужно делать» */
+function kbProjects6(){const want=[["Дом","green"],["Рост","violet"],["Нужно делать","gray"],["Склад","yellow"]],ids={};
+  want.forEach(([n,c])=>{let p=S.projects.find((x)=>x.type==="дела"&&(x.name||"").trim().toLowerCase()===n.toLowerCase());
+    if(!p){p={id:"p-"+Math.random().toString(36).slice(2,9),name:n,color:c,type:"дела"};S.projects.push(p)}p.hidden=false;ids[n]=p.id});
+  const keep=new Set(Object.values(ids));S.projects.forEach((p)=>{if(p.type==="дела"&&!keep.has(p.id)&&!/^работа$/i.test(p.name||""))p.hidden=true});
+  S.tasks.forEach((t)=>{if(t.type!=="дела"||t.done)return;if(t.where==="backlog"||t.col){if(!t.project||!keep.has(t.project))t.project=ids["Нужно делать"];delete t.col}});
+  S.cols=[]}
 function routineHabits(){
   if(!S||!Array.isArray(S.habits)||!S.day||!S.day.iso)return;let ch=false;
   /* 10.12, просьба Дмитрия: привычка «Креатин» каждый день в 23:00 (задача с напоминанием), один раз */
+  if(!S.kb6&&window.claude){S.kb6=1;kbProjects6();ch=true}
   if(!S.creaHab&&window.claude){S.creaHab=1;if(!S.habits.some((x)=>/креатин/i.test(x.name||"")))S.habits.push({id:uid(),name:"Креатин",at:"23:00",min:5});ch=true}
   if(!S.rtHab){S.rtHab=1;HABITS_RT.forEach((h)=>{if(!S.habits.some((x)=>x.auto===h.auto))S.habits.push(Object.assign({},h))});ch=true}
   ["morning","evening"].forEach((k)=>{const h=S.habits.find((x)=>x.auto===k);if(!h)return;
