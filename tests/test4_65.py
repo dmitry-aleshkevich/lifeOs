@@ -68,17 +68,16 @@ with sync_playwright() as p:
     stage(2); at("09:30"); ev("()=>smBreakfast(smokeOf())")
     ev("()=>{UI.view='prog';UI.progId='smoke';render()}"); pg.clock.run_for(300)
     t = pg.locator('#view').inner_text()
-    assert 'Сегодня · этап 2' in t and 'позавтракал в' in t and 'По дням' in t and 'NaN' not in t, t
-    assert pg.locator('#view .pgc.smc .smcr').count() == 3 and pg.locator('#view .smrow.today').count() == 1
+    assert 'Сегодня · этап 2' in t and 'позавтракал в' in t and 'Эта неделя' in t and 'NaN' not in t, t
+    assert pg.locator('#view .pgc.smc .smcr').count() == 3 and pg.locator('#view .smwk .hrow').count() == 5   # шапка, 3 правила, сигареты
     pg.locator('#view .pgc.smc .smcr', has_text='Перед залом').click(); pg.clock.run_for(200)
     assert 'вручную' in pg.locator('#view .pgc.smc').inner_text()
-    pg.locator('#view .smrow.today .sm-li', has_text='Сон').click(); pg.clock.run_for(200)
-    assert 'ok' in pg.locator('#view .smrow.today .sm-li', has_text='Сон').get_attribute('class')
-    ev("()=>{smD(smokeOf()).ladder=SM_LADDER();render()}"); pg.clock.run_for(200)
-    pg.locator('#view .seg-mini button', has_text='Календарь').click(); pg.clock.run_for(200)
-    assert pg.locator('#view .smcell').count() >= 20 and pg.locator('#view .smcell.today').count() == 1
+    sl = pg.locator('#view .smwk .hrow', has_text='Перед сном').locator('.dot.td')
+    sl.click(); pg.clock.run_for(200)
+    assert 'on' in pg.locator('#view .smwk .hrow', has_text='Перед сном').locator('.dot.td').get_attribute('class')
+    assert pg.locator('#view .smwk .hrow', has_text='Сигарет').count() == 1
     chk = ev("()=>botDocs()['bot-smoke'].days[0].checks")
-    assert [c['k'] for c in chk] == ['bb'] and chk[0]['state'] == 'ok', chk   # 11.12 — этап 1
+    assert [c['k'] for c in chk] == ['bb', 'gy', 'sl'] and all(c['state'] == 'ok' for c in chk), chk
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

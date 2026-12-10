@@ -1419,6 +1419,10 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .sm-row{display:flex;gap:10px;flex-wrap:wrap}.pgc.smc{flex-direction:row!important}.smc-i .smstp.big{flex:0 1 300px;min-width:260px}
 .smc-i .smcr{padding:5px 4px}
 .sm-row{flex-wrap:nowrap;gap:8px;overflow:hidden}.sm-row .sm-li{font-size:12px;gap:4px}.sm-row .smdot{width:18px;height:18px}
+/* 10.12 · курение: неделя как в «Привычках» */
+.smwk .xh{align-items:center}.smwk-nav{margin-left:auto;display:flex;gap:6px}.smwk .dot.bad{background:var(--danger);border-color:var(--danger);color:#fff}
+.smwk .dot.ro{cursor:default}.smwk .dot.fut{opacity:.5}.smwk-c{font-weight:700;color:var(--ink)}.smwk-c.over{color:var(--danger)}.smwk-c.today{color:var(--accent)}
+.pgc.smc.ban .smcr b,.pgc.smc.ban .smstp b,.pgc.smc.ban h3{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -6555,15 +6559,7 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
     x.onclick=()=>smCheckTap(p,r.k);info.appendChild(x)});
   const bt=el("div","prg-btns"),wn=button("prg-b","Хочу курить");wn.onclick=()=>smCrave(p);bt.append(wn,smStepper(p,true));info.appendChild(bt);
   c.appendChild(info);w.appendChild(c);
-  w.appendChild(smDays(p));
-  /* тотал за сегодня/вчера: ± */
-  const tot=el("div","stat");tot.appendChild(el("small",null,"Поправить итог дня (если не нажимал по ходу)"));
-  [day,addDays(day,-1)].forEach((dd,i)=>{const r=el("div","sm-adj");const m=button("prg-b","−"),pl=button("prg-b","+");
-    m.onclick=()=>{d.adj[dd]=(d.adj[dd]||0)-1;save();render()};pl.onclick=()=>{d.adj[dd]=(d.adj[dd]||0)+1;save();render()};
-    r.append(el("span",null,(i?"Вчера":"Сегодня")+" · всего "+smN(p,dd)),m,pl);tot.appendChild(r)});w.appendChild(tot);
-  const ev=d.ev.filter((e)=>e.day===day);
-  if(ev.length){const L=el("div","stat");L.appendChild(el("small",null,"Сегодня"));ev.forEach((e)=>{const r=el("div","sm-ev"+(e.v?" r":""));r.append(el("span",null,smHm(e.ts)+(e.v?" · "+(SM_WHY[e.v]||"вне правил"):"")));
-    const x=button("prg-x","✕");x.onclick=()=>{pushUndo();d.ev=d.ev.filter((y)=>y!==e);save();render()};r.appendChild(x);L.appendChild(r)});w.appendChild(L)}
+  w.appendChild(smWeek(p));
   const ses=d.ses||[];if(ses.length){const Q=el("div","stat"),ps=ses.filter((x)=>x.out==="passed").length;
     Q.appendChild(el("small",null,"Тяги: "+ses.length+" · отпустило "+ps));
     ses.slice(-5).reverse().forEach((x)=>Q.appendChild(el("div","sm-ev"+(x.out==="smoked"?" r":""),smHm(x.at)+" · "+dm(x.day)+" · "+(x.out==="passed"?"отпустило":"покурил")+(x.why?" · "+x.why:"")+(x.plan?" · "+x.plan:""))));w.appendChild(Q)}
@@ -6575,29 +6571,34 @@ function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
     lad.appendChild(r)});w.appendChild(lad);
   const bt2=el("div","prg-btns"),dl=button("prg-b","🗑 Удалить программу");dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"» вместе с отметками?"))return;S.programs=S.programs.filter((q)=>q!==p);S.home.ws=hwList().filter((x)=>x.kind!=="smoke");UI.progId=null;save();render()};
   bt2.appendChild(dl);w.appendChild(bt2);v.appendChild(w)}
-/* «По дням»: список (как привычки) или календарь; отмечать можно сегодня и вчера */
-function smDays(p){const d=smD(p),today=dayISO(),W=el("div","stat smdays"),hd=el("div","smdays-h"),seg=el("div","seg-mini"),view=UI.smView||"list";
-  const first=p.start||today,last=(d.ladder.filter((x)=>x.b<"2099").map((x)=>x.b).sort().pop()||today);
-  hd.appendChild(el("small",null,"По дням · "+dm(first)+" → "+dm(addDays(last,1))));
-  [["list","Список"],["cal","Календарь"]].forEach(([k,t])=>{const b=button(view===k?"on":"",t);b.onclick=()=>{UI.smView=k;render()};seg.appendChild(b)});hd.appendChild(seg);W.appendChild(hd);
-  const stName=(dd)=>{const st=smStage(p,dd);return st&&st.a===dd?"Этап "+st.k+" · "+st.name:""};
-  if(view==="list"){const L=el("div","smlist");
-    for(let dd=today,i=0;dd>=first&&i<60;dd=addDays(dd,-1),i++){const rows=smChecks(p,dd),st=smStage(p,dd),edit=dd===today||dd===addDays(today,-1);
-      const r=el("div","smrow"+(dd===today?" today":""));r.dataset.day=dd;r.appendChild(smRing(rows.map((x)=>x.state),15));
-      r.appendChild(el("div","smrow-d",dd===today?"Сегодня":dd===addDays(today,-1)?"Вчера":dm(dd)));
-      const ck=el("div","smrow-c");rows.forEach((x)=>{const b=button("sm-li "+x.state+(edit&&!x.real?"":" ro"));b.append(smDot(x),el("span",null,x.sh));b.title=x.label+(x.detail?" · "+x.detail:"");
-        if(edit)b.onclick=()=>smCheckTap(p,x.k,dd);ck.appendChild(b)});
-      if(!rows.length)ck.appendChild(el("small",null,"замер"));r.appendChild(ck);
-      const n=smN(p,dd);r.appendChild(el("b","smrow-n",n+(st&&st.cap!=null?"/"+st.cap:"")));L.appendChild(r);
-      const nm=stName(dd);if(nm)L.appendChild(el("div","smrow-st","↑ "+nm))}
-    W.appendChild(L)}
-  else{const G=el("div","smcal");["пн","вт","ср","чт","пт","сб","вс"].forEach((x)=>G.appendChild(el("small","smcal-h",x)));
-    const wd=(dd)=>(new Date(dd+"T12:00:00").getDay()+6)%7;for(let i=0;i<wd(first);i++)G.appendChild(el("div"));
-    for(let dd=first,i=0;dd<=addDays(last,1)&&i<120;dd=addDays(dd,1),i++){const st=smStage(p,dd),c=el("div","smcell"+(dd===today?" today":""));
-      c.append(el("em",null,stName(dd)||"\u00a0"),smRing(smStates(p,dd),18),el("b",null,dm(dd)));
-      if(dd<=today)c.appendChild(el("small",null,smN(p,dd)+(st&&st.cap!=null?"/"+st.cap:"")));G.appendChild(c)}
-    W.appendChild(G)}
-  return W}
+/* неделя как в «Привычках»: строки — правила, столбцы — дни; отмечать сегодня и вчера; ‹ › — другие недели */
+const SM_ORDER=["bb","gy","gp","an","cap","zero","sl"];
+function smWeek(p){const today=dayISO(),off=UI.smWk||0,mon=addDays(mondayOf(today),7*off),days=[0,1,2,3,4,5,6].map((i)=>addDays(mon,i));
+  const fd=(d)=>fromISO(d).getDate()+" "+MONN[fromISO(d).getMonth()];
+  const c=xcard(off===0?"Эта неделя":off===-1?"Прошлая неделя":"Неделя",fd(mon)+" – "+fd(days[6]));c.classList.add("smwk");
+  const nav=el("span","smwk-nav"),pv=button("chipb","‹"),nx=button("chipb","›");pv.onclick=()=>{UI.smWk=off-1;render()};nx.onclick=()=>{UI.smWk=off+1;render()};
+  pv.disabled=days[0]<=(p.start||today);nav.append(pv,nx);c.querySelector(".xh").appendChild(nav);
+  const hd=el("div","hrow hhead");hd.appendChild(el("span","hname"));
+  days.forEach((d)=>{const x=el("span","hd"+(d===today?" today":""));x.append(WD[fromISO(d).getDay()],el("br"),String(fromISO(d).getDate()));hd.appendChild(x)});
+  hd.appendChild(el("span","hd","серия"));c.appendChild(hd);
+  const per=days.map((d)=>smChecks(p,d)),keys=SM_ORDER.filter((k)=>per.some((r)=>r.some((x)=>x.k===k)));
+  const edit=(d)=>d===today||d===addDays(today,-1);
+  keys.forEach((k)=>{const r=el("div","hrow"),nm=el("div","hname");nm.appendChild(el("span",null,SM_CK_LAB[k]));
+    const tr=per.find((x)=>x.some((y)=>y.k===k)).find((y)=>y.k===k);if(tr.detail&&k!=="bb"&&k!=="cap")nm.appendChild(el("span","auto",tr.detail));else nm.appendChild(el("span","auto","отмечается само"));r.appendChild(nm);
+    days.forEach((d,i)=>{const x=per[i].find((y)=>y.k===k),b=button("dot",x&&x.state==="bad"?"✕":"✓");
+      if(!x){b.classList.add("off");b.disabled=true;b.title="В этот день правила нет"}
+      else{const fut=d>today;b.classList.toggle("on",x.state==="ok");b.classList.toggle("bad",x.state==="bad");b.classList.toggle("td",d===today);b.classList.toggle("fut",fut);
+        b.title=fd(d)+" · "+x.label+(x.detail?" · "+x.detail:"")+(x.man?" · вручную":"");
+        if(edit(d)&&!x.real)b.onclick=()=>smCheckTap(p,k,d);else b.classList.add("ro")}
+      r.appendChild(b)});
+    let n=0;for(let d=addDays(today,smChecks(p,today).some((y)=>y.k===k&&y.state==="ok")?0:-1),i=0;i<200&&d>=(p.start||d);d=addDays(d,-1),i++){const y=smChecks(p,d).find((z)=>z.k===k);if(!y)continue;if(y.state!=="ok")break;n++}
+    r.appendChild(el("div","hend",n?"🔥 "+n:"—"));c.appendChild(r)});
+  /* сигарет за день */
+  const r=el("div","hrow smwk-n"),nm=el("div","hname");nm.append(el("span",null,"Сигарет"),el("span","auto","за день"));r.appendChild(nm);
+  days.forEach((d)=>{const st=smStage(p,d),n=smN(p,d),cell=el("span","hd smwk-c"+(d===today?" today":"")+(st&&st.cap!=null&&n>st.cap?" over":""));
+    cell.textContent=d>today||d<(p.start||d)?"":String(n)+(st&&st.cap!=null?"/"+st.cap:"");r.appendChild(cell)});
+  r.appendChild(el("div","hend",""));c.appendChild(r);
+  return c}
 setInterval(()=>{try{if(S)smqPaint()}catch{}},30000);
 
 /* ---------- бот (INTEGRATION.md п. 0.13): bot-smoke пишет приложение, bot-smoke-log — бот ---------- */

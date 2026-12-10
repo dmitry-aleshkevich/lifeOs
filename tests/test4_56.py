@@ -29,7 +29,7 @@ with sync_playwright() as p:
     pg.locator('#view .smc .smstp-b.pl').click(); pg.clock.run_for(200)
     assert ev("()=>smokeOf().d.ev.map(e=>e.v)") == ['bb', '']
     # тотал: +2 за сегодня
-    pg.locator('#view .sm-adj').first.get_by_text('+').click(); pg.clock.run_for(100)
+    pg.locator('#view .smc .smstp-b.pl').click(); pg.clock.run_for(100)
     assert ev("()=>smN(smokeOf(),dayISO())") == 3
     # этап 3 (18.12): потолок 10, сверх — нарушение
     ev("()=>{const p=smokeOf();p.d.ladder[0].a='2026-12-01';p.d.ladder[0].b='2026-12-31';p.d.ladder[0].cap=2;p.d.adj={};p.d.ev=[];save();render()}")
