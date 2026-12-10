@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#0e1011;color:#eef0f1;font:14px -apple-system,system-ui,sans-serif;padding:28px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:13px;color:#8b9196;font-weight:600;margin:28px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.w{background:#1a1d1f;border-radius:20px;padding:16px 18px;box-sizing:border-box}
+.M{width:352px;height:170px}.L{width:352px;height:352px}
+.hd{display:flex;align-items:center;font-weight:600;margin-bottom:8px}.hd small{margin-left:auto;color:#8b9196;font-weight:500}
+.btn{flex:1;border:1px solid #2c3134;background:#232729;color:#eef0f1;border-radius:999px;padding:7px;font:inherit;font-weight:700;text-align:center}
+.btns{display:flex;gap:8px}.mut{color:#8b9196}.red{color:#ff6b5e}.lg{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+.page{background:#141618;border-radius:24px;padding:24px;width:820px}
+.stage{margin-top:14px}.stage b{font-size:13px}.stage .d{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.day{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#8b9196}
+.cap{font-size:12px;color:#8b9196}
+.note{max-width:820px;color:#8b9196;font-size:13px;line-height:1.5;margin-top:8px}
+</style>
+<h1>«Бросить курить» — макеты: день = кружок, правило = сектор</h1>
+<div class="note">Одна цель — кружок целиком. Две — пополам, три — на трети. Зелёный — выдержал, красный — сорвался, оранжевый ободок — окно идёт сейчас, серый — ещё впереди. Будущие дни — пустые кружки уже с нужным числом секторов: видно, как правил становится больше.</div>
+
+<h2>Виджет M (2×1), вариант A — сегодня крупно</h2>
+<div class="row">
+ <div class="w M" style="display:flex;gap:16px">
+  <div id="mA" style="flex:none;margin-top:4px"></div>
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+   <div class="hd">🚭 Курение<small>этап 2</small></div>
+   <div class="red" style="font-weight:800">Нельзя до 15:00 — зал</div>
+   <div class="lg" style="margin:6px 0 auto"><span><i style="background:#3ecf8e"></i>Завтрак ✓ <span class="mut">10:40</span></span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Зал · 13–15</span><span><i style="background:#3a3f43"></i>Сон · с 23:00</span></div>
+   <div class="btns"><span class="btn">Хочу</span><span class="btn">Покурил</span></div>
+  </div></div>
+ <div class="w M" style="display:flex;flex-direction:column">
+  <div class="hd">🚭 Курение<small>3 из 10 · ещё 7</small></div>
+  <div style="display:flex;gap:9px;align-items:flex-end;margin:4px 0 auto" id="mB"></div>
+  <div class="btns" style="margin-top:8px"><span class="btn">Хочу</span><span class="btn">Покурил</span></div>
+ </div>
+</div>
+<div class="cap">слева A: кольцо дня с числом внутри · справа B: неделя кружками, сегодня крупнее</div>
+
+<h2>Виджет L (2×2)</h2>
+<div class="row"><div class="w L" style="display:flex;flex-direction:column">
+ <div class="hd">🚭 Курение<small>этап 3 · потолок 10</small></div>
+ <div style="display:flex;gap:16px;align-items:center"><div id="lA"></div>
+  <div class="lg"><span><i style="background:#3ecf8e"></i>Завтрак</span><span><i style="background:#3ecf8e"></i>Зал</span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Потолок · 4 из 10</span><span><i style="background:#3a3f43"></i>Сон</span></div></div>
+ <div class="mut" style="font-size:12px;margin:14px 0 6px">Неделя · чистых подряд: 3</div>
+ <div style="display:flex;gap:8px" id="lW"></div>
+ <div class="btns" style="margin-top:auto"><span class="btn">Хочу</span><span class="btn">Покурил</span></div>
+</div></div>
+
+<h2>Страница программы</h2>
+<div class="page">
+ <div style="display:flex;gap:28px;align-items:center">
+  <div id="pT"></div>
+  <div style="flex:1"><div style="font-size:22px;font-weight:800">Сегодня · этап 3</div>
+   <div class="mut" style="margin:4px 0 12px">4 выкурено · можно ещё 6 · чище на 112 сигарет с 10.12</div>
+   <div class="lg" style="font-size:14px;gap:8px"><span><i style="background:#3ecf8e"></i>До завтрака — выдержал <span class="mut">· позавтракал в 10:40</span></span><span><i style="background:#3ecf8e"></i>Перед залом — выдержал <span class="mut">· 13:00–15:00</span></span><span><i style="border:2px solid #ff8a3d;box-sizing:border-box"></i>Потолок 10 — идёт <span class="mut">· 4 из 10</span></span><span><i style="background:#3a3f43"></i>Перед сном <span class="mut">· с 23:00</span></span></div>
+   <div class="btns" style="margin-top:16px;max-width:420px"><span class="btn">Хочу курить</span><span class="btn" style="background:#3ecf8e;color:#08201d;border:0">Покурил</span><span class="btn">−1</span></div></div>
+ </div>
+ <h2 style="margin-top:26px">Путь до нуля · 10.12 → 01.01</h2>
+ <div id="path"></div>
+</div>
+<script>
+const C={ok:"#3ecf8e",bad:"#ff6b5e",now:"#ff8a3d",wait:"#3a3f43",fut:"#4a5055"};
+function ring(st,R,opt={}){const w=opt.w||R*.34,n=st.length,gap=n>1?6:0,cx=R+2,cy=R+2;let s=`<svg width="${2*R+4}" height="${2*R+4}">`;
+ const r=R-w/2;
+ st.forEach((k,i)=>{const a0=-90+i*360/n+gap/2,a1=-90+(i+1)*360/n-gap/2,P=(a)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const col=k==="now"?C.now:C[k],sw=k==="fut"?Math.max(3,w*.45):w,op=k==="now"?.55:1;
+  if(n===1)s+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`;
+  else{const[a,b]=P(a0),[c,d]=P(a1);s+=`<path d="M${a} ${b} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${c} ${d}" fill="none" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`}});
+ if(opt.t)s+=`<text x="${cx}" y="${cy+(opt.s?-2:5)}" text-anchor="middle" fill="#eef0f1" font-size="${opt.fs||R*.42}" font-weight="800">${opt.t}</text>`;
+ if(opt.s)s+=`<text x="${cx}" y="${cy+R*.3}" text-anchor="middle" fill="#8b9196" font-size="${R*.2}">${opt.s}</text>`;
+ return s+"</svg>"}
+const day=(st,lab,R,o)=>`<div class="day">${ring(st,R,o)}<span>${lab}</span></div>`;
+mA.innerHTML=ring(["ok","now","wait"],58,{t:"3",s:"сегодня"});
+mB.innerHTML=[["ok"],["ok"],["bad"],["ok"],["ok","ok","ok"],["ok","bad","ok"]].map((s,i)=>day(s,["пн","вт","ср","чт","пт","сб"][i],17)).join("")+day(["ok","now","wait"],"сегодня",27,{t:"3",fs:13});
+lA.innerHTML=ring(["ok","ok","now","wait"],64,{t:"4",s:"из 10"});
+lW.innerHTML=[["ok"],["bad"],["ok"],["ok","ok","ok"],["ok","ok","ok"],["ok","ok","ok"]].map((s,i)=>day(s,15+i+"",18)).join("")+day(["ok","ok","now","wait"],"21",18);
+pT.innerHTML=ring(["ok","ok","now","wait"],96,{t:"4",s:"можно ещё 6",w:26});
+const S=[["1 · До завтрака нельзя","10–13.12",1,4,[["ok"],["bad"],["ok"],["ok"]]],["2 · + перед залом и сном","14–17.12",3,4,[["ok","ok","ok"],["ok","bad","ok"],["ok","ok","ok"],["ok","now","wait"]]],["3 · Потолок 10","18–22.12",4,5],["4 · Потолок 6, после зала одна","23–27.12",5,5],["5 · Только якорные · 2","28–31.12",5,4],["Ноль","с 01.01",1,1]];
+let d0=10;path.innerHTML=S.map(([n,dt,k,len,done])=>`<div class="stage"><b>${n}</b> <span class="cap">${dt} · ${k===1&&n==="Ноль"?"одна цель — ноль":k+" "+(k===1?"цель":k<5?"цели":"целей")}</span><div class="d">${
+ Array.from({length:len},(_,i)=>{const lab=(d0>31?d0-31+".01":d0+"")+"";d0++;return day(done&&done[i]?done[i]:Array(k).fill("fut"),lab,20,{})}).join("")}</div></div>`).join("");
+</script>
