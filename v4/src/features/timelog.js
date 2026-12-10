@@ -30,7 +30,7 @@ function streakOf(h){const t=dayISO();let p=t;for(let i=0;i<7&&!habitApplies(h,p
   const open=!habitHit(h,p)&&!habitSkipped(h.id,p)&&habitNext(h,p)>t;return habitRun(h,open?addDays(p,-1):p,false)}
 function bedMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();S.bedAt=NOW();if(m>=18*60||m<=165)autoHabit("sleep",dayISO())}
 function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
-  if(m>=4*60&&m<=10*60+15)autoHabit("wake",dayISO());
+  if(m>=4*60&&m<=(typeof wakeMin==="function"?wakeMin():600)+15)autoHabit("wake",dayISO());
   if(S.bedAt&&NOW()-S.bedAt<20*36e5){S.sleep=S.sleep||{};S.sleep[dayOf(S.bedAt)]={bed:S.bedAt,wake:NOW()}}S.bedAt=0}
 
 /* утренняя и вечерняя рутина — привычки, которые отмечаются сами, когда все пункты рутины за сегодня сделаны */

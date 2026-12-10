@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.clock.run_for(800)
     ev = pg.evaluate
     ev("""()=>{S.habits=[{id:'h1',name:'Вода'},{id:'h2',name:'Зал',days:[1,3,5]}];S.habitLog=S.habitLog||{};
-      S.home={ws:[{id:'a',kind:'hab',size:'S',cfg:null}]};UI.view='home';UI.homeEdit=false;save();render()}""")
+      S.home={v47:true,ws:[{id:'a',kind:'hab',size:'S',cfg:null}]};UI.view='home';UI.homeEdit=false;save();render()}""")
     pg.clock.run_for(300)
     # S — только сегодня
     assert pg.locator('.hhw').count() == 0 and pg.locator('.hhab .hb').count() == 2
@@ -29,6 +29,28 @@ with sync_playwright() as p:
     ev("()=>{setHabit('h1','2026-12-07',true);render()}"); pg.clock.run_for(100)
     assert pg.locator('.hhw .hw-c.on[data-hid=h1][data-day="2026-12-07"]').count() == 1
     assert pg.locator('.hhw .hw-c.off[data-hid=h1][data-day="2026-12-08"]').count() == 1
+    # 11.12 · L — подробные: строка на привычку, 7 кружков, отметка сегодня кнопкой
+    ev("()=>{S.home.ws[0].size='L';save();render()}"); pg.clock.run_for(200)
+    assert pg.locator('.hhr').count() == 1 and pg.locator('.hhr .hr-ck').count() == 2
+    assert pg.locator('.hhr .hr-d').count() == 14 and pg.locator('.hhr .hr-wd.t').count() == 1
+    pg.locator('.hhr .hr-ck').first.click(); pg.clock.run_for(200)
+    assert ev("()=>habitHit(S.habits[0],dayISO())")
+    assert pg.locator('.hhr .hr-ck.on').count() >= 1 and ev("()=>UI.view") == 'home'
+    # 11.12 · круг «День»: ручки подъёма, вечера и отбоя; подъём тянется по кругу
+    ev("""()=>{S.habits.push({id:'sleep',name:'Отбой до 02:00',auto:'sleep'},{id:'wake',name:'Подъём в 10',auto:'wake'});
+      S.home.ws.push({id:'d',kind:'dial',size:'L',cfg:null});save();render()}"""); pg.clock.run_for(200)
+    assert pg.locator('.hdial .hd-h').count() == 3
+    assert ev("()=>wakeMin()") == 600
+    hb = pg.locator('.hdial .hd-h[data-k=wake]').bounding_box(); sv = pg.locator('.hdial .hd-svg').bounding_box()
+    cx, cy = sv['x'] + sv['width'] / 2, sv['y'] + sv['height'] / 2
+    pg.mouse.move(hb['x'] + hb['width'] / 2, hb['y'] + hb['height'] / 2); pg.mouse.down()
+    pg.mouse.move(cx, cy + 60, steps=4); pg.mouse.up(); pg.clock.run_for(200)   # прямо вниз — 12:00
+    assert ev("()=>wakeMin()") == 720, ev("()=>S.habits.find(h=>h.id==='wake').name")
+    assert ev("()=>S.habits.find(h=>h.id==='wake').name") == 'Подъём в 12'
+    hb = pg.locator('.hdial .hd-h[data-k=bed]').bounding_box()
+    pg.mouse.move(hb['x'] + hb['width'] / 2, hb['y'] + hb['height'] / 2); pg.mouse.down()
+    pg.mouse.move(cx + 52, cy - 30, steps=4); pg.mouse.up(); pg.clock.run_for(200)   # 60° — 04:00
+    assert ev("()=>S.habits.find(h=>h.id==='sleep').name") == 'Отбой до 04:00', ev("()=>S.habits.find(h=>h.id==='sleep').name")
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

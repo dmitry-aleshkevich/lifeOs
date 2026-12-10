@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;
   S.habits=[1,2,3,4,5,6,7,8].map(i=>({id:'h'+i,name:'Привычка '+i}));S.habitLog={[addDays(dayISO(),-1)]:['h1']};
-  S.home={calAdded:true,ws:[['cnt','S',{name:'Новый год',date:'2027-01-01'}],['now','S'],['cal','S'],['hab','S'],['prog','M'],['pkd','M'],['pkw','M'],['days','M'],['year','M'],['fin','XL']].map(([kind,size,cfg],i)=>({id:'w'+i,kind,size,cfg:cfg||null}))};
+  S.home={calAdded:true,v47:true,ws:[['cnt','S',{name:'Новый год',date:'2027-01-01'}],['now','S'],['cal','S'],['hab','S'],['prog','M'],['pkd','M'],['pkw','M'],['days','M'],['year','M'],['fin','XL']].map(([kind,size,cfg],i)=>({id:'w'+i,kind,size,cfg:cfg||null}))};
   UI.view='home';UI.homeEdit=false;save();render()}"""
 BOX = "()=>[...document.querySelectorAll('.hgrid>.hbox')].map(b=>{const r=b.getBoundingClientRect();return {s:(b.className.match(/hs-(\\w+)/)||[])[1],w:Math.round(r.width),h:Math.round(r.height)}})"
 U, G = 170, 12
@@ -24,8 +24,10 @@ with sync_playwright() as p:
         n = int(pg.evaluate("()=>getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--n')"))
         assert n >= 2 and n % 2 == 0, (W, n)
         u = int(pg.evaluate("()=>parseInt(getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--u'))"))
-        if n > 2: assert u == U, (W, u)
-        want = {'S': (u, u), 'M': (2*u+G, u), 'L': (2*u+G, 2*u+G), 'XL': ((4*u+3*G) if n >= 4 else (2*u+G), 2*u+G)}
+        if n > 2: assert u >= U, (W, u)   # 11.12: клетки тянутся на всю ширину, высота ряда — 170
+        h = int(pg.evaluate("()=>parseInt(getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--uh'))"))
+        if n > 2: assert h == U, (W, h)
+        want = {'S': (u, h), 'M': (2*u+G, h), 'L': (2*u+G, 2*h+G), 'XL': ((4*u+3*G) if n >= 4 else (2*u+G), 2*h+G)}
         for b in pg.evaluate(BOX):
             ew, eh = want[b['s']]
             assert abs(b['w'] - ew) <= 2 and abs(b['h'] - eh) <= 2, (W, n, b, (ew, eh))

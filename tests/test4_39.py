@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.clock.run_for(800)
     ev = pg.evaluate
     # существующая раскладка без календаря: он добавляется один раз, рядом с «Сейчас»; убранный — не возвращается
-    ev("()=>{S.home={ws:[{id:'n',kind:'now',size:'S',cfg:null},{id:'k',kind:'pkd',size:'M',cfg:null}]};UI.view='home';render()}"); pg.clock.run_for(200)
+    ev("()=>{S.home={v47:true,ws:[{id:'n',kind:'now',size:'S',cfg:null},{id:'k',kind:'pkd',size:'M',cfg:null}]};UI.view='home';render()}"); pg.clock.run_for(200)
     assert ev("()=>S.home.ws.map(w=>w.kind).join()") == 'now,cal,pk'   # 10.12: pkd → одна «Тройка дня» and pg.locator('.hcal').count() == 1
     ev("()=>{S.home.ws=S.home.ws.filter(w=>w.kind!=='cal');render()}"); pg.clock.run_for(100)
     assert pg.locator('.hcal').count() == 0

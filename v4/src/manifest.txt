@@ -54,6 +54,7 @@ screens/home-daily.js
 features/homegrid.js
 features/programs.js
 features/smoke.js
+features/home47.js
 features/nowbar.js
 features/important.js
 features/ux.js

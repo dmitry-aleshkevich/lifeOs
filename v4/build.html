@@ -1447,6 +1447,42 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   #viewSeg .tbmore svg{width:36px;height:36px;padding:10px}
   #viewSeg .tbmore{gap:12px}#viewSeg .tbmore span{display:inline}
 }
+
+/* ---------- 11.12 (OPEN п. 47) · Главная по макету v4 ---------- */
+.hgrid{grid-auto-rows:var(--uh,var(--u,170px));justify-content:stretch}
+.hgrid>.hbox.hnow{background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),var(--surface-2)}
+.hnow .hb-h h3{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:11px}
+.hnow .hn-n{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.hnow .hn-row{display:flex;align-items:center;gap:8px;margin-top:auto}
+.hgrid .hnow .hn-t{font-family:inherit;color:var(--ink);font-size:34px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin-right:auto;line-height:1}
+.hgrid .hnow.paused .hn-t{color:var(--muted)}
+.hnow .hn-b{width:38px;height:38px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:13px;display:grid;place-items:center;cursor:pointer;padding:0}
+.hnow .hn-b.ok{background:var(--done);color:#08201d;font-size:17px;font-weight:700}
+.hnow .hn-p{height:3px;border-radius:2px;background:var(--soft);margin-top:10px;overflow:hidden}.hnow .hn-p i{display:block;height:100%;background:var(--accent)}
+.hnx .hnx-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.5px}
+.hnx .hnx-r:last-of-type{border-bottom:0}.hnx .hnx-r b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hnx .hnx-at{color:var(--muted);font-variant-numeric:tabular-nums}.hnx .hnx-r small{color:var(--muted)}
+.hnx .hnx-r.now .hnx-at{color:var(--accent)}.hnx .hnx-r:hover b{color:var(--accent)}
+.hdial .hb-h small{color:var(--muted);font-weight:400}
+.hdial .hd-b{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.hdial .hd-m{height:100%;min-height:0;display:grid;place-items:center}.hdial .hd-svg{width:100%;height:100%;max-height:300px;overflow:visible}
+.hdial .hd-col{display:flex;flex-direction:column;gap:18px;white-space:nowrap}.hdial .hd-col+.hd-m+.hd-col{text-align:right}
+.hdial .hd-col b{display:block;font-size:18px;font-weight:700}.hdial .hd-col small{color:var(--muted);font-size:11.5px}
+.hdial .hd-h{cursor:grab;touch-action:none}.hdial .hd-h:hover{stroke-width:4}
+.hdial .hd-tip{position:absolute;left:50%;top:44px;transform:translateX(-50%);background:rgba(0,0,0,.8);border:1px solid var(--line);border-radius:8px;padding:4px 9px;font-size:12px;pointer-events:none}
+.hgrid>.hbox.hdial{position:relative}
+.hhr .hr-g{display:grid;grid-template-columns:28px minmax(0,1fr) auto repeat(7,22px) 40px;column-gap:6px;row-gap:2px;align-items:center;overflow:hidden}
+.hhr .hr-wd{font-style:normal;font-size:10.5px;color:var(--muted);text-align:center}.hhr .hr-wd.t{color:var(--ink);font-weight:700}
+.hhr .hr-ck{width:24px;height:24px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent);background:transparent;color:#08201d;font-size:13px;font-weight:700;padding:0;cursor:pointer;display:grid;place-items:center}
+.hhr .hr-ck.on{background:var(--done);border-color:var(--done)}.hhr .hr-ck:disabled{opacity:.3;cursor:default}
+.hhr .hr-nm{min-width:0;padding:7px 0}.hhr .hr-nm b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hhr .hr-at{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hhr .hr-d{justify-self:center;width:16px;height:16px;border-radius:50%;background:var(--soft)}
+.hhr .hr-d.on{background:var(--done)}.hhr .hr-d.off{background:transparent;border:2px solid color-mix(in srgb,var(--accent) 70%,transparent)}
+.hhr .hr-d.na{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent)}.hhr .hr-d.wait{background:transparent;border:1.5px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.hhr .hr-d.t{box-shadow:0 0 0 4px color-mix(in srgb,var(--ink) 7%,transparent)}
+.hhr .hr-st{font-size:12px;font-weight:700;text-align:right}
+.hyear .yr i{border-radius:50%}
 </style>
 </head>
 <body>
@@ -4796,7 +4832,7 @@ function streakOf(h){const t=dayISO();let p=t;for(let i=0;i<7&&!habitApplies(h,p
   const open=!habitHit(h,p)&&!habitSkipped(h.id,p)&&habitNext(h,p)>t;return habitRun(h,open?addDays(p,-1):p,false)}
 function bedMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();S.bedAt=NOW();if(m>=18*60||m<=165)autoHabit("sleep",dayISO())}
 function wakeMark(){const d=new Date(NOW()),m=d.getHours()*60+d.getMinutes();
-  if(m>=4*60&&m<=10*60+15)autoHabit("wake",dayISO());
+  if(m>=4*60&&m<=(typeof wakeMin==="function"?wakeMin():600)+15)autoHabit("wake",dayISO());
   if(S.bedAt&&NOW()-S.bedAt<20*36e5){S.sleep=S.sleep||{};S.sleep[dayOf(S.bedAt)]={bed:S.bedAt,wake:NOW()}}S.bedAt=0}
 
 /* утренняя и вечерняя рутина — привычки, которые отмечаются сами, когда все пункты рутины за сегодня сделаны */
@@ -6037,7 +6073,7 @@ function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
   g.appendChild(hwEditBtn());v.appendChild(g);
   /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */
-  {const nx=homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
+  {const nx=hwList().some((w)=>w.kind==="next")?null:homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
     const go=pillBtn(nx.t,"","Запустить таймер");n.appendChild(go);n.onclick=(e)=>{if(e.target.closest(".mins"))return;UI.sys=nx.t.type==="работа"?"работа":"дела";UI.view="tasks";UI.env="list";render()};v.appendChild(n)}}
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
@@ -6046,8 +6082,10 @@ function renderHome(v){ensureExtras();
 /* плитки как на iPhone/Mac: клетка 170×170, клеток в ряду чётное число (2/4/6/8), сетка по центру; на узком экране — 2 клетки поуже */
 const HG_U=170;let HG_RO=null,HG_EL=null;
 function hgFit(g){const W=g.clientWidth;if(!W)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12;
-  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):HG_U;
-  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.classList.toggle("n2",n<4)}
+  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);
+  /* 11.12: клетки растягиваются на всю ширину, высота ряда — 170 (на телефоне — квадрат) */
+  const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):Math.floor((W-gap*(n-1))/n);
+  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.style.setProperty("--uh",(n===2?u:HG_U)+"px");g.classList.toggle("n2",n<4)}
 function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   if(!HG_RO)HG_RO=new ResizeObserver((es)=>es.forEach((e)=>hgFit(e.target)));
   if(HG_EL&&HG_EL!==g)HG_RO.unobserve(HG_EL);HG_EL=g;HG_RO.observe(g)}
@@ -6125,6 +6163,7 @@ function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
   if(!S.home.pk1){S.home.pk1=true;const i=S.home.ws.findIndex((w)=>w.kind==="pkd"||w.kind==="pkw");
     if(i>=0&&!S.home.ws.some((w)=>w.kind==="pk"))S.home.ws.splice(i,0,{id:"w"+Date.now().toString(36)+"p",kind:"pk",size:"M",cfg:null});
     save()}
+  if(typeof hw47==="function")hw47();
   S.home.ws=S.home.ws.filter((w)=>HW[w.kind]);return S.home.ws}
 function hwSave(){save();render()}
 function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classList.toggle("hedit",edit);
@@ -6161,13 +6200,6 @@ function hGhost(g){const b=el("div","hbox hghost"+(g.work?" work":""));b.append(
   if(g.go){b.classList.add("go");b.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();g.go(b)}}return b}
 function hwEditBtn(){const b=button("hw-edit"+(UI.homeEdit?" on":""),UI.homeEdit?"Готово":"Изменить");b.onclick=()=>{UI.homeEdit=!UI.homeEdit;render()};return b}
 
-/* «Сейчас»: задача с таймером и следующая по времени */
-function hNow(){const t=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),b=hBox("Сейчас","","hnow");
-  if(t){const l=leftOf(t),m=Math.max(0,Math.round((l||0)/1000)),s=el("div","hn-t");s.textContent=Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
-    const n=el("b","hn-n");n.textContent=t.name;b.append(n,s)}
-  else b.appendChild(el("div","hn-e","Таймер не идёт"));
-  const nx=homeNext();if(nx){const d=el("small","hn-x");d.textContent="Дальше · "+nx;b.appendChild(d)}
-  return b}
 /* календарь месяца: сегодня — кружок, точки — запланированные траты (оранжевая) и подписки (синяя) из bot-finance; нажатие — Итоги → месяц вперёд */
 const MONTHS_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 function hCal(){const t=dayISO(),d0=fromISO(t),y=d0.getFullYear(),mo=d0.getMonth(),pre=y+"-"+pad2(mo+1)+"-";
@@ -6678,6 +6710,117 @@ async function smWanna(){const p=smokeOf();if(!p||smD(p).ws||typeof window.lifeo
   try{const rows=await window.lifeosWanna();const r=smWannaApply(p,rows);save();render();if(r.days||r.ses)note("Перенесено из Wanna smoke: дней "+r.days+", тяг "+r.ses)}catch(e){console.error(e)}}
 if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");
   db.collection().doc("bot-smoke-log").onSnapshot((snap)=>{if(snap&&snap.exists)try{smLogApply(snap.data())}catch(e){console.error(e)}});smWanna()}catch{}},0);
+/* ---------- 11.12 (OPEN п. 47) · Главная по макету v4: «Сейчас» с кнопками, «Дальше» списком, круг «День» с ручками, подробные привычки ---------- */
+const hmTxt=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r:""):r+" м"};
+const hm2=(m)=>{m=((Math.round(m)%1440)+1440)%1440;return pad2(Math.floor(m/60))+":"+pad2(m%60)};
+const hmOf=(s)=>{const m=/^(\d{1,2}):(\d\d)/.exec(s||"");return m?(+m[1])*60+(+m[2]):null};
+function hOpenTask(t){UI.sys=t.type==="работа"?"работа":"дела";UI.view="tasks";UI.open=t.id;render()}
+
+/* «Сейчас»: идущая (или последняя на паузе) задача — название, таймер, пауза, готово, полоска прогресса */
+function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
+    t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0],b=hBox("Сейчас","","hnow");
+  if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
+  b.classList.toggle("paused",!run);
+  const n=el("b","hn-n");n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
+  const l=leftOf(t),sw=t.tm.sw,sec=Math.max(0,Math.round(Math.abs(sw?(NOW()-(t.tm.seg||NOW()))+(t.acc||0):(l||0))/1000));
+  const s=el("div","hn-t");s.textContent=Math.floor(sec/60)+":"+pad2(sec%60);
+  const row=el("div","hn-row"),ps=button("hn-b",run?"❚❚":"▶"),ok=button("hn-b ok","✓");ps.title=run?"Пауза":"Продолжить";ok.title="Готово";
+  ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
+  row.append(s,ps,ok);b.append(n,row);
+  if(!sw&&t.min){const f=Math.min(1,Math.max(0,1-(l||0)/(t.min*6e4))),p=el("div","hn-p"),i=el("i");i.style.width=(f*100).toFixed(1)+"%";p.appendChild(i);b.appendChild(p)}
+  return b}
+
+/* «Дальше»: сегодняшнее со временем, по порядку — время, название, длительность */
+function hNextList(){return S.tasks.filter((t)=>!t.done&&!t.tpl&&t.at).map((t)=>({t,dl:startDelta(t)}))
+  .filter((x)=>x.dl!==null&&x.dl>-(x.t.min||0)*6e4&&x.dl<20*36e5).sort((a,c)=>a.dl-c.dl)}
+function hNext(w){const b=hBox("Дальше","","hnx"),list=hNextList(),max=w&&w.size!=="S"?9:4;
+  if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}
+  list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":""));
+    r.append(el("span","hnx-at",t.at),el("b",null,t.name),el("small",null,t.min?hmTxt(t.min):""));
+    r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};b.appendChild(r)});
+  if(list.length>max)b.appendChild(el("small","hb-more","ещё "+(list.length-max)));
+  return b}
+HW.next={t:"Дальше",size:"S",make:(w)=>hNext(w)};
+
+/* ---------- подъём и отбой: из привычек «Подъём в …» и «Отбой до …» (как и раньше), вечер — булавка S.eve ---------- */
+function wakeMin(){const h=(S.habits||[]).find((x)=>x.id==="wake"||x.auto==="wake"),m=/(\d{1,2})(?::(\d\d))?/.exec(h&&h.name||"");
+  if(m)return Math.min(14*60,Math.max(4*60,(+m[1])*60+(+(m[2]||0))));return Number.isFinite(S.wakeM)?S.wakeM:600}
+function wakeSet(m){m=Math.min(14*60,Math.max(4*60,m));const h=(S.habits||[]).find((x)=>x.id==="wake"||x.auto==="wake");
+  if(h)h.name="Подъём в "+(m%60?hm2(m):String(m/60));else S.wakeM=m;logA("подъём "+hm2(m));save();render()}
+function bedSet(rel){rel=Math.min(420,Math.max(120,rel));const h=(S.habits||[]).find((x)=>x.id==="sleep");const ev=eveDef(),gap=bedRel()-ev;
+  if(h)h.name="Отбой до "+hm2(1260+rel);else return;
+  if(S.eve&&Number.isFinite(S.eve.def))S.eve.def=Math.max(0,Math.min(rel-15,S.eve.def));
+  logA("отбой "+hm2(1260+rel));eveSyncPush(ev);save();render()}
+const MORN_MIN=()=>{const r=(S.routines&&S.routines.morning)||[];const s=r.reduce((a,x)=>a+(+x.min||0),0);return s>=15?Math.min(180,s):60};
+
+/* круг «День»: 24 часа, 00 сверху. Сон, утро, вечер, дела со временем, стрелка «сейчас». Ручки: подъём, вечер, отбой — тяни по кругу (шаг 15 мин) */
+function hDial(w){const b=hBox("День","○ тяни: подъём, вечер, отбой","hdial"),day=dayISO(),now=new Date(NOW()),nm=now.getHours()*60+now.getMinutes();
+  const wake=wakeMin(),bed=(1260+bedRel())%1440,eve=(1260+eveRel())%1440,morn=MORN_MIN();
+  const W=236,C=W/2,R=92,SW=16,NS="http://www.w3.org/2000/svg";
+  const ang=(m)=>(m/1440)*360-90,P=(r,m)=>{const a=ang(m)*Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
+  const arc=(m0,m1,col,o)=>{o=o||{};let d=((m1-m0)%1440+1440)%1440;if(d<2)return"";const [x0,y0]=P(o.r||R,m0),[x1,y1]=P(o.r||R,m0+d);
+    return`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${o.r||R} ${o.r||R} 0 ${d>720?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${o.w||SW}" ${o.dash?'stroke-dasharray="'+o.dash+'"':""} opacity="${o.op||1}"/>`};
+  let h=`<defs><pattern id="hdz" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#a98bff" opacity=".18"/><rect width="2" height="5" fill="#a98bff" opacity=".45"/></pattern></defs>`;
+  h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--soft)" stroke-width="${SW}"/>`;
+  h+=arc(bed,wake,"url(#hdz)");h+=arc(wake,wake+morn,"#6FD49B",{op:.85});h+=arc(eve,bed,"#a98bff",{op:.85});
+  const tl=S.tasks.filter((t)=>!t.tpl&&t.at&&startDelta(t)!==null&&Math.abs(startDelta(t))<24*36e5);
+  tl.forEach((t)=>{const a=hmOf(t.at);if(a==null)return;h+=arc(a,a+Math.max(10,t.min||30),t.type==="работа"?"#4C8DF0":"#F0703C",{w:SW-6,op:t.done?.4:.95})});
+  for(let k=0;k<24;k+=3){const [x,y]=P(R+SW/2+11,k*60);h+=`<text x="${x.toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="var(--muted)">${pad2(k)}</text>`}
+  const [hx,hy]=P(R-SW/2-4,nm),[gx,gy]=P(48,nm);h+=`<line x1="${gx.toFixed(1)}" y1="${gy.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" />`;
+  const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done);
+  h+=`<text x="${C}" y="${C-6}" text-anchor="middle" font-size="26" font-weight="300" fill="var(--ink)">${hm2(nm)}</text>`;
+  const sub=document.createElementNS(NS,"text");
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg");svg.innerHTML=h;
+  sub.setAttribute("x",C);sub.setAttribute("y",C+14);sub.setAttribute("text-anchor","middle");sub.setAttribute("font-size","10.5");sub.setAttribute("fill","var(--accent)");
+  sub.textContent=run?(run.name.length>22?run.name.slice(0,21)+"…":run.name):"";svg.appendChild(sub);
+  /* ручки */
+  const handles=[["wake",wake,"#6FD49B","Подъём и утро"],["eve",eve,"#a98bff","Начало вечера"],["bed",bed,"#cfc6ff","Отбой"]];
+  if(!(S.habits||[]).some((x)=>x.id==="sleep"))handles.pop();
+  handles.forEach(([k,m,col,lab])=>{const c=document.createElementNS(NS,"circle"),[x,y]=P(R,m);
+    c.setAttribute("cx",x.toFixed(1));c.setAttribute("cy",y.toFixed(1));c.setAttribute("r","8");c.setAttribute("fill","var(--surface-2)");c.setAttribute("stroke",col);c.setAttribute("stroke-width","3");
+    c.setAttribute("class","hd-h");c.dataset.k=k;const tt=document.createElementNS(NS,"title");tt.textContent=lab+" "+hm2(m)+" — тяни по кругу";c.appendChild(tt);
+    c.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{c.setPointerCapture(e.pointerId)}catch{}
+      const bx=svg.getBoundingClientRect(),k2=bx.width/W;let cur=m;const tip=b.querySelector(".hd-tip");
+      const mv=(ev)=>{const dx=(ev.clientX-bx.left)/k2-C,dy=(ev.clientY-bx.top)/k2-C;let a=Math.atan2(dy,dx)*180/Math.PI+90;if(a<0)a+=360;
+        cur=Math.round(a/360*1440/15)*15%1440;const [nx,ny]=P(R,cur);c.setAttribute("cx",nx.toFixed(1));c.setAttribute("cy",ny.toFixed(1));
+        if(tip){tip.hidden=false;tip.textContent=lab+" "+hm2(m)+" → "+hm2(cur)}};
+      const up=()=>{c.removeEventListener("pointermove",mv);c.removeEventListener("pointerup",up);c.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
+        if(cur===m)return;if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
+        else{const rel=((cur-1260)%1440+1440)%1440;eveSet("def",Math.max(0,Math.min(bedRel()-15,rel>1200?0:rel)))}};
+      c.addEventListener("pointermove",mv);c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up)});
+    c.addEventListener("click",(e)=>e.stopPropagation());svg.appendChild(c)});
+  /* подписи по бокам */
+  const today=S.tasks.filter((t)=>!t.tpl&&!t.routine&&(t.where==="today"||t.doneDay===day)&&(t.type==="дела"||t.type==="работа")),done=today.filter((t)=>t.done).length;
+  const rest=S.tasks.filter((t)=>!t.done&&!t.tpl&&!t.routine&&t.where==="today").reduce((a,t)=>a+(+t.min||0),0);
+  const free=Math.max(0,((eve-nm+1440)%1440)-rest);
+  const col=(arr)=>{const c=el("div","hd-col");arr.forEach(([v,s,cls])=>{const d=el("div",cls||null);d.append(el("b",null,v),el("small",null,s));c.appendChild(d)});return c};
+  const L=[[hmTxt(free),"свободно до вечера"],[done+" / "+today.length,"дел сделано"]];
+  const Rr=[[hm2(bed).slice(0,2)+"–"+hm2(wake).replace(":00",""),"сон"],[hm2(eve),"вечер"]];
+  if(typeof smokeOf==="function"){const p=smokeOf();if(p){try{Rr.splice(1,0,[String(smN(p,day)),"сигареты"])}catch{}}}
+  const body=el("div","hd-b"),mid=el("div","hd-m");mid.appendChild(svg);body.append(col(L),mid,col(Rr));
+  const tip=el("div","hd-tip");tip.hidden=true;b.append(body,tip);
+  return b}
+HW.dial={t:"День",size:"L",make:(w)=>hDial(w)};
+
+/* подробные привычки (L/XL): отметка сегодня, название и время, 7 дней кружками, серия */
+function hHabitsRich(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)||[...Array(7)].some((_,i)=>habitApplies(x,addDays(day,-i)))),
+    on=list.filter((x)=>habitApplies(x,day)&&habitHit(x,day)).length,ap=list.filter((x)=>habitApplies(x,day)).length;
+  const b=hBox("Привычки",on+" из "+ap,"hhab hhr"),g=el("div","hr-g"),days=[...Array(7)].map((_,i)=>addDays(day,i-6));
+  g.append(el("i"),el("i"),el("i"));days.forEach((d)=>g.appendChild(el("i","hr-wd"+(d===day?" t":""),WD2[fromISO(d).getDay()])));g.appendChild(el("i"));
+  list.forEach((x)=>{const ok=habitApplies(x,day)&&habitHit(x,day),ck=button("hr-ck"+(ok?" on":""),ok?"✓":"");ck.title=ok?"Снять отметку":"Отметить сегодня";
+    ck.disabled=!habitApplies(x,day);ck.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;setHabit(x.id,day,!ok);save();render()};
+    const nm=el("div","hr-nm");nm.appendChild(el("b",null,x.name));g.append(ck,nm,el("span","hr-at",x.at||""));
+    days.forEach((d)=>{const a=habitApplies(x,d),hit=a&&habitHit(x,d);g.appendChild(el("i","hr-d"+(!a?" na":hit?" on":d===day?" wait":" off")+(d===day?" t":"")))});
+    const st=streakOf(x);g.appendChild(el("span","hr-st",st>1?"🔥"+st:""))});
+  b.appendChild(g);b.onclick=(e)=>{if(!UI.homeEdit&&!e.target.closest(".hr-ck")){UI.view="habits";render()}};return b}
+{const old=HW.hab.make;HW.hab.make=(w)=>w&&(w.size==="L"||w.size==="XL")?hHabitsRich():old(w)}
+
+/* один раз у всех: «Дальше» после «Сейчас», «День» после привычек, привычки — большие */
+function hw47(){if(!S.home||!Array.isArray(S.home.ws)||S.home.v47)return;S.home.v47=true;const ws=S.home.ws,id=(s)=>"w"+Date.now().toString(36)+s;
+  if(!ws.some((w)=>w.kind==="next")){const i=ws.findIndex((w)=>w.kind==="now");ws.splice(i<0?0:i+1,0,{id:id("n"),kind:"next",size:"S",cfg:null})}
+  const hb=ws.find((w)=>w.kind==="hab");if(hb&&hb.size==="S")hb.size="L";
+  if(!ws.some((w)=>w.kind==="dial")){const i=ws.findIndex((w)=>w.kind==="hab");ws.splice(i<0?ws.length:i+1,0,{id:id("d"),kind:"dial",size:"L",cfg:null})}
+  save()}
 /* ---------- полоса «Сейчас»: идущий таймер любой системы — главный баннер (PLAN-4.0.md §4, п. 1) ---------- */
 function nowTask(){return S&&S.tasks.find((t)=>t.tm&&t.tm.run&&!t.done&&t.type!=="сценарий")}
 function nowPaint(){

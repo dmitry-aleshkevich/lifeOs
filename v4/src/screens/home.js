@@ -65,7 +65,7 @@ function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
   g.appendChild(hwEditBtn());v.appendChild(g);
   /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */
-  {const nx=homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
+  {const nx=hwList().some((w)=>w.kind==="next")?null:homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
     const go=pillBtn(nx.t,"","Запустить таймер");n.appendChild(go);n.onclick=(e)=>{if(e.target.closest(".mins"))return;UI.sys=nx.t.type==="работа"?"работа":"дела";UI.view="tasks";UI.env="list";render()};v.appendChild(n)}}
   {const q=dailyBanners();if(q)v.appendChild(q)}
   const grid=el("div","hgrid");
@@ -74,8 +74,10 @@ function renderHome(v){ensureExtras();
 /* плитки как на iPhone/Mac: клетка 170×170, клеток в ряду чётное число (2/4/6/8), сетка по центру; на узком экране — 2 клетки поуже */
 const HG_U=170;let HG_RO=null,HG_EL=null;
 function hgFit(g){const W=g.clientWidth;if(!W)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12;
-  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):HG_U;
-  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.classList.toggle("n2",n<4)}
+  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);
+  /* 11.12: клетки растягиваются на всю ширину, высота ряда — 170 (на телефоне — квадрат) */
+  const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):Math.floor((W-gap*(n-1))/n);
+  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.style.setProperty("--uh",(n===2?u:HG_U)+"px");g.classList.toggle("n2",n<4)}
 function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   if(!HG_RO)HG_RO=new ResizeObserver((es)=>es.forEach((e)=>hgFit(e.target)));
   if(HG_EL&&HG_EL!==g)HG_RO.unobserve(HG_EL);HG_EL=g;HG_RO.observe(g)}

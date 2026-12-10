@@ -16,8 +16,14 @@ with sync_playwright() as p:
         ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks=[Object.assign(task({name:'Поесть (доставка)',min:30,at:'18:45'}),{id:'e',type:'дела',where:'today'})];
           UI.view='home';save();render()}"""); pg.clock.run_for(300)
         assert pg.locator('.head').is_hidden()
+        # 11.12: «Дальше» — виджет-список в сетке, полосы под приветствием нет
+        assert pg.locator('#view > .hnext').count() == 0
+        nx = pg.locator('.hgrid .hnx')
+        assert nx.count() == 1 and 'Поесть' in nx.inner_text() and '18:45' in nx.inner_text(), nx.inner_text()
+        # без виджета «Дальше» — снова полоса под приветствием
+        ev("()=>{S.home.ws=S.home.ws.filter((w)=>w.kind!=='next');render()}"); pg.clock.run_for(200)
         nx = pg.locator('#view > .hnext')
-        assert nx.count() == 1 and 'Поесть' in nx.inner_text() and 'через 1 ч 15 мин' in nx.inner_text()
+        assert nx.count() == 1 and 'через 1 ч 15 мин' in nx.inner_text()
         a, b = nx.bounding_box(), pg.locator('.hw-edit').bounding_box()
         assert a['y'] >= b['y'] + b['height'] - 1, (a, b)
         pg.click('#view > .hnext .mins'); pg.clock.run_for(300)

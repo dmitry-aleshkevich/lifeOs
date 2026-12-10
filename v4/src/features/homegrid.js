@@ -18,6 +18,7 @@ function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
   if(!S.home.pk1){S.home.pk1=true;const i=S.home.ws.findIndex((w)=>w.kind==="pkd"||w.kind==="pkw");
     if(i>=0&&!S.home.ws.some((w)=>w.kind==="pk"))S.home.ws.splice(i,0,{id:"w"+Date.now().toString(36)+"p",kind:"pk",size:"M",cfg:null});
     save()}
+  if(typeof hw47==="function")hw47();
   S.home.ws=S.home.ws.filter((w)=>HW[w.kind]);return S.home.ws}
 function hwSave(){save();render()}
 function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classList.toggle("hedit",edit);
@@ -54,13 +55,6 @@ function hGhost(g){const b=el("div","hbox hghost"+(g.work?" work":""));b.append(
   if(g.go){b.classList.add("go");b.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();g.go(b)}}return b}
 function hwEditBtn(){const b=button("hw-edit"+(UI.homeEdit?" on":""),UI.homeEdit?"Готово":"Изменить");b.onclick=()=>{UI.homeEdit=!UI.homeEdit;render()};return b}
 
-/* «Сейчас»: задача с таймером и следующая по времени */
-function hNow(){const t=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),b=hBox("Сейчас","","hnow");
-  if(t){const l=leftOf(t),m=Math.max(0,Math.round((l||0)/1000)),s=el("div","hn-t");s.textContent=Math.floor(m/60)+":"+String(m%60).padStart(2,"0");
-    const n=el("b","hn-n");n.textContent=t.name;b.append(n,s)}
-  else b.appendChild(el("div","hn-e","Таймер не идёт"));
-  const nx=homeNext();if(nx){const d=el("small","hn-x");d.textContent="Дальше · "+nx;b.appendChild(d)}
-  return b}
 /* календарь месяца: сегодня — кружок, точки — запланированные траты (оранжевая) и подписки (синяя) из bot-finance; нажатие — Итоги → месяц вперёд */
 const MONTHS_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 function hCal(){const t=dayISO(),d0=fromISO(t),y=d0.getFullYear(),mo=d0.getMonth(),pre=y+"-"+pad2(mo+1)+"-";
