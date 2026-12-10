@@ -23,7 +23,10 @@ with sync_playwright() as p:
     # карточка в «Делах»: значок программы и «Веди меня»
     pg.evaluate("()=>{UI.sys='дела';UI.view='tasks';render()}")
     assert pg.locator(".card .prgchip").count() == 1 and pg.locator(".card .prggo").count() == 1, [pg.locator(".card .prgchip").count(), pg.locator(".card .prggo").count(), pg.evaluate("()=>[UI.env,[...document.querySelectorAll('.card')].map(c=>c.textContent)]")]
-    pg.click(".card .prgchip")
+    # 11.12 (п. 48): клик по фишке — страница программы; инструкция дня — как раньше, через progSheet
+    pg.click(".card .prgchip > span:first-child")
+    assert pg.evaluate("()=>[UI.view,UI.progId]") == ['prog', pg.evaluate("()=>S.programs[0].id")]
+    pg.evaluate("()=>{UI.view='tasks';render();progSheet(S.tasks.find(t=>t.prog&&!t.done))}")
     assert "прохладная" in pg.inner_text(".prgsheet").lower() and "стоп, если" in pg.inner_text(".prgsheet").lower()
     pg.click(".prg-x")
     # пропуск: на следующий день тот же шаг
@@ -31,7 +34,9 @@ with sync_playwright() as p:
     assert pg.evaluate("()=>S.tasks.filter(t=>t.prog&&!t.done).map(t=>[t.pday,t.pi])") == [["2026-12-08", 0]]
     # «Веди меня»: шаги по таймеру, в конце задача отмечена
     pg.evaluate("()=>{const p=S.programs[0];p.steps[0].guide=[['Тёплая',1],['Прохладная',1],['Полотенце',0]];render()}")
-    pg.click(".card .prggo")
+    pg.hover(".card .prgchip"); pg.wait_for_timeout(200)
+    assert pg.evaluate("()=>getComputedStyle(document.querySelector('.card .prgchip .pgs-go')).opacity") == '1'   # ▶ появилась вместо счёта
+    pg.click(".card .prgchip .pgs-go")
     pg.wait_for_selector(".guide")
     assert "шаг 1" in pg.inner_text(".guide").lower()
     pg.wait_for_timeout(2600)

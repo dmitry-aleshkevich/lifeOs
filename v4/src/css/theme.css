@@ -1034,3 +1034,19 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   #peek .cl .clt{background:transparent;border-color:transparent}#peek .cl .clt:hover,#peek .cl .clt:focus{border-color:var(--line)}
   #peek .cli.done .clt{text-decoration:line-through;color:var(--muted)}
 }
+
+/* ---------- 11.12 (OPEN п. 48) · «счёт или ▶»: цифры, при наведении на фишку/карточку — ▶ на их месте ---------- */
+.pgs{position:relative;display:inline-grid;place-items:center;min-width:34px;flex:none}
+.pgs-n{font-style:normal;font-weight:700;opacity:.85;transition:opacity .12s}
+.prgchip .pgs{margin-left:6px}.prgchip .pgs-n{font-size:inherit}
+.pgs .pgs-go{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);margin:0;width:30px;height:22px;padding:0;border-radius:999px;font-size:10px;opacity:0;transition:opacity .12s}
+.pgc .pgs .pgs-go,.hpr .pgs .pgs-go{width:34px;height:34px;font-size:12px}
+.hvgo:hover .pgs.can .pgs-n,.hvgo:focus-within .pgs.can .pgs-n{opacity:0}
+.hvgo:hover .pgs.can .pgs-go,.hvgo:focus-within .pgs.can .pgs-go{opacity:1}
+.hvgo:hover .pgs-go:hover{filter:brightness(1.1)}
+.pgs:not(.can) .pgs-go{display:none}
+.prgchip.hvgo{display:inline-flex;align-items:center}
+.prgchip.hvgo:hover{background:color-mix(in srgb,var(--done) 26%,transparent)!important}
+.pgc.hvgo{display:flex;align-items:center;gap:12px}.pgc.hvgo .pgs-n{color:var(--muted);font-size:13px}
+.hpr.hvgo{display:flex;align-items:center;gap:10px}.hpr.hvgo .pgs-n{color:var(--muted);font-size:12px}
+@media (hover:none){.pgs.can .pgs-n{opacity:0}.pgs.can .pgs-go{opacity:1}}

@@ -30,13 +30,17 @@ function progAsk(t){closePop();const p=el("div","pop progfb");p.appendChild(el("
   document.body.appendChild(p);setTimeout(()=>p.remove(),20000)}
 {const md=markDone;markDone=function(t){const was=t.done;md(t);if(!was&&t.prog){progDone(t);setTimeout(()=>progAsk(t),0)}}}
 {const ro=reopen;reopen=function(t){ro(t);const p=progOf(t);if(p){p.log=(p.log||[]).filter((l)=>l.day!==t.pday);p.pos=t.pi|0;p.done=null}}}
-/* карточка: значок программы и кнопка «Веди меня» */
+/* 11.12 (OPEN п. 48): «счёт или ▶» — справа цифры, при наведении на фишку/карточку вместо них ▶ «Веди меня» */
+function prgSlot(txt,go){const w=el("span","pgs");w.appendChild(el("em","pgs-n",txt));
+  if(go){const g=button("prggo pgs-go","▶");g.title="Веди меня";g.setAttribute("aria-label","Веди меня");g.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)go()};w.appendChild(g);w.classList.add("can")}
+  return w}
+/* карточка: фишка программы — клик открывает программу, ▶ по наведению — «Веди меня» */
 {const cb=cardBase;cardBase=function(t,opt){const li=cb(t,opt);const p=progOf(t);if(!p)return li;
-  const meta=li.querySelector(".meta");const c=el("span","chip prgchip",(p.icon||"◎")+" "+p.name+" · "+((t.pi|0)+1)+"/"+p.steps.length);
-  c.title="Открыть инструкцию";c.onclick=(e)=>{e.stopPropagation();progSheet(t)};
+  const meta=li.querySelector(".meta"),c=el("span","chip prgchip hvgo");c.appendChild(el("span",null,(p.icon||"◎")+" "+p.name));
+  const can=!t.done&&(progStep(p).guide||[]).length;c.appendChild(prgSlot(((t.pi|0)+1)+"/"+p.steps.length,can?()=>guideRun(t):null));
+  c.title="Открыть программу"+(can?" · ▶ — Веди меня":"");c.onclick=(e)=>{e.stopPropagation();progOpen(p)};
   /* канбан (opt.v): в карточке сетка по порядку детей — лишний элемент рядом с названием сдвигал его вправо (08.12); там значок — в строку под названием */
   const nm=li.querySelector(".nm");if(opt&&opt.v&&meta)meta.appendChild(c);else if(nm)nm.after(c);else li.appendChild(c);
-  if(!t.done&&(progStep(p).guide||[]).length){const g=button("prggo","▶ Веди меня");g.onclick=(e)=>{e.stopPropagation();guideRun(t)};(meta||li).appendChild(g)}
   return li}}
 /* инструкция шага: шаги, норма, стоп, завтра */
 function progStepBox(p,i){const s=p.steps[i],w=el("div","prg-step");if(!s)return w;
@@ -64,7 +68,7 @@ function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.
     S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=q.kind?0:Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
       const tx=el("div","pgc-t");tx.append(el("b",null,(q.icon||"◎")+" "+q.name),el("small",null,progStatus(q)+(td&&!q.paused?(td.done?" · сегодня ✓":" · сегодня: "+td.name):"")));
       const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);c.append(tx,bar);
-      if(td&&!td.done&&(progStep(q).guide||[]).length){const g=button("prggo","▶ Веди меня");g.onclick=(e)=>{e.stopPropagation();guideRun(td)};c.appendChild(g)}
+      if(!q.kind){c.classList.add("hvgo");c.appendChild(prgSlot(Math.min(q.pos+1,q.steps.length)+"/"+q.steps.length,td&&!td.done&&(progStep(q).guide||[]).length?()=>guideRun(td):null))}
       c.onclick=()=>progOpen(q);w.appendChild(c)});
     v.appendChild(w);return}
   if(p.kind==="smoke"){smokePage(v,p,w,top);return}
@@ -111,7 +115,7 @@ function hProg(){const list=progEnsure().filter((p)=>!p.done&&!p.kind),b=hBox("�
     const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);
     const tx=el("div","hpr-t");tx.append(el("b",null,(p.icon||"◎")+" "+p.name),el("small",null,(p.paused?"пауза · ":"")+"день "+Math.min(p.pos+1,p.steps.length)+"/"+p.steps.length+(today?today.done?" · сегодня ✓":" · сегодня: "+s.t:"")));
     r.append(tx,bar);
-    if(today&&!today.done&&(s.guide||[]).length){const g=button("prggo","▶");g.title="Веди меня";g.onclick=(e)=>{e.stopPropagation();guideRun(today)};r.appendChild(g)}
+    r.classList.add("hvgo");r.appendChild(prgSlot(Math.min(p.pos+1,p.steps.length)+"/"+p.steps.length,today&&!today.done&&(s.guide||[]).length?()=>guideRun(today):null));
     r.onclick=()=>{if(!UI.homeEdit)progOpen(p)};b.appendChild(r)});
   return b}
 HW.prog={t:"Программы",size:"M",make:()=>hProg()};
