@@ -111,7 +111,7 @@ function smCheckTap(p,k){const day=dayISO(),d=smD(p),r=smChecks(p,day).find((x)=
   save();render()}
 /* строка значков для виджета */
 function smCheckChips(p){const rows=smChecks(p);if(!rows.length)return null;const w=el("div","smck");
-  rows.forEach((r)=>{const b=button("smck-i "+r.state,SM_CK_ICO[r.state]+" "+r.sh);b.title=r.label+(r.detail?" · "+r.detail:"")+(r.man?" · отмечено вручную":"");
+  rows.forEach((r)=>{const b=button("smck-i "+r.state);b.append(el("i",null,r.state==="ok"?"✓":r.state==="bad"?"✕":""),el("span",null,r.sh));b.title=r.label+(r.detail?" · "+r.detail:"")+(r.man?" · отмечено вручную":"");
     b.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smCheckTap(p,r.k)};w.appendChild(b)});return w}
 /* список на странице программы */
 function smCheckList(p){const rows=smChecks(p);if(!rows.length)return null;const L=el("div","stat smcl");
@@ -155,13 +155,14 @@ function smqPaint(){let w=document.getElementById("smq");const p=smokeOf(),d=p&&
 /* виджет на Главной */
 function hSmoke(w){const p=smokeOf(),big=w&&w.size!=="S",b=hBox("🚭 Курение","","hsmoke");
   if(!p){b.appendChild(el("div","fin-empty","Запусти программу «Бросить курить» в «Программах»."));b.onclick=()=>{if(!UI.homeEdit)progOpen(null)};return b}
-  const s=smNow(p);b.classList.toggle("ban",s.ban);const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
+  const s=smNow(p),ck=big?smCheckChips(p):null;b.classList.toggle("ban",s.ban);{const h=b.querySelector(".hb-h");if(ck&&h)h.appendChild(el("small",null,s.cap!=null?s.n+" из "+s.cap:"сегодня "+s.n))}const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
   b.appendChild(el("div","sm-st",s.tx));
-  if(big){b.appendChild(el("div","sm-n",s.cap!=null?"сегодня "+s.n+" из "+s.cap:"сегодня "+s.n));{const ck=smCheckChips(p);b.appendChild(ck||el("small","sm-sg",s.st?"Этап "+s.st.k+" · "+s.st.name:"Замер"))}
+  if(ck)b.appendChild(ck);
+  else if(big){b.appendChild(el("div","sm-n",s.cap!=null?"сегодня "+s.n+" из "+s.cap:"сегодня "+s.n));b.appendChild(el("small","sm-sg",s.st?"Этап "+s.st.k+" · "+s.st.name:"Замер"));
     const c=smClean(p);if(c.days)b.appendChild(el("small","sm-cl","чище на "+c.n+" "+smCig(c.n)))}
   const r=el("div","sm-b"),wn=button("prg-b","Хочу");wn.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smCrave(p)};const k=button("prggo big","Покурил");k.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smPress(p)};r.append(wn,k);
   if(s.ban){const bf=button("prg-b","Позавтракал");bf.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)smBreakfast(p)};r.appendChild(bf)}
-  b.appendChild(r);if(big)b.appendChild(smDots(p,7));return b}
+  b.appendChild(r);if(big&&!ck)b.appendChild(smDots(p,7));return b}
 HW.smoke={t:"Курение · программа",size:"M",make:(w)=>hSmoke(w)};
 /* страница программы */
 function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;

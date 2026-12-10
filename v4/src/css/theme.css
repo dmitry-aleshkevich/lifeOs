@@ -887,12 +887,15 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 /* 10.12 · тихие плашки проектов: без цветной заливки, серый текст и цветная точка */
 .chip.pj,.card.v .top .meta .chip.pj{background:transparent!important;border:0;color:var(--muted)!important;padding:2px 4px 2px 0;font-weight:500;display:inline-flex;align-items:center;gap:6px}
 .chip.pj::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pjc,var(--pc-gray));flex:none}
-/* 10.12 · правила курения галочками */
-.smck{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
-.smck-i{font:inherit;font-size:12px;font-weight:600;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);padding:3px 10px;cursor:pointer}
-.smck-i.ok{color:var(--done);border-color:color-mix(in srgb,var(--done) 45%,transparent)}
-.smck-i.bad{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
-.smck-i.now{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+/* 10.12 · правила курения галочками: кружки как у привычек */
+.smck{display:flex;gap:10px;margin:2px 0 0;flex-wrap:nowrap;overflow:hidden}
+.smck-i{display:flex;align-items:center;gap:5px;min-width:0;font:inherit;font-size:12px;font-weight:600;border:0;background:transparent;color:var(--muted);padding:2px 0;cursor:pointer}
+.smck-i i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:800;line-height:1;box-sizing:border-box}
+.smck-i span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smck-i.ok i{background:var(--done);border-color:var(--done);color:#08201d}
+.smck-i.bad i{background:var(--danger);border-color:var(--danger);color:#fff}
+.smck-i.now i{border-color:var(--accent)}.smck-i.now{color:var(--ink)}
+.hsmoke{gap:4px}.hsmoke .sm-b{margin-top:4px}.hsmoke .sm-b .prg-b,.hsmoke .sm-b .prggo.big{padding:6px 8px;font-size:13px}
 .smcl{display:flex;flex-direction:column;gap:2px}
 .smcr{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:8px 6px;color:var(--ink);font:inherit;cursor:pointer}
 .smcr:hover{background:var(--soft)}

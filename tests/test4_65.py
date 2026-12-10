@@ -50,9 +50,9 @@ with sync_playwright() as p:
     # виджет и страница: значки, нажатие по значку, список; в bot-smoke — checks
     stage(2); at("09:30"); ev("()=>{UI.view='home';render()}"); pg.clock.run_for(300)
     chips = pg.locator('.hsmoke .smck-i')
-    assert chips.count() == 3 and 'Завтрак' in chips.nth(0).inner_text() and chips.nth(0).inner_text().startswith('●')
+    assert chips.count() == 3 and 'Завтрак' in chips.nth(0).inner_text() and 'now' in chips.nth(0).get_attribute('class')
     chips.nth(0).click(); pg.clock.run_for(200)
-    assert pg.locator('.hsmoke .smck-i').nth(0).inner_text().startswith('✓') and ev("()=>!!smD(smokeOf()).bf[dayISO()]")
+    assert 'ok' in pg.locator('.hsmoke .smck-i').nth(0).get_attribute('class') and ev("()=>!!smD(smokeOf()).bf[dayISO()]")
     ev("()=>{UI.view='prog';UI.progId='smoke';render()}"); pg.clock.run_for(300)
     t = pg.locator('#view').inner_text()
     assert 'Правила на сегодня · выдержано 1 из 3' in t and 'позавтракал в' in t and 'NaN' not in t, t
