@@ -1,7 +1,7 @@
 # 4.0 · баг: вечер · выбор версии («Минимум») заменяет невыполненные пункты, а не добавляет ещё один набор; выполненные остаются
 from playwright.sync_api import sync_playwright
 from paths import URL
-SEED = """()=>{S.morningOnly=false;S.tasks=[];scenInit();
+SEED = """()=>{S.morningOnly=false;S.tasks=[];scenInit();S.v51=1;   /* версии вечера заданы тестом */
   const sc=S.scen.find(s=>s.kind==='evening');sc.versions=[{id:'std',name:'Стандарт'},{id:'min',name:'Минимум'}];
   const add=(sv,name,min)=>S.tasks.push(task({name,min},{type:'сценарий',sc:sc.id,sv,where:'',ord:S.tasks.length}));
   add('std','Записать дела на завтра',5);add('std','Убраться на кухне',10);add('std','Зубы',3);add('std','Душ',10);

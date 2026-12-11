@@ -31,9 +31,10 @@ with sync_playwright() as p:
     pg.click(".scsec[data-sid=t-clean] .col >> nth=0 >> [data-a=apply]")
     assert pg.evaluate("()=>['Кухня','Комната','Одежда'].every(n=>S.tasks.some(t=>t.name===n&&t.type==='дела'&&t.where==='today'&&!t.routine))")
     # новая версия копирует задачи, удаление версии убирает и задачи
-    pg.click(".scsec[data-sid=evening] [data-a=addver]");assert pg.locator(".scsec[data-sid=evening] .col").count()==2
+    nv=pg.locator(".scsec[data-sid=evening] .col").count()  # 11.12 (п. 51): у вечера сразу «Быстрый», «Стандарт», «Длинный»
+    pg.click(".scsec[data-sid=evening] [data-a=addver]");assert pg.locator(".scsec[data-sid=evening] .col").count()==nv+1
     assert pg.evaluate("()=>S.tasks.filter(t=>t.type==='сценарий'&&t.sc==='evening').length")>=2
-    pg.click(".scsec[data-sid=evening] .col >> nth=1 >> [data-a=delver]");assert pg.locator(".scsec[data-sid=evening] .col").count()==1
+    pg.click(f".scsec[data-sid=evening] .col >> nth={nv} >> [data-a=delver]");assert pg.locator(".scsec[data-sid=evening] .col").count()==nv
     # перетаскивание задачи в другую версию
     pg.locator(".scsec[data-sid=morning] .col[data-ver=home] .card .nm >> nth=0").scroll_into_view_if_needed();pg.evaluate("()=>scrollBy(0,-150)");pg.wait_for_timeout(100)
     a=pg.locator(".scsec[data-sid=morning] .col[data-ver=home] .card .nm >> nth=0").bounding_box();t2=pg.locator(".scsec[data-sid=morning] .col[data-ver=fast]").bounding_box()

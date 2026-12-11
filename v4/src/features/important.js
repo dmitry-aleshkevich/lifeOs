@@ -19,9 +19,9 @@ function pkLabFill(lab,lv){const ic=lv.k==="great"?"flame":lv.k==="ok"?"check":n
 const pickLevel=(n)=>n>=PICK_GOAL?{k:"great",t:"Отличный день",h:"всё, что важно, сделано"}:n>0?{k:"ok",t:"День не зря",h:"ещё "+(PICK_GOAL-n)+" — отличный день"}:{k:"none",t:"Пока пусто",h:"сделай одно важное — и день не зря"};
 
 /* пометить: mode "star" | "imp" | null (убрать). Сделанную важную не снять — она засчитана */
-function setPick(t,mode,quiet){
+function setPick(t,mode,quiet,on){   /* on — день (11.12, п. 51: тройка на завтра выбирается вечером); по умолчанию сегодня */
   if(!t||t.type==="сценарий"||t.routine||t.link)return false;
-  const day=dayISO();
+  const day=on||dayISO(),tom=day!==dayISO();
   if(mode===null){if(pickDoneOn(t,day)&&isPick(t,day)){note("Сделанное важное уже засчитано");return false}
     if(!quiet)pushUndo();delete t.pick;logA("убрано из важных "+nmq(t));if(!quiet){save();render()}return true}
   if(mode){   /* главное одно, важных не больше двух: добавить третье важное нельзя, только заменить */
@@ -32,7 +32,8 @@ function setPick(t,mode,quiet){
   if(mode==="star")S.tasks.forEach((x)=>{if(x!==t&&(x.type==="дела"||x.type==="работа")&&isStar(x,day))x.pick.star=false});
   t.pick={day,star:mode==="star",at:isPick(t,day)?t.pick.at:NOW()};
   /* важное — значит на сегодня */
-  if(!t.done){if(t.type==="дела"){if(t.where!=="today")dueSync(t,day);if(t.where!=="today")t.where="today"}
+  if(!t.done){if(tom){if(t.type==="дела"){if(t.where!=="today"&&t.where!=="tomorrow")t.where="tomorrow"}else{if(!t.due||t.due<day)t.due=day;if(!["todo","doing","wait"].includes(t.status))t.status="todo"}}
+    else if(t.type==="дела"){if(t.where!=="today")dueSync(t,day);if(t.where!=="today")t.where="today"}
     else if(!["todo","doing","wait"].includes(t.status))t.status="todo"}
   logA((mode==="star"?"★ главное ":"◆ важное ")+nmq(t));
   if(!quiet){save();render()}return true}

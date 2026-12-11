@@ -29,7 +29,8 @@ with sync_playwright() as p:
     # вечер: баннер только после 21:00
     at(15);assert pg.locator("#evb").count()==0
     at(22);assert pg.locator("#evb").count()==1
-    pg.click("#evb");assert pg.locator(".mscr").count()==1 and pg.locator(".card[data-cid=a]").count()==0 and pg.locator(".card[data-cid=e1]").count()==1
+    pg.click("#evb");assert pg.locator(".ecl").count()==1  # 11.12 (п. 51): «Закрыть день» — сначала шаги, рутина после них
+    pg.click("#eclskip");pg.wait_for_timeout(100);assert pg.locator(".mscr").count()==1 and pg.locator(".card[data-cid=a]").count()==0 and pg.locator(".card[data-cid=e1]").count()==1
     pg.evaluate("()=>{complete(byId('e1'))}");assert pg.evaluate("()=>S.day.phase")=="evening"
     pg.evaluate("()=>{complete(byId('e2'))}");pg.wait_for_timeout(100)
     assert pg.evaluate("()=>S.day.phase")=="closed" and pg.evaluate("()=>window.__confetti")==2 and pg.locator(".closed").count()==1

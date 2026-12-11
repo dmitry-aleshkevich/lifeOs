@@ -56,6 +56,12 @@ const ICO={
  qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 19.5h1.5M19.5 14H20"/>',
  send:'<path d="M5 12h13.5M13 6l6 6-6 6"/>',
  timeline:'<path d="M12 3v18M12 7h7M12 14h-7M12 19h5"/>',
+ dial24:'<circle cx="12" cy="12" r="8"/>',
+ dialAwake:'<path d="M8.2 19.4A8.2 8.2 0 1 1 15.8 19.4"/>',
+ bed:'<path d="M3 18.5V6.5M3 14h18v4.5M21 14v-2.2A2.8 2.8 0 0 0 18.2 9H11v5"/><circle cx="7" cy="11" r="1.8"/>',
+ wand:'<path d="M4 20 14.5 9.5"/><path d="m13 8 3 3"/><path d="M17.5 3v3.5M15.75 4.75h3.5M20.5 8.5v2M19.5 9.5h2M10 3.5v2M9 4.5h2"/>',
+ late:'<path d="M3.5 6.5v11l7.5-5.5zM12 6.5v11l7.5-5.5z"/>',
+ chev:'<path d="m7 10 5 5 5-5"/>',
  more:'<circle cx="6" cy="12" r="1.4" '+ICF+'/><circle cx="12" cy="12" r="1.4" '+ICF+'/><circle cx="18" cy="12" r="1.4" '+ICF+'/>'
 };
 /* иконка строкой (для innerHTML) и узлом */

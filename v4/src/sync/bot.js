@@ -43,7 +43,9 @@ function botDocs(){
   const mver=mo&&botVer(mo,rItems("morning"));
   const morning={versions:mo?mo.versions.map((v)=>({id:v.id,name:v.name,icon:"",items:botItems(mo,v)})):[],
     today:{day:day,versionId:(S.day&&S.day.scen&&S.day.scen.morning)||null,items:botStep(rItems("morning"),mver?botItems(mo,mver):[],new Set())}};
-  const evening={items:ev&&ev.versions[0]?botItems(ev,ev.versions[0]):[],today:{day:day,items:botStep(rItems("evening"),ev&&ev.versions[0]?botItems(ev,ev.versions[0]):[],new Set())}};
+  /* 11.12 (п. 51): у вечера несколько версий — боту идёт применённая сегодня, иначе «Стандарт» */
+  const evV=ev&&(ev.versions.find((v)=>v.id===(S.day&&S.day.scen&&S.day.scen.evening))||ev.versions.find((v)=>v.id==="std")||ev.versions[0]);
+  const evening={items:evV?botItems(ev,evV):[],today:{day:day,items:botStep(rItems("evening"),evV?botItems(ev,evV):[],new Set())}};
   morning.today.run=botRun(morning.today.items);evening.today.run=botRun(evening.today.items);
   const pl=(w)=>S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.link&&!t.archived&&t.where===w).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0,done:!!t.done}));
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
