@@ -1,19 +1,9 @@
 # LifeOS
 
-https://dmitry-aleshkevich.github.io/lifeOs/
+Личная система дня Дмитрия: дела, работа, утро и вечер, привычки, программы, бот в Telegram.
+Сайт: https://dmitry-aleshkevich.github.io/lifeOs/v4/
 
-## Сборка
-- `src/shell.html` — разметка, `src/app.css` — стили, `src/js/*.js` — код (склеивается по порядку имён).
-- `python3 build.py` → `index.html` для артефакта (один файл).
-- `python3 build_gh.py index.html` → версия для GitHub Pages (вход через Supabase, `shim.html`).
-- Тесты: `tests/run_tests.sh` (Playwright).
-
-## Модули JS
-00-core (даты, данные, сохранение) · 10-task-row (строка задачи) · 20-views (шапка, календарь, день) · 30-work (Работа) · 40-today (Сегодня, быстрый ввод, раскрытие задачи) · 50-extras (сценарии, шаблон дня, Баг, вечерний баннер) · 60-plan (План-канбан) · 70-habits-stats · 80-timer-system (таймер, звук, перетаскивание)
-
-## Карточка задачи
-Одна сущность для «Сегодня» и «План»: `taskCard()` в `src/js/10-task-row.js`, стили — блок `TASK CARD` в конце `src/app.css`.
-
-## Инструменты (tests/)
-- `run_tests.sh` — все Playwright-тесты · `shots.py <dir>` + `cmp.py a b` — скриншоты экранов и попиксельное сравнение · `cardshots.py` — все состояния карточки
-- `tools_dead.py` — неиспользуемые функции · `tools_css.py` — правила для несуществующих классов · `tools_dedupe.py` — повторные объявления · `tools_imp.py` — лишние `!important`
+- Исходники — `v4/src/` (порядок склейки — `v4/src/manifest.txt`), сборка — `python3 build_v4.py`.
+- Тесты — `cd tests && ./run_v4.sh` (Playwright).
+- Как устроено — `ARCHITECTURE.md`, контракт с ботом — `INTEGRATION.md`, где мы сейчас — `NOW.md`, открытое — `OPEN.md`.
+- Старые версии (v1, бета, 2.0) удалены 11.12.2026, их можно достать по тегу `old-versions`.
