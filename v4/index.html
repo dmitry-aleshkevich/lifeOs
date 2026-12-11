@@ -1756,7 +1756,7 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .mscr .msub{color:var(--muted);font-size:13px;margin:-6px 0 6px}
 @media (max-width:1200px){.ecl-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ecl-dial{grid-column:1/-1}}
 </style>
-<script>window.LIFEOS_BUILD="6e3cf3b289"</script>
+<script>window.LIFEOS_BUILD="4c495f08f7"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -1877,7 +1877,7 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
     try {
       if (await verCheck(true)) return;
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-daily", "bot-finance", "bot-smoke-log", "bot-inbox"])).data;
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-finance", "bot-smoke-log", "bot-inbox"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }
@@ -5921,21 +5921,8 @@ function renderScen(v){scenInit();
   const add=button("chipb on","＋ Сценарий");add.id="scadd";add.onclick=()=>{S.scen.push({id:"t-"+uid(),kind:"custom",name:"Новый сценарий",icon:"",versions:[{id:"std",name:"Стандарт"}]});save();render()};v.appendChild(add)}
 function renderScenTabs(v){const t=el("div","seg");t.id="scenTabs";[["scen","Сценарии"],["plan","Шаблоны"]].forEach(([k,l])=>{const b=button(null,l);b.dataset.tab=k;b.setAttribute("aria-pressed",(UI.scenTab||"scen")===k);b.onclick=()=>{UI.scenTab=k;render()};t.appendChild(b)});v.appendChild(t);
   if((UI.scenTab||"scen")==="plan")renderPlan(v);else renderScen(v)}
-/* ---------- витрина для Telegram-бота: документы bot-morning и bot-plan (пишет только приложение, формат — INTEGRATION.md) ---------- */
+/* ---------- витрина для Telegram-бота: документы bot-plan, bot-pushcfg, bot-smoke (пишет только приложение, формат — INTEGRATION.md) ---------- */
 let BOT_T=null,BOT_LAST={};
-const botItems=(sc,ver)=>S.tasks.filter((t)=>t.type==="сценарий"&&t.sc===sc.id&&t.sv===ver.id&&!t.link).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0}));
-/* ссылка сегодняшнего пункта на шаг сценария: из поля src (ставит scenApply), иначе по названию среди шагов версии */
-function botStep(items,vitems,used){return items.map((t)=>{let id=t.src&&vitems.some((v)=>v.id===t.src)?t.src:"";
-  if(!id){const m=vitems.find((v)=>v.name===t.name&&!used.has(v.id));id=m?m.id:""}if(id)used.add(id);
-  return Object.assign({id:t.id,stepId:id||null,name:t.name,min:t.min||0,done:!!t.done,spent:Math.round(t.spent||0)},botUndone(t))})}
-/* когда отметку пункта рутины сняли: бот по этому времени убирает свою (формат — INTEGRATION.md п. 0.07) */
-function botUndone(t){const m=S.day?(S.day.marks||(S.day.marks={})):{};
-  if(t.done){m[t.id]=0;return{}}if(m[t.id]===0)m[t.id]=NOW();return m[t.id]?{undoneAt:m[t.id]}:{}}
-/* общий таймер: идущий таймер пункта рутины, иначе последний на паузе (формат — INTEGRATION.md п. 0.05) */
-function botRun(rows){
-  const c=rows.map((r)=>({r,t:byId(r.id)})).filter((x)=>x.t&&x.t.tm&&!x.t.done);
-  const x=c.find((y)=>y.t.tm.run)||c.sort((a,b)=>(b.t.tm.at||0)-(a.t.tm.at||0))[0];if(!x)return null;
-  return Object.assign({item:x.r.stepId||x.r.id},timerOf(x.t))}
 function timerOf(t){const m=t.tm,at=Math.round(m.at||m.seg),p=m.run?0:at,from=Math.round((m.run?m.seg:at)-(t.acc||0));
   return{at,startedAt:from,endsAt:m.sw?0:Math.round(m.run?m.end:at+m.left),pausedAt:p}}
 /* задачи с включённым пушем: день и время начала, со вчерашнего дня (формат — INTEGRATION.md п. 0.06) */
@@ -5944,41 +5931,12 @@ function botPushes(day){const from=dayOf(NOW()-864e5);
     .map((t)=>({t,d:t.due||(t.where==="today"?day:t.where==="tomorrow"?dayOf(NOW()+864e5):"")}))
     .filter((x)=>x.d&&x.d>=from).sort((a,b)=>(a.d+a.t.at).localeCompare(b.d+b.t.at)).slice(0,100)
     .map(({t,d})=>({id:t.id,name:t.name,min:t.min||0,day:d,time:t.at,before:+t.push.before||0,done:!!t.done,run:t.tm&&!t.done?timerOf(t):null}))}
-/* из какой версии утра сделаны пункты дня: выбранная кнопкой, иначе самая похожая — по ссылкам src, названиям, числу лишних шагов, минутам; при равенстве версия дня (★) */
-function botVer(mo,rows){const sel=mo.versions.find((v)=>v.id===(S.day&&S.day.scen&&S.day.scen.morning));if(sel)return sel;
-  const def=scenDefaultVer(mo);
-  const score=(v)=>{const s=botItems(mo,v),linked=botStep(rows,s,new Set()),hit=linked.filter((x)=>x.stepId);
-    return[rows.filter((t)=>t.src&&s.some((x)=>x.id===t.src)).length,hit.length,hit.length-s.length,
-      hit.filter((x)=>s.find((y)=>y.id===x.stepId).min===x.min).length,v.id===def?1:0]};
-  return mo.versions.map((v)=>({v,k:score(v)})).sort((a,b)=>{const i=a.k.findIndex((n,j)=>n!==b.k[j]);return i<0?0:b.k[i]-a.k[i]})[0]?.v}
-/* строка меню на Mac: сегодняшние задачи со временем, три дела дня и таймеры (формат — INTEGRATION.md п. 0.09) */
-function botMenu(day){
-  const tasks=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.routine&&!t.archived).map((t)=>{
-    const ref=(t.link&&byId(t.link))||t,on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
-    const pick=t.pick&&t.pick.day===day?(t.pick.star?"star":"imp"):null,run=t.tm&&!t.done?timerOf(t):null;
-    const closed=!!(t.done&&t.doneAt&&dayOf(t.doneAt)===day);
-    if((t.done&&!closed)||!(run||pick||(on&&t.at)))return null;
-    return{id:t.id,name:String(t.name||"").slice(0,120),type:t.type,day:t.due||day,time:t.at||"",min:t.min||0,done:!!t.done,pick,run}}).filter(Boolean);
-  return{day,tasks:tasks.slice(0,80)}}
+/* 11.12: бот — только приём задач и уведомления. Ему нужны: bot-plan (пуши задач; по этому документу бот узнаёт владельца),
+   bot-pushcfg (когда напоминать), bot-smoke (окна «нельзя курить»). Рутины, меню, привычки и вопросы дня боту больше не идут. */
 function botDocs(){
-  if(!Array.isArray(S.scen))scenInit();
-  const mo=(S.scen||[]).find((s)=>s.kind==="morning"),ev=(S.scen||[]).find((s)=>s.kind==="evening"),now=Date.now(),day=S.day&&S.day.iso||dayISO();
-  const mver=mo&&botVer(mo,rItems("morning"));
-  const morning={versions:mo?mo.versions.map((v)=>({id:v.id,name:v.name,icon:"",items:botItems(mo,v)})):[],
-    today:{day:day,versionId:(S.day&&S.day.scen&&S.day.scen.morning)||null,items:botStep(rItems("morning"),mver?botItems(mo,mver):[],new Set())}};
-  /* 11.12 (п. 51): у вечера несколько версий — боту идёт применённая сегодня, иначе «Стандарт» */
-  const evV=ev&&(ev.versions.find((v)=>v.id===(S.day&&S.day.scen&&S.day.scen.evening))||ev.versions.find((v)=>v.id==="std")||ev.versions[0]);
-  const evening={items:evV?botItems(ev,evV):[],today:{day:day,items:botStep(rItems("evening"),evV?botItems(ev,evV):[],new Set())}};
-  morning.today.run=botRun(morning.today.items);evening.today.run=botRun(evening.today.items);
-  const pl=(w)=>S.tasks.filter((t)=>t.type==="дела"&&!t.routine&&!t.link&&!t.archived&&t.where===w).sort((a,b)=>(a.ord||0)-(b.ord||0)).map((t)=>({id:t.id,name:t.name,min:t.min||0,done:!!t.done}));
+  const now=Date.now(),day=S.day&&S.day.iso||dayISO();
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
-  return Object.assign(cfg,{"bot-morning":{schema:1,updatedAt:now,tz:"Asia/Ho_Chi_Minh",defaults:{morning:{1:"fast",2:"home",3:"fast",4:"home",5:"fast",6:"home",0:"home"}},morning:morning,evening:evening},
-    "bot-plan":{schema:1,updatedAt:now,day:day,today:pl("today"),tomorrow:pl("tomorrow"),pushes:botPushes(day),menu:botMenu(day),habits:botHabits(day)}})}
-/* привычки на сегодня для вопроса в 23:20 (INTEGRATION.md п. 0.12): ask — спрашивать (не авто и не «два вопроса»);
-   streak и miss — подряд до сегодня: выполненные и пропуски (бот по ним пишет фидбэк) */
-function botHabits(day){const y=addDays(day,-1);
-  return{day,today:(S.habits||[]).filter((h)=>habitApplies(h,day)).slice(0,40).map((h)=>({id:h.id,name:String(h.name||"").slice(0,120),
-    ask:!h.auto&&!h.daily,done:habitHit(h,day),skip:habitSkipped(h.id,day),streak:habitRun(h,y,false),miss:habitRun(h,y,true)}))}}
+  return Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)}})}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
@@ -5986,31 +5944,11 @@ async function botPush(){
       /* не записалось (сеть) — забыть отпечаток, чтобы следующая синхронизация повторила, и попробовать через 30 с (08.12) */
       try{await col.doc(id).set(d)}catch(e){delete BOT_LAST[id];clearTimeout(BOT_T);BOT_T=setTimeout(botPush,30000)}}}catch{}}
 function botSync(){if(!window.claude)return;clearTimeout(BOT_T);BOT_T=setTimeout(botPush,1500)}
-/* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 5) ---------- */
-/* привычки из бота (kind «habit», INTEGRATION.md п. 0.12): ✓ / ✕ / «не считать» за любой день; каждое событие — один раз, по времени (at) */
-const CHEER_DAYS=[3,7,14,21,30,60,100];
-function habitsApply(d){
-  let ch=false;
-  Object.entries(d.days||{}).forEach(([day,evs])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Array.isArray(evs))return;
-    evs.forEach((ev)=>{const h=ev&&ev.kind==="habit"&&(S.habits||[]).find((x)=>x.id===ev.item);if(!h)return;
-      const k=day+"|"+h.id,at=+ev.at||0;if(at<=((S.habitAt||{})[k]||0))return;
-      if(ev.skip){setSkip(h.id,day,true);setHabit(h.id,day,false)}else{setSkip(h.id,day,false);setHabit(h.id,day,!!ev.done)}
-      S.habitAt[k]=at;ch=true;logA("привычка из бота: "+h.name);
-      /* поздравление на круглой серии: видно на Главной, пока его не закроют */
-      if(ev.done&&!ev.skip){const n=habitRun(h,addDays(day,-1),false)+1;if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:h.id,day,n}}}})});
-  return ch}
+/* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 0.06) ---------- */
+/* 11.12: из бота приходят только кнопки задач (INTEGRATION.md п. 0.06) */
 function checkinsApply(d){
-  if(!d||!d.days||!S||!S.day)return;let ch=taskEventsApply(d);if(habitsApply(d))ch=true;const evs=d.days[S.day.iso]||[];if(!evs.length&&!d.run){if(ch){save();render()}return}
-  const today=botDocs()["bot-morning"];
-  evs.forEach((ev)=>{if(!ev||!ev.item||(ev.kind!=="morning"&&ev.kind!=="evening"))return;
-    const list=(ev.kind==="morning"?today.morning:today.evening).today.items;
-    const row=list.find((x)=>x.stepId===ev.item)||list.find((x)=>x.id===ev.item);const t=row&&byId(row.id);if(!t)return;
-    /* каждое событие бота применяется к пункту один раз: иначе снятая вручную отметка возвращалась бы при каждом перечитывании */
-    const seen=S.day.bot||(S.day.bot={}),k=ev.kind+":"+t.id,at=+ev.at||0;if(seen[k]!==undefined&&at<=seen[k])return;seen[k]=at;ch=true;
-    if(ev.done&&!t.done){markDone(t);if(ev.spent>0)t.spent=ev.spent;logA("отмечено в боте "+nmq(t));ch=true}
-    else if(!ev.done&&t.done&&at>(t.doneAt||0)){t.done=false;t.doneAt=0}});
-  if(botRunApply(d.run,today))ch=true;
-  if(ch){save();render()}}
+  if(!d||!d.days||!S||!S.day)return;
+  if(taskEventsApply(d)){save();render()}}
 /* задачи: «Готово», «+1 час» и таймер из пушей. Берём события всех дней (приложение могли не открывать), каждое — один раз */
 function taskEventsApply(d){
   const seen=S.botSeen||(S.botSeen={});let ch=false;
@@ -6033,13 +5971,6 @@ function timerApply(t,r){const at=+r.at||0;
   else{const m=t.tm;if(!m.run){m.run=true;m.seg=NOW();if(m.sw)m.end=NOW()+m.left}
     if(end&&!m.sw){m.end=end;m.rang=end<=NOW()}}
   t.tm.at=at;logA("таймер из бота "+nmq(t))}
-/* таймер из бота: применяется один раз и только если он новее своих таймеров этой рутины */
-function botRunApply(r,today){
-  if(!r||!r.item||r.day!==S.day.iso||(r.kind!=="morning"&&r.kind!=="evening"))return false;
-  const list=(r.kind==="morning"?today.morning:today.evening).today.items;
-  const row=list.find((x)=>x.stepId===r.item)||list.find((x)=>x.id===r.item);const t=row&&byId(row.id);if(!t||t.done)return false;
-  const at=+r.at||0;if(at<=(S.day.botRun||0)||rItems(r.kind).some((x)=>x.tm&&!x.done&&(x.tm.at||0)>=at))return false;
-  S.day.botRun=at;timerApply(t,r);return true}
 /* «План дня» из бота (bot-plan-proposals, формат — INTEGRATION.md п. 6): принятые пункты становятся задачами в «Сегодня», каждый один раз */
 function planApply(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
@@ -6074,7 +6005,7 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
-    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-daily",dailyApply);watch("bot-inbox",aiInboxApply)}catch{}}
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-inbox",aiInboxApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);
 /* ---------- меню задачи «⋯», перенос, пуши в Telegram и настройки уведомлений ---------- */
 const PUSH_OPTS=[0,5,15,30,60];
@@ -6291,7 +6222,7 @@ function notifyOpen(){
   document.body.appendChild(pop);pwDraw()}
 document.getElementById("nbtn").onclick=(e)=>{e.stopPropagation();notifyOpen()};
 document.addEventListener("pointerdown",(e)=>{if(document.getElementById("npop")&&!e.target.closest("#npop,#nbtn"))notifyClose()});
-/* ---------- два вопроса дня: ответы из бота (bot-daily) и две привычки с меняющимся содержанием (INTEGRATION.md п. 0.11) ----------
+/* ---------- две привычки с меняющимся содержанием «крутое / тупое» (с 11.12 бот их не спрашивает; ответы из бота — старые) ----------
    S.daily[день][cool|dumb] = {text, at, hide?}; отметка — обычная отметка привычки q-cool / q-dumb. */
 const DQ={cool:{id:"q-cool",name:"Делать крутое",ask:"Что лучшее ты можешь сегодня для себя сделать?"},
   dumb:{id:"q-dumb",name:"Не делать тупое",ask:"Что самое тупое ты можешь сегодня сделать?"}};
@@ -6306,15 +6237,6 @@ function dailyPut(day,k,patch){S.daily=S.daily||{};const d=S.daily[day]||(S.dail
 function dailySet(day,k,text,at){
   ensureExtras();const x=dailyPut(day,k,{text:String(text||"").replace(/\s+/g," ").trim().slice(0,200),at:at||NOW()});delete x.hide;
   if(x.text)dailyHabits();else setHabit(DQ[k].id,day,false)}
-/* ответы бота: берётся только более новый, чем уже есть */
-function dailyApply(doc){
-  if(!doc||!doc.days||!S||!S.day)return;let ch=false;
-  Object.entries(doc.days).forEach(([day,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
-    Object.keys(DQ).forEach((k)=>{const x=v&&v[k];if(!x||!(+x.at>0)||typeof x.text!=="string"||!x.text.trim())return;
-      let mine=dailyOf(day,k);if(!mine||mine.at<+x.at){dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true;mine=dailyOf(day,k)}
-      /* итог от бота («сделал / удержался»): берётся только более новый, становится отметкой привычки */
-      if(typeof x.done==="boolean"&&+x.doneAt>(mine.doneAt||0)){dailyPut(day,k,{doneAt:+x.doneAt});setHabit(DQ[k].id,day,x.done);logA("итог из бота: "+DQ[k].name);ch=true}})});
-  if(ch){save();render()}}
 /* ---------- «Спланировать»: задачи на сегодня с длительностью, но без времени, встают в свободные окна с этой минуты до 23:00 ---------- */
 const PL_END=23*60,PL_GAP=10,PL_STEP=5;
 const hm2m=(s)=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||"");return m?+m[1]*60+ +m[2]:null};

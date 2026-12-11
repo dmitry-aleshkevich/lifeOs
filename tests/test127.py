@@ -1,4 +1,4 @@
-# возвращение в приложение: realtime мог пропасть, пока телефон спал, — отметки бота и os2 перечитываются; снятая вручную отметка не возвращается
+# возвращение в приложение: realtime мог пропасть, пока телефон спал, — отметки задач из бота и os2 перечитываются; снятая вручную отметка не возвращается
 import json
 from playwright.sync_api import sync_playwright
 from paths import ROOT, URL
@@ -13,15 +13,13 @@ with sync_playwright() as p:
     pg.route("**/@supabase/supabase-js@2",lambda r:r.fulfill(body=FAKE,content_type="application/javascript"))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b')&&!localStorage.getItem('lifeos.v1'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('__fakesess',JSON.stringify({user:{id:'u'}}))")
     pg.goto(URL+"/v4/index.html");pg.wait_for_selector('#viewSeg button');pg.clock.run_for(2000)
-    ids=pg.evaluate("""()=>{scenInit();const ev=S.scen.find(s=>s.kind==='evening'),v=ev.versions[0];
-      S.tasks=S.tasks.filter(t=>!(t.type==='сценарий'&&t.sc===ev.id));
-      ['Кухня','Сумка'].forEach((n,i)=>S.tasks.push(task({name:n,min:5},{type:'сценарий',sc:ev.id,sv:v.id,where:'',ord:i})));scenApply(ev,v);save();render();
-      return botDocs()['bot-morning'].evening.today.items}""")
+    ids=pg.evaluate("""()=>{['Кухня','Сумка'].forEach((n)=>S.tasks.push(Object.assign(task({name:n,min:5}),{type:'дела',where:'today'})));save();render();
+      return S.tasks.filter(t=>['Кухня','Сумка'].includes(t.name)).map(t=>({id:t.id}))}""")
     pg.clock.run_for(3000)
     a,bb=ids
     done=lambda i:pg.evaluate("i=>byId(i).done",i)
     # бот записал отметку, а сигнал не дошёл
-    pg.evaluate("s=>{window.__db['bot-checkins']={schema:1,days:{[S.day.iso]:[{item:s,kind:'evening',done:true,at:Date.now(),by:'bot'}]}};window.__save()}",a['stepId'])
+    pg.evaluate("s=>{window.__db['bot-checkins']={schema:1,days:{[S.day.iso]:[{item:s,kind:'task',done:true,at:Date.now(),by:'bot'}]}};window.__save()}",a['id'])
     pg.clock.run_for(3000);assert done(a['id'])==False
     pg.evaluate(BACK);pg.clock.run_for(3000)
     assert done(a['id'])==True and done(bb['id'])==False,"отметка бота не применилась при возвращении"
@@ -32,7 +30,7 @@ with sync_playwright() as p:
     pg.reload();pg.wait_for_selector('#viewSeg button');pg.clock.run_for(3000);assert done(a['id'])==False,"вернулась после перезагрузки"
     # новое нажатие в боте (более позднее) снова отмечает
     pg.clock.run_for(60000)
-    pg.evaluate("s=>{window.__db['bot-checkins']={schema:1,days:{[S.day.iso]:[{item:s,kind:'evening',done:true,at:Date.now(),by:'bot'}]}};window.__save()}",a['stepId'])
+    pg.evaluate("s=>{window.__db['bot-checkins']={schema:1,days:{[S.day.iso]:[{item:s,kind:'task',done:true,at:Date.now(),by:'bot'}]}};window.__save()}",a['id'])
     pg.evaluate(BACK);pg.clock.run_for(3000);assert done(a['id'])==True
     # пока приложение спало, другое устройство изменило os2
     pg.clock.run_for(15000)

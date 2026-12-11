@@ -1,28 +1,8 @@
-/* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 5) ---------- */
-/* привычки из бота (kind «habit», INTEGRATION.md п. 0.12): ✓ / ✕ / «не считать» за любой день; каждое событие — один раз, по времени (at) */
-const CHEER_DAYS=[3,7,14,21,30,60,100];
-function habitsApply(d){
-  let ch=false;
-  Object.entries(d.days||{}).forEach(([day,evs])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day)||!Array.isArray(evs))return;
-    evs.forEach((ev)=>{const h=ev&&ev.kind==="habit"&&(S.habits||[]).find((x)=>x.id===ev.item);if(!h)return;
-      const k=day+"|"+h.id,at=+ev.at||0;if(at<=((S.habitAt||{})[k]||0))return;
-      if(ev.skip){setSkip(h.id,day,true);setHabit(h.id,day,false)}else{setSkip(h.id,day,false);setHabit(h.id,day,!!ev.done)}
-      S.habitAt[k]=at;ch=true;logA("привычка из бота: "+h.name);
-      /* поздравление на круглой серии: видно на Главной, пока его не закроют */
-      if(ev.done&&!ev.skip){const n=habitRun(h,addDays(day,-1),false)+1;if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:h.id,day,n}}}})});
-  return ch}
+/* ---------- отметки из Telegram-бота: документ bot-checkins (пишет только бот, приложение читает; формат — INTEGRATION.md п. 0.06) ---------- */
+/* 11.12: из бота приходят только кнопки задач (INTEGRATION.md п. 0.06) */
 function checkinsApply(d){
-  if(!d||!d.days||!S||!S.day)return;let ch=taskEventsApply(d);if(habitsApply(d))ch=true;const evs=d.days[S.day.iso]||[];if(!evs.length&&!d.run){if(ch){save();render()}return}
-  const today=botDocs()["bot-morning"];
-  evs.forEach((ev)=>{if(!ev||!ev.item||(ev.kind!=="morning"&&ev.kind!=="evening"))return;
-    const list=(ev.kind==="morning"?today.morning:today.evening).today.items;
-    const row=list.find((x)=>x.stepId===ev.item)||list.find((x)=>x.id===ev.item);const t=row&&byId(row.id);if(!t)return;
-    /* каждое событие бота применяется к пункту один раз: иначе снятая вручную отметка возвращалась бы при каждом перечитывании */
-    const seen=S.day.bot||(S.day.bot={}),k=ev.kind+":"+t.id,at=+ev.at||0;if(seen[k]!==undefined&&at<=seen[k])return;seen[k]=at;ch=true;
-    if(ev.done&&!t.done){markDone(t);if(ev.spent>0)t.spent=ev.spent;logA("отмечено в боте "+nmq(t));ch=true}
-    else if(!ev.done&&t.done&&at>(t.doneAt||0)){t.done=false;t.doneAt=0}});
-  if(botRunApply(d.run,today))ch=true;
-  if(ch){save();render()}}
+  if(!d||!d.days||!S||!S.day)return;
+  if(taskEventsApply(d)){save();render()}}
 /* задачи: «Готово», «+1 час» и таймер из пушей. Берём события всех дней (приложение могли не открывать), каждое — один раз */
 function taskEventsApply(d){
   const seen=S.botSeen||(S.botSeen={});let ch=false;
@@ -45,13 +25,6 @@ function timerApply(t,r){const at=+r.at||0;
   else{const m=t.tm;if(!m.run){m.run=true;m.seg=NOW();if(m.sw)m.end=NOW()+m.left}
     if(end&&!m.sw){m.end=end;m.rang=end<=NOW()}}
   t.tm.at=at;logA("таймер из бота "+nmq(t))}
-/* таймер из бота: применяется один раз и только если он новее своих таймеров этой рутины */
-function botRunApply(r,today){
-  if(!r||!r.item||r.day!==S.day.iso||(r.kind!=="morning"&&r.kind!=="evening"))return false;
-  const list=(r.kind==="morning"?today.morning:today.evening).today.items;
-  const row=list.find((x)=>x.stepId===r.item)||list.find((x)=>x.id===r.item);const t=row&&byId(row.id);if(!t||t.done)return false;
-  const at=+r.at||0;if(at<=(S.day.botRun||0)||rItems(r.kind).some((x)=>x.tm&&!x.done&&(x.tm.at||0)>=at))return false;
-  S.day.botRun=at;timerApply(t,r);return true}
 /* «План дня» из бота (bot-plan-proposals, формат — INTEGRATION.md п. 6): принятые пункты становятся задачами в «Сегодня», каждый один раз */
 function planApply(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
@@ -86,5 +59,5 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
-    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-daily",dailyApply);watch("bot-inbox",aiInboxApply)}catch{}}
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-inbox",aiInboxApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);

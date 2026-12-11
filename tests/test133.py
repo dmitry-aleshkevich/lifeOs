@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # лента дня (08.12): сначала со временем, потом без времени в своём порядке
     order = [n for n in names if n in ("Ролик про часы", "Позвонить маме", "Старая")]
     assert order == ["Позвонить маме", "Ролик про часы", "Старая"], names
-    assert [x["name"] for x in pg.evaluate("()=>window.__db['bot-plan'].today")][:3] == ["Ролик про часы", "Позвонить маме", "Старая"]
+    assert [t["name"] for t in pg.evaluate("()=>S.tasks.filter(t=>t.where==='today'&&!t.routine).sort((a,b)=>(a.ord||0)-(b.ord||0))")][:3] == ["Ролик про часы", "Позвонить маме", "Старая"]
     # повторное чтение и перезагрузка не дублируют; удалённая задача не возвращается
     pg.evaluate(BACK)
     pg.clock.run_for(3000)

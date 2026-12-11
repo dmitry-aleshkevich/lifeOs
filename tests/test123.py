@@ -1,4 +1,4 @@
-# облако Beta 2.0: вход, запись os2, витрина bot-morning/bot-plan, подтяжка из облака на новом устройстве
+# облако Beta 2.0: вход, запись os2, витрина bot-plan (с 11.12 только пуши задач), подтяжка из облака на новом устройстве
 import json
 from playwright.sync_api import sync_playwright
 from paths import ROOT, URL
@@ -21,8 +21,7 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2600)
     db=pg.evaluate("()=>window.__db")
     assert 'os2' in db and any(t['name']=='Облачная задача' for t in db['os2']['s']['tasks']),list(db)
-    bm=db['bot-morning'];assert bm['schema']==1 and bm['morning']['versions'] and bm['evening']['items'] is not None
-    assert any(x['name']=='Облачная задача' for x in db['bot-plan']['today']),db['bot-plan']
+    assert 'bot-morning' not in db and db['bot-plan']['schema']==1 and 'pushes' in db['bot-plan'],list(db)
     # второе устройство: в облаке новее — подтягиваем
     st=db['os2']['s'];st['tasks'].append(dict(st['tasks'][-1],id='zz',name='С другого устройства'))
     pg2,errs2=mk(b)

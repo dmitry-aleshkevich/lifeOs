@@ -1,4 +1,4 @@
-/* ---------- два вопроса дня: ответы из бота (bot-daily) и две привычки с меняющимся содержанием (INTEGRATION.md п. 0.11) ----------
+/* ---------- две привычки с меняющимся содержанием «крутое / тупое» (с 11.12 бот их не спрашивает; ответы из бота — старые) ----------
    S.daily[день][cool|dumb] = {text, at, hide?}; отметка — обычная отметка привычки q-cool / q-dumb. */
 const DQ={cool:{id:"q-cool",name:"Делать крутое",ask:"Что лучшее ты можешь сегодня для себя сделать?"},
   dumb:{id:"q-dumb",name:"Не делать тупое",ask:"Что самое тупое ты можешь сегодня сделать?"}};
@@ -13,12 +13,3 @@ function dailyPut(day,k,patch){S.daily=S.daily||{};const d=S.daily[day]||(S.dail
 function dailySet(day,k,text,at){
   ensureExtras();const x=dailyPut(day,k,{text:String(text||"").replace(/\s+/g," ").trim().slice(0,200),at:at||NOW()});delete x.hide;
   if(x.text)dailyHabits();else setHabit(DQ[k].id,day,false)}
-/* ответы бота: берётся только более новый, чем уже есть */
-function dailyApply(doc){
-  if(!doc||!doc.days||!S||!S.day)return;let ch=false;
-  Object.entries(doc.days).forEach(([day,v])=>{if(!/^\d{4}-\d\d-\d\d$/.test(day))return;
-    Object.keys(DQ).forEach((k)=>{const x=v&&v[k];if(!x||!(+x.at>0)||typeof x.text!=="string"||!x.text.trim())return;
-      let mine=dailyOf(day,k);if(!mine||mine.at<+x.at){dailySet(day,k,x.text,+x.at);logA("ответ из бота: "+DQ[k].name);ch=true;mine=dailyOf(day,k)}
-      /* итог от бота («сделал / удержался»): берётся только более новый, становится отметкой привычки */
-      if(typeof x.done==="boolean"&&+x.doneAt>(mine.doneAt||0)){dailyPut(day,k,{doneAt:+x.doneAt});setHabit(DQ[k].id,day,x.done);logA("итог из бота: "+DQ[k].name);ch=true}})});
-  if(ch){save();render()}}
