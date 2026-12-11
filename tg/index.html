@@ -160,7 +160,7 @@ function paintNav(){const n=$("#nav"),r=ST.app&&(ST.app.run||ST.app.focus.on);
   n.innerHTML=b("focus","focus","Фокус")+b("today","today","Сегодня")+b("agent","agent","Агент")+b("prog","prog","скоро",true);
   n.querySelectorAll("button[data-tab]:not([disabled])").forEach((x)=>x.onclick=()=>{ST.tab=x.dataset.tab;render()})}
 function paintMini(){let m=$(".mini");const r=run();if(m)m.remove();if(!r||ST.tab==="focus")return;
-  const t=byId(r.id);m=document.createElement("button");m.className="mini";
+  const t=byId(r.id);if(!t)return;m=document.createElement("button");m.className="mini";
   const l=left(r);m.innerHTML='<span class="n ac">◉ '+esc(t?t.name:"")+'</span><span class="tm">'+(l===null?mmss(spent(r)):mmss(l))+(r.pausedAt?" ⏸":"")+"</span>";
   m.onclick=()=>{ST.tab="focus";render()};if(ST.tab==="agent")m.style.bottom="calc(124px + env(safe-area-inset-bottom))";document.body.appendChild(m)}
 function syncLine(){return ST.mac?'<div class="sync">● синхронно с LifeOS</div>':'<div class="sync off">LifeOS на Mac ещё не открывали</div>'}
@@ -272,9 +272,26 @@ async function ask(text){ST.chat.push({me:1,t:text});ST.ans=null;ST.busy=true;ch
 async function applyAns(){const a=ST.ans;if(!a||ST.busy)return;ST.busy=true;render();
   try{take(await call({action:"apply",ops:a.ops}));ST.ans=null;ST.chat.push({t:"✓ Применено. LifeOS на Mac подхватит"+(ST.pending.length?" при открытии.":".")});haptic()}
   catch(e){ST.chat.push({t:"Не получилось применить, повтори"})}finally{ST.busy=false;chatSave();render()}}
-function voice(ta){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){toast("Голос здесь недоступен — запиши голосовое прямо в чат бота");return}
-  try{const r=new SR();r.lang="ru-RU";r.interimResults=false;r.onresult=(e)=>{ta.value=(ta.value+" "+e.results[0][0].transcript).trim()};r.onerror=()=>toast("Не расслышал");r.start();toast("Говори…")}catch(e){toast("Голос недоступен")}}
+/* голос: Telegram не даёт распознавание речи в браузере, поэтому пишем звук и отдаём боту — он расшифрует той же моделью, что голосовые в чате */
+const REC={r:null,chunks:[],stream:null};
+function micPaint(on){const b=$("#aMic");if(b){b.style.background=on?"#c0392b":"";b.setAttribute("aria-label",on?"Закончить":"Голосом")}}
+async function voice(ta){
+  if(REC.r){REC.r.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){toast("Микрофон здесь недоступен — запиши голосовое прямо в чат бота");return}
+  try{REC.stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast("Нет доступа к микрофону — разреши его Telegram или запиши голосовое в чат бота");return}
+  const type=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"].find((t)=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  const r=new MediaRecorder(REC.stream,type?{mimeType:type}:{});REC.r=r;REC.chunks=[];
+  r.ondataavailable=(e)=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
+  r.onstop=async()=>{REC.stream.getTracks().forEach((t)=>t.stop());REC.r=null;clearTimeout(REC.t);micPaint(false);
+    const blob=new Blob(REC.chunks,{type:r.mimeType||type||"audio/webm"});
+    if(blob.size<1500){toast("Слишком коротко — нажми, говори, нажми ещё раз");return}
+    toast("Расшифровываю…");
+    try{const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(",")[1]||"");fr.onerror=rej;fr.readAsDataURL(blob)});
+      const j=await call({action:"voice",mime:blob.type,audio:b64});const txt=String(j.text||"").trim();
+      if(!txt){toast("Не расслышал, повтори");return}ask(txt)}
+    catch(e){toast(e.code==="payload"?"Запись слишком длинная — до минуты":"Не получилось расшифровать, повтори")}};
+  r.start();micPaint(true);toast("Говори… нажми микрофон ещё раз, чтобы закончить");
+  REC.t=setTimeout(()=>{if(REC.r)REC.r.stop()},60000)}
 
 /* ---------- запуск ---------- */
 document.addEventListener("click",()=>{const i=$(".inp");if(i&&ST.tab!=="agent")i.hidden=true},true);
@@ -301,6 +318,7 @@ function demoCall(b){const t=Date.now();
       else if(e.to){x.where=e.to.day===DEMO.day?"today":"tomorrow";if(e.to.time)x.at=e.to.time}});
     {const ent=Object.entries(b.runs||{}),lv=ent.find(([,r])=>r&&!r.pausedAt)||ent.find(([,r])=>r);if(lv)DEMO.run=Object.assign({id:lv[0],at:t},lv[1])}
     if(b.focus)DEMO.focus=Object.assign({},DEMO.focus,{on:b.focus.on,preset:b.focus.preset,ids:Object.assign({},DEMO.focus.ids,b.focus.ids)})}
+  if(b.action==="voice")return Promise.resolve({ok:true,text:"Что мне сейчас делать?"});
   if(b.action==="ask")return Promise.resolve({ok:true,summary:"Демо: агент отвечает только в Telegram.",ops:[{op:"create",name:"Пример задачи",min:15}]});
   return Promise.resolve({ok:true,now:t,app:JSON.parse(JSON.stringify(DEMO)),pending:[],mac:true})}
 boot();

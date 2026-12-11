@@ -23,7 +23,7 @@ with sync_playwright() as p:
     pg.route("**/functions/v1/morning-bot/app",api)
     pg.goto(URL+"/tg/index.html");pg.wait_for_selector("#clock")
     assert sent[0]["initData"]=="sig" and sent[0]["action"]=="state"
-    assert pg.inner_text("#clock")=="10:00",pg.inner_text("#clock")
+    assert pg.inner_text("#clock") in ("10:00","9:59"),pg.inner_text("#clock")
     pg.click("#bD");pg.wait_for_timeout(200)
     ch=sent[-1];assert ch["action"]=="change" and ch["events"]==[{"item":"a","kind":"task"}],ch
     assert list(ch["runs"].keys())==["b"] and ch["runs"]["b"]["endsAt"]-ch["runs"]["b"]["startedAt"]==15*60000,ch

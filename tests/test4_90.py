@@ -40,6 +40,11 @@ with sync_playwright() as p:
     assert st["f"]==[c,a],st
     app=pg.evaluate("()=>window.__db['bot-app']")
     assert app["run"]["id"]==c and app["focus"]["ids"]["дела"]==[c,a]
+    # таймер рутины в витрину не попадает (в телефоне висел таймер без имени)
+    rid=pg.evaluate("()=>{const t=Object.assign(task({name:'Утро-пункт',min:5}),{type:'дела',routine:'morning'});S.tasks.push(t);startT(t);render();return t.id}")
+    pg.clock.run_for(3000)
+    app=pg.evaluate("()=>window.__db['bot-app']")
+    assert app["run"] is None or app["run"]["id"]!=rid,app["run"]
     # агент в телефоне: «Применить» → bot-ops, применяется один раз
     pg.evaluate("()=>{window.__db['bot-ops']={schema:1,items:[{id:'o1',at:Date.now(),ops:[{op:'create',name:'Купить батарейки',min:5}]}]};window.__save()}")
     pg.evaluate(BACK);pg.clock.run_for(3000)
