@@ -112,8 +112,8 @@ function dlSvg(f,o){
     G.innerHTML=`<circle r="11" fill="var(--surface-2)" stroke="#E8C547" stroke-width="2"/><g transform="translate(-6.5 -6.5) scale(.54)" color="#E8C547">${ico(ic,24).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><${"title"}>${lb} ${hm2(m)}${drag?" — тяни по кругу":""}</${"title"}>`;
     G.querySelector("g").setAttribute("fill","none");G.querySelector("g").setAttribute("stroke","currentColor");G.querySelector("g").setAttribute("stroke-width","2.2");
     if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
-      const bx=svg.getBoundingClientRect(),kk=bx.width/W;let cur=m;const tip=o.tip;
-      const mv=(ev)=>{const dx=(ev.clientX-bx.left)/kk-C,dy=(ev.clientY-bx.top)/kk-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
+      const bx=svg.getBoundingClientRect(),kk=Math.min(bx.width,bx.height)/W,ox=bx.left+(bx.width-W*kk)/2,oy=bx.top+(bx.height-W*kk)/2;let cur=m;const tip=o.tip;
+      const mv=(ev)=>{const dx=(ev.clientX-ox)/kk-C,dy=(ev.clientY-oy)/kk-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
         cur=Math.round(g.m(deg)/15)*15%1440;const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
       const up=()=>{G.removeEventListener("pointermove",mv);G.removeEventListener("pointerup",up);G.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
@@ -194,5 +194,6 @@ function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():day
   const ring=el("div","dl-ring"),tip=el("div","hd-tip");tip.hidden=true;
   ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip}),dlCenter(f),tip);
   const L=el("div","dl-l");L.append(top,ring);w.append(L,dlSide(f,o));return w}
-function hDial2(){const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());return b}
-HW.dial={t:"День",size:"L",make:()=>hDial2()};
+/* 11.12: круг — большой виджет (во всю ширину); один раз переводит у всех, дальше размер меняется как обычно */
+function hDial2(w){if(w&&S.home&&!S.home.dXL){S.home.dXL=1;w.size="XL";save();setTimeout(render,0)}const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());return b}
+HW.dial={t:"День",size:"XL",make:(w)=>hDial2(w)};
