@@ -52,6 +52,15 @@ with sync_playwright() as p:
     assert pg.evaluate("()=>S.tasks.filter(t=>t.name==='Купить батарейки').length")==1
     pg.reload();pg.wait_for_selector('#viewSeg button');pg.clock.run_for(3000)
     assert pg.evaluate("()=>S.tasks.filter(t=>t.name==='Купить батарейки').length")==1,"применилось повторно после перезагрузки"
+    # «в проект …» без дня — внутрь проекта (Работа без статуса, Дела в «Дела»); с днём — как раньше
+    pg.evaluate("""()=>{S.projects.push({id:'pw',name:'Модный код',type:'работа'},{id:'pd',name:'Дом',type:'дела'});save();
+      window.__db['bot-ops']={schema:1,items:[{id:'o2',at:Date.now(),ops:[{op:'create',name:'Клинап',min:20,project:'pw',type:'работа'},
+        {op:'create',name:'Полка',min:15,project:'pd',type:'дела'},{op:'create',name:'Созвон',project:'pw',type:'работа',day:dayISO()}]}]};window.__save()}""")
+    pg.evaluate(BACK);pg.clock.run_for(3000)
+    st=pg.evaluate("()=>['Клинап','Полка','Созвон'].map(n=>{const t=S.tasks.find(x=>x.name===n);return t&&[t.project,t.status||'',t.where||'']})")
+    assert st[0]==['pw','',''] and st[1]==['pd','','backlog'] and st[2][0]=='pw' and st[2][1]=='todo',st
+    app=pg.evaluate("()=>window.__db['bot-app']")
+    assert any(p['name']=='Дом' for p in app['projects']),app.get('projects')
     assert errs==[],errs
     print("ERRORS:",errs)
     b.close()

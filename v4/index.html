@@ -1756,7 +1756,7 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .mscr .msub{color:var(--muted);font-size:13px;margin:-6px 0 6px}
 @media (max-width:1200px){.ecl-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ecl-dial{grid-column:1/-1}}
 </style>
-<script>window.LIFEOS_BUILD="ced2b8391c"</script>
+<script>window.LIFEOS_BUILD="4220715430"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -5947,12 +5947,14 @@ function botApp(now,day){
     if(t.type==="дела")return t.where==="today"||t.where==="tomorrow";
     return t.type==="работа"&&(t.status==="doing"||t.status==="wait"||t.status==="todo")};
   const tasks=S.tasks.filter(want).slice(0,150).map((t)=>({id:t.id,name:String(t.name||"").slice(0,80),type:t.type,min:t.min||0,at:t.at||"",
-    done:!!t.done,star:star(t),where:t.type==="дела"?t.where||"":"",status:t.type==="работа"?t.status||"":"",carry:!!t.carry}));
+    done:!!t.done,star:star(t),where:t.type==="дела"?t.where||"":"",status:t.type==="работа"?t.status||"":"",carry:!!t.carry,project:t.project||""}));
   /* таймер — только задачи из списка (не рутина и не LifeCore): идущий, иначе последний на паузе. 12.12: в телефоне висел таймер без имени */
   const shown=new Set(tasks.map((t)=>t.id)),tmd=S.tasks.filter((t)=>t.tm&&!t.done&&shown.has(t.id));
   const r=tmd.find((t)=>t.tm.run)||tmd.sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0];
   return {schema:1,updatedAt:now,day:day,focus:{on:!!F.on,preset:F.preset,ids:{"дела":(F.ids["дела"]||[]).slice(),"работа":(F.ids["работа"]||[]).slice()}},
-    run:r?Object.assign({id:r.id},timerOf(r)):null,tasks}}
+    run:r?Object.assign({id:r.id},timerOf(r)):null,tasks,
+    /* проекты — агенту в телефоне: «в проект Модный код», «по дому» → задача внутрь проекта (12.12) */
+    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived&&!p.hidden).slice(0,100).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}))}}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));
@@ -8449,10 +8451,12 @@ function aiApply(ops){
     if(o.op==="move"){const t=byId(o.id);if(!t||t.done)return;
       const pj=aiPrj(o.project);if(pj){if(pj.type&&pj.type!==t.type){t.type=pj.type;if(pj.type==="работа"&&!t.status)t.status="todo"}t.project=pj.id}
       if(o.day)dueSync(t,o.day);if(o.at){t.at=o.at;delete t.aa}const mn=o.min||(o.useGuess?o.guess:0);if(mn)t.min=mn;n++}
-    else if(o.op==="create"){const pj=aiPrj(o.project),ty=pj&&pj.type?pj.type:o.type==="работа"?"работа":"дела",day=o.day||(ty==="дела"?dayISO():"");
-      const ctx=ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"};if(pj)ctx.project=pj.id;
+    else if(o.op==="create"){const pj=aiPrj(o.project),ty=pj&&pj.type?pj.type:o.type==="работа"?"работа":"дела";
+      /* 12.12: назван проект, а день нет — задача ложится внутрь проекта (Работа: без статуса, Дела: «Дела»), дальше Дмитрий раскладывает сам */
+      const inside=!!pj&&!o.day&&!o.at,day=inside?"":o.day||(ty==="дела"?dayISO():"");
+      const ctx=inside?(ty==="дела"?{type:ty,where:"backlog"}:{type:ty,where:"",status:""}):ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"};if(pj)ctx.project=pj.id;
       const t=makeTask({name:o.name,min:o.min||(o.useGuess?o.guess:0)||0,at:o.at||""},ctx);
-      if(t){if(day)dueSync(t,day);if(ty==="дела")t.where=aiDayWhere(day);n++}}
+      if(t){if(day)dueSync(t,day);if(ty==="дела"&&!inside)t.where=aiDayWhere(day);if(inside&&ty==="работа")t.status="";n++}}
     else if(o.op==="done"){const t=byId(o.id);if(t&&!t.done){after.push(()=>complete(t));n++}}
     else if(o.op==="start"){const t=byId(o.id);if(t&&!t.done){after.push(()=>startT(t));n++}}
     else if(o.op==="habit"){const h=(S.habits||[]).find((x)=>x.id===o.habit);if(h){setHabit(h.id,dayISO(),true);logA("привычка (ИИ): "+h.name);n++}}

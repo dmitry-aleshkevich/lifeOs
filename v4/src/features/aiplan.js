@@ -23,10 +23,12 @@ function aiApply(ops){
     if(o.op==="move"){const t=byId(o.id);if(!t||t.done)return;
       const pj=aiPrj(o.project);if(pj){if(pj.type&&pj.type!==t.type){t.type=pj.type;if(pj.type==="работа"&&!t.status)t.status="todo"}t.project=pj.id}
       if(o.day)dueSync(t,o.day);if(o.at){t.at=o.at;delete t.aa}const mn=o.min||(o.useGuess?o.guess:0);if(mn)t.min=mn;n++}
-    else if(o.op==="create"){const pj=aiPrj(o.project),ty=pj&&pj.type?pj.type:o.type==="работа"?"работа":"дела",day=o.day||(ty==="дела"?dayISO():"");
-      const ctx=ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"};if(pj)ctx.project=pj.id;
+    else if(o.op==="create"){const pj=aiPrj(o.project),ty=pj&&pj.type?pj.type:o.type==="работа"?"работа":"дела";
+      /* 12.12: назван проект, а день нет — задача ложится внутрь проекта (Работа: без статуса, Дела: «Дела»), дальше Дмитрий раскладывает сам */
+      const inside=!!pj&&!o.day&&!o.at,day=inside?"":o.day||(ty==="дела"?dayISO():"");
+      const ctx=inside?(ty==="дела"?{type:ty,where:"backlog"}:{type:ty,where:"",status:""}):ty==="дела"?{type:ty,where:aiDayWhere(day)}:{type:ty,where:"today",status:"todo"};if(pj)ctx.project=pj.id;
       const t=makeTask({name:o.name,min:o.min||(o.useGuess?o.guess:0)||0,at:o.at||""},ctx);
-      if(t){if(day)dueSync(t,day);if(ty==="дела")t.where=aiDayWhere(day);n++}}
+      if(t){if(day)dueSync(t,day);if(ty==="дела"&&!inside)t.where=aiDayWhere(day);if(inside&&ty==="работа")t.status="";n++}}
     else if(o.op==="done"){const t=byId(o.id);if(t&&!t.done){after.push(()=>complete(t));n++}}
     else if(o.op==="start"){const t=byId(o.id);if(t&&!t.done){after.push(()=>startT(t));n++}}
     else if(o.op==="habit"){const h=(S.habits||[]).find((x)=>x.id===o.habit);if(h){setHabit(h.id,dayISO(),true);logA("привычка (ИИ): "+h.name);n++}}

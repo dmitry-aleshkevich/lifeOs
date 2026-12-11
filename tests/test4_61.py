@@ -81,7 +81,8 @@ with sync_playwright() as p:
     pg.click('#aiok'); pg.clock.run_for(300)
     r = ev("""()=>({mk:S.tasks.filter(t=>t.name==='Чекнуть монтаж').map(t=>[t.type,t.project,t.min,t.status]),
       call:S.tasks.filter(t=>t.name==='Позвонить').map(t=>t.min),rep:[byId('rep').type,byId('rep').project,byId('rep').status]})""")
-    assert r == dict(mk=[['работа', 'mk', 0, 'todo']], call=[10], rep=['работа', 'mk', 'todo']), r
+    # 12.12: проект без дня — внутрь проекта (без статуса «В работу»)
+    assert r == dict(mk=[['работа', 'mk', 0, '']], call=[10], rep=['работа', 'mk', 'todo']), r
     # 10.12 · круглая кнопка ✦ на любом экране открывает ассистента; без облака её нет
     ev("()=>{aiClose();UI.view='home';render()}"); pg.clock.run_for(200)
     assert pg.locator('#aifab').is_visible()
