@@ -1,156 +1,162 @@
-<!doctype html><meta charset="utf-8"><title>LifeOS — круг «День»: итоговый</title><style>
-:root{--bg:#101212;--s2:#1b1f1f;--s3:#262b2b;--ln:#ffffff14;--ink:#f1f4f3;--mu:#8f9896;--ac:#F0703C;--ok:#6FD49B;--wk:#4C8DF0;--vi:#a98bff}
-body{margin:0;background:#08090a;font:14px -apple-system,system-ui,sans-serif;color:var(--ink);padding:20px;display:flex;flex-direction:column;gap:24px}
-.fr{width:800px;background:var(--bg);border-radius:22px;padding:24px 30px 28px;box-sizing:border-box}
+<!doctype html><meta charset="utf-8"><title>LifeOS — круг «День»: чистовой</title><style>
+:root{--bg:#101212;--s2:#181b1b;--s1:#1f2323;--s3:#262b2b;--ln:#ffffff12;--ink:#f1f4f3;--mu:#8f9896;--ac:#F0703C;--dl:#6FD49B;--wk:#4C8DF0;--sc:#e8c547;--sl:#9aa3c7}
+*{box-sizing:border-box}
+body{margin:0;background:#08090a;font:14px -apple-system,system-ui,sans-serif;color:var(--ink);padding:20px;display:flex;flex-direction:column;gap:24px;-webkit-font-smoothing:antialiased}
+.fr{width:800px;background:var(--bg);border-radius:22px;padding:24px 30px 30px}
 .fr h2{margin:0;font-size:21px}.fr h2 span{color:var(--ac);margin-right:8px}
-.fr .ds{color:#c9cfcd;margin:6px 0 2px;line-height:1.5}
-.fr ul{margin:6px 0 16px;padding-left:18px;color:var(--mu);line-height:1.55}.fr li b{color:var(--ink);font-weight:600}
-.wd{background:var(--s2);border-radius:22px;height:540px;box-sizing:border-box;padding:18px;position:relative;display:grid;gap:14px}
-.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}
-.mid{position:relative;display:grid;place-items:center;min-width:0}
-.col{display:flex;flex-direction:column;gap:9px;min-width:0}
-.sec{background:#ffffff06;border:1px solid var(--ln);border-radius:14px;padding:10px 12px;font-size:12.5px;color:var(--mu);line-height:1.45}.sec b{color:var(--ink)}
-.mini{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);background:#ffffff06;border:1px solid var(--ln);border-radius:12px;padding:8px 10px}
-.mini i{width:8px;height:8px;border-radius:50%;flex:none}.mini b{margin-left:auto;color:var(--ink);font-weight:700}
-.act{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--ln);background:var(--s3);color:var(--ink);border-radius:13px;padding:8px 12px;font:inherit;font-weight:700;font-size:13.5px;text-align:left}
-.act small{color:var(--mu);font-weight:500;font-size:11.5px}.act.on{border-color:#4C8DF0aa;background:#4C8DF01f}
-.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none;text-align:center}
-.ctr .cn{font-size:14.5px;max-width:220px}.ctr .ct{font-size:44px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1.05}
-.ctr .cb{display:flex;gap:10px;margin:5px 0 3px}.ctr .cb span{width:38px;height:38px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:12px}
-.ctr .cb .ok{background:var(--ok);color:#08201d;font-size:17px;font-weight:800}.ctr small{color:var(--mu);font-size:12px}
-.ctr .big{font-size:46px;font-weight:300;line-height:1}
-.tip{position:absolute;background:#000e;border:1px solid #ffffff2a;border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap;z-index:2}
-.cf{position:absolute;left:50%;bottom:0;transform:translateX(-50%);background:#14181a;border:1px solid #4C8DF077;border-radius:13px;padding:7px 8px 7px 12px;font-size:12.5px;display:flex;gap:8px;align-items:center;white-space:nowrap;box-shadow:0 12px 30px #000a;z-index:2}
-.cf span{color:var(--mu)}.cf em{font-style:normal;background:#4C8DF0;color:#fff;border-radius:9px;padding:4px 10px;font-weight:700}.cf u{text-decoration:none;color:var(--mu);padding:0 4px}
-.kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.kv div b{display:block;font-size:17px;color:var(--ink)}.kv div small{font-size:11px;color:var(--mu)}
-.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%}
-.lg{display:flex;flex-direction:column;gap:4px}.lg span{display:flex;align-items:center;gap:7px}.lg span i{width:10px;height:10px;border-radius:3px;flex:none}.lg span b{margin-left:auto}
-.chips{position:absolute;left:18px;top:16px;display:flex;gap:6px;z-index:2}
-.chip{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;background:var(--s3);color:var(--mu);display:flex;align-items:center;gap:6px}.chip i{width:8px;height:8px;border-radius:50%}
-.chip.on{color:var(--ink);box-shadow:inset 0 0 0 1.5px #ffffff2a}
-.tabs{position:absolute;left:18px;top:16px;display:flex;background:var(--s3);border-radius:11px;padding:3px;z-index:2}
-.tabs span{padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--mu)}.tabs span.on{background:#ffffff14;color:var(--ink)}
-.df{display:block;padding:8px 0;border-top:1px solid var(--ln);font-size:12.5px;color:var(--mu);line-height:1.45}.df:first-of-type{border-top:0}
-.df b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
-.ok2{font-style:normal;background:#4C8DF0;color:#fff;border-radius:8px;padding:3px 10px;font-size:12px}.no2{font-style:normal;background:#ffffff12;color:var(--mu);border-radius:8px;padding:3px 9px;font-size:12px}.df em{font-style:normal;font-weight:700}
+.fr .ds{color:#c9cfcd;margin:6px 0 2px;line-height:1.5}.fr .ds b{color:var(--ink)}
+.fr ul{margin:6px 0 16px;padding-left:18px;color:var(--mu);line-height:1.6}.fr li b{color:var(--ink);font-weight:600}
+.fr li svg,.fr .ds svg{vertical-align:-2px;color:var(--ink)}
+.wd{background:var(--s2);border-radius:28px;height:540px;padding:18px;display:grid;grid-template-columns:1fr 226px;gap:16px}
+.mid{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sw{display:flex;gap:8px;position:relative;z-index:3}
+.sg{display:flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px}
+.sg span{height:28px;padding:0 12px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--mu);position:relative}
+.sg.i span{width:34px;padding:0}
+.sg span.on{background:var(--ink);color:var(--bg)}.sg span.hv{background:#ffffff12;color:var(--ink)}
+.tip{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#050606;border:1px solid #ffffff30;color:#fff;border-radius:8px;padding:4px 9px;font:600 12px -apple-system,system-ui,sans-serif;white-space:nowrap;z-index:5;font-style:normal;box-shadow:0 8px 20px #000a}
+.dl{position:relative;align-self:center}
+.ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+.ctr .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--ac);display:flex;align-items:center;gap:7px}
+.ctr .k i{width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 3px #F0703C30}
+.ctr .n{font-size:15px;font-weight:600;max-width:230px;margin-top:6px;display:flex;align-items:center;gap:7px}
+.ctr .n em{width:8px;height:8px;border-radius:50%;flex:none}
+.ctr .t{font-size:50px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.08}
+.ctr .b{display:flex;gap:10px;margin:6px 0 10px}
+.ctr .b span{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--s3);color:var(--ink)}
+.ctr .b .ok{background:var(--dl);color:#08201d}
+.ctr .nx{color:var(--mu);font-size:12.5px;display:flex;align-items:center;gap:6px}.ctr .nx b{color:#c9cfcd;font-weight:600}
+.ctr .big{font-size:21px;font-weight:700;max-width:220px;line-height:1.2;margin:8px 0 4px}
+.side{display:flex;flex-direction:column;min-width:0;gap:2px}
+.pr{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font-size:13.5px;position:relative;flex:none}
+.pr .ic{display:flex;color:var(--mu)}
+.pr .v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:3px}
+.pr .v .c{color:var(--mu);display:flex}
+.pr.hv{background:#ffffff0a}.pr .ed{color:var(--ac);display:flex;margin-left:3px}
+.pr .n{margin-left:auto;min-width:22px;height:22px;border-radius:999px;background:#ffffff12;color:#c9cfcd;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+.hr{height:1px;background:var(--ln);margin:8px 10px;flex:none}
+.ac{border-radius:14px;flex:none}.ac .pr{font-weight:700}
+.ac.on{background:#ffffff09;box-shadow:inset 0 0 0 1px #ffffff1a}
+.sub{padding:0 12px 12px 40px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--mu);line-height:1.35}
+.prop{display:flex;align-items:center;gap:8px}.prop i{width:10px;height:10px;border-radius:3px;border:1.5px dashed var(--k);background:color-mix(in srgb,var(--k) 22%,transparent);flex:none}
+.prop b{color:var(--ink);font-weight:600}.prop span{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btns{display:flex;gap:6px;margin-top:2px}
+.bp{height:30px;border-radius:999px;padding:0 13px 0 10px;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;background:var(--ink);color:var(--bg)}
+.bx{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff10;color:var(--mu)}
+.sg3{display:flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px;align-self:flex-start}
+.sg3 span{height:26px;padding:0 11px;border-radius:999px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--mu)}.sg3 span.on{background:var(--ink);color:var(--bg)}
+.st{margin-top:auto;display:flex;justify-content:space-between;gap:8px;padding:14px 10px 2px;border-top:1px solid var(--ln)}.st>div{white-space:nowrap}
+.st b{display:block;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st small{font-size:11px;color:var(--mu)}
 svg text{font-family:-apple-system,system-ui,sans-serif}
-
-.sw{position:absolute;left:18px;top:16px;display:flex;gap:8px;z-index:3}
-.sg{display:flex;background:var(--s3);border-radius:11px;padding:3px}.sg span{padding:5px 12px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--mu)}.sg span.on{background:#ffffff18;color:var(--ink)}
-.pop{position:absolute;right:-8px;top:52px;background:#14181a;border:1px solid #ffffff2a;border-radius:12px;padding:8px;display:flex;gap:6px;box-shadow:0 12px 30px #000a;z-index:3}
-.pop em{font-style:normal;background:var(--s3);border-radius:8px;padding:5px 10px;font-weight:700;font-size:12.5px}
-.ed{color:var(--ac);font-weight:700}
+.dl svg{overflow:visible;display:block}
 </style>
+
 <div class="fr" id="f1"><h2><span>А</span>Сегодня · 24 часа</h2>
-<div class="ds">Виджет 3×3 на Главной. Сверху два переключателя: вид (24 часа / бодрствование) и день (сегодня / завтра). В центре — идущая задача, справа — план и действия.</div>
-<ul><li><b>Сон</b> — тянешь кружки на круге или жмёшь на время справа и вписываешь; <b>утро и вечер</b> — версия сценария фишкой</li>
-<li><b>«Собрать день»</b> — задачи без времени встают в окна пунктиром → «Принять»; <b>клик по пустому месту</b> — задача на это время</li></ul>
-<div class="wd" style="grid-template-columns:1fr 210px">
- <div class="sw"><div class="sg"><span class="on">24 ч</span><span>Бодрствование</span></div><div class="sg"><span class="on">Сегодня</span><span>Завтра</span></div></div>
- <div class="mid" style="padding-top:30px"><svg id="s1"></svg>
-  <div class="ctr" style="padding-top:30px"><div class="lab" style="color:var(--ac)">Сейчас</div><b class="cn">Монтаж ролика АПК</b><div class="ct">47:12</div><div class="cb"><span>❚❚</span><span class="ok">✓</span></div><small>дальше · 15:30 Созвон</small></div>
- </div>
- <div class="col">
-  <div class="lab">План</div>
-  <div class="mini"><i style="background:var(--vi)"></i>Сон<b>02:00–10:00</b></div>
-  <div class="mini"><i style="background:var(--ok)"></i>Утро<b>🏠 Дом · 45 ▾</b></div>
-  <div class="mini"><i style="background:var(--vi)"></i>Вечер<b>с 00:50 · 70 ▾</b></div>
-  <div class="lab" style="margin-top:6px">Действия</div>
-  <div class="act on" style="gap:4px">⚡ Собрать день<small>2 задачи без времени → в окна:</small><small style="color:#cfe0ff">Сценарий → 14:05 · 1 ч<br>Цветокор → 19:30 · 2 ч</small><span style="display:flex;gap:6px;margin-top:3px"><em class="ok2">✓ Принять</em><em class="no2">✕</em></span></div>
-  <button class="act">⏩ Опаздываю<small>сдвинуть всё после 13:20</small></button>
-  <div class="sec" style="margin-top:auto">Окна до вечера <b>8 ч</b> · без времени <b>3 ч</b> · запас <b style="color:var(--ok)">5 ч</b></div>
+<div class="ds">Виджет на Главной. Сверху — вид круга и день, в центре — что идёт сейчас, справа — план и два действия. Цвета — как в меню: <b>работа</b> синяя, <b>дела</b> зелёные, утро и вечер золотые, сон серый, «сейчас» оранжевое.</div>
+<ul><li><b>Сон, утро, вечер</b> — тянешь кружки <i data-i="moon" data-s="14"></i> <i data-i="sun" data-s="14"></i> по кругу или жмёшь строку справа; <i data-i="chev" data-s="13"></i> — версия сценария</li>
+<li><b>Собрать день</b> — задачи без времени встают в свободные окна пунктиром → <b>Принять</b></li></ul>
+<div class="wd">
+ <div class="mid"><div class="sw"><div class="sg i"><span class="on"><i data-i="ring24" data-s="16"></i></span><span><i data-i="ringAwake" data-s="16"></i></span></div><div class="sg"><span class="on">Сегодня</span><span>Завтра</span></div></div>
+  <div class="dl"><svg id="s1"></svg>
+   <div class="ctr"><div class="k"><i></i>сейчас</div><div class="n"><em style="background:var(--wk)"></em>Монтаж ролика АПК</div><div class="t">47:12</div>
+    <div class="b"><span><i data-i="pause" data-s="16"></i></span><span class="ok"><i data-i="check" data-s="19"></i></span></div><div class="nx"><i data-i="next" data-s="13"></i><b>15:30</b> Созвон</div></div></div></div>
+ <div class="side">
+  <div class="pr"><span class="ic" style="color:var(--sl)"><i data-i="bed" data-s="18"></i></span>Сон<span class="v">02:00–10:00</span></div>
+  <div class="pr"><span class="ic" style="color:var(--sc)"><i data-i="sun" data-s="18"></i></span>Утро<span class="v">Дом · 45<span class="c"><i data-i="chev" data-s="13"></i></span></span></div>
+  <div class="pr"><span class="ic" style="color:var(--sc)"><i data-i="moon" data-s="18"></i></span>Вечер<span class="v">00:50 · 70<span class="c"><i data-i="chev" data-s="13"></i></span></span></div>
+  <div class="hr"></div>
+  <div class="ac on"><div class="pr"><span class="ic" style="color:var(--ink)"><i data-i="wand" data-s="18"></i></span>Собрать день<span class="n">2</span></div>
+   <div class="sub"><div class="prop" style="--k:var(--wk)"><i></i><b>Сценарий</b><span>14:05 · 1 ч</span></div><div class="prop" style="--k:var(--wk)"><i></i><b>Цветокор</b><span>19:30 · 2 ч</span></div>
+    <div class="btns"><span class="bp"><i data-i="check" data-s="14"></i>Принять</span><span class="bx"><i data-i="close" data-s="14"></i></span></div></div></div>
+  <div class="ac"><div class="pr"><span class="ic" style="color:var(--ink)"><i data-i="late" data-s="18"></i></span>Опаздываю</div></div>
+  <div class="st"><div><b>7 ч 45</b><small>окна</small></div><div><b>3 ч</b><small>без времени</small></div><div><b style="color:var(--dl)">4 ч 45</b><small>запас</small></div></div>
  </div>
 </div></div>
 
-<div class="fr" id="f2"><h2><span>Б</span>Сегодня · бодрствование, нажато «Опаздываю»</h2>
-<div class="ds">Тот же виджет во втором виде: сон сжат в щель снизу: день идёт по часовой от 10:00 слева от щели до 02:00 справа, твои 16 часов — на весь круг, дуги крупнее, названия по дуге. Всё остальное то же.</div>
-<ul><li><b>«Опаздываю»</b> → +15 / +30 / +1 ч: всё несделанное после «сейчас» сдвигается, на круге видно, что уедет за вечер</li>
-<li>Задачи со своим временем (созвон) не двигаются — их обтекает</li></ul>
-<div class="wd" style="grid-template-columns:1fr 210px">
- <div class="sw"><div class="sg"><span>24 ч</span><span class="on">Бодрствование</span></div><div class="sg"><span class="on">Сегодня</span><span>Завтра</span></div></div>
- <div class="mid" style="padding-top:30px"><svg id="s2"></svg>
-  <div class="ctr" style="padding-top:30px"><div class="lab" style="color:var(--ac)">Сейчас</div><b class="cn">Монтаж ролика АПК</b><div class="ct">47:12</div><div class="cb"><span>❚❚</span><span class="ok">✓</span></div><small>дальше · 15:30 Созвон</small></div>
- </div>
- <div class="col" style="position:relative">
-  <div class="lab">План</div>
-  <div class="mini"><i style="background:var(--vi)"></i>Сон<b>02:00–10:00</b></div>
-  <div class="mini"><i style="background:var(--ok)"></i>Утро<b>🏠 Дом · 45 ▾</b></div>
-  <div class="mini"><i style="background:var(--vi)"></i>Вечер<b>с 00:50 · 70 ▾</b></div>
-  <div class="lab" style="margin-top:6px">Действия</div>
-  <button class="act">⚡ Собрать день<small>2 задачи без времени → в окна</small></button>
-  <button class="act on">⏩ Опаздываю<small>сдвинуть всё после 13:20</small></button>
-  <div class="pop" style="top:auto;bottom:118px;right:0"><em>+15</em><em style="background:#4C8DF0;color:#fff">+30</em><em>+1 ч</em></div>
-  <div class="sec" style="margin-top:auto">+30 мин: <b>3 задачи</b> сдвинутся, созвон остаётся в 15:30 · запас <b style="color:var(--ok)">4 ч 30</b></div>
+<div class="fr" id="f2"><h2><span>Б</span>Бодрствование · нажато «Опаздываю»</h2>
+<div class="ds">Второй вид: сон сжат в щель снизу, день идёт по часовой от 10:00 до 02:00. Шестнадцать часов на весь круг — дуги крупнее, названия прямо по дуге.</div>
+<ul><li><b>Опаздываю</b> → +15 / +30 / +1 ч: несделанное после «сейчас» уезжает пунктиром; созвон со своим временем стоит</li>
+<li><b>Сдвинуть</b> — применить, <i data-i="close" data-s="13"></i> — отмена</li></ul>
+<div class="wd">
+ <div class="mid"><div class="sw"><div class="sg i"><span class="hv"><i data-i="ring24" data-s="16"></i><em class="tip">24 часа</em></span><span class="on"><i data-i="ringAwake" data-s="16"></i></span></div><div class="sg"><span class="on">Сегодня</span><span>Завтра</span></div></div>
+  <div class="dl"><svg id="s2"></svg>
+   <div class="ctr"><div class="k"><i></i>сейчас</div><div class="n"><em style="background:var(--wk)"></em>Монтаж ролика АПК</div><div class="t">47:12</div>
+    <div class="b"><span><i data-i="pause" data-s="16"></i></span><span class="ok"><i data-i="check" data-s="19"></i></span></div><div class="nx"><i data-i="next" data-s="13"></i><b>15:30</b> Созвон</div></div></div></div>
+ <div class="side">
+  <div class="pr"><span class="ic" style="color:var(--sl)"><i data-i="bed" data-s="18"></i></span>Сон<span class="v">02:00–10:00</span></div>
+  <div class="pr"><span class="ic" style="color:var(--sc)"><i data-i="sun" data-s="18"></i></span>Утро<span class="v">Дом · 45<span class="c"><i data-i="chev" data-s="13"></i></span></span></div>
+  <div class="pr"><span class="ic" style="color:var(--sc)"><i data-i="moon" data-s="18"></i></span>Вечер<span class="v">00:50 · 70<span class="c"><i data-i="chev" data-s="13"></i></span></span></div>
+  <div class="hr"></div>
+  <div class="ac"><div class="pr"><span class="ic" style="color:var(--ink)"><i data-i="wand" data-s="18"></i></span>Собрать день<span class="n">2</span></div></div>
+  <div class="ac on"><div class="pr"><span class="ic" style="color:var(--ac)"><i data-i="late" data-s="18"></i></span>Опаздываю</div>
+   <div class="sub"><div class="sg3"><span>+15</span><span class="on">+30</span><span>+1 ч</span></div><div>3 дела сдвинутся, созвон стоит</div>
+    <div class="btns"><span class="bp"><i data-i="check" data-s="14"></i>Сдвинуть</span><span class="bx"><i data-i="close" data-s="14"></i></span></div></div></div>
+  <div class="st"><div><b>7 ч 15</b><small>окна</small></div><div><b>3 ч</b><small>без времени</small></div><div><b style="color:var(--dl)">4 ч 15</b><small>запас</small></div></div>
  </div>
 </div></div>
 
 <div class="fr" id="f3"><h2><span>В</span>Завтра</h2>
-<div class="ds">Переключатель «Завтра»: тот же круг на завтрашний день. Его же видно в вечернем шаге «Завтра». Таймера нет — в центре итог дня.</div>
-<ul><li><b>Сон и утро на завтра</b> — тянешь кружки или вписываешь время; версия утра — фишкой (по умолчанию по дню недели)</li>
-<li><b>«Собрать день»</b> раскладывает завтрашние задачи по окнам; дугу можно перетащить на другое время</li></ul>
-<div class="wd" style="grid-template-columns:1fr 210px">
- <div class="sw"><div class="sg"><span class="on">24 ч</span><span>Бодрствование</span></div><div class="sg"><span>Сегодня</span><span class="on">Завтра</span></div></div>
- <div class="mid" style="padding-top:30px"><svg id="s3"></svg>
-  <div class="ctr" style="padding-top:30px"><div class="lab" style="color:var(--vi)">Вторник, 15</div><div class="ct" style="font-size:40px">5 ч</div><small>дел · запас 4 ч</small><small style="margin-top:8px">★ Монтаж АПК: чистовой · 10:45</small></div>
- </div>
- <div class="col">
-  <div class="lab">План на завтра</div>
-  <div class="mini"><i style="background:var(--vi)"></i>Сон<b class="ed">02:00–10:00 ✎</b></div>
-  <div class="mini"><i style="background:var(--ok)"></i>Утро<b>🏠 Дом · 45 ▾</b></div>
-  <div class="mini"><i style="background:var(--vi)"></i>Вечер<b>с 00:50 · 70 ▾</b></div>
-  <div class="lab" style="margin-top:6px">Действия</div>
-  <button class="act on">⚡ Собрать день<small>4 задачи на завтра → в окна</small></button>
-  <div class="sec">Без времени: <b>Цветокор 2 ч</b>, <b>Посылка 20 мин</b></div>
-  <div class="sec" style="margin-top:auto">Окна завтра <b>9 ч</b> · дел <b>5 ч</b> · запас <b style="color:var(--ok)">4 ч</b></div>
+<div class="ds">Тот же круг на завтра — его же видно в вечернем шаге «Завтра». Таймера нет: в центре главное дня.</div>
+<ul><li><b>Сон и утро на завтра</b> — тянешь кружки или жмёшь время (<i data-i="edit" data-s="13"></i> при наведении); версия утра по дню недели</li>
+<li><b>Собрать день</b> раскладывает задачи без времени; дугу можно перетащить</li></ul>
+<div class="wd">
+ <div class="mid"><div class="sw"><div class="sg i"><span class="on"><i data-i="ring24" data-s="16"></i></span><span><i data-i="ringAwake" data-s="16"></i></span></div><div class="sg"><span>Сегодня</span><span class="on">Завтра</span></div></div>
+  <div class="dl"><svg id="s3"></svg>
+   <div class="ctr"><div class="k" style="color:var(--mu)">вторник, 15</div><div style="color:var(--ac);margin-top:14px;display:flex"><svg viewBox="0 0 24 24" width="22" height="22"><path d="m12 3.6 2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.6l-5.1 2.7.98-5.68L3.75 9.6l5.7-.83z" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><div class="big">Монтаж АПК: чистовой</div><div class="nx"><b>10:45</b> · 2 ч</div></div></div></div>
+ <div class="side">
+  <div class="pr hv"><span class="ic" style="color:var(--sl)"><i data-i="bed" data-s="18"></i></span>Сон<span class="v">02:00–10:00<span class="ed"><i data-i="edit" data-s="14"></i></span></span></div>
+  <div class="pr"><span class="ic" style="color:var(--sc)"><i data-i="sun" data-s="18"></i></span>Утро<span class="v">Дом · 45<span class="c"><i data-i="chev" data-s="13"></i></span></span></div>
+  <div class="pr"><span class="ic" style="color:var(--sc)"><i data-i="moon" data-s="18"></i></span>Вечер<span class="v">00:50 · 70<span class="c"><i data-i="chev" data-s="13"></i></span></span></div>
+  <div class="hr"></div>
+  <div class="ac"><div class="pr"><span class="ic" style="color:var(--ink)"><i data-i="wand" data-s="18"></i></span>Собрать день<span class="n">2</span></div></div>
+  <div class="ac"><div class="pr"><span class="ic"><i data-i="clockOff" data-s="18"></i></span>Без времени</div>
+   <div class="sub" style="padding-bottom:4px"><div class="prop" style="--k:var(--wk)"><i style="border-style:solid"></i><b>Цветокор</b><span>2 ч</span></div><div class="prop" style="--k:var(--dl)"><i style="border-style:solid"></i><b>Посылка</b><span>20 мин</span></div></div></div>
+  <div class="st"><div><b>9 ч 50</b><small>окна</small></div><div><b>2 ч 20</b><small>без времени</small></div><div><b style="color:var(--dl)">7 ч 30</b><small>запас</small></div></div>
  </div>
 </div></div>
+
+<script src="icons.js"></script>
 <script>
-const H=(h,m=0)=>h*60+m,A24=m=>m/1440*360-90,f=n=>(+n).toFixed(2);
-function pt(C,r,a){a*=Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]}
-function arcD(C,r,a0,a1,rev){if(a1<=a0)a1+=360;const L=a1-a0>180?1:0,[x0,y0]=pt(C,r,a0),[x1,y1]=pt(C,r,a1);
- return rev?`M${f(x1)} ${f(y1)} A${r} ${r} 0 ${L} 0 ${f(x0)} ${f(y0)}`:`M${f(x0)} ${f(y0)} A${r} ${r} 0 ${L} 1 ${f(x1)} ${f(y1)}`}
-const seg=(C,r,a0,a1,col,w,ex='')=>`<path d="${arcD(C,r,a0,a1)}" fill="none" stroke="${col}" stroke-width="${w}" ${ex}/>`;
-function ann(C,r0,r1,a0,a1,fill,op){if(a1<=a0)a1+=360;const L=a1-a0>180?1:0,[x0,y0]=pt(C,r1,a0),[x1,y1]=pt(C,r1,a1),[x2,y2]=pt(C,r0,a1),[x3,y3]=pt(C,r0,a0);
- return`<path d="M${f(x0)} ${f(y0)} A${r1} ${r1} 0 ${L} 1 ${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} A${r0} ${r0} 0 ${L} 0 ${f(x3)} ${f(y3)} Z" fill="${fill}" opacity="${op}"/>`}
+const H=(h,m=0)=>h*60+m,f=n=>(+n).toFixed(2);
+const pt=(C,r,a)=>{a*=Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
+function arcD(C,r,a0,a1,rev){while(a1<=a0)a1+=360;const L=a1-a0>180?1:0,[x0,y0]=pt(C,r,a0),[x1,y1]=pt(C,r,a1);
+ return rev?`M${f(x1)} ${f(y1)}A${r} ${r} 0 ${L} 0 ${f(x0)} ${f(y0)}`:`M${f(x0)} ${f(y0)}A${r} ${r} 0 ${L} 1 ${f(x1)} ${f(y1)}`}
+function ann(C,r0,r1,a0,a1){while(a1<=a0)a1+=360;const L=a1-a0>180?1:0,[x0,y0]=pt(C,r1,a0),[x1,y1]=pt(C,r1,a1),[x2,y2]=pt(C,r0,a1),[x3,y3]=pt(C,r0,a0);
+ return`M${f(x0)} ${f(y0)}A${r1} ${r1} 0 ${L} 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${r0} ${r0} 0 ${L} 0 ${f(x3)} ${f(y3)}Z`}
 let PID=0;
-function lbl(C,r,a0,a1,txt,fs,col){if(a1<=a0)a1+=360;const mid=(((a0+a1)/2)%360+360)%360,bot=mid>8&&mid<172,rr=bot?r+fs*.36:r-fs*.36,len=rr*(a1-a0)*Math.PI/180;
- if(txt.length*fs*.6>len-6)return'';const id='tp'+(PID++);
- return`<path id="${id}" d="${arcD(C,rr,a0,a1,bot)}" fill="none"/><text font-size="${fs}" font-weight="700" fill="${col}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${txt}</textPath></text>`}
-function ticks(C,r,map,hours,lr){let s='';for(let k=0;k<24;k++){const a=map(k*60);if(a==null)continue;const[x1,y1]=pt(C,r,a),[x2,y2]=pt(C,r+(k%3?4:8),a);
- s+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#ffffff30"/>`;
- if(hours.includes(k)){const[x,y]=pt(C,lr||r+20,a);s+=`<text x="${f(x)}" y="${f(y+4)}" text-anchor="middle" font-size="11.5" fill="#8f9896">${String(k).padStart(2,'0')}</text>`}}return s}
-const hatch=(id,col,op=.5,rot=45)=>`<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(${rot})"><rect width="7" height="7" fill="${col}" opacity=".14"/><rect width="2.4" height="7" fill="${col}" opacity="${op}"/></pattern>`;
-const handle=(C,r,a,col,rad=11)=>{const[x,y]=pt(C,r,a);return`<circle cx="${f(x)}" cy="${f(y)}" r="${rad}" fill="#101212" stroke="${col}" stroke-width="4"/>`};
-const txt=(x,y,s,o={})=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${o.a||'middle'}" font-size="${o.fs||11}" font-weight="${o.w||600}" fill="${o.c||'#8f9896'}" ${o.halo?'stroke="#1b1f1f" stroke-width="4" paint-order="stroke"':''}>${s}</text>`;
-function mk(id,W,h){const s=document.getElementById(id);s.setAttribute('viewBox',`0 0 ${W} ${W}`);s.setAttribute('width',W);s.setAttribute('height',W);s.innerHTML=h;return s}
-function place(svgEl,tipId,x,y,tx){const t=document.getElementById(tipId),m=svgEl.parentElement.getBoundingClientRect(),s=svgEl.getBoundingClientRect();
- t.style.left=(s.left-m.left+x)+'px';t.style.top=(s.top-m.top+y)+'px';if(tx)t.style.transform=tx}
-const FREE=[[H(14,5),H(15,30)],[H(16),H(17)],[H(18,30),H(18,45)],[H(19,25),H(23)],[H(23,5),H(0,50)]];
-const WORK=[[H(12,35),H(14,5)],[H(15,30),H(16)]],DELA=[[H(17),H(18,30)],[H(18,45),H(19,25)],[H(23),H(23,6)]];
-
-
-const FR=[[H(14,5),H(15,30)],[H(16),H(17)],[H(18,30),H(18,45)],[H(19,25),H(23)],[H(23,5),H(0,50)]];
-const WK=[[H(12,35),H(14,5)],[H(15,30),H(16)]],DL=[[H(17),H(18,30)],[H(18,45),H(19,25)],[H(23),H(23,6)]];
-function ring24(id,o){const W=460,C=W/2,R=172,SW=26,m=A24,S=(a,b,c,w=SW,ex='')=>seg(C,R,m(a),m(b),c,w,ex);let h=`<defs>${hatch('z'+id,'#a98bff')}</defs>`;
- h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#ffffff0c" stroke-width="${SW}"/>`;
- (o.free||[]).forEach(([a,b])=>h+=S(a,b,'#6FD49B',SW,'opacity=".12"'));
- h+=S(H(2),H(10),`url(#z${id})`)+S(H(10),H(10,45),'#6FD49B')+S(H(0,50),H(2),'#a98bff');
- o.items.forEach(([a,b,c])=>h+=S(a,b,c,SW-8));
- (o.ghost||[]).forEach(([a,b])=>{h+=S(a,b,'#4C8DF0',SW-8,'opacity=".3"');h+=seg(C,R-(SW-8)/2,m(a),m(b),'#8fbaff',1.5,'stroke-dasharray="4 4"')+seg(C,R+(SW-8)/2,m(a),m(b),'#8fbaff',1.5,'stroke-dasharray="4 4"')});
- if(o.now){h+=ann(C,R-SW/2-1,R+SW/2+1,m(H(10)),m(o.now),'#0d0f0f',.55);const a=m(o.now),[x1,y1]=pt(C,R-SW/2-8,a),[x2,y2]=pt(C,R+SW/2+8,a);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#F0703C" stroke-width="4" stroke-linecap="round"/>`}
- h+=ticks(C,R+SW/2+4,m,[0,3,6,9,12,15,18,21]);
- h+=handle(C,R,m(H(2)),'#cfc6ff')+handle(C,R,m(H(10)),'#6FD49B');mk(id,W,h)}
-ring24('s1',{free:FR,items:[...WK.map(x=>[...x,'#4C8DF0']),...DL.map(x=>[...x,'#F0703C'])],ghost:[[H(14,5),H(15,5)],[H(19,30),H(21,30)]],now:H(13,20)});
-ring24('s3',{items:[[H(10,45),H(12,45),'#e8c547'],[H(13),H(13,30),'#4C8DF0'],[H(13,30),H(13,40),'#F0703C'],[H(14,30),H(16,30),'#4C8DF0'],[H(17),H(17,20),'#F0703C']],ghost:[[H(14,30),H(16,30)]]});
-{const W=470,C=W/2,R=178,SW=34,AW=m=>{const w=((m-600)%1440+1440)%1440;return w>960?null:105+w/960*330},S=(a,b,c,w=SW,ex='')=>seg(C,R,AW(a),AW(b),c,w,ex);
- let h='';h+=seg(C,R,AW(H(10)),AW(H(2)),'#ffffff0c',SW);
- const it=[[H(10),H(10,45),'#6FD49B','Утро · Дом'],[H(12,35),H(14,5),'#4C8DF0','Монтаж АПК'],[H(15,30),H(16),'#4C8DF0',''],[H(17),H(18,30),'#F0703C','Зал'],[H(18,45),H(19,25),'#F0703C',''],[H(0,50),H(2),'#a98bff','Вечер · 70']];
- it.forEach(([a,b,c,t])=>{h+=S(a,b,c,SW-4);if(t)h+=lbl(C,R,AW(a),AW(b),t,12.5,'#101212')});
- [[H(17,30),H(19),'Зал'],[H(19,15),H(19,55),'']].forEach(([a,b,t])=>{h+=S(a,b,'#F0703C',SW-4,'opacity=".35"')+seg(C,R+SW/2-2,AW(a),AW(b),'#ffb37a',1.5,'stroke-dasharray="4 4"')});
- h+=ann(C,R-SW/2-1,R+SW/2+1,AW(H(10)),AW(H(12,35)),'#0d0f0f',.5)+seg(C,R-SW/2+6,AW(H(12,35)),AW(H(13,20)),'#fff',3,'stroke-linecap="round"');
- {const[x,y]=pt(C,R+SW/2+7,AW(H(13,20)));h+=`<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#fff" stroke="#F0703C" stroke-width="3"/>`}
- [12,14,16,18,20,22,0].forEach(k=>{const[x,y]=pt(C,R+SW/2+22,AW(k*60));h+=txt(x,y+4,String(k).padStart(2,'0'),{fs:11.5,w:500})});
- h+=handle(C,R,75,'#cfc6ff',11)+handle(C,R,105,'#6FD49B',11);{const[x,y]=pt(C,R,90);h+=txt(x,y+6,'🌙',{fs:16})}
- {const[bx,by]=pt(C,R+SW/2+16,70),[wx,wy]=pt(C,R+SW/2+16,110);h+=txt(bx,by+8,'02:00',{a:'start',fs:12,c:'#cfc6ff',w:700})+txt(wx,wy+8,'10:00',{a:'end',fs:12,c:'#6FD49B',w:700})}
- mk('s2',W,h)}
+function lbl(C,r,a0,a1,t,fs,col){while(a1<=a0)a1+=360;const mid=(((a0+a1)/2)%360+360)%360,bot=mid>0&&mid<180,rr=bot?r+fs*.35:r-fs*.35,len=rr*(a1-a0)*Math.PI/180;
+ if(t.length*fs*.6>len-10)return'';const id='tp'+(PID++);
+ return`<path id="${id}" d="${arcD(C,rr,a0,a1,bot)}" fill="none"/><text font-size="${fs}" font-weight="700" fill="${col}"><textPath href="#${id}" startOffset="50%" text-anchor="middle">${t}</textPath></text>`}
+const tx=(x,y,s,o={})=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${o.a||'middle'}" font-size="${o.fs||11.5}" font-weight="${o.w||600}" fill="${o.c||'#8f9896'}">${s}</text>`;
+const icg=(n,x,y,s,col,sw=2,fill)=>`<g transform="translate(${f(x-s/2)} ${f(y-s/2)}) scale(${s/24})" fill="${fill||'none'}" stroke="${fill?'none':col}" color="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</g>`;
+const COL={wk:'#4C8DF0',dl:'#6FD49B',sc:'#e8c547',ac:'#F0703C',sl:'#9aa3c7'};
+function dial(id,o){const W=o.W,C=W/2,R=o.R,SW=o.SW,IW=o.IW,A=o.map,g=o.gap||.55;
+ const arc=(a,b,w,attr,r=R)=>`<path d="${arcD(C,r,A(a)+g,A(b)-g)}" fill="none" stroke-width="${w}" ${attr}/>`;
+ let h=`<defs><pattern id="hz${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#9aa3c7" opacity=".05"/><rect width="1.5" height="6" fill="#9aa3c7" opacity=".3"/></pattern></defs>`;
+ h+=o.track?`<path d="${arcD(C,R,A(o.track[0]),A(o.track[1]))}" fill="none" stroke="#ffffff0b" stroke-width="${SW}"/>`:`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#ffffff0b" stroke-width="${SW}"/>`;
+ if(o.sleep)h+=arc(o.sleep[0],o.sleep[1],SW,`stroke="url(#hz${id})"`);
+ (o.items||[]).forEach(([a,b,c,t,x])=>{const w=x&&x.full?SW:IW;h+=arc(a,b,w,`stroke="${COL[c]}"`);
+  if(t&&o.labels)h+=lbl(C,R,A(a)+g,A(b)-g,t,o.fs||12,'#101212');
+  if(x&&x.star){const[sx,sy]=pt(C,R,(A(a)+A(b))/2);h+=icg('star',sx,sy,12,'#101212',2,'#101212')}});
+ (o.ghost||[]).forEach(([a,b,c])=>{h+=arc(a,b,IW,`stroke="${COL[c]}" opacity=".2"`);h+=`<path d="${ann(C,R-IW/2+.7,R+IW/2-.7,A(a)+g,A(b)-g)}" fill="none" stroke="${COL[c]}" stroke-width="1.4" stroke-dasharray="3.5 3" opacity=".95"/>`});
+ if(o.now!=null){const a=A(o.now);h+=`<path d="${ann(C,R-SW/2-1,R+SW/2+1,A(o.from),a)}" fill="#0a0c0c" opacity=".5"/>`;
+  const[x1,y1]=pt(C,R-SW/2-4,a),[x2,y2]=pt(C,R+SW/2+5,a);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#F0703C" stroke-width="3" stroke-linecap="round"/>`;
+  const[dx,dy]=pt(C,R+SW/2+6,a);h+=`<circle cx="${f(dx)}" cy="${f(dy)}" r="4.5" fill="#F0703C" stroke="#181b1b" stroke-width="2"/>`;
+  const cs=Math.cos(a*Math.PI/180),sd=cs<-.35?'end':cs>.35?'start':'middle',[lx,ly]=pt(C,R+SW/2+(sd=='middle'?o.lr:17),a);h+=tx(lx,ly+4,o.nowT,{c:'#F0703C',w:700,a:sd})}
+ for(let k=0;k<24;k++){const a=A(k*60);if(a==null)continue;const big=k%3==0,r1=R+SW/2+3,[x1,y1]=pt(C,r1,a),[x2,y2]=pt(C,r1+(big?6:3),a);
+  h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${big?'#ffffff33':'#ffffff1c'}" stroke-width="1.2"/>`;
+  if(o.hours.includes(k)){const[x,y]=pt(C,R+SW/2+o.lr,a);h+=tx(x,y+4,String(k).padStart(2,'0'),{c:k%6==0?'#c9cfcd':'#6f7876',w:k%6==0?650:500})}}
+ (o.handles||[]).forEach(([m,ic,c])=>{const[x,y]=pt(C,R,A(m));h+=`<circle cx="${f(x)}" cy="${f(y)}" r="15" fill="#262b2b" stroke="#181b1b" stroke-width="3.5"/>`+icg(ic,x,y,15,c,2.1)});
+ (o.extra||[]).forEach((s)=>h+=s(C,R,SW,A));
+ const s=document.getElementById(id);s.setAttribute('viewBox',`0 0 ${W} ${W}`);s.setAttribute('width',W);s.setAttribute('height',W);s.innerHTML=h}
+const A24=(m)=>m/1440*360-90, AW=(m)=>{const w=((m-600)%1440+1440)%1440;return w>960?null:105+w/960*330};
+const TODAY=[[H(10),H(10,45),'sc','Утро',{full:1}],[H(12,35),H(14,5),'wk','Монтаж АПК'],[H(15,30),H(16),'wk',''],[H(16),H(16,20),'dl',''],[H(17),H(18,30),'dl','Зал'],[H(18,45),H(19,25),'dl',''],[H(0,50),H(2),'sc','Вечер',{full:1}]];
+dial('s1',{W:460,R:172,SW:26,IW:18,map:A24,sleep:[H(2),H(10)],items:TODAY,ghost:[[H(14,5),H(15,5),'wk'],[H(19,30),H(21,30),'wk']],now:H(13,20),from:H(10),nowT:'13:20',lr:21,hours:[0,3,6,9,12,15,18,21],handles:[[H(2),'moon',COL.sc],[H(10),'sun',COL.sc]]});
+dial('s2',{W:460,R:172,SW:32,IW:30,gap:.45,map:AW,track:[H(10),H(2)],labels:1,fs:12.5,items:TODAY.map((x)=>x[3]==='Утро'||x[3]==='Монтаж АПК'?[x[0],x[1],x[2],'',x[4]]:x),ghost:[[H(14,5),H(14,35),'wk'],[H(16,30),H(16,50),'dl'],[H(17,30),H(19),'dl'],[H(19,15),H(19,55),'dl']],
+ now:H(13,20),from:H(10),nowT:'13:20',lr:22,hours:[12,14,16,18,20,22,0],handles:[[H(2),'moon',COL.sc],[H(10),'sun',COL.sc]],
+ extra:[(C,R,SW)=>{const[bx,by]=pt(C,R+SW/2+24,62),[wx,wy]=pt(C,R+SW/2+24,118),[sx,sy]=pt(C,R+2,90);return tx(bx,by+4,'02:00',{a:'start',c:'#e8c547',w:700,fs:12})+tx(wx,wy+4,'10:00',{a:'end',c:'#e8c547',w:700,fs:12})+tx(sx,sy+4,'8 ч',{c:'#9aa3c7',w:600,fs:11})}]});
+dial('s3',{W:460,R:172,SW:26,IW:18,map:A24,sleep:[H(2),H(10)],items:[[H(10),H(10,45),'sc','',{full:1}],[H(10,45),H(12,45),'wk','',{star:1}],[H(13),H(13,30),'wk',''],[H(13,30),H(13,45),'dl',''],[H(17),H(18,30),'dl',''],[H(0,50),H(2),'sc','',{full:1}]],
+ hours:[0,3,6,9,12,15,18,21],lr:21,handles:[[H(2),'moon',COL.sc],[H(10),'sun',COL.sc]]});
+icAll();
 </script>

@@ -1,0 +1,210 @@
+<!doctype html><meta charset="utf-8"><title>LifeOS — иконки вместо текста</title><style>
+
+:root{--dg:#FF7B6B;--bg:#101212;--s2:#1b1f1f;--s3:#262b2b;--ln:#ffffff14;--ink:#f1f4f3;--mu:#8f9896;--ac:#F0703C;--dl:#6FD49B;--wk:#4C8DF0;--sc:#e8c547;--hb:#a98bff;--st:#5fd0d8;--sm:#ff6b6b;--sl:#9aa3c7}
+*{box-sizing:border-box}
+body{margin:0;background:#08090a;font:14px -apple-system,system-ui,sans-serif;color:var(--ink);padding:20px;display:flex;flex-direction:column;gap:24px}
+.fr{width:1200px;background:var(--bg);border-radius:22px;padding:26px 30px 30px}
+.fr>h2{margin:0;font-size:22px}.fr>h2 span{color:var(--ac);margin-right:8px}
+.fr>.ds{color:#c9cfcd;margin:6px 0 18px;line-height:1.5;max-width:1080px}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.mu{color:var(--mu)}
+.g2{display:grid;grid-template-columns:340px 1fr;gap:22px}
+.rl{background:var(--s2);border-radius:18px;padding:16px 18px}
+.rl ol{margin:10px 0 0;padding-left:20px;color:var(--mu);line-height:1.5;font-size:13.5px}.rl li{margin-bottom:9px}.rl li b{color:var(--ink)}
+.rl svg{vertical-align:-3px;color:var(--ink)}
+.dic{background:var(--s2);border-radius:18px;padding:14px 16px}
+.dg{display:grid;grid-template-columns:96px 1fr;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid #ffffff0b}.dg:first-of-type{border-top:0}
+.dg>.lab{padding-top:16px}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{width:86px;height:66px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--k,#dfe5e3)}
+.cell small{font-size:10.5px;color:var(--mu);text-align:center;line-height:1.15}
+.cl{margin-top:16px;display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.sw{border-radius:14px;padding:11px 10px;background:color-mix(in srgb,var(--k) 12%,#1b1f1f);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 35%,transparent);color:var(--k)}
+.sw b{display:block;color:var(--ink);font-size:13px;margin:6px 0 2px}.sw small{color:var(--mu);font-size:11px;line-height:1.3;display:block}
+.warn{margin-top:10px;font-size:12.5px;color:#ffcf9e;background:#F0703C14;border-radius:12px;padding:9px 12px;line-height:1.45}
+/* до → после */
+.ba{border-top:1px solid #ffffff10;padding:16px 0 18px}.ba:first-of-type{border-top:0;padding-top:0}
+.bt{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:10px}.bt .n{width:24px;height:24px;border-radius:50%;background:var(--ac);color:#1d0c04;display:grid;place-items:center;font-size:12px}
+.st{display:flex;flex-direction:column;gap:8px}
+.sb{display:grid;grid-template-columns:1fr 36px 1fr;gap:10px;align-items:start}
+.arw{align-self:center;color:var(--mu);font-size:22px;text-align:center}
+.bf img{display:block;border-radius:12px;box-shadow:0 0 0 1px #ffffff12}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-bottom:6px}
+.tag.b{background:#ffffff10;color:var(--mu)}.tag.a{background:#6FD49B1f;color:var(--dl)}
+.cap{margin-top:8px;font-size:12.5px;color:var(--mu);line-height:1.5}.cap b{color:var(--ink)}
+/* «после» — как в приложении */
+.ap{background:#121515;border-radius:14px;padding:14px 16px;position:relative;box-shadow:0 0 0 1px #6FD49B33}
+.ib{width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;background:#ffffff0d;color:#dfe5e3;position:relative;flex:none}
+.ib.s{width:28px;height:28px}.ib.q{border-radius:9px}
+.ib.ok{background:#6FD49B;color:#08201d}.ib.hv{box-shadow:0 0 0 2px #ffffff55;background:#ffffff1a}
+.tip{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);background:#050606;border:1px solid #ffffff30;color:#fff;border-radius:8px;padding:4px 9px;font:600 12px -apple-system,system-ui,sans-serif;white-space:nowrap;z-index:5;font-style:normal;box-shadow:0 8px 20px #000a}
+.tip.lf{top:50%;left:auto;right:calc(100% + 8px);transform:translateY(-50%)}
+.tip.up{top:auto;bottom:calc(100% + 8px)}
+.tip.rt{top:50%;left:calc(100% + 8px);transform:translateY(-50%)}
+.kcol{display:flex;flex-direction:column;gap:8px}.kcard{display:flex;align-items:center;gap:10px;background:#1f2323;border-radius:14px;padding:10px 10px 10px 12px;font-size:14px;font-weight:600}
+.run{display:inline-flex;align-items:center;gap:7px;background:var(--wk);color:#fff;border-radius:999px;padding:3px 11px 3px 3px;font-weight:700;font-size:13px;margin-left:auto}.run b{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--wk);display:grid;place-items:center}
+.row{display:flex;align-items:center;gap:10px}
+.bn{display:flex;align-items:center;gap:9px;background:#1b1f1f;border-radius:12px;padding:7px 8px 7px 12px;font-size:13.5px}
+.seg{display:flex;background:#1b1f1f;border-radius:13px;padding:3px;gap:2px}.seg span{width:38px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--mu)}.seg span.on{background:#f1f4f3;color:#101212}
+.inp{flex:1;height:40px;border-radius:12px;background:#1b1f1f;display:flex;align-items:center;padding:0 6px 0 14px;color:var(--mu);gap:6px}
+.tk{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px}
+.tk .tm{color:var(--mu);font-size:13px;font-weight:600}
+.tr{display:flex;align-items:center;gap:10px;background:#1b1f1f;border-radius:12px;padding:9px 10px;font-size:14px}
+.ck{width:20px;height:20px;border-radius:50%;border:1.8px solid #ffffff40;flex:none}.ck.dn{background:var(--dl);border-color:var(--dl)}
+.pill{margin-left:auto;display:flex;align-items:center;gap:7px;background:#262b2b;border-radius:999px;padding:3px 10px 3px 3px;font-weight:700;font-size:13px}.pill .pb{width:24px;height:24px;border-radius:50%;background:#f1f4f3;color:#101212;display:grid;place-items:center}
+.gh{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:12.5px;font-weight:600;margin:10px 0 6px}
+.now{display:flex;align-items:center;gap:6px;color:var(--ac);font-weight:800;font-size:12px;margin:8px 0}.now i{flex:1;height:2px;background:var(--ac);border-radius:2px}
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kc{background:#1b1f1f;border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:8px;font-size:13.5px;min-height:46px}.kc b{font-weight:700}
+.kc.hv{box-shadow:inset 0 0 0 1px #ffffff26;background:#202525}
+.pe h3{margin:6px 0 10px;font-size:22px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cp{display:inline-flex;align-items:center;gap:6px;height:30px;border-radius:9px;padding:0 10px;background:#ffffff0d;font-size:13px;font-weight:700;color:#dfe5e3;position:relative}
+.cp.io{width:32px;padding:0;justify-content:center}.cp.ds{background:none;box-shadow:inset 0 0 0 1.5px #ffffff22;color:var(--mu)}
+.cl2{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:700;font-size:13.5px}
+.ci{display:flex;align-items:center;gap:10px;padding:6px 4px;font-size:13.5px;position:relative}.ci .bx{width:17px;height:17px;border-radius:5px;border:1.8px solid #ffffff40;flex:none}
+.ci.hv{background:#ffffff08;border-radius:8px}
+.q{display:flex;align-items:center;gap:10px;background:#1b1f1f;border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mu);position:relative}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slot{height:44px;border-radius:12px;border:1.5px dashed #ffffff26;display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--mu);position:relative}
+.slot.m{border-color:#F0703C88;color:var(--ac)}
+.smk{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center}
+.wi{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:13.5px}.wi .rg{width:18px;height:18px;border-radius:50%;border:2px solid var(--ac);flex:none;margin-left:auto}.wi .rg.w{border-color:#ffffff2a}
+.wk{display:flex;align-items:flex-start;gap:12px;margin-top:12px}.wk .d{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--mu)}.wk .d i{width:20px;height:20px;border-radius:50%;border:3px solid var(--dl)}.wk .d.e i{border:2px dashed #ffffff2a}.wk .d.t i{border-color:var(--ac);border-right-color:#ffffff22}.wk .d.t{color:var(--ac);font-weight:700}
+.cnt{display:flex;align-items:center;flex:1;height:38px;border-radius:12px;background:#1b1f1f;overflow:hidden}.cnt span{width:44px;height:100%;display:grid;place-items:center;font-size:18px;font-weight:700}.cnt b{flex:1;text-align:center;font-size:17px}.cnt .pl{background:var(--dl);color:#08201d}
+.tb{width:100%;border-collapse:collapse;font-size:13px}.tb td{padding:9px 10px;border-top:1px solid #ffffff0d;vertical-align:top;line-height:1.45}.tb tr:first-child td{border-top:0}
+.tb td:first-child{font-weight:800;width:150px}.tb td:nth-child(2){color:var(--mu);width:400px}.tb svg{vertical-align:-3px}
+.tb td:nth-child(3) span{display:inline-flex;align-items:center;gap:5px;color:#dfe5e3;height:22px;vertical-align:middle;margin:0 14px 4px 0}
+</style>
+
+<div class="fr" id="i1"><h2><span>◆</span>Иконки вместо текста — правила и словарь</h2>
+<div class="ds">Прошёл все экраны: подписей правда много, и часть из них — повторяющиеся кнопки, которые читаются по форме быстрее, чем словом. Набор ниже — продолжение иконок меню, той же линией. Текст не теряется: он появляется подсказкой при наведении.</div>
+<div class="g2">
+ <div class="rl"><div class="lab">Правила</div><ol>
+  <li><b>Один набор иконок</b> — линейные, как в меню. Эмодзи в интерфейсе убираем (🚭 📅 🔥 ⚡ 🗑 👁 ✨ ⧉ 🎤): они остаются только в твоих названиях задач.</li>
+  <li><b>Кнопка-иконка — всегда с подсказкой</b> при наведении: <i data-i="edit" data-s="15"></i> → «Изменить Главную».</li>
+  <li><b>Цифра с иконкой вместо фразы:</b> <i data-i="clock" data-s="15"></i> 2 ч 10, <i data-i="list" data-s="15"></i> 0/4, <i data-i="flame" data-s="15"></i> 5.</li>
+  <li><b>Текст остаётся</b> там, где он и есть суть: названия задач и проектов, статусы, главные кнопки («Приступить ко дню», «Закрыть день»), заголовки экранов.</li>
+  <li><b>Второстепенное — при наведении:</b> <i data-i="plus" data-s="15"></i> <i data-i="drag" data-s="15"></i> <i data-i="more" data-s="15"></i> <i data-i="close" data-s="15"></i> появляются на строке, колонке или виджете (п. 49).</li>
+  <li><b>Пояснения — в</b> <i data-i="info" data-s="15"></i>: «Пропуск один — это в норме…», «Сценарии — набор задач…».</li>
+  <li><b>Одна иконка — один смысл:</b> <i data-i="ban" data-s="15"></i> только «нельзя», <i data-i="minusC" data-s="15"></i> — «не считать».</li>
+  <li><b>Один цвет на сущность</b> везде — как в меню (полоска ниже).</li>
+  <li><b>Меньше рамок:</b> блоки делятся отступами, а не рамкой в рамке.</li></ol></div>
+ <div class="dic" id="dic"></div>
+</div>
+<div class="cl" id="cols"></div>
+<div class="warn">Сейчас дела в меню зелёные, а на таймлайне — оранжевые, тем же цветом, что «сейчас». Предлагаю: дела везде зелёные, а оранжевый оставить вниманию — «сейчас», задача в процессе, ★ главное, главные кнопки. Утро и вечер — золотые, как «Сценарии»; сон — серый. Так уже нарисован итоговый круг.</div>
+</div>
+
+<div class="fr" id="i2"><h2><span>1–3</span>Было → станет: Главная, канбан, Дела</h2>
+<div class="ds">Сверху — снимок живой сборки, снизу — то же место с иконками. Подсказка нарисована там, где курсор.</div>
+
+<div class="ba"><div class="bt"><span class="n">1</span>Шапка Главной и баннер «Вчера без ответа»</div>
+ <div class="st"><div class="bf"><span class="tag b">Было</span><img src="ic-before-1.png" width="1000"></div>
+ <div><span class="tag a">Станет</span><div class="ap" style="width:1000px;display:flex;flex-direction:column;gap:10px">
+  <div class="row"><b style="font-size:21px">Добрый день</b><span class="mu">Пн, 14 декабря</span><span style="margin-left:auto" class="ib hv"><i data-i="edit" data-s="16"></i><em class="tip lf">Изменить Главную</em></span></div>
+  <div class="bn"><span style="color:var(--hb);display:flex"><i data-i="habits" data-s="18"></i></span><b>Утро</b><span class="mu">— вчера без ответа</span><span style="margin-left:auto;display:flex;gap:6px"><span class="ib s ok"><i data-i="check" data-s="15"></i></span><span class="ib s"><i data-i="minusC" data-s="15"></i></span><span class="ib s"><i data-i="info" data-s="15"></i></span></span></div>
+ </div></div></div>
+ <div class="cap"><b>«Изменить»</b> → <i data-i="edit" data-s="14"></i> с подсказкой. Баннер — одна строка вместо двух: «Отметить» → <i data-i="check" data-s="14"></i>, «Не считать» → <i data-i="minusC" data-s="14"></i>, утешение «Пропуск один — это в норме» → в <i data-i="info" data-s="14"></i>.</div></div>
+
+<div class="ba"><div class="bt"><span class="n">2</span>Колонки канбана</div>
+ <div class="st"><div class="bf"><span class="tag b">Было</span><img src="ic-before-3.png" width="930"></div>
+ <div><span class="tag a">Станет</span><div class="ap kb" style="width:930px">
+  <div class="kcol"><div class="kc"><span class="mu" style="display:flex"><i data-i="stTodo" data-s="16"></i></span><b>В работу</b><span class="mu">0</span></div></div>
+  <div class="kcol"><div class="kc"><span style="display:flex"><i data-i="bolt" data-s="16"></i></span><b>Минутка</b><span class="mu">0</span></div></div>
+  <div class="kcol"><div class="kc hv"><span class="mu" style="display:flex"><i data-i="drag" data-s="16"></i></span><span style="color:var(--ac);display:flex"><i data-i="stDoing" data-s="16"></i></span><b>В процессе</b><span class="mu">1</span><span class="mu" style="display:flex;align-items:center;gap:4px;font-size:12.5px"><i data-i="clock" data-s="13"></i>1:30</span><span class="ib s" style="margin-left:auto"><i data-i="plus" data-s="15"></i><em class="tip rt">Новая задача</em></span></div>
+   <div class="kcard"><span class="ck"></span>Монтаж ролика АПК<span class="run"><b><i data-i="pause" data-s="10"></i></b>89:58</span></div></div>
+ </div></div></div>
+ <div class="cap">У статуса — своя иконка: <i data-i="stTodo" data-s="14"></i> в работу, <i data-i="stDoing" data-s="14" data-st="color:var(--ac)"></i> в процессе, <i data-i="stWait" data-s="14"></i> жду, <i data-i="stDone" data-s="14"></i> готово. <b>«0:00»</b> не показываем, пока там ноль. <b>«+ Задача»</b> и <i data-i="drag" data-s="14"></i> — только при наведении на колонку.</div></div>
+
+<div class="ba"><div class="bt"><span class="n">3</span>Дела: панель и шапка списка</div>
+ <div class="st"><div class="bf"><span class="tag b">Было</span><img src="ic-before-4.png" width="1000"></div>
+ <div><span class="tag a">Станет</span><div class="ap" style="width:1000px">
+  <div class="row"><div class="seg"><span class="on"><i data-i="envList" data-s="17"></i></span><span><i data-i="kanban" data-s="17"></i></span><span><i data-i="week" data-s="17"></i></span><span><i data-i="cal" data-s="17"></i></span></div>
+   <span class="ib q hv" style="width:38px;height:38px"><i data-i="focus" data-s="18"></i><em class="tip">Фокус</em></span><span class="ib q" style="width:38px;height:38px"><i data-i="more" data-s="18"></i></span></div>
+  <div class="row" style="margin-top:12px"><div class="inp">Новая задача</div><span class="ib" style="width:40px;height:40px"><i data-i="send" data-s="17"></i></span></div>
+  <div class="row" style="margin-top:14px;font-size:13px"><b>Сегодня</b><span class="mu" style="display:flex;align-items:center;gap:4px;margin-left:6px">3 · <i data-i="clock" data-s="14"></i>2 ч 10</span><span style="margin-left:auto;display:flex;gap:6px"><span class="ib s"><i data-i="calPlus" data-s="15"></i></span><span class="ib s"><i data-i="eye" data-s="15"></i></span></span></div>
+  <div class="now">13:20<i></i></div>
+  <div class="tk"><span class="tm">17:00</span><div class="tr"><span class="ck"></span>Зал<span class="pill"><span class="pb"><i data-i="play" data-s="11"></i></span>90</span></div></div>
+  <div class="tk" style="margin-top:6px"><span class="tm">18:45</span><div class="tr"><span class="ck"></span>Продукты<span class="pill"><span class="pb"><i data-i="play" data-s="11"></i></span>40</span></div></div>
+  <div class="gh" style="margin-left:52px">Без времени <span>1</span></div>
+ </div></div></div>
+ <div class="cap"><b>«◎ Фокус»</b> → <i data-i="focus" data-s="14"></i> с подсказкой. <b>«Завершённые видны»</b> → <i data-i="eye" data-s="14"></i> (нажал — скрыл), <b>«В календарь»</b> → <i data-i="calPlus" data-s="14"></i>. <b>«3 · 130 мин»</b> → 3 · <i data-i="clock" data-s="14"></i> 2 ч 10; у «Без времени» ноль минут не пишем. <b>▶ у поля</b> → <i data-i="send" data-s="14"></i>: ▶ у нас — таймер.</div></div>
+</div>
+
+<div class="fr" id="i3"><h2><span>4–6</span>Было → станет: задача, утро, курение</h2>
+<div class="ds">Слева живая сборка, справа то же место с иконками.</div>
+
+<div class="ba"><div class="bt"><span class="n">4</span>Панель задачи сбоку</div>
+ <div class="sb"><div class="bf"><span class="tag b">Было</span><img src="ic-before-2.png" width="536"></div><div class="arw">→</div>
+ <div><span class="tag a">Станет</span><div class="ap pe" style="width:536px">
+  <div class="row" style="font-size:13px"><span class="mu">Работа › АПК</span><span style="margin-left:auto" class="ib s"><i data-i="more" data-s="15"></i></span><span class="ib s"><i data-i="close" data-s="15"></i></span></div>
+  <h3>Монтаж ролика АПК</h3>
+  <div class="chips"><span class="cp" style="color:var(--ac)"><i data-i="stDoing" data-s="14"></i><span style="color:#dfe5e3">В процессе</span></span><span class="cp"><span style="width:8px;height:8px;border-radius:50%;background:var(--sc)"></span>АПК</span><span class="cp io ds"><i data-i="cal" data-s="15"></i></span><span class="cp"><i data-i="clock" data-s="14"></i>90</span><span class="cp io hv" style="box-shadow:0 0 0 2px #ffffff55"><i data-i="pause" data-s="14"></i><em class="tip rt">Пауза</em></span></div>
+  <p style="margin:12px 0 0;font-size:14px;color:#dfe5e3">Клиент просил без музыки в первые 5 секунд.</p>
+  <div class="cl2"><i data-i="list" data-s="16"></i>0/4<span class="mu" style="display:flex"><i data-i="chev" data-s="14"></i></span></div>
+  <div class="ci"><span class="bx"></span>Черновой монтаж</div>
+  <div class="ci hv"><span class="bx"></span>Звук<span class="mu" style="margin-left:auto;display:flex"><i data-i="close" data-s="14"></i></span></div>
+  <div class="ci"><span class="bx"></span>Цвет</div>
+  <div class="ci"><span class="bx"></span>Титры</div>
+  <div class="ci mu"><i data-i="plus" data-s="15"></i>пункт</div>
+  <div class="cl2" style="margin-top:16px"><i data-i="clip" data-s="16"></i>Материалы</div>
+  <div class="mu" style="font-size:13.5px">ссылки, заметки, референсы</div>
+ </div></div></div>
+ <div class="cap"><b>«Без даты»</b> → пустая <i data-i="cal" data-s="14"></i> (с датой — иконка и дата). <b>«⏱ 90 мин»</b> → <i data-i="clock" data-s="14"></i> 90. <b>«❚❚ Пауза»</b> → только <i data-i="pause" data-s="12"></i>. <b>«Чек-лист 0 из 4»</b> → <i data-i="list" data-s="14"></i> 0/4. ✕ у пункта — при наведении. 📅 под чек-листом убран: дата уже в фишках. Статус «В процессе» — оранжевый, как «сейчас».</div></div>
+
+<div class="ba"><div class="bt"><span class="n">5</span>Утро: вопросы дня и тройка</div>
+ <div class="sb"><div class="bf"><span class="tag b">Было</span><img src="ic-before-5.png" width="520"></div><div class="arw">→</div>
+ <div><span class="tag a">Станет</span><div class="ap" style="width:520px">
+  <div class="lab" style="margin-bottom:8px">2 · Важное</div>
+  <div class="q"><span style="color:var(--dl);display:flex"><i data-i="spark" data-s="18"></i></span>Что лучшее ты можешь сегодня для себя сделать?</div>
+  <div class="q" style="margin-top:6px"><span style="color:var(--dg);display:flex"><i data-i="ban" data-s="18"></i></span>Что самое тупое ты можешь сегодня сделать?</div>
+  <div class="row" style="margin-top:14px"><b style="font-size:16px">Тройка</b><span class="mu" style="display:flex;align-items:center;gap:4px"><i data-i="flame" data-s="15"></i>0</span><span class="ib s hv" style="margin-left:auto"><i data-i="info" data-s="15"></i><em class="tip lf">Сделай одно важное — и день не зря</em></span></div>
+  <div class="slots"><div class="slot m"><i data-i="star" data-s="16"></i>главное</div><div class="slot"><i data-i="imp" data-s="16"></i>важное</div><div class="slot"><i data-i="imp" data-s="16"></i>важное</div></div>
+ </div></div></div>
+ <div class="cap"><b>«Делать крутое» / «Не делать тупое»</b> → иконки <i data-i="spark" data-s="14"></i> и <i data-i="ban" data-s="14"></i> с подсказкой. <b>«Пока пусто — сделай одно важное…»</b> → в ⓘ. <b>«0 дн. подряд»</b> → <i data-i="flame" data-s="14"></i> 0. Ячейки: <b>«Выбрать главное»</b> → ★ главное.</div></div>
+
+<div class="ba"><div class="bt"><span class="n">6</span>Виджет «Курение»</div>
+ <div class="sb"><div class="bf"><span class="tag b">Было</span><img src="ic-before-6.png" width="490"></div><div class="arw">→</div>
+ <div><span class="tag a">Станет</span><div class="ap" style="width:490px;margin-bottom:40px">
+  <div class="row"><span style="color:var(--dg);display:flex"><i data-i="cig" data-s="18"></i></span><b>Курение</b><span class="mu" style="margin-left:auto;font-size:12.5px">этап 2</span></div>
+  <div class="smk" style="margin-top:12px"><svg viewBox="0 0 150 150" width="150" height="150"><circle cx="75" cy="75" r="56" fill="none" stroke="#ffffff10" stroke-width="16"/><path d="M75 19a56 56 0 1 1-48.5 28" fill="none" stroke="#c8552d" stroke-width="16"/><text x="75" y="80" text-anchor="middle" font-size="30" font-weight="800" fill="#f1f4f3">0</text><text x="75" y="100" text-anchor="middle" font-size="12" fill="#8f9896">сегодня</text></svg>
+   <div>
+    <div class="wi" style="color:var(--dg);font-weight:700"><i data-i="cup" data-s="16"></i>до завтрака<span class="rg" style="border-color:var(--dg);background:#FF7B6B33"></span></div>
+    <div class="wi"><i data-i="gym" data-s="16"></i>13:00–15:00<span class="rg w"></span></div>
+    <div class="wi"><i data-i="moon" data-s="16"></i>с 23:00<span class="rg w"></span></div></div></div>
+  <div class="wk"><span class="d e"><i></i>8</span><span class="d e"><i></i>9</span><span class="d"><i></i>10</span><span class="d"><i></i>11</span><span class="d"><i></i>12</span><span class="d"><i></i>13</span><span class="d t"><i></i>14</span><span class="mu" style="display:flex;align-items:center;gap:4px;margin-left:auto;align-self:center"><i data-i="flame" data-s="15"></i>4</span></div>
+  <div class="row" style="margin-top:14px"><span class="ib hv" style="width:38px;height:38px;color:var(--dg)"><i data-i="wind" data-s="18"></i><em class="tip">Хочу курить</em></span><div class="cnt"><span>−</span><b>0</b><span class="pl">+</span></div></div>
+ </div></div></div>
+ <div class="cap">🚭 → линейная <i data-i="cig" data-s="14"></i>. Окна «нельзя» — иконкой события: <i data-i="cup" data-s="14"></i> завтрак, <i data-i="gym" data-s="14"></i> зал, <i data-i="moon" data-s="14"></i> сон; окно, которое идёт сейчас, — красным, отдельный заголовок «Нельзя до завтрака» не нужен. <b>«Неделя · чистых подряд: 4»</b> → <i data-i="flame" data-s="14"></i> 4. <b>«Хочу»</b> → <i data-i="wind" data-s="14"></i> с подсказкой.</div></div>
+</div>
+
+<div class="fr" id="i4"><h2><span>7</span>Остальное — коротко</h2>
+<div class="ds">Те же правила для остальных экранов.</div>
+<table class="tb">
+ <tr><td>Привычки</td><td>«Редактор», «отмечается само», колонка «серия», 🔥 5, «Не считать»</td><td><span><i data-i="edit"></i>изменить</span><span><i data-i="auto"></i>само</span><span><i data-i="flame"></i>5</span><span><i data-i="minusC"></i>не считать</span></td></tr>
+ <tr><td>Итоги</td><td>«↑ 0 к прошлой неделе», «★ главное · дела 0 из 7», легенда «дела / работа»</td><td><span>↑ 0 + подсказка</span><span><i data-i="star"></i><i data-i="dela"></i>0/7</span><span><i data-i="dela"></i><i data-i="work"></i>вместо слов</span></td></tr>
+ <tr><td>Сценарии</td><td>пояснение «Сценарии — набор задач…», «+ Версия», «+ Задача», 🗑</td><td><span><i data-i="info"></i>пояснение</span><span><i data-i="plus"></i>при наведении</span><span><i data-i="trash"></i></span></td></tr>
+ <tr><td>Утро и вечер</td><td>«Все дела», «Пропустить», «Назад», «+ Пункт»; ☀️ и 🌙 в заголовках; большой QR-код под кнопкой</td><td><span><i data-i="list"></i>все дела</span><span><i data-i="skip"></i>пропустить</span><span><i data-i="back"></i>назад</span><span>QR → в ⋯</span></td></tr>
+ <tr><td>Вечерняя плашка</td><td>«🚭 Сколько сегодня? − 0 + Записать ✕»</td><td><span><i data-i="cig"></i>− 0 +</span><span><i data-i="check"></i>вместо «Записать»</span></td></tr>
+ <tr><td>Правая колонка</td><td>заголовок «Таймлайн дня», «вечер 01:00», «⚡ 1»</td><td><span>без заголовка</span><span><i data-i="moon"></i>01:00</span><span><i data-i="bolt"></i>1</span></td></tr>
+ <tr><td>Главная</td><td>заголовки виджетов только словами («Дальше», «Привычки», «Мои дни»), «Дела / Работа» в «Моих днях»</td><td><span><i data-i="next"></i>Дальше</span><span><i data-i="habits"></i>Привычки</span><span><i data-i="dela"></i><i data-i="work"></i>вместо слов</span></td></tr>
+ <tr><td>Не трогаем</td><td>названия задач и проектов, статусы, главные кнопки («Приступить ко дню», «Закрыть день»), заголовки экранов, числа</td><td><span>остаются словами</span></td></tr>
+</table>
+</div>
+
+<script src="icons.js"></script>
+<script>
+const G=[['Разделы',[['home','Главная','--ac'],['dela','Дела','--dl'],['work','Работа','--wk'],['scen','Сценарии','--sc'],['habits','Привычки','--hb'],['stats','Итоги','--st']]],
+ ['Действия',[['play','Старт'],['pause','Пауза'],['check','Готово','--dl'],['plus','Добавить'],['edit','Изменить'],['trash','Удалить'],['mic','Голосом']]],
+ ['Навигация',[['back','Назад'],['next','Дальше'],['skip','Пропустить'],['close','Закрыть'],['more','Ещё'],['drag','Перетащить'],['info','Подсказка']]],
+ ['Время',[['clock','Длительность'],['clockOff','Без времени'],['cal','Дата'],['calPlus','В календарь'],['ring24','Вид 24 ч'],['ringAwake','Бодрство-<br>вание'],['late','Опаздываю']]],
+ ['День',[['sun','Утро · подъём','--sc'],['moon','Вечер · отбой','--sc'],['bed','Сон','--sl'],['wand','Собрать день'],['focus','Фокус'],['bolt','Минутки'],['spark','Ассистент']]],
+ ['Задача',[['star','Главное','--ac'],['imp','Важное'],['list','Чек-лист'],['clip','Материалы'],['link','Ссылка'],['note','Записка'],['group','Группы']]],
+ ['Статус и показ',[['stTodo','В работу'],['stDoing','В процессе','--ac'],['stWait','Жду'],['stDone','Готово','--dl'],['eye','Сделанные видны'],['eyeOff','Сделанные скрыты'],['minusC','Не считать']]],
+ ['Тело',[['flame','Серия','--ac'],['cig','Курение','--dg'],['ban','Нельзя','--dg'],['wind','Хочу курить','--dg'],['cup','Завтрак'],['gym','Зал'],['auto','Отмечается само']]]];
+document.getElementById('dic').innerHTML=G.map(([t,a])=>'<div class="dg"><div class="lab">'+t+'</div><div class="cells">'+a.map(([n,l,k])=>'<div class="cell" style="'+(k?'--k:var('+k+')':'')+'">'+ic(n,24)+'<small>'+l+'</small></div>').join('')+'</div></div>').join('');
+const C=[['home','Главная · сейчас','--ac','меню, «Сейчас», главные кнопки'],['dela','Дела','--dl','меню, карточки, таймлайн, круг'],['work','Работа','--wk','меню, карточки, таймлайн, круг'],['sun','Утро · вечер','--sc','сценарии, дуги на круге'],['habits','Привычки','--hb','меню, отметки, виджет'],['stats','Итоги','--st','меню, графики'],['cig','Курение','--dg','виджет, окна «нельзя»'],['bed','Сон','--sl','круг, таймлайн']];
+document.getElementById('cols').innerHTML=C.map(([n,l,k,u])=>'<div class="sw" style="--k:var('+k+')">'+ic(n,20)+'<b>'+l+'</b><small>'+u+'</small></div>').join('');
+icAll();
+</script>
