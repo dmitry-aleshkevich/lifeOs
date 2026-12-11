@@ -4,13 +4,13 @@ function hdToggle(){HD.hide=!HD.hide;writeRaw("lifeos.v4.hidedone",HD.hide?"1":"
 /* 4.0 (08.12): «Сегодня» в Делах — лента дня: время колонкой слева, линия «сейчас», дела без времени — отдельной группой внизу.
    Задачи со временем идут по времени (после полуночи — в конце дня), без времени — в своём порядке. */
 const feedMin=(at)=>{const [h,m]=at.split(":").map(Number);return (h<4?h+24:h)*60+m};
-function feedRender(host,items){
+function feedRender(host,items,ro){
   const isAt=(t)=>/^\d\d:\d\d$/.test(t.at||""),timed=items.filter(isAt).sort((a,b)=>feedMin(a.at)-feedMin(b.at)),loose=items.filter((t)=>!isAt(t));
   const f=el("div","feed");host.appendChild(f);
   const d=new Date(NOW()),nm=(d.getHours()<4?d.getHours()+24:d.getHours())*60+d.getMinutes();
   let put=false;const putNow=()=>{put=true;const n=el("div","fnow");n.appendChild(el("span","fnt",String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")));f.appendChild(n)};
   const row=(t,tm)=>{const r=el("div","frow");const tl=el("span","ftime"+(tm&&!t.done&&feedMin(t.at)<nm?" past":""),tm?t.at:"");r.appendChild(tl);
-    const body=el("div","fbody");rowWithKids(body,t);r.appendChild(body);f.appendChild(r)};
+    const body=el("div","fbody");rowWithKids(body,t,ro);r.appendChild(body);f.appendChild(r)};
   timed.forEach((t)=>{if(!put&&feedMin(t.at)>nm)putNow();row(t,true)});
   if(timed.length&&!put)putNow();
   if(loose.length){const h=el("div","ghead fsub");h.appendChild(el("span",null,timed.length?"Без времени":"Сегодня без времени"));
@@ -44,7 +44,7 @@ const ENVS={
     const onlyToday=UI.sys==="дела";
     groups.forEach(([k,label])=>{
       if(onlyToday&&k!=="today")return;
-      const items=mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer&&(t.where||"")===k&&!(HD.hide&&t.done)&&!isMinT(t));
+      const items=mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer&&(t.where||"")===k&&!(HD.hide&&t.done&&kidsOf(t).every((k2)=>k2.done))&&!isMinT(t));
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead"+(onlyToday?"":" fold"));h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);if(!onlyToday)lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
@@ -53,7 +53,7 @@ const ENVS={
       if(k==="today"){const gb=icoBtn("chipb gday","calPlus","В календарь",15);gb.title="Все задачи сегодня со временем — в Google Calendar";
         gb.onclick=async(e)=>{e.stopPropagation();let n=0;for(const t of mine().filter((x)=>x.at&&!x.done&&(x.where==="today"||x.due===dayISO()))){if(await toCalendar(t))n++;else break}if(n)note("В календаре: "+n);else if(!mine().some((x)=>x.at&&!x.done))note("Нет сегодняшних задач со временем")};h.insertBefore(gb,h.lastChild)}
       host.appendChild(h);
-      if(op){if(onlyToday&&k==="today")feedRender(host,items);else items.forEach((t)=>rowWithKids(host,t))}
+      if(op){const ro={hideDone:HD.hide};if(onlyToday&&k==="today")feedRender(host,items,ro);else items.forEach((t)=>rowWithKids(host,t,ro))}
       if(onlyToday&&!items.length)host.appendChild(el("div","empty","На сегодня пусто. Спланируй день в канбане или добавь задачу ниже."))
     });
     if(!any)host.appendChild(el("div","empty","В этой системе пока нет задач."));
@@ -61,7 +61,7 @@ const ENVS={
   }},
   timeline:{name:"Таймлайн",render(host){
     const H0=8,H1=23,PX=tlPx(),MINH=Math.max(30,Math.round(50*Math.min(1,PX/56)));
-    const withAt=mine().filter((t)=>t.at),none=mine().filter((t)=>!t.at&&!t.link);
+    const withAt=mine().filter((t)=>t.at&&!t.archived),none=mine().filter((t)=>!t.at&&!t.link&&!t.archived);   /* 12.12: убранное в архив («Очистить готовое») на таймлайн и в Склад не попадает */
     const wrap=el("div","tl");
     for(let h=H0;h<=H1;h++){const r=el("div","hr");r.style.height=PX+"px";r.appendChild(el("span",null,String(h).padStart(2,"0")+":00"));wrap.appendChild(r)}
     const now=new Date(NOW()),nm=now.getHours()+now.getMinutes()/60;

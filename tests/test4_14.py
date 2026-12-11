@@ -5,6 +5,8 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=d
   const t=(id,f,o)=>S.tasks.push(Object.assign(task(Object.assign({name:id},f)),Object.assign({id,type:'дела',where:'today',due:''},o||{})));
   t('Поздно',{min:20,at:'08:00'});t('Сделано',{min:10});t('Ещё',{min:15});
   S.tasks.find(x=>x.id==='Сделано').done=true;
+  t('Цепь',{min:5});t('Шаг1',{min:5},{link:'Цепь',rel:'post',where:''});t('Шаг2',{min:5},{link:'Цепь',rel:'post',where:''});
+  S.tasks.find(x=>x.id==='Шаг1').done=true;
   UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}"""
 with sync_playwright() as p:
     br = p.chromium.launch()
@@ -26,8 +28,11 @@ with sync_playwright() as p:
     assert pg.locator('.card[data-cid=Сделано]').count() == 1
     pg.click('#hdtog'); pg.clock.run_for(100)
     assert pg.locator('.card[data-cid=Сделано]').count() == 0 and pg.locator('.card[data-cid=Ещё]').count() == 1
+    # 12.12: готовые шаги цепочки тоже прячутся
+    assert pg.locator('.card[data-cid=Шаг1]').count() == 0 and pg.locator('.card[data-cid=Шаг2]').count() == 1
     pg.click('#hdtog'); pg.clock.run_for(100)
     assert pg.locator('.card[data-cid=Сделано]').count() == 1
+    assert pg.locator('.card[data-cid=Шаг1]').count() == 1
     # окно-баннер закрывается до завтра
     ev("()=>{byId('Поздно').nolate=false;byId('Поздно').at='08:20';render()}"); pg.clock.run_for(200)
     if pg.locator('#dnb:not([hidden])').count():

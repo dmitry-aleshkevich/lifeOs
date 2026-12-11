@@ -15,7 +15,7 @@ function railItems(){
   const day=dayISO(),out=[];
   S.tasks.forEach((t)=>{
     if(t.archived||t.routine||t.type==="сценарий"||boxKid(t))return;
-    const par=t.link?byId(t.link):null,ref=par||t;
+    const par=t.link?byId(t.link):null,ref=par||t;if(par&&par.archived)return;   /* 12.12: шаг убранной в архив задачи не висит на шкале */
     const on=t.due?t.due===day:ref.type==="дела"?ref.where==="today":["todo","doing","wait","done"].includes(ref.status);
     const run=!!(t.tm&&t.tm.run&&!t.done);if(isMinT(t)&&!run)return;
     let a=railMin(t.at);

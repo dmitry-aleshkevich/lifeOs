@@ -161,8 +161,10 @@ const GF=read("lifeos.v2b.gopen")||{};const gOpen=(k)=>k in GF?GF[k]:k==="today"
 const gToggle=(k)=>{GF[k]=!gOpen(k);write("lifeos.v2b.gopen",GF);render()};
 const saveFold=()=>{write("lifeos.v2b.fold",[...FOLD])};
 function rowWithKids(host,t,o={}){
-  const kids=kidsOf(t);
-  const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"),post=FOLD.has("post:"+t.id)?[]:kids.filter((k2)=>k2.rel!=="pre");
+  /* o.hideDone (12.12): «Выполненные скрыты» прячет и готовые шаги цепочки, не только верхние задачи */
+  const {hideDone,...co}=o;o=co;
+  const kids=kidsOf(t),vis=(k2)=>!(hideDone&&k2.done),allPost=kids.filter((k2)=>k2.rel!=="pre");
+  const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"&&vis(k2)),post=FOLD.has("post:"+t.id)?[]:allPost.filter(vis);
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre")c.classList.add("kpre");host.appendChild(c)};
   /* стрелка между соседями цепочки; новый шаг встаёт ровно сюда: после верхнего шага «до» или перед нижним шагом «после» */
   const gap=(up,down)=>{const a=down.link&&down.rel!=="pre"?down:up,rel=a===down?"pre":"post";
@@ -174,5 +176,5 @@ function rowWithKids(host,t,o={}){
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
     if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});
-  if(t.box&&post.length&&!o.noAt){const last=post[post.length-1],e=button("sgend","＋ Шаг");e.title="Добавить шаг в конец";
+  if(t.box&&post.length&&!o.noAt){const last=allPost[allPost.length-1],e=button("sgend","＋ Шаг");e.title="Добавить шаг в конец";
     e.onclick=(ev)=>{ev.stopPropagation();UI.sub={id:last.id,rel:"post",dur:0,txt:""};render()};host.appendChild(e)}}
