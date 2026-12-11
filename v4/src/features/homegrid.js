@@ -21,28 +21,7 @@ function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
   if(typeof hw47==="function")hw47();
   S.home.ws=S.home.ws.filter((w)=>HW[w.kind]);return S.home.ws}
 function hwSave(){save();render()}
-function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classList.toggle("hedit",edit);
-  ws.forEach((w,i)=>{let b,gh=null;try{gh=!edit&&HW_EMPTY[w.kind]&&HW_EMPTY[w.kind].e()?HW_EMPTY[w.kind]:null}catch(e){gh=null}
-    try{b=gh?hGhost(gh):HW[w.kind].make(w)}catch(e){b=hBox(HW[w.kind].t,"")}
-    b.classList.add("hw","hs-"+(gh?"S":w.size));b.dataset.wid=w.id;
-    if(edit){b.draggable=true;
-      const c=el("div","hw-ctl");HW_SIZES.forEach((s)=>{const x=button("hw-sz"+(s===w.size?" on":""),s);x.onclick=(e)=>{e.stopPropagation();w.size=s;hwSave()};c.appendChild(x)});
-      const l=button("hw-mv","‹"),r=button("hw-mv","›");l.title="Левее";r.title="Правее";
-      l.onclick=(e)=>{e.stopPropagation();if(i>0){ws.splice(i-1,0,ws.splice(i,1)[0]);hwSave()}};
-      r.onclick=(e)=>{e.stopPropagation();if(i<ws.length-1){ws.splice(i+1,0,ws.splice(i,1)[0]);hwSave()}};
-      c.prepend(l);c.appendChild(r);
-      const del=button("hw-del","✕");del.title="Убрать виджет";del.onclick=(e)=>{e.stopPropagation();ws.splice(i,1);hwSave()};
-      b.append(c,del);
-      b.ondragstart=(e)=>{e.dataTransfer.setData("text/plain",w.id);b.classList.add("drag")};
-      b.ondragend=()=>b.classList.remove("drag");
-      b.ondragover=(e)=>e.preventDefault();
-      b.ondrop=(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain"),f=ws.findIndex((x)=>x.id===id);if(f<0||f===i)return;ws.splice(i,0,ws.splice(f,1)[0]);hwSave()};
-      b.addEventListener("click",(e)=>{if(!e.target.closest(".hw-ctl,.hw-del,.cnt-gear"))e.stopPropagation()},true)}
-    grid.appendChild(b)});
-  if(edit){const g=el("div","hw-gal");g.appendChild(el("b",null,"＋ Добавить виджет"));
-    Object.keys(HW).forEach((k)=>{if(!HW[k].many&&ws.some((w)=>w.kind===k))return;const x=button("hw-add",HW[k].t);
-      x.onclick=()=>{const w={id:"w"+Date.now().toString(36),kind:k,size:HW[k].size,cfg:k==="cnt"?{name:"Новый счётчик",date:addDays(dayISO(),30)}:null};ws.push(w);save();render();if(k==="cnt")setTimeout(()=>cntEdit(w),0)};g.appendChild(x)});
-    grid.appendChild(g)}}
+/* 12.12 (OPEN п. 61): сетка с перетаскиванием и размерами S/M/L/XL заменена фиксированной доской — features/board.js */
 /* 08.12: виджет без данных — маленькая пунктирная плитка S с действием; данные появились — снова своего размера (размер в «Изменить» не меняется) */
 const hasPick=(type)=>pickList(type,dayISO()).length>0,pickGo=(type)=>(b)=>{const r=b.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};
 const HW_EMPTY={
@@ -53,7 +32,6 @@ const HW_EMPTY={
   year:{e:()=>!(S.habits||[]).length||!Object.values(S.habitLog||{}).some((a)=>Array.isArray(a)&&a.length),ic:"stats",t:"Год привычек",h:"с первой отметки",go:()=>{UI.view="habits";render()}}};
 function hGhost(g){const b=el("div","hbox hghost"+(g.work?" work":""));{const gi=el("span","hg-ic");if(ICO[g.ic])gi.innerHTML=ico(g.ic,22);else gi.textContent=g.ic;b.append(gi,el("b",null,g.t),el("small",null,g.h))}
   if(g.go){b.classList.add("go");b.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();g.go(b)}}return b}
-function hwEditBtn(){const b=UI.homeEdit?button("hw-edit on","Готово"):icoBtn("hw-edit","edit","Изменить Главную",16);b.onclick=()=>{UI.homeEdit=!UI.homeEdit;render()};return b}
 
 /* календарь месяца: сегодня — кружок, точки — запланированные траты (оранжевая) и подписки (синяя) из bot-finance; нажатие — Итоги → месяц вперёд */
 const MONTHS_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];

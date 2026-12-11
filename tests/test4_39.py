@@ -27,12 +27,13 @@ with sync_playwright() as p:
     assert w.locator('.hc-d.p.s').count() == 1            # 10 декабря: и трата, и подписка
     # 1 декабря 2026 — вторник: одна пустая клетка перед первым числом
     assert w.locator('.hc-e').count() == 1
-    # в галерее «Изменить» есть календарь, добавляется
-    ev("()=>{S.home={calAdded:true,ws:[]};UI.homeEdit=true;render()}"); pg.clock.run_for(100)
-    pg.click('.hw-add:has-text("Календарь")'); pg.clock.run_for(100)
+    # 12.12: в панели «Виджеты на Главной» календарь включается
+    ev("()=>{S.home={calAdded:true,ws:[]};render()}"); pg.clock.run_for(100)
+    pg.click('.hw-edit'); pg.clock.run_for(100)
+    pg.click('.hbpop .hb-tg[data-kind=cal]'); pg.clock.run_for(100)
     assert pg.locator('.hcal').count() == 1
+    pg.keyboard.press('Escape'); pg.mouse.click(5, 5); pg.clock.run_for(100)
     # нажатие открывает Итоги
-    ev("()=>{UI.homeEdit=false;render()}"); pg.clock.run_for(100)
     pg.click('.hcal'); pg.clock.run_for(200)
     assert ev("()=>UI.view") == 'stats' and pg.locator('.fin-mo').count() == 1
     assert errs == [], errs

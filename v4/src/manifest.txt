@@ -57,6 +57,7 @@ features/programs.js
 features/smoke.js
 features/home47.js
 features/dial.js
+features/board.js
 features/evening.js
 features/nowbar.js
 features/important.js

@@ -23,21 +23,34 @@ function hPicks(type){const work=type==="работа",day=dayISO(),list=pickLis
     if(list.length<PICK_GOAL+1){const add=icoTxt(button("hpadd"),"plus","Добавить важное",14);add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}
   return b}
 const WD2=["вс","пн","вт","ср","чт","пт","сб"];
+/* 12.12 (OPEN п. 61): «Мои дни» — Дела: тройка важных (выбираешь сам), Работа: просто 3 выполненные задачи в день. Столбик — 3 отметки за день */
 function hDays(){const sc=weekScore(),b=hBox("Мои дни","неделя "+Math.round(sc.pct*100)+"%","hmydays");b.title="Неделя: "+sc.rows.map((r)=>r[0]+" "+r[1]).join(" · ");
-  [["дела","Дела"],["работа","Работа"]].forEach(([type,name])=>{const w=el("div","wk"+(type==="работа"?" work":""));
-    const hh=el("div","wkh");{const nb=el("b","wk-i");nb.title=name;nb.innerHTML=ico(type==="работа"?"work":"dela",17);nb.appendChild(el("span","sr",name));const sn=el("span","n");sn.title="дн. подряд «не зря»";sn.innerHTML=ico("flame",14);sn.appendChild(document.createTextNode(String(pickStreak(type))));hh.append(nb,sn)}w.appendChild(hh);
-    const row=el("div","wkd");pickWeek(type).forEach((d,i)=>{const c=el("div","dc"+(i===6?" today":"")+(d.rest?" rest":"")+(d.done>=PICK_GOAL?" great":""));
-      c.title=d.day+": важных "+d.done+(d.picked?" из "+d.picked:"")+(d.rest?" · отдых":"");
+  [["дела","Дела"],["работа","Работа"]].forEach(([type,name])=>{const work=type==="работа",w=el("div","wk"+(work?" work":""));
+    const hh=el("div","wkh");{const nb=el("b","wk-i");nb.title=name;nb.innerHTML=ico(work?"work":"dela",17);nb.appendChild(el("span","sr",name));const sn=el("span","n");
+      sn.title=work?"дн. подряд с 3 рабочими задачами":"дн. подряд «не зря»";sn.innerHTML=ico("flame",14);sn.appendChild(document.createTextNode(String(work?workStreak():pickStreak(type))));hh.append(nb,sn)}w.appendChild(hh);
+    const row=el("div","wkd");(work?workWeek():pickWeek(type)).forEach((d,i)=>{const c=el("div","dc"+(i===6?" today":"")+(d.rest?" rest":"")+(d.done>=PICK_GOAL?" great":""));
+      c.title=d.day+": "+(work?"рабочих задач "+d.done:"важных "+d.done+(d.picked?" из "+d.picked:""))+(d.rest?" · отдых":"");
       for(let k=PICK_GOAL-1;k>=0;k--)c.appendChild(el("i",k<Math.min(d.done,PICK_GOAL)?"on":null));
       c.appendChild(el("small",null,WD2[fromISO(d.day).getDay()]));row.appendChild(c)});
     w.appendChild(row);b.appendChild(w)});
   return b}
+/* Работа: сделанные за день рабочие задачи (без LifeCore и рутин); прошлые дни — ещё и из записи дня (задачу могли удалить) */
+const workDoneLive=(day)=>S.tasks.filter((t)=>t.type==="работа"&&t.done&&!t.tpl&&!t.routine&&t.doneAt&&dayOf(t.doneAt)===day).length;
+const workDone=(day)=>Math.max(workDoneLive(day),(((S.days||{})[day]||{}).wdone)||0);
+function workWeek(){const out=[];for(let i=6;i>=0;i--){const d=addDays(dayISO(),-i),n=workDone(d);out.push({day:d,done:n,picked:0,rest:isWeekend(d)&&!n})}return out}
+/* серия: дней подряд с 3+ рабочими задачами; сегодня, пока меньше 3, серию не рвёт; пустые выходные — отдых */
+function workStreak(){let n=0,day=dayISO();const today=day;
+  for(let i=0;i<400;i++){const k=workDone(day);if(k>=PICK_GOAL)n++;else if(day===today||(isWeekend(day)&&!k)){}else break;day=addDays(day,-1)}
+  return n}
 /* неделя в целом: доля «трёх дел» по обеим системам и привычки */
 function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),rows=[];let sum=0,max=0;
-  [["дела","Дела","var(--done)"],["работа","Работа","var(--work)"]].forEach(([type,name,c])=>{const wk=pickWeek(type),si=type==="работа"?"work":"dela";
+  {const type="дела",wk=pickWeek(type);
     const stars=days.filter((d)=>S.tasks.some((t)=>t.type===type&&t.pick&&t.pick.day===d&&t.pick.star&&pickDoneOn(t,d))||(((S.days||{})[d]||{})[PK_SYS[type]]||{}).star).length;
-    const imp=wk.reduce((a,d)=>a+Math.min(d.done,PICK_GOAL),0),cnt=wk.filter((d)=>!d.rest).length;
-    rows.push(["★ главное · "+name.toLowerCase(),stars+" из "+cnt,c,["star",si]],["◆ важные · "+name.toLowerCase(),imp+" из "+cnt*PICK_GOAL,c,["imp",si]]);sum+=imp;max+=cnt*PICK_GOAL});
+    const imp=wk.reduce((a,d)=>a+Math.min(d.done,PICK_GOAL),0),cnt=wk.length;
+    rows.push(["★ главное · дела",stars+" из "+cnt,"var(--done)",["star","dela"]],["◆ важные · дела",imp+" из "+cnt*PICK_GOAL,"var(--done)",["imp","dela"]]);sum+=imp;max+=cnt*PICK_GOAL}
+  /* 12.12: работа — 3 выполненные задачи в день, пустые выходные не считаются */
+  {const wk=workWeek(),done=wk.reduce((a,d)=>a+Math.min(d.done,PICK_GOAL),0),cnt=wk.filter((d)=>!d.rest).length;
+    rows.push(["задачи · работа",done+" из "+cnt*PICK_GOAL,"var(--work)",["check","work"]]);sum+=done;max+=cnt*PICK_GOAL}
   let hp=0,hd=0;days.forEach((d)=>(S.habits||[]).forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitHit(x,d))hd++}}));
   rows.push(["Привычки",hd+" из "+hp,"#a98bff",["habits"]]);
   return{pct:max?sum/max:0,rows}}
@@ -76,13 +89,4 @@ function renderHome(v){ensureExtras();
   const grid=el("div","hgrid");
   renderHomeGrid(grid);
   v.appendChild(grid);hgWatch(grid)}
-/* плитки как на iPhone/Mac: клетка 170×170, клеток в ряду чётное число (2/4/6/8), сетка по центру; на узком экране — 2 клетки поуже */
-const HG_U=170;let HG_RO=null,HG_EL=null;
-function hgFit(g){const W=g.clientWidth;if(!W)return;const gap=parseFloat(getComputedStyle(g).columnGap)||12;
-  let n=Math.floor((W+gap)/(HG_U+gap));n=Math.max(2,n-n%2);
-  /* 11.12: клетки растягиваются на всю ширину, высота ряда — 170 (на телефоне — квадрат) */
-  const u=n===2?Math.min(HG_U,Math.floor((W-gap)/2)):Math.floor((W-gap*(n-1))/n);
-  g.style.setProperty("--n",n);g.style.setProperty("--u",u+"px");g.style.setProperty("--uh",(n===2?u:HG_U)+"px");g.classList.toggle("n2",n<4)}
-function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
-  if(!HG_RO)HG_RO=new ResizeObserver((es)=>es.forEach((e)=>hgFit(e.target)));
-  if(HG_EL&&HG_EL!==g)HG_RO.unobserve(HG_EL);HG_EL=g;HG_RO.observe(g)}
+/* масштаб доски под ширину окна — features/board.js (hgWatch) */

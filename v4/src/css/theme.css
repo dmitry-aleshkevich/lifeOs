@@ -1270,3 +1270,72 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .eve-tag{display:inline-flex;align-items:center;gap:6px;background:#B9A3FF22;color:#B9A3FF;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin-left:8px;vertical-align:middle}
 .mscr .msub{color:var(--muted);font-size:13px;margin:-6px 0 6px}
 @media (max-width:1200px){.ecl-cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ecl-dial{grid-column:1/-1}}
+
+/* ---------- 12.12 (OPEN п. 61) · Главная — фиксированная доска: полосы по 6 клеток 170 px, масштаб — zoom (board.js) ---------- */
+.hgrid.hboard{display:flex;flex-direction:column;gap:12px;width:1080px;margin:0 auto;grid-template-columns:none;grid-auto-rows:auto}
+.hband{display:grid;gap:12px;min-width:0}
+.hband>.hbox{height:100%;min-height:0;min-width:0;overflow:hidden;padding:14px 16px;gap:8px;grid-column:auto!important;grid-row:auto!important}
+.hband{grid-template-rows:100%}
+.hband .hb-h{align-items:center;min-height:26px;margin-bottom:0}.hband .hb-h small{margin-left:0}
+.hvs{margin-left:auto;display:inline-flex;gap:2px;background:var(--soft);border-radius:999px;padding:2px;flex:none}
+.hvs-b{width:30px;height:24px;border:0;border-radius:999px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.hvs-b:hover{color:var(--ink)}.hvs-b.on{background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink)}.hvs-b .ico{display:block}
+.hband .cnt-gear{margin-left:4px}
+.hband>.hbox.hnow{background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%),var(--surface-2)}
+.hband>.hghost{justify-content:center}
+/* круг 4×3: круг во всю высоту плитки */
+.hband>.hdial{padding:16px 18px}.hband .dl{grid-template-columns:minmax(0,1fr) 230px;grid-template-rows:minmax(0,1fr)}.hband .dl-ring{grid-template:minmax(0,1fr)/minmax(0,1fr)}.hband .dl-svg{width:auto;height:100%;max-height:100%;max-width:100%}
+.hband .dl-side{justify-content:space-between;overflow:hidden}.hband .dl-st{margin-top:0}
+/* привычки · сегодня */
+.hht .ht-l{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;justify-content:space-between}
+.hht .ht-r{display:grid;grid-template-columns:24px minmax(0,1fr) auto 34px;gap:10px;align-items:center;min-height:30px}
+.hht .ht-r b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hht .ht-r.on b{color:var(--muted)}
+.hband .hhr .hr-g{grid-template-columns:24px minmax(0,1fr) auto repeat(7,18px) 30px;column-gap:5px}.hband .hhr:not(.hht) .hr-at{font-size:11px}
+.hband .hhr .hr-d{width:15px;height:15px}.hband .hhr .hr-nm{padding:5px 0}.hband .hhr .hr-nm b{font-size:13px}
+/* привычки · неделя: название | 7 кружков (сегодня — кнопка) | серия; в 2 клетках — кружки 14, в 3 — 16; больше 10 привычек — прокрутка */
+.hband .hhw7 .hr-g{grid-template-columns:minmax(0,1fr) repeat(6,16px) 22px 26px;column-gap:4px;row-gap:5px;flex:1;min-height:0;overflow-y:auto;align-content:start;align-items:center;scrollbar-width:thin}
+.hband .hhw7 .hr-nm{padding:0 3px 0 0}.hband .hhw7 .hr-nm b{font-size:13px}.hband .hhw7 .hr-nm.off b{color:var(--muted)}
+.hband .hhw7 .hr-d{width:14px;height:14px}.hband .hhw7 .hr-wd{font-size:10px}.hband .hhw7 .hr-st{font-size:11px}
+.hband .hhw7 .hr-tap{width:22px;height:22px;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;line-height:1;color:#08201d;cursor:pointer;box-shadow:none}
+.hband .hhw7 .hr-tap.wait{background:transparent;border:1.5px solid color-mix(in srgb,var(--ink) 40%,transparent)}.hband .hhw7 .hr-tap.wait:hover{border-color:var(--done);background:color-mix(in srgb,var(--done) 18%,transparent)}
+.hband .hhw7 .hr-tap.on{background:var(--done);border:0}.hband .hhw7 .hr-tap.na{cursor:default}
+.hband .hhw7[data-cw="3"] .hr-g,.hband .hhw7[data-cw="4"] .hr-g,.hband .hhw7[data-cw="6"] .hr-g{grid-template-columns:minmax(0,1fr) repeat(6,22px) 26px 34px;column-gap:6px;row-gap:6px}
+.hband .hhw7[data-cw="3"] .hr-d,.hband .hhw7[data-cw="4"] .hr-d,.hband .hhw7[data-cw="6"] .hr-d{width:16px;height:16px}
+.hband .hhw7[data-cw="3"] .hr-tap,.hband .hhw7[data-cw="4"] .hr-tap,.hband .hhw7[data-cw="6"] .hr-tap{width:24px;height:24px}
+.hband>.hyear .yr{margin:auto 0}
+/* календарь 2×2: ровные кружки */
+.hband .hcal .hc-g{gap:2px 0;font-size:13px}.hband .hcal .hc-g i{width:28px;height:28px;line-height:28px;justify-self:center}
+.hband .hcal .hc-h{height:16px!important;line-height:16px!important;font-size:11px}.hband .hcal .hc-nx{display:flex;margin-top:auto}
+.hpay .hp-l{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.hpay .hp-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.hpay .hp-r span{color:var(--muted);font-variant-numeric:tabular-nums}.hpay .hp-r b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hpay .hp-r small{color:var(--muted)}
+.hpay .hp-r.sub b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--work);margin-left:6px;vertical-align:middle}
+/* мои дни 3×1: Дела и Работа рядом */
+.hband>.hmydays{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-content:start}
+.hband>.hmydays>.hb-h{grid-column:1/-1}.hband>.hmydays .wk+.wk{margin-top:0}.hband>.hmydays .wkh small{display:none}
+.hband>.hmydays .wkd{gap:4px}.hband>.hmydays .dc i{height:8px}.hband>.hmydays .wkh{align-items:center}
+.hdm .dm-r{display:grid;grid-template-columns:repeat(30,1fr);gap:2px;margin-top:4px}.hdm .dm-r i{height:30px;border-radius:3px;background:var(--soft)}
+.hdm .dm-r i.n1{background:color-mix(in srgb,var(--done) 30%,transparent)}.hdm .dm-r i.n2{background:color-mix(in srgb,var(--done) 60%,transparent)}.hdm .dm-r i.n3{background:var(--done)}
+.hdm .work .dm-r i.n1{background:color-mix(in srgb,var(--work) 30%,transparent)}.hdm .work .dm-r i.n2{background:color-mix(in srgb,var(--work) 60%,transparent)}.hdm .work .dm-r i.n3{background:var(--work)}
+.hdm .dm-r i.t{outline:1px solid var(--accent)}.hdm .dm-s{color:var(--muted);font-size:var(--fs-cap)}
+/* финансы 6×1 */
+.hband>.hfin .fin-home{flex:1;min-height:0;overflow:hidden}.hband>.hfin .fin-ch svg{max-height:52px}.hband>.hfin .fin-ch .ch-x{margin-top:2px}
+.hband>.hfin .fin-list{overflow:hidden;max-height:100%}.hband>.hfin .fin-list .sub{padding:3px 10px;min-height:0}
+/* панель «Виджеты на Главной» */
+.hbpop{padding:14px;display:flex;flex-direction:column;gap:2px}.hbpop>b{margin-bottom:6px}
+.hbpop .hb-tg{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left}
+.hb-tg .hb-sw{display:block;width:36px;height:21px;border-radius:999px;background:var(--surface-3);position:relative;flex:none}
+.hb-tg .hb-sw::after{content:"";position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;background:var(--muted);transition:left .15s}
+.hb-tg.on .hb-sw{background:var(--done)}.hb-tg.on .hb-sw::after{left:18px;background:#fff}
+.hband .wk.work .dc i.on{background:color-mix(in srgb,var(--work) 55%,transparent)}.hband .wk.work .dc.great i.on{background:var(--work)}.hband .wk.work .wkh .n{color:var(--work)}
+.hband .hdial .dl-side{justify-content:flex-start}.hband .dl-st{margin-top:auto}
+.hband>.hnow.idle .hn-big{font-size:22px;line-height:1.2;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;margin-top:2px}
+.hband>.hnow.idle .hn-row{justify-content:space-between}.hband>.hnow.idle .hn-x{font-size:13px}
+.hpick .pk-done{margin-top:auto;display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--line);padding-top:10px}
+.pkd-r{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.pkd-r i{width:8px;height:8px;border-radius:50%;background:var(--done)}.pkd-r.work i{background:var(--work)}.pkd-r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:line-through}
+.hband .cnt-ring svg{width:100px;height:100px}
+.hband>.hfin .fin-home{grid-template-columns:auto minmax(0,1fr);align-items:stretch}.hband>.hfin .fin-left{flex-direction:row;gap:28px;align-items:flex-start}.hband>.hfin .fin-left>*{min-width:150px}.hband>.hfin .fin-ch{min-width:0}
+.dl-nx span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hband>.hfin .ch-hd{display:flex;align-items:baseline;gap:12px;min-width:0}.hband>.hfin .ch-hd>:first-child{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hband>.hfin .ch-hd .ch-l{position:static;transform:none;background:none;padding:0;flex:none}

@@ -1,17 +1,19 @@
-# 4.0 · Главная: плитки фиксированного размера (вариант A, 07.12) — S 170×170, M 2×1, L 2×2, XL 4×2;
-# при сжатии меняется только число клеток в ряду (чётное), размеры виджетов те же; на телефоне XL → 2×2;
-# «Привычки» S — 4 строки + «ещё N»; «Привычки · год» не схлопывается; кружок «сегодня» круглый (виджет и выбор даты)
+# 4.0 · Главная — фиксированная доска (12.12, OPEN п. 61): полосы по 6 клеток 170 px, место и размер — из раскладки;
+# окно шире/уже — доска масштабируется целиком (до 140%), размеры в клетках те же; выключенный виджет — соседи делят место;
+# кружок «сегодня» в календаре круглый (виджет и выбор даты)
 from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;
   S.habits=[1,2,3,4,5,6,7,8].map(i=>({id:'h'+i,name:'Привычка '+i}));S.habitLog={[addDays(dayISO(),-1)]:['h1']};
-  S.home={calAdded:true,v47:true,ws:[['cnt','S',{name:'Новый год',date:'2027-01-01'}],['now','S'],['cal','S'],['hab','S'],['prog','M'],['pkd','M'],['pkw','M'],['days','M'],['year','M'],['fin','XL']].map(([kind,size,cfg],i)=>({id:'w'+i,kind,size,cfg:cfg||null}))};
+  S.home={calAdded:true,v47:true,ws:[['cnt','S',{name:'Новый год',date:'2027-01-01'}],['now','S'],['next','S'],['cal','S'],['hab','S'],['prog','M'],['pk','M'],['days','M'],['dial','XL'],['fin','XL']].map(([kind,size,cfg],i)=>({id:'w'+i,kind,size,cfg:cfg||null}))};
   UI.view='home';UI.homeEdit=false;save();render()}"""
-BOX = "()=>[...document.querySelectorAll('.hgrid>.hbox')].map(b=>{const r=b.getBoundingClientRect();return {s:(b.className.match(/hs-(\\w+)/)||[])[1],w:Math.round(r.width),h:Math.round(r.height)}})"
+BOX = "()=>[...document.querySelectorAll('.hband>.hbox')].map(b=>{const r=b.getBoundingClientRect();return {k:b.dataset.kind,cw:+b.dataset.cw,ch:+b.dataset.ch,w:r.width,h:r.height}})"
 U, G = 170, 12
+CELLS = {'now': (2, 1), 'next': (2, 1), 'cnt': (2, 1), 'dial': (4, 3), 'pk': (2, 3), 'hab': (3, 2), 'cal': (3, 2), 'days': (3, 1), 'prog': (3, 1), 'fin': (6, 1)}
 with sync_playwright() as p:
     br = p.chromium.launch()
-    for W in (1600, 1100, 390):
+    zs = []
+    for W in (1900, 1600, 1100):
         pg = br.new_context(viewport=dict(width=W, height=1000)).new_page()
         errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
@@ -21,24 +23,26 @@ with sync_playwright() as p:
         pg.wait_for_selector('#viewSeg button')
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(300)
-        n = int(pg.evaluate("()=>getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--n')"))
-        assert n >= 2 and n % 2 == 0, (W, n)
-        u = int(pg.evaluate("()=>parseInt(getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--u'))"))
-        if n > 2: assert u >= U, (W, u)   # 11.12: клетки тянутся на всю ширину, высота ряда — 170
-        h = int(pg.evaluate("()=>parseInt(getComputedStyle(document.querySelector('.hgrid')).getPropertyValue('--uh'))"))
-        if n > 2: assert h == U, (W, h)
-        want = {'S': (u, h), 'M': (2*u+G, h), 'L': (2*u+G, 2*h+G), 'XL': ((4*u+3*G) if n >= 4 else (2*u+G), 2*h+G)}
-        for b in pg.evaluate(BOX):
-            ew, eh = want[b['s']]
-            assert abs(b['w'] - ew) <= 2 and abs(b['h'] - eh) <= 2, (W, n, b, (ew, eh))
-        # «Привычки» S: 4 строки и «ещё 4»
-        assert pg.locator('.hhab .hb').count() == 4 and pg.locator('.hhab .hb-more').inner_text() == 'ещё 4'
-        # «Привычки · год»: сетка видна
-        assert pg.evaluate("()=>document.querySelector('.hyear .yr').getBoundingClientRect().height") > 40
+        z = float(pg.evaluate("()=>document.querySelector('.hboard').style.zoom"))
+        assert 0.5 < z <= 1.4, (W, z); zs.append(z)
+        # доска занимает ширину и не вылезает
+        bw = pg.evaluate("()=>document.querySelector('.hboard').getBoundingClientRect().width")
+        vw = pg.evaluate("()=>{const v=document.querySelector('#view'),cs=getComputedStyle(v);return v.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)}")
+        assert bw <= vw + 1, (W, bw, vw)
+        got = {b['k']: b for b in pg.evaluate(BOX)}
+        assert set(got) == set(CELLS), (W, sorted(got))   # смоук выключен (нет в ws) — «Привычки» и «Календарь» делят его место
+        for k, (cw, ch) in CELLS.items():
+            b = got[k]
+            assert (b['cw'], b['ch']) == (cw, ch), (W, k, b)
+            ew, eh = (cw * U + (cw - 1) * G) * z, (ch * U + (ch - 1) * G) * z
+            assert abs(b['w'] - ew) <= 2 and abs(b['h'] - eh) <= 2, (W, k, b, (ew, eh))
+        # «Привычки» по умолчанию «сегодня»: все 8 строк
+        assert pg.locator('.hht .ht-r').count() == 8
         # кружок «сегодня» в календаре — круг
         r = pg.evaluate("()=>{const b=document.querySelector('.hcal .hc-d.t').getBoundingClientRect();return [b.width,b.height]}")
         assert abs(r[0] - r[1]) < 1, r
         assert errs == [], errs
+    assert zs[0] > zs[1] > zs[2], zs   # шире окно — крупнее доска
     # выбор даты: кружок дня — круг даже в широкой колонке
     pg.set_viewport_size(dict(width=1600, height=1000))
     pg.evaluate("""()=>{S.tasks.push(Object.assign(task({name:'Т',min:10}),{id:'dp1',type:'дела',where:'today'}));UI.sys='дела';UI.env='list';UI.view='дела';UI.open='dp1';UI.dt='dp1';UI.dtd=null;save();render()}""")
