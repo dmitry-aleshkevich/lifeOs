@@ -6,7 +6,7 @@ function popup(x,y,items){closePop();
   const shut=()=>{if(fly){fly.remove();fly=null}},keep=()=>clearTimeout(tm);
   const box=(list,main)=>{const p=el("div","pop");
     list.forEach((it)=>{if(it==="-"){p.appendChild(el("hr"));return}
-      const b=button(null,it[0]);const more=it[2];if(more)b.className="has";
+      const b=icoLabel(button(null),it[0]);const more=it[2];if(more)b.classList.add("has");
       const open=()=>{if(fly&&fly.of===b)return;shut();fly=box(it[2](),false);fly.classList.add("flyout");fly.of=b;fly.onmouseenter=keep;document.body.appendChild(fly);
         const r=p.getBoundingClientRect(),w=fly.offsetWidth,h=fly.offsetHeight;
         let left=r.right-2;if(left+w>innerWidth-8)left=r.left-w+2;

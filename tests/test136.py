@@ -8,7 +8,7 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b'))" + SEED)
-    pg.goto(URL + "/v2b/build.html")
+    pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.wait_for_timeout(300)
     pg.evaluate("()=>{S.morningOnly=false;S.day.phase='day';S.tasks=[Object.assign(task({name:'Дело',min:15,at:'18:00'}),{id:'a',type:'дела',where:'today'})];UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}")
@@ -50,7 +50,7 @@ with sync_playwright() as p:
     m = b.new_context(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True).new_page()
     m.on("pageerror", lambda e: errs.append(str(e)))
     m.add_init_script(SEED)
-    m.goto(URL + "/v2b/build.html")
+    m.goto(URL + "/v4/build.html")
     m.wait_for_selector('#viewSeg button')
     m.wait_for_timeout(300)
     m.evaluate("()=>{S.tasks=[Object.assign(task({name:'Дело',min:15}),{id:'a',type:'дела',where:'today'})];render();taskMenu(byId('a'),100,100)}")

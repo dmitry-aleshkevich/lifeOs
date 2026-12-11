@@ -7,8 +7,8 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1200,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
-    pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
+    pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
+    pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     pg.evaluate("()=>{UI.sys='работа';UI.view='scen';UI.scenTab='scen';render()}")
     sec=pg.locator('.scsec[data-sid=t-clean]');assert sec.count()==1
     btn=sec.locator('.chipb.on').filter(has_text='Добавить').first;assert 'ToDo' not in btn.inner_text()

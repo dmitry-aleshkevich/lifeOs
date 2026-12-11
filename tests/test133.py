@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/@supabase/supabase-js@2", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b')&&!localStorage.getItem('lifeos.v1'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('__fakesess',JSON.stringify({user:{id:'u'}}))")
-    pg.goto(URL + "/index.html")
+    pg.goto(URL + "/v4/index.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(2000)
     pg.evaluate("()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks=[Object.assign(task({name:'Старая',min:5}),{type:'дела',where:'today',ord:0})];UI.view='tasks';UI.sys='дела';UI.env='list';save();render()}")

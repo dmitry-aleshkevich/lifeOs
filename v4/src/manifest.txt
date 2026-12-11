@@ -9,6 +9,7 @@ css/theme.css
 lib/qrcode.js
 [js]
 core/head.js
+ui/icons.js
 core/base.js
 ui/card.js
 core/timer.js

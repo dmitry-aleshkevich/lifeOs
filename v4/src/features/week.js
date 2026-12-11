@@ -70,7 +70,7 @@ ENVS.week={name:"Неделя",render(host){
   const title=f.getDate()+(f.getMonth()!==l.getMonth()?" "+WK_MN[f.getMonth()]:"")+"–"+l.getDate()+" "+WK_MN[l.getMonth()];
   const bar=el("div","calbar wkbar"),pv=el("button","chipb","‹"),nx=el("button","chipb","›"),tb=el("button","chipb","Сегодня");
   pv.type=nx.type=tb.type="button";pv.id="wkprev";nx.id="wknext";tb.id="wktoday";pv.onclick=()=>wkNav(-1);nx.onclick=()=>wkNav(1);tb.onclick=()=>{WK.a=wkMonday(td);render()};
-  const pl=button("chipb on","✨ Спланировать сток");pl.id="wkplan";pl.title="Задачи с длительностью без времени встанут в свободные окна недели";pl.onclick=weekPlan;
+  const pl=icoLabel(button("chipb on"),"✨ Спланировать сток");pl.id="wkplan";pl.title="Задачи с длительностью без времени встанут в свободные окна недели";pl.onclick=weekPlan;
   const all=button("chipb"+(WK.all?" on":""),"Весь бэклог");all.id="wkall";all.onclick=()=>{WK.all=!WK.all;render()};
   const zo=el("button","chipb","−"),zi=el("button","chipb","+");zo.type=zi.type="button";zo.id="wkzo";zi.id="wkzi";zo.title="Отдалить";zi.title="Приблизить";
   zo.onclick=()=>wkZoom(1/1.25);zi.onclick=()=>wkZoom(1.25);

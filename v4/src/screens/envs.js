@@ -14,7 +14,9 @@ function feedRender(host,items){
   timed.forEach((t)=>{if(!put&&feedMin(t.at)>nm)putNow();row(t,true)});
   if(timed.length&&!put)putNow();
   if(loose.length){const h=el("div","ghead fsub");h.appendChild(el("span",null,timed.length?"Без времени":"Сегодня без времени"));
-    h.appendChild(el("span",null,loose.length+" · "+loose.reduce((a,t)=>a+(t.done?0:t.min),0)+" мин"));f.appendChild(h);loose.forEach((t)=>row(t,false))}}
+    h.appendChild(ghSum(loose));f.appendChild(h);loose.forEach((t)=>row(t,false))}}
+/* 11.12 (п. 53): шапка группы — «3 · ⏱ 2 ч 10», ноль минут не пишем */
+function ghSum(items){const m=items.reduce((a,t)=>a+(t.done?0:t.min||0),0),s=el("span","gsum",String(items.length));if(m){s.appendChild(document.createTextNode(" · "));s.insertAdjacentHTML("beforeend",ico("clock",13));s.appendChild(document.createTextNode(icoMin(m)))}return s}
 const ENVS={
   list:{name:"Список",render(host){
     host.appendChild(qaBox("top"));
@@ -29,11 +31,11 @@ const ENVS={
       [["Сейчас",q.cur],["Дальше",q.nxt]].forEach(([label,items])=>{
         if(!items.length)return;
         const h=el("div","ghead");h.appendChild(el("span",null,label));
-        h.appendChild(el("span",null,items.length+" · "+items.reduce((a,t)=>a+(t.done?0:t.min),0)+" мин"));host.appendChild(h);
+        h.appendChild(ghSum(items));host.appendChild(h);
         items.forEach((t)=>rowWithKids(host,t))});
       if(!q.all.length)host.appendChild(el("div","empty","Закинь задачи из проектов на канбан в «В работу» — они появятся здесь."));
       host.appendChild(qaBox("bottom"));return}
-    {const hb=button("chipb"+(HD.hide?"":" on"),HD.hide?"Завершённые скрыты":"Завершённые видны");hb.id="hdtog";hb.title="Показать или скрыть выполненные задачи в списке";hb.onclick=hdToggle;
+    {const hb=icoBtn("chipb"+(HD.hide?"":" on"),HD.hide?"eyeOff":"eye",HD.hide?"Завершённые скрыты":"Завершённые видны");hb.id="hdtog";hb.title=HD.hide?"Выполненные скрыты — показать":"Выполненные видны — скрыть";hb.onclick=hdToggle;
       const hr=el("div","hdrow");hr.appendChild(hb);host.appendChild(hr)}
     if(CORE.show)routineGroup(host,"morning");
     const groups=[["today","Сегодня"],["tomorrow","Завтра"],["backlog","Дела"],["wait","Жду"],["","Без места"]];
@@ -46,9 +48,9 @@ const ENVS={
       if(!items.length&&k==="")return; any=true;   /* четыре основные группы видны всегда — в пустую можно бросать */
       const h=el("div","ghead"+(onlyToday?"":" fold"));h.dataset.where=k;const op=onlyToday||gOpen(k);h.dataset.open=op?"1":"0";
       const lb=el("span",null);if(!onlyToday)lb.appendChild(el("span","gt",op?"▾":"▸"));lb.appendChild(document.createTextNode(label));h.appendChild(lb);
-      h.appendChild(el("span",null,items.length+" · "+items.reduce((s,t)=>s+(t.done?0:t.min),0)+" мин"));
+      h.appendChild(ghSum(items));
       if(!onlyToday)h.onclick=()=>{if(!swallow)gToggle(k)};
-      if(k==="today"){const gb=button("chipb gday","В календарь");gb.title="Все задачи сегодня со временем — в Google Calendar";
+      if(k==="today"){const gb=icoBtn("chipb gday","calPlus","В календарь",15);gb.title="Все задачи сегодня со временем — в Google Calendar";
         gb.onclick=async(e)=>{e.stopPropagation();let n=0;for(const t of mine().filter((x)=>x.at&&!x.done&&(x.where==="today"||x.due===dayISO()))){if(await toCalendar(t))n++;else break}if(n)note("В календаре: "+n);else if(!mine().some((x)=>x.at&&!x.done))note("Нет сегодняшних задач со временем")};h.insertBefore(gb,h.lastChild)}
       host.appendChild(h);
       if(op){if(onlyToday&&k==="today")feedRender(host,items);else items.forEach((t)=>rowWithKids(host,t))}
@@ -89,8 +91,8 @@ const ENVS={
   kanban:{name:"Канбан",render(host){
     const work=UI.sys==="работа";
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
-    const mz=MZ.show,MZC=["min","⚡ Минутка","yellow"];
-    const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","yellow"],["wait","Жду","violet"],["done","Готово","green"]]
+    const mz=MZ.show,MZC=["min","Минутка","yellow"];
+    const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","orange"],["wait","Жду","violet"],["done","Готово","green"]]
       :[...(mz?[MZC]:[]),["today","Сегодня","orange"],["focus","Фокус","red"],["tomorrow","Завтра","blue"],["wait","Жду","violet"],["done","Готово","green"]]   /* 10.12, Дмитрий: «Нужно делать» — проект, Фокус — то, что прямо сейчас (часть «Сегодня») */
     const STATO=kbOrder(STAT);
     const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
@@ -100,7 +102,7 @@ const ENVS={
     const colX=(h,k)=>{if(!k.startsWith("c:"))return;const c=S.cols.find((x)=>x.id===k.slice(2));if(!c)return;
       const tag=h.querySelector(".tag");const nm=el("input","hin vn");nm.type="text";nm.value=c.name;nm.maxLength=30;nm.setAttribute("aria-label","Название колонки");
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
-      const dv=button("ib danger","🗑");dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
+      const dv=icoBtn("ib danger","trash","Удалить колонку",15);dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
     board("","status",STATO,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k==="focus"?{where:"today",focus:true}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);

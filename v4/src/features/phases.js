@@ -56,26 +56,28 @@ function minMorningInit(){scenInit();if(S.minSeed)return;S.minSeed=1;
 function morningStart(){S.day.phase="day";wakeMark();save();render()}
 function morningScreen(v){
   minMorningInit();
-  const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(el("h2",null,back?"С возвращением":"Доброе утро ☀️"));
-  const sk=button("chipb","Пропустить");sk.id="mskip";sk.onclick=morningStart;
-  const pk=button("chipb","Все дела");pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
-  const hb=el("div","mhb");hb.append(pk,sk);h.appendChild(hb);w.appendChild(h);
+  const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(back?el("h2",null,"С возвращением"):icoTxt(el("h2","mh-t sun"),"sun","Доброе утро",26));
+  /* 11.12 (п. 53): кнопки шапки — иконками с подсказкой; QR для телефона — в «⋯» */
+  const sk=icoBtn("chipb","skip","Пропустить");sk.id="mskip";sk.onclick=morningStart;
+  const pk=icoBtn("chipb","list","Все дела");pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
+  const qb=icoBtn("chipb"+(UI.mqr?" on":""),"more","Ещё");qb.id="mmore";qb.onclick=(e)=>{e.stopPropagation();const r=qb.getBoundingClientRect();popup(r.left,r.bottom+6,[[(UI.mqr?"Скрыть":"Показать")+" QR-код для телефона",()=>{UI.mqr=!UI.mqr;render()}]])};
+  const hb=el("div","mhb");hb.append(qb,pk,sk);h.appendChild(hb);w.appendChild(h);if(UI.mqr)w.appendChild(qrBox());
   if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
-  w.appendChild(el("div","hub-step","1. Утро"));
+  w.appendChild(el("div","hub-step","1 · Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
-  w.appendChild(el("div","hub-step","2. Важное на сегодня: одно главное и два важных"));
+  {const s2=el("div","hub-step","2 · Важное ");const i2=icoEl("info",14,"hs-i");i2.title="Одно главное и два важных";s2.appendChild(i2);w.appendChild(s2)}
   {const q=dailyQs();if(q)w.appendChild(q)}   /* 10.12: два вопроса дня — здесь, рядом с тройкой (с Главной убраны) */
   pickStrip(w,"all");
   const go=button("hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.id="mgo";go.onclick=morningStart;w.appendChild(go);
-  w.appendChild(qrBox());v.appendChild(w)}
+  v.appendChild(w)}
 function eveningScreen(v){
-  const w=el("div","mscr");const h=el("div","mh");h.appendChild(el("h2",null,"Вечер 🌙"));
-  const bk=button("chipb","Назад");bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
-  const pk=button("chipb","Все дела");pk.id="epeek";pk.onclick=()=>{UI.peek="evening";render()};
+  const w=el("div","mscr");const h=el("div","mh");h.appendChild(icoTxt(el("h2","mh-t moon"),"moon","Вечер",24));
+  const bk=icoBtn("chipb","back","Назад");bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
+  const pk=icoBtn("chipb","list","Все дела");pk.id="epeek";pk.onclick=()=>{UI.peek="evening";render()};
   const hb=el("div","mhb");hb.append(pk,bk);h.appendChild(hb);w.appendChild(h);
   scenChips(w,"evening");routineGroup(w,"evening",true);v.appendChild(w)}
 function closedScreen(v){
-  const w=el("div","mscr closed");w.appendChild(el("h2",null,"День закрыт 🌙"));
+  const w=el("div","mscr closed");w.appendChild(icoTxt(el("h2","mh-t moon"),"moon","День закрыт",24));
   const t=S.tasks.filter((x)=>!x.routine&&!x.link&&x.done&&x.doneAt&&dayOf(x.doneAt)===S.day.iso);
   const sp=Math.round(t.reduce((m,x)=>m+(x.spent||0),0)/60000);
   w.appendChild(el("p","dsum","Сделано задач: "+t.length+(sp?" · "+sp+" мин по таймеру":"")+". Утро и вечер: "+[...rItems("morning"),...rItems("evening")].filter((x)=>x.done).length+" из "+[...rItems("morning"),...rItems("evening")].length+"."));
@@ -92,7 +94,7 @@ function routineGroup(host,k,force){
   h.onclick=()=>{UI.rOpen=UI.rOpen||{};UI.rOpen[k]=!open;render()};host.appendChild(h);
   if(!open)return;
   items.forEach((t)=>rowWithKids(host,t));
-  const add=button("radd","+ Пункт");
+  const add=icoBtn("radd","plus","+ Пункт",15);add.title="Добавить пункт";
   add.onclick=()=>{const t=makeTask({name:"Новая задача",min:0},{routine:k,where:"today"});render();
     const nm=document.querySelector('[data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true)};
   host.appendChild(add)}

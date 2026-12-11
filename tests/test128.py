@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.route("**/@supabase/supabase-js@2",lambda r:r.fulfill(body=FAKE,content_type="application/javascript"))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b')&&!localStorage.getItem('lifeos.v1'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('__fakesess',JSON.stringify({user:{id:'u'}}))")
-    pg.goto(URL+"/index.html");pg.wait_for_selector('#viewSeg button');pg.clock.run_for(2000)
+    pg.goto(URL+"/v4/index.html");pg.wait_for_selector('#viewSeg button');pg.clock.run_for(2000)
     a,bb,c=pg.evaluate("""()=>{scenInit();const ev=S.scen.find(s=>s.kind==='evening'),v=ev.versions[0];
       S.tasks=S.tasks.filter(t=>!(t.type==='сценарий'&&t.sc===ev.id));
       [['Кухня',5],['Сумка',2],['Зубы',0]].forEach(([n,m],i)=>S.tasks.push(task({name:n,min:m},{type:'сценарий',sc:ev.id,sv:v.id,where:'',ord:i})));scenApply(ev,v);S.day.phase='evening';save();render();

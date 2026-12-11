@@ -7,7 +7,7 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL + "/v2b/build.html")
+    pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.wait_for_timeout(300)
     pg.evaluate("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks=[];

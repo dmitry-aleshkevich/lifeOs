@@ -18,7 +18,7 @@ with sync_playwright() as p:
     night = pg.locator('#rail .rl-night')
     assert night.count() == 1 and 'с 02:00' in night.inner_text()
     pin = pg.locator('#rail .rl-pin:not(.ghost)')
-    assert 'вечер 01:00' in pin.inner_text() and pg.locator('#rail .rl-pin.ghost').count() == 0
+    assert '01:00' in pin.inner_text() and pin.locator('svg').count() == 1   # 11.12: 🌙 01:00 без слова «вечер» and pg.locator('#rail .rl-pin.ghost').count() == 0
     assert ev("()=>eveRel()") == 240
     # тянем вверх на 30 мин
     k = float(ev("()=>RAIL.px")) / 60
@@ -28,7 +28,7 @@ with sync_playwright() as p:
     pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x, y - 10); pg.mouse.move(x, y - 30 * k, steps=5); pg.mouse.up()
     pg.clock.run_for(300)
     assert ev("()=>S.eve.day") == {"d": "2026-12-08", "m": 210}, ev("()=>S.eve")
-    assert 'вечер 00:30' in pg.locator('#rail .rl-pin:not(.ghost)').inner_text()
+    assert '00:30' in pg.locator('#rail .rl-pin:not(.ghost)').inner_text()
     assert pg.locator('#rail .rl-pin.ghost').count() == 1
     # пуш «Вечер» сегодня на 30 мин раньше, обычное время не тронуто
     assert ev("()=>onceOf('evening','2026-12-08')") == {"key": "evening", "day": "2026-12-08", "time": "00:15"}, ev("()=>S.pushOnce")

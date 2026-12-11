@@ -7,7 +7,7 @@ function nowPaint(){
   w.hidden=!show;if(!show){w.dataset.now="";return}
   const left=leftOf(t),sw=t.tm.sw,over=!sw&&left<0,spent=spentOf(t),tot=t.min*60000||1;
   if(w.dataset.now!==t.id||!w.querySelector(".nb-tm")){w.dataset.now=t.id;w.className="nowbar"+(t.type==="работа"?" work":"");w.innerHTML="";
-    const p=button("nb-ic","❚❚");p.title="Пауза";p.onclick=()=>{toggleT(t);nowPaint()};
+    const p=button("nb-ic");p.innerHTML=ico("pause",16);p.title="Пауза";p.setAttribute("aria-label","Пауза");p.onclick=()=>{toggleT(t);nowPaint()};
     const tx=el("div","nb-tx");tx.append(el("small",null,"Сейчас · "+(t.type==="работа"?"Работа":"Дела")),el("b",null,t.name));
     tx.onclick=()=>{if(UI.sys!==t.type||UI.view!=="tasks"){UI.sys=t.type;UI.view="tasks"}UI.open=t.id;render()};
     const tm=el("span","nb-tm"),bar=el("u","nb-bar");bar.appendChild(el("i"));

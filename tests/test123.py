@@ -3,7 +3,7 @@ import json
 from playwright.sync_api import sync_playwright
 from paths import ROOT, URL
 FAKE=open(ROOT/"fake_sb.js",encoding="utf8").read()
-URL=URL+"/index.html"
+URL=URL+"/v4/index.html"
 def mk(b):
     c=b.new_context(viewport=dict(width=1300,height=900));pg=c.new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))

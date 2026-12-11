@@ -8,8 +8,8 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1100,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
-    pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
+    pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
+    pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     pg.evaluate("""async(px)=>{const s=await mpStore('readwrite');
       s.put({id:'d1',type:'img',src:px,x:100,y:3800,w:600,h:400,z:1});s.put({id:'d2',type:'text',text:'Кроссовый мотоцикл',x:900,y:4000,fs:80,color:'#fff',z:2});
       s.put({id:'b1',type:'img',src:px,x:100,y:2000,w:600,h:400,z:1});s.put({id:'m1',type:'text',text:'Вилла',x:100,y:100,fs:80,z:1});

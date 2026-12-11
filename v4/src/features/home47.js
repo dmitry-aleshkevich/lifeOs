@@ -12,7 +12,7 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
   const n=el("b","hn-n");n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
   const l=leftOf(t),sw=t.tm.sw,sec=Math.max(0,Math.round(Math.abs(sw?(NOW()-(t.tm.seg||NOW()))+(t.acc||0):(l||0))/1000));
   const s=el("div","hn-t");s.textContent=Math.floor(sec/60)+":"+pad2(sec%60);
-  const row=el("div","hn-row"),ps=button("hn-b",run?"❚❚":"▶"),ok=button("hn-b ok","✓");ps.title=run?"Пауза":"Продолжить";ok.title="Готово";
+  const row=el("div","hn-row"),ps=button("hn-b"),ok=button("hn-b ok");ps.innerHTML=ico(run?"pause":"play",15);ok.innerHTML=ico("check",18);ps.title=run?"Пауза":"Продолжить";ok.title="Готово";ps.setAttribute("aria-label",ps.title);ok.setAttribute("aria-label",ok.title);
   ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
   row.append(s,ps,ok);b.append(n,row);
   if(!sw&&t.min){const f=Math.min(1,Math.max(0,1-(l||0)/(t.min*6e4))),p=el("div","hn-p"),i=el("i");i.style.width=(f*100).toFixed(1)+"%";p.appendChild(i);b.appendChild(p)}
@@ -99,7 +99,7 @@ function hHabitsRich(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitA
     ck.disabled=!habitApplies(x,day);ck.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;setHabit(x.id,day,!ok);save();render()};
     const nm=el("div","hr-nm");nm.appendChild(el("b",null,x.name));g.append(ck,nm,el("span","hr-at",x.at||""));
     days.forEach((d)=>{const a=habitApplies(x,d),hit=a&&habitHit(x,d);g.appendChild(el("i","hr-d"+(!a?" na":hit?" on":d===day?" wait":" off")+(d===day?" t":"")))});
-    const st=streakOf(x);g.appendChild(el("span","hr-st",st>1?"🔥"+st:""))});
+    const st=streakOf(x),ss=el("span","hr-st");if(st>1){ss.innerHTML=ico("flame",12);ss.appendChild(document.createTextNode(st));ss.title="Серия: "+st}g.appendChild(ss)});
   b.appendChild(g);b.onclick=(e)=>{if(!UI.homeEdit&&!e.target.closest(".hr-ck")){UI.view="habits";render()}};return b}
 {const old=HW.hab.make;HW.hab.make=(w)=>w&&(w.size==="L"||w.size==="XL")?hHabitsRich():old(w)}
 

@@ -50,7 +50,7 @@ function scenSent(sc,ver,n){
   const b=document.querySelector('.scsec[data-sid="'+sc.id+'"] [data-ver="'+ver.id+'"] [data-a=apply]');
   if(b){const old=b.textContent;b.classList.add("sent");b.textContent="✓ Отправлено";setTimeout(()=>{if(b.isConnected){b.classList.remove("sent");b.textContent=old}},1200)}}
 function renderScen(v){scenInit();
-  v.appendChild(el("div","ghead")).appendChild(el("span",null,"Сценарии — набор задач, колонки — его версии. Задачи те же, что в Делах"));
+  v.appendChild(el("div","ghead")).appendChild(icoTxt(el("span","sc-h"),"info","Сценарии",14)).title="Сценарий — набор задач, колонки — его версии. Задачи те же, что в Делах";
   const fl=el("div","scflt");fl.id="scflt";
   [["morning","Утро"],["evening","Вечер"]].forEach(([k,l])=>{const hid=!!SCH[k],b=button("chipb"+(hid?"":" on"),l+(hid?" ▾":" ▴"));b.dataset.hide=k;b.setAttribute("aria-pressed",!hid);
     b.title=hid?"Показать настройку сценария":"Скрыть настройку сценария";b.onclick=()=>{SCH[k]=!SCH[k];write("lifeos.v2b.schide",SCH);render()};fl.appendChild(b)});
@@ -62,7 +62,7 @@ function renderScen(v){scenInit();
     const hd=el("div","ghead sch");
     const nm=el("input","hin scnm");nm.type="text";nm.value=(sc.icon?sc.icon+" ":"")+sc.name;nm.maxLength=30;nm.setAttribute("aria-label","Название сценария");
     nm.onchange=()=>{const x=nm.value.trim();if(x){sc.name=x;sc.icon="";save();render()}else nm.value=sc.name};hd.appendChild(nm);
-    const av=button("chipb","+ Версия");av.dataset.a="addver";av.onclick=()=>{const base=sc.versions[sc.versions.length-1];const nv={id:"v-"+uid(),name:"Версия "+(sc.versions.length+1)};sc.versions.push(nv);scenCopyVer(sc,base,nv);save();render()};hd.appendChild(av);
+    const av=icoTxt(button("chipb sc-add"),"plus","Версия",14);av.dataset.a="addver";av.onclick=()=>{const base=sc.versions[sc.versions.length-1];const nv={id:"v-"+uid(),name:"Версия "+(sc.versions.length+1)};sc.versions.push(nv);scenCopyVer(sc,base,nv);save();render()};hd.appendChild(av);
     if(sc.kind==="custom"){const d=button("ib danger","🗑");d.setAttribute("aria-label","Удалить сценарий");d.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id));S.scen.splice(si,1);save();render()};hd.appendChild(d)}
     const verOf=(k)=>sc.versions.find((x)=>x.id===k);
     kbBoard(sec,{headEl:hd,id:"scen",kbCls:"scb",colCls:"scol",
@@ -74,7 +74,7 @@ function renderScen(v){scenInit();
       colHead:(h,k)=>{const ver=verOf(k);
         const vn=el("input","hin vn");vn.type="text";vn.value=ver.name;vn.maxLength=30;vn.setAttribute("aria-label","Название версии");vn.onchange=()=>{const x=vn.value.trim();if(x){ver.name=x;save()}else vn.value=ver.name};h.appendChild(vn);
         h.appendChild(el("span","cnt",fmtMin(scenSum(sc,ver))));
-        if(sc.versions.length>1){const dv=button("ib danger","🗑");dv.dataset.a="delver";dv.setAttribute("aria-label","Удалить версию");dv.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id&&t.sv===ver.id));sc.versions=sc.versions.filter((x)=>x!==ver);save();render()};h.appendChild(dv)}},
+        if(sc.versions.length>1){const dv=button("ib danger");dv.innerHTML=ico("trash",15);dv.dataset.a="delver";dv.setAttribute("aria-label","Удалить версию");dv.onclick=()=>{S.tasks=S.tasks.filter((t)=>!(t.type==="сценарий"&&t.sc===sc.id&&t.sv===ver.id));sc.versions=sc.versions.filter((x)=>x!==ver);save();render()};h.appendChild(dv)}},
       colFoot:(c,k)=>{const ver=verOf(k);
         const ap=button("chipb on",sc.kind==="morning"?"Применить к утру":sc.kind==="evening"?"Добавить в вечер":"Добавить в «Сегодня»");ap.dataset.a="apply";ap.style.marginTop="10px";ap.onclick=()=>{const n=scenTasks(sc,ver).length;scenApply(sc,ver);scenSent(sc,ver,n)};c.appendChild(ap)}})});
   const add=button("chipb on","＋ Сценарий");add.id="scadd";add.onclick=()=>{S.scen.push({id:"t-"+uid(),kind:"custom",name:"Новый сценарий",icon:"",versions:[{id:"std",name:"Стандарт"}]});save();render()};v.appendChild(add)}

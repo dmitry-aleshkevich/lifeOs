@@ -12,7 +12,7 @@ function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioCont
 window.__ac=()=>AC&&AC.state;
 ["pointerdown","keydown","touchstart"].forEach((ev)=>document.addEventListener(ev,audio,{capture:true,passive:true}));
 function ring(){window.__rings=(window.__rings||0)+1;
-  document.title="⏰ Время вышло";setTimeout(()=>{document.title="LifeOS v2 — бета"},4000);
+  document.title="⏰ Время вышло";setTimeout(()=>{document.title="LifeOS — Beta 4"},4000);
   try{audio();if(!AC)return;
     if(AC.state!=="running"){AC.resume().then(beeps).catch(()=>{});return}
     beeps()}catch{}}
@@ -58,12 +58,12 @@ function pillText(t){
 function paintPill(b,t){
   const m=t.tm,l=leftOf(t),over=!!m&&!m.sw&&l<0;
   b.classList.toggle("run",!!m&&m.run&&!over);b.classList.toggle("over",over);b.classList.toggle("pause",!!m&&!m.run);
-  if(b.classList.contains("play")){b.textContent=m&&m.run?"⏸":"▶";return}
+  if(b.classList.contains("play")){const k=m&&m.run?"pause":"play";if(b.dataset.ic!==k||!b.firstElementChild){b.dataset.ic=k;b.innerHTML=ico(k,14)}return}
   if(!m){if(b.firstElementChild||!b.textContent)b.textContent=pillText(t);else if(b.textContent!==pillText(t))b.textContent=pillText(t);return}
   /* запущенный таймер: две зоны — значок ⏸/▶ ставит на паузу и продолжает, время (остальная кнопка) завершает задачу */
   let pi=b.querySelector(":scope>.pi"),pt=b.querySelector(":scope>.pt");
   if(!pi||!pt){b.textContent="";pi=el("span","pi");pt=el("span","pt");b.append(pi,pt)}
-  const a=m.run?"❚❚":"▶",x=pillTime(t);if(pi.textContent!==a)pi.textContent=a;if(pt.textContent!==x)pt.textContent=x}
+  const a=m.run?"pause":"play",x=pillTime(t);if(pi.dataset.ic!==a){pi.dataset.ic=a;pi.innerHTML=ico(a,10)}if(pt.textContent!==x)pt.textContent=x}
 function tick(){
   S.tasks.forEach((t)=>{const m=t.tm;if(m&&m.run&&!m.sw&&!m.rang&&m.end-NOW()<=0){m.rang=true;save();ring()}});
   document.querySelectorAll("[data-tid]").forEach((b)=>{const t=byId(b.dataset.tid);if(t&&!t.done)paintPill(b,t)})}

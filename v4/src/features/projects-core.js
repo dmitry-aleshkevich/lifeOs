@@ -18,8 +18,8 @@ function rowDrag(g,r,ul,done){g.addEventListener("pointerdown",(ev)=>{if(ev.butt
     const cur=r.nextSibling;if(before!==cur){ul.insertBefore(r,before);moved=true}};
   const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);r.classList.remove("drag");if(moved)done()};
   addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})}
-function trashBtn(title,act){const dl=button("pe pdel","🗑");dl.title=title;dl.setAttribute("aria-label",title);
-  dl.onclick=()=>{if(dl.dataset.arm!=="1"){dl.dataset.arm="1";dl.textContent="Точно?";setTimeout(()=>{dl.dataset.arm="";dl.textContent="🗑"},2500);return}act()};return dl}
+function trashBtn(title,act){const dl=button("pe pdel");dl.innerHTML=ico("trash",15);dl.title=title;dl.setAttribute("aria-label",title);
+  dl.onclick=()=>{if(dl.dataset.arm!=="1"){dl.dataset.arm="1";dl.textContent="Точно?";setTimeout(()=>{dl.dataset.arm="";dl.innerHTML=ico("trash",15)},2500);return}act()};return dl}
 function projClose(){const p=document.getElementById("ppop");if(p)p.remove()}
 function projOpen(){
   if(document.getElementById("ppop")){projClose();return}

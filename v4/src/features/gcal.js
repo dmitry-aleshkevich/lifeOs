@@ -44,7 +44,7 @@ function panel(t){
   cl.appendChild(nw);p.appendChild(cl);
   // подвал: дата и время; удаление и календарь — в меню «⋯»
   const r3=el("div","row pfoot");
-  const dtb=button("dtbtn"+((t.at||t.due)?" set":""),(t.at||t.due)?dateLabel(t):"📅");
+  const dtb=button("dtbtn"+((t.at||t.due)?" set":""),(t.at||t.due)?dateLabel(t):null);if(!(t.at||t.due))dtb.innerHTML=ico("cal",15);
   dtb.title="Дата и время";const opn=()=>{if(UI.dt===t.id)return;UI.dt=t.id;UI.dtd=null;render()};dtb.onclick=opn;let hv=0;dtb.onmouseenter=()=>{clearTimeout(hv);hv=setTimeout(opn,180)};dtb.onmouseleave=()=>clearTimeout(hv);r3.appendChild(dtb);
   p.appendChild(r3);
   if(UI.dt===t.id){

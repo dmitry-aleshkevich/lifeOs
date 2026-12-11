@@ -1,4 +1,4 @@
-# серый счётчик «через N мин» слева от кнопки времени (в ленте дня скрыт — время колонкой); опоздание не показывается (08.12); не показывается где не нужно
+# серый счётчик «через N мин» слева от кнопки времени (в ленте дня скрыт — время колонкой); ⚠ не показывается (08.12); не показывается где не нужно
 import json
 from playwright.sync_api import sync_playwright
 from paths import URL
@@ -7,8 +7,8 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1200,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
-    pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
+    pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
+    pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     pg.evaluate("""()=>{const d=new Date();d.setHours(15,0,5,0);window.__off=d.getTime()-Date.now();
       S.morningOnly=false;S.day.phase='day';S.tasks=[];
       const m=(id,n,o)=>Object.assign(task({name:n,min:20},{type:'дела',where:'today',ord:S.tasks.length}),{id},o||{});

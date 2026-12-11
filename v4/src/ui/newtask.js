@@ -63,7 +63,7 @@ function qaBox(pos){
       else addQuick(pos,false)}};
   inp.onblur=()=>setTimeout(()=>{sug.hidden=true},150);inp.onfocus=()=>drawSug();
   const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
-  const paint=()=>{pl.textContent="▶"+(st.dur?" "+st.dur:"")};paint();
+  const paint=()=>{pl.innerHTML=ico("play",12)+(st.dur?" "+st.dur:"")};paint();
   pl.onclick=()=>{if(!st.txt.trim()){inp.focus();return}addQuick(pos,true)};
   onMenu(pl,(x,y)=>{
     const pick=(m)=>{st.dur=m;paint();if(inp.value.trim()){st.txt=inp.value;addQuick(pos,false)}};
@@ -114,6 +114,8 @@ function kbFold(fk,v){KBF[fk]=v;write("lifeos.v4.kbfold",KBF);render()}
 function kbFocusDim(kb){if(!F.on)return;focusEnsure(UI.sys);const ids=new Set(F.ids[UI.sys]||[]);
   kb.querySelectorAll(".card[data-cid]").forEach((c)=>{const t=byId(c.dataset.cid);if(!t)return;const top=t.link?byId(t.link)||t:t;
     if(!ids.has(t.id)&&!ids.has(top.id))c.classList.add("fdim")})}
+/* 11.12 (п. 53): у колонки статуса — своя иконка; «0:00» не пишем; «+ Задача» и ⠿ — при наведении на колонку */
+const KB_ICO={min:"bolt",todo:"stTodo",doing:"stDoing",wait:"stWait",done:"stDone",today:"stTodo",focus:"focus",tomorrow:"cal"};
 function kbBoard(host,o){
   const {id,cols,pick,addOpts,base}=o,work=UI.sys==="работа";
   if(o.headEl)host.appendChild(o.headEl);else if(o.label!=="")host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));   /* 4.0: у доски статусов подписи нет — колонки говорят сами */
@@ -128,7 +130,7 @@ function kbBoard(host,o){
     const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||id==="status"),folded=canFold&&kbFolded(fk);
     if(folded)c.classList.add("kfold");
     if(o.colHead)o.colHead(h,k,items,c);
-    else{h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0);h.appendChild(el("span","hsum",Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}
+    else{if(id==="status"&&KB_ICO[k])h.appendChild(icoEl(KB_ICO[k],15,"kb-ic "+k));h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0),hs=el("span","hsum");if(sm){hs.innerHTML=ico("clock",12);hs.appendChild(document.createTextNode(Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}h.appendChild(hs)}
       if(id==="status"&&((work&&k==="todo")||(!work&&k==="today")||k==="done")){
         const b=button("clr","Очистить");b.title=k==="done"?"Убрать выполненные с доски":"Вернуть задачи в проекты";
         b.onclick=()=>clearColumn(k);h.appendChild(b)}
@@ -142,7 +144,7 @@ function kbBoard(host,o){
     if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true});
     else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
     if(!(id==="status"&&k==="done")){
-      const add=button("add","+ Задача");add.dataset.a="addtask";
+      const add=icoTxt(button("add"),"plus","Новая задача",14);add.dataset.a="addtask";
       const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
           const nm=document.querySelector('#view [data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true,addNew)};add.onclick=addNew;
       c.appendChild(add)}

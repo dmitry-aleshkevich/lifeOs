@@ -63,7 +63,7 @@ function paintDnb(){
   if(!w){w=el("div","dnb");w.id="dnb";w.hidden=true;
     w.innerHTML='<div class="dln"></div><button class="dx" type="button" aria-label="Свернуть">–</button><button class="dc" type="button" aria-label="Убрать до завтра" title="Убрать до завтра">×</button><div class="dm" hidden></div>'
       +'<div class="dr rn" hidden><div class="dl"></div><div class="dt"></div></div>'
-      +'<div class="dr re" hidden><div class="dl">🌙 До конца дня</div><div class="dt"></div><div class="ds"></div></div><div class="dsc"></div>';
+      +'<div class="dr re" hidden><div class="dl">До конца дня</div><div class="dt"></div><div class="ds"></div></div><div class="dsc"></div>';
     w.querySelector(".dx").onclick=(e)=>{e.stopPropagation();DNB.min=true;saveDnb();paintDnb()};
     w.querySelector(".dc").onclick=(e)=>{e.stopPropagation();DNB.off=true;saveDnb();paintDnb()};
     w.onclick=()=>{if(DNB.min){DNB.min=false;saveDnb();paintDnb()}else if(w.classList.contains("tn")){DNB.open=!DNB.open;paintDnb()}};
@@ -77,7 +77,7 @@ function paintDnb(){
   if(d.nx){const late=d.nx.dl<0;rn.classList.toggle("late",late);
     rn.querySelector(".dl").textContent=(late?"Опоздание · ":"До · ")+(d.nx.t.name||"задача");
     rn.querySelector(".dt").textContent=(late?"+":"")+hms(Math.abs(d.nx.dl))}
-  if(d.ev){re.querySelector(".dl").textContent=d.ev.lbl;re.querySelector(".dt").textContent=(d.ev.over?"+":"")+hms(d.ev.ms);re.querySelector(".ds").textContent=d.ev.sub;
+  if(d.ev){icoLabel(re.querySelector(".dl"),d.ev.lbl,14);re.querySelector(".dt").textContent=(d.ev.over?"+":"")+hms(d.ev.ms);re.querySelector(".ds").textContent=d.ev.sub;
     w.classList.toggle("late",d.ev.late);
     ["calm","note","warm","hot","go"].forEach((t)=>w.classList.toggle("t-"+t,d.ev.tone===t));
     w.classList.add("tn");w.classList.toggle("open",DNB.open);
@@ -86,11 +86,11 @@ function paintDnb(){
     w.querySelector(".dln").style.width=(d.ev.p*100).toFixed(1)+"%";
     if(DNB.open&&!DNB.min)w.querySelector(".dsc").innerHTML=evScale(d.ev);
     let g=re.querySelector("#evb");
-    if(d.ev.go&&!g){g=button("evb dgo","🌙 Начать вечер");g.id="evb";
+    if(d.ev.go&&!g){g=icoLabel(button("evb dgo"),"🌙 Начать вечер",15);g.id="evb";
       g.onclick=(e)=>{e.stopPropagation();S.day.evening=true;S.day.phase="evening";save();render()};re.appendChild(g)}
     else if(!d.ev.go&&g)g.remove()}
   else{w.classList.remove("late","tn","thin","open")}
-  if(DNB.min)dm.textContent=(d.nx&&(d.nx.dl<0?"+":"")+hms(Math.abs(d.nx.dl)))||("🌙 "+(d.ev.over?"+":"")+hms(d.ev.ms));
+  if(DNB.min)icoLabel(dm,(d.nx&&(d.nx.dl<0?"+":"")+hms(Math.abs(d.nx.dl)))||("🌙 "+(d.ev.over?"+":"")+hms(d.ev.ms)),13);
   /* на телефоне полоска занимает место сверху — сдвигаем содержимое */
   /* компьютер (4.0): полоса в потоке над содержимым, а не плавающая карточка */
   if(matchMedia("(min-width:1100px)").matches){const v=document.getElementById("view"),nb=document.getElementById("nowbar");if(v&&w.nextSibling!==(nb||v))v.parentNode.insertBefore(w,nb||v)}

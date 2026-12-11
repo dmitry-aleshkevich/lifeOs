@@ -7,7 +7,7 @@ with sync_playwright() as p:
     pg.clock.install(time="2026-11-28T09:00:00")   # суббота: по умолчанию «Дома»
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.clock.run_for(2000)
+    pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.clock.run_for(2000)
     pg.evaluate("""()=>{scenInit();const mo=S.scen.find(s=>s.kind==='morning');
       const fast=[['Подъём',5],['Душ',10],['Выход',0]],home=[['Подъём',5],['Душ',15],['Чай',5],['Выход',0]],my=[['Подъём',5],['Душ',10],['Чай',5],['Выход',0]];
       mo.versions=[{id:'fast',name:'Быстро',items:[]},{id:'home',name:'Дома',items:[]},{id:'custom',name:'Кастом',items:[]}];

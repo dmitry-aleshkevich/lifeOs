@@ -26,7 +26,7 @@ with sync_playwright() as p:
     assert ev("()=>byId('z').min") == 1 and pg.locator('#view .card[data-cid=z]').count() == 0
     # виджет свёрнут: дома — 🏠 и 💻 = 6
     w = pg.locator('#mzw')
-    assert w.locator('.mzpill').inner_text() == '⚡ 6'
+    assert w.locator('.mzpill').inner_text().strip() == '6' and w.locator('.mzpill svg').count() == 1   # 11.12: ⚡ → иконка
     w.locator('.mzpill').click(); pg.clock.run_for(200)
     assert w.locator('.mzl .mzi:not(.mztz)').count() == 3 and w.locator('.mztz').count() == 1
     w.locator('.mzmore').click(); pg.clock.run_for(200)

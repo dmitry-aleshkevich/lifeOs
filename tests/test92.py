@@ -7,15 +7,16 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1200,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(URL+"/archive/v2/index.html");pg.wait_for_timeout(300)
-    pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
-    pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
+    pg.goto(URL+"/tests/blank.html");pg.wait_for_timeout(300)
+    pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
+    pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     at=lambda h:pg.evaluate("h=>{window.__off=new Date().setHours(h,0,0,0)-Date.now();render()}",h)
     # утро выключено (в тестовой базе)
     at(8);assert pg.locator(".card[data-cid=a]").count()==1
     # новый день 04:00 → утро, без часового окна
     pg.evaluate("()=>{S.morningOnly=true;S.day.iso='2000-01-01';render()}");at(16)
-    assert pg.locator(".mscr").count()==1 and pg.locator(".qr svg path").count()==1 and pg.locator(".card[data-cid=a]").count()==0
+    assert pg.locator(".mscr").count()==1 and pg.locator(".qr").count()==0 and pg.locator(".card[data-cid=a]").count()==0
+    pg.click("#mmore");pg.locator(".pop button",has_text="QR-код").click();assert pg.locator(".qr svg path").count()==1   # 11.12: QR — в «⋯»
     assert pg.evaluate("()=>document.querySelector('.bar').offsetParent")is None  # переключатели скрыты
     pg.click(".card[data-cid=m1] .ck, .card[data-cid=m1] [data-done], .card[data-cid=m1] .circle") if False else pg.evaluate("()=>{complete(byId('m1'));}")
     assert pg.locator(".mscr").count()==1 and pg.evaluate("()=>window.__confetti||0")==0

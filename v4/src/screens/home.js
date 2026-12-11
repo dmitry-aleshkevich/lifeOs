@@ -1,6 +1,8 @@
 /* ---------- Главная (4.0): две тройки, «Мои дни», неделя, привычки, финансы. Таймер и баннеры — сверху, таймлайн — справа ---------- */
 const HOME_GREET=()=>{const h=new Date(NOW()).getHours();return h<4||h>=22?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер"};
-function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));const h=el("div","hb-h");h.appendChild(el("h3",null,title));if(info)h.appendChild(el("small",null,info));b.appendChild(h);return b}
+/* 11.12 (п. 53): у заголовка виджета — иконка; эмодзи в начале названия тоже становится иконкой */
+const HB_ICO={"Тройка дня":"star","Привычки":"habits","Финансы":"wallet","Календарь":"cal","Дальше":"next"};
+function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));const h=el("div","hb-h");{const h3=el("h3"),[n,t]=icoSplit(title),ic=n||HB_ICO[t];if(ic)icoTxt(h3,ic,t,16);else h3.textContent=t;h.appendChild(h3)}if(info)h.appendChild(el("small",null,info));b.appendChild(h);return b}
 /* строка важной задачи: отметка, ★/◆, название, кнопка времени */
 function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
   const ck=button("ck",done?"✓":"");ck.setAttribute("aria-label","Отметить");
@@ -14,16 +16,16 @@ function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(don
 function hPicks(type){const work=type==="работа",day=dayISO(),list=pickList(type,day),s=pickStats(type,day),lv=pickLevel(s.done);
   const b=hBox(type==="all"?"Тройка дня":work?"Работа":"Дела","важных "+list.length,"hpick"+(work?" work":""));
   const top=el("div","pk-top"),bar=el("div","pk-bar");for(let i=0;i<PICK_GOAL;i++)bar.appendChild(el("i",i<s.done?"on":null));
-  const lab=el("div","pk-lab");lab.append(el("b",null,lv.t),el("small",null,lv.h));top.append(bar,lab);b.appendChild(top);
-  if(!list.length){const go=button("hgo");go.append(el("span","pk-ic","★"),el("span",null,type==="all"?"Выбрать главное":work?"Выбрать главное по работе":"Выбрать главное дело"));
+  const lab=pkLabFill(el("div","pk-lab"),lv);top.append(bar,lab);b.appendChild(top);
+  if(!list.length){const go=button("hgo");go.append(icoEl("star",16,"pk-ic"),el("span",null,type==="all"?"Выбрать главное":work?"Выбрать главное по работе":"Выбрать главное дело"));
     go.onclick=(e)=>{e.stopPropagation();const r=go.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};b.appendChild(go)}
   else{list.forEach((t)=>b.appendChild(hRow(t)));
-    if(list.length<PICK_GOAL+1){const add=button("hpadd","+ Добавить важное");add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}
+    if(list.length<PICK_GOAL+1){const add=icoTxt(button("hpadd"),"plus","Добавить важное",14);add.onclick=(e)=>{e.stopPropagation();const r=add.getBoundingClientRect();pickChoose(type,list.some((t)=>t.pick.star)?"imp":"star",r.left,r.bottom+6)};b.appendChild(add)}}
   return b}
 const WD2=["вс","пн","вт","ср","чт","пт","сб"];
 function hDays(){const sc=weekScore(),b=hBox("Мои дни","неделя "+Math.round(sc.pct*100)+"%","hmydays");b.title="Неделя: "+sc.rows.map((r)=>r[0]+" "+r[1]).join(" · ");
   [["дела","Дела"],["работа","Работа"]].forEach(([type,name])=>{const w=el("div","wk"+(type==="работа"?" work":""));
-    const hh=el("div","wkh");hh.append(el("b",null,name),el("span","n",String(pickStreak(type))),el("small",null,"дн. подряд «не зря»"));w.appendChild(hh);
+    const hh=el("div","wkh");{const nb=el("b","wk-i");nb.title=name;nb.innerHTML=ico(type==="работа"?"work":"dela",17);nb.appendChild(el("span","sr",name));const sn=el("span","n");sn.title="дн. подряд «не зря»";sn.innerHTML=ico("flame",14);sn.appendChild(document.createTextNode(String(pickStreak(type))));hh.append(nb,sn)}w.appendChild(hh);
     const row=el("div","wkd");pickWeek(type).forEach((d,i)=>{const c=el("div","dc"+(i===6?" today":"")+(d.rest?" rest":"")+(d.done>=PICK_GOAL?" great":""));
       c.title=d.day+": важных "+d.done+(d.picked?" из "+d.picked:"")+(d.rest?" · отдых":"");
       for(let k=PICK_GOAL-1;k>=0;k--)c.appendChild(el("i",k<Math.min(d.done,PICK_GOAL)?"on":null));
@@ -32,16 +34,19 @@ function hDays(){const sc=weekScore(),b=hBox("Мои дни","неделя "+Mat
   return b}
 /* неделя в целом: доля «трёх дел» по обеим системам и привычки */
 function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(dayISO(),i-6)),rows=[];let sum=0,max=0;
-  [["дела","Дела","var(--accent)"],["работа","Работа","var(--work)"]].forEach(([type,name,c])=>{const wk=pickWeek(type);
+  [["дела","Дела","var(--done)"],["работа","Работа","var(--work)"]].forEach(([type,name,c])=>{const wk=pickWeek(type),si=type==="работа"?"work":"dela";
     const stars=days.filter((d)=>S.tasks.some((t)=>t.type===type&&t.pick&&t.pick.day===d&&t.pick.star&&pickDoneOn(t,d))||(((S.days||{})[d]||{})[PK_SYS[type]]||{}).star).length;
     const imp=wk.reduce((a,d)=>a+Math.min(d.done,PICK_GOAL),0),cnt=wk.filter((d)=>!d.rest).length;
-    rows.push(["★ главное · "+name.toLowerCase(),stars+" из "+cnt,c],["◆ важные · "+name.toLowerCase(),imp+" из "+cnt*PICK_GOAL,c]);sum+=imp;max+=cnt*PICK_GOAL});
+    rows.push(["★ главное · "+name.toLowerCase(),stars+" из "+cnt,c,["star",si]],["◆ важные · "+name.toLowerCase(),imp+" из "+cnt*PICK_GOAL,c,["imp",si]]);sum+=imp;max+=cnt*PICK_GOAL});
   let hp=0,hd=0;days.forEach((d)=>(S.habits||[]).forEach((x)=>{if(habitApplies(x,d)){hp++;if(habitHit(x,d))hd++}}));
-  rows.push(["Привычки",hd+" из "+hp,"var(--done)"]);
+  rows.push(["Привычки",hd+" из "+hp,"#a98bff",["habits"]]);
   return{pct:max?sum/max:0,rows}}
 function hWeek(){const s=weekScore(),b=hBox("Неделя",Math.round(s.pct*100)+"%","hweek");
   const w=el("div","hwk");w.appendChild(ringChart(s.pct,Math.round(s.pct*100)+"%",s.pct>=.7?"отличная неделя":s.pct>=.4?"хорошая неделя":"можно лучше","var(--accent)",128));
-  const lg=el("div","lgs");s.rows.forEach(([n,v,c])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.append(i,el("span",null,n),el("b",null,v));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
+  const lg=el("div","lgs");s.rows.forEach(([n,v,c,ics])=>{const r=el("div","lg"),i=el("i");i.style.background=c;r.title=n;
+    /* 11.12 (п. 53): «★ главное · дела 0 из 7» → ★ + иконка системы и 0/7 */
+    const nm=el("span","lg-ic");if(ics){ics.forEach((x)=>nm.insertAdjacentHTML("beforeend",ico(x,15)));nm.appendChild(el("span","sr",n))}else nm.textContent=n;
+    r.append(i,nm,el("b",null,v.replace(" из ","/")));lg.appendChild(r)});w.appendChild(lg);b.appendChild(w);return b}
 /* привычки на неделю: размер M и больше — таблица «привычка × день недели» (пн–вс), S — только сегодня */
 function hHabitsWeek(){const day=dayISO(),m0=mondayOf(day),days=Array.from({length:7},(_,i)=>addDays(m0,i)),hs=(S.habits||[]).filter((x)=>days.some((d)=>habitApplies(x,d)));
   let hit=0,all=0;days.forEach((d)=>hs.forEach((x)=>{if(d<=day&&habitApplies(x,d)){all++;if(habitHit(x,d))hit++}}));

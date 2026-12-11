@@ -16,7 +16,7 @@ document.addEventListener("keydown",(e)=>{
   else if(e.key==="Escape"&&SEL.size&&!typing){SEL.clear();render()}
   else if(e.key==="Escape"&&UI.open&&!document.querySelector(".pop")){UI.open=null;UI.sub=null;render()}});
 function note(text){const o=document.getElementById("note2");if(o)o.remove();
-  const n=el("div","toast",text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+  const n=icoLabel(el("div","toast"),text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
 function delTask(t,e){
   /* у оболочки спрашиваем: удалить вместе с шагами или оставить шаги отдельными задачами */
   if(!t.link&&hasKids(t)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
@@ -49,7 +49,7 @@ function subBox(t){
   si.oninput=()=>{sb.txt=si.value};
   si.onkeydown=(e)=>{if(e.key==="Enter"&&si.value.trim())addSub(t,sb.rel,si.value.trim(),sb.dur,false);else if(e.key==="Escape"){e.stopPropagation();UI.sub=null;render()}};
   const pl=button("mins qp","");pl.title="Создать и запустить. ПКМ — длительность";
-  const paint=()=>{pl.textContent="▶"+(sb.dur?" "+sb.dur+" мин":"")};paint();
+  const paint=()=>{pl.innerHTML=ico("play",12)+(sb.dur?" "+sb.dur+" мин":"")};paint();
   pl.onclick=()=>{if(!si.value.trim()){si.focus();return}addSub(t,sb.rel,si.value.trim(),sb.dur,true)};
   const pick=(m)=>{sb.dur=m;paint();if(si.value.trim())addSub(t,sb.rel,si.value.trim(),m,false)};
   onMenu(pl,(x,y)=>{

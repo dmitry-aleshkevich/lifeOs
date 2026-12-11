@@ -64,7 +64,7 @@ function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.
   back.onclick=()=>{if(p)UI.progId=null;else UI.view="home";render()};top.appendChild(back);
   if(!p){top.appendChild(el("h2",null,"Программы"));const add=button("prggo","＋ Программа");add.onclick=progAdd;top.appendChild(add);w.appendChild(top);
     if(!S.programs.length)w.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
-    if(!smokeOf()){const sc=el("div","pgc smk"),tx=el("div","pgc-t");tx.append(el("b",null,"🚭 Бросить курить"),el("small",null,"лесенка до нуля к 01.01 · кнопка, окна, виджет"));const go=button("prggo","Запустить");go.onclick=()=>{const q=smokeAdd();progOpen(q)};sc.append(tx,go);w.appendChild(sc)}
+    if(!smokeOf()){const sc=el("div","pgc smk"),tx=el("div","pgc-t");tx.append(icoLabel(el("b"),"🚭 Бросить курить"),el("small",null,"лесенка до нуля к 01.01 · кнопка, окна, виджет"));const go=button("prggo","Запустить");go.onclick=()=>{const q=smokeAdd();progOpen(q)};sc.append(tx,go);w.appendChild(sc)}
     S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=q.kind?0:Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
       const tx=el("div","pgc-t");tx.append(el("b",null,(q.icon||"◎")+" "+q.name),el("small",null,progStatus(q)+(td&&!q.paused?(td.done?" · сегодня ✓":" · сегодня: "+td.name):"")));
       const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);c.append(tx,bar);
@@ -88,7 +88,7 @@ function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.
   cols.appendChild(R);w.appendChild(cols);
   const bt=el("div","prg-btns"),td=progTodayTask(p);
   if(td&&!td.done&&(progStep(p).guide||[]).length){const g=button("prggo big","▶ Веди меня");g.onclick=()=>guideRun(td);bt.appendChild(g)}
-  const ps=button("prg-b",p.paused?"▶ Продолжить":"⏸ Пауза"),dl=button("prg-b","🗑 Удалить");
+  const ps=icoLabel(button("prg-b"),p.paused?"▶ Продолжить":"⏸ Пауза"),dl=icoLabel(button("prg-b"),"🗑 Удалить");
   ps.onclick=()=>{p.paused=!p.paused;if(p.paused)S.tasks=S.tasks.filter((t)=>!(t.prog===p.id&&!t.done));else progTasks();save();render()};
   dl.onclick=()=>{if(!confirm("Удалить программу «"+p.name+"»?"))return;S.programs=S.programs.filter((q)=>q!==p);S.tasks=S.tasks.filter((t)=>!(t.prog===p.id&&!t.done));UI.progId=null;save();render()};
   bt.append(ps,dl);w.appendChild(bt);v.appendChild(w)}

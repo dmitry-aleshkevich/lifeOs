@@ -92,7 +92,7 @@ button,input,textarea,select{font-family:inherit}
 #rail .tl .slot{position:absolute;left:46px;right:0;container-type:normal}
 .wkv .tl .slot{position:absolute;left:2px;right:2px;container-type:normal}
 :is(#rail,.wkv) .tl .slot .card{height:100%;margin:0;min-height:0;padding:3px 6px;gap:6px;flex-wrap:nowrap;align-items:center;overflow:hidden;border-radius:var(--r-field);
-  background:color-mix(in srgb,var(--accent) 17%,var(--surface-2));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:none}
+  background:color-mix(in srgb,var(--done) 17%,var(--surface-2));border:1px solid color-mix(in srgb,var(--done) 40%,transparent);box-shadow:none}
 :is(#rail,.wkv) .tl .slot.work .card{background:color-mix(in srgb,var(--work) 18%,var(--surface-2));border-color:color-mix(in srgb,var(--work) 44%,transparent)}
 :is(#rail,.wkv) .tl .slot.core .card{background:var(--surface-2);border:1px dashed var(--ring)}
 :is(#rail,.wkv) .tl .slot.off .card{background:#ffffff08;border-color:#ffffff0d;color:#7a8380}:is(#rail,.wkv) .tl .slot.off .card .ck{opacity:.5}
@@ -221,7 +221,7 @@ body.xview #view:has(.hgrid){max-width:none}
 .wkh{display:flex;align-items:baseline;gap:var(--s2)}.wkh b{font-size:var(--fs-2);width:56px}.wkh .n{font-size:26px;font-weight:700;color:var(--accent);line-height:1;font-variant-numeric:tabular-nums}.wk.work .wkh .n{color:var(--work)}.wkh small{color:var(--muted);font-size:var(--fs-cap)}
 .wkd{display:grid;grid-template-columns:repeat(7,1fr);gap:var(--s2)}
 .dc{display:flex;flex-direction:column;gap:3px;align-items:center;border-radius:var(--r-field);padding:var(--s1) 0}.dc.today{background:var(--soft)}
-.dc i{width:100%;max-width:40px;height:10px;border-radius:5px;background:var(--soft)}.dc i.on{background:color-mix(in srgb,var(--accent) 55%,transparent)}.dc.great i.on{background:var(--accent)}
+.dc i{width:100%;max-width:40px;height:10px;border-radius:5px;background:var(--soft)}.dc i.on{background:color-mix(in srgb,var(--done) 55%,transparent)}.dc.great i.on{background:var(--done)}
 .wk.work .dc i.on{background:color-mix(in srgb,var(--work) 55%,transparent)}.wk.work .dc.great i.on{background:var(--work)}
 .dc.rest i{background:transparent;border:1px dashed var(--ring)}.dc small{font-size:11px;color:var(--muted)}
 .hwk{display:flex;align-items:center;gap:var(--s4);flex:1}.lgs{flex:1;display:flex;flex-direction:column;gap:var(--s2);min-width:0}
@@ -1050,3 +1050,97 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .pgc.hvgo{display:flex;align-items:center;gap:12px}.pgc.hvgo .pgs-n{color:var(--muted);font-size:13px}
 .hpr.hvgo{display:flex;align-items:center;gap:10px}.hpr.hvgo .pgs-n{color:var(--muted);font-size:12px}
 @media (hover:none){.pgs.can .pgs-n{opacity:0}.pgs.can .pgs-go{opacity:1}}
+
+/* ---------- 11.12 (OPEN п. 53): линейные иконки вместо текста и эмодзи (ui/icons.js) ---------- */
+.ico{flex:none;display:inline-block;vertical-align:-3px}
+.icw{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:0}
+.icl{display:inline-flex;align-items:center;gap:6px}
+.icob{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1}
+.chipb.icob{padding:5px 8px;min-width:32px;min-height:30px}
+.fbtn.icob{padding-left:10px;padding-right:10px}
+.pop button.icl{display:flex;gap:9px}
+.pop button.icl>.ico{color:var(--muted)}
+.pop button.icl:hover>.ico{color:var(--ink)}
+.toast.icl{display:flex;gap:8px}
+.hb-h h3.icl{gap:7px}
+.hb-h h3.icl>.ico{color:var(--muted)}
+/* Главная: «Изменить», счётчик, «Сейчас», привычки, ghost-виджеты */
+.hw-edit.icob{width:34px;height:34px;padding:0;border-radius:50%}
+.cnt-gear.icob{padding:2px}
+.hnow .hn-b .ico,.hghost .hg-ic .ico,.pk-slot .pk-ic .ico,.mins>.pi .ico,.nb-ic .ico,.pdel .ico,.zap .ico,.eyeb .ico{display:block}
+.zap,.eyeb{display:inline-grid;place-items:center;padding:0}
+.nb-ic{display:inline-grid;place-items:center}
+.hhr .hr-st{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px}
+.hhr .hr-st .ico,.hend .ico,.hname .hd .ico,.hrow .hd .ico{color:var(--accent)}
+.hend{align-items:center}
+/* баннер «вчера без ответа» — одна строка */
+.qd-c.yb .yb-i{color:var(--c)}
+.qd-c.yb .qd-t{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}
+.qd-c.yb .qd-t small{text-transform:none;letter-spacing:0;font-weight:600;font-size:var(--fs-cap);color:var(--muted)}
+.qd-c.yb .qd-t small.bad{color:var(--danger)}
+.yb-b{display:flex;gap:6px;flex:none}
+.yb-b .icob{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;padding:0}
+.yb-b .icob:hover{border-color:var(--ring)}
+.yb-b .yb-ok{background:var(--done);border-color:var(--done);color:#08201d}
+.yb-b .yb-inf{border:0;background:transparent;color:var(--muted);cursor:help}
+.qd-t .qd-l{display:inline-flex;color:var(--c);width:auto}
+.qd-c.yb .qd-t small{width:auto}
+/* «Мои дни»: иконка системы вместо слова, огонёк серии */
+.wkh{align-items:center}
+.wkh .wk-i{width:28px;display:inline-flex;color:var(--done)}
+.wk.work .wkh .wk-i{color:var(--work)}
+.wkh .n{display:inline-flex;align-items:center;gap:3px}
+.wkh .n .ico{color:var(--accent)}
+.wkh .n{color:var(--done)}
+/* тройка: серия огоньком, уровень — иконкой, пояснение — в ⓘ */
+.pk-streak{align-items:center;gap:4px}
+.pk-streak .ico{color:var(--accent)}
+.pk-lab{justify-content:center}
+.pk-lab b.icl .ico{color:var(--done)}
+.pk-lab .pk-inf{color:var(--muted);cursor:help;align-self:flex-start}
+.pk-slot.empty .pk-nm{font-size:var(--fs-2)}
+.lgs .lg-ic{display:inline-flex;align-items:center;gap:3px;color:var(--muted)}
+.st4-lg span{display:inline-flex;align-items:center;gap:3px}
+.st4-lg .ico{color:var(--muted)}
+/* утро и вечер */
+.mscr .mh-t.icl{display:flex;gap:10px}
+.mscr .mh-t.sun .ico{color:#e8c547}
+.mscr .mh-t.moon .ico{color:#B9A3FF}
+.mscr.hub .hub-step{display:flex;align-items:center;gap:6px}
+.hs-i{color:var(--muted);cursor:help}
+.radd.icob{display:flex;justify-content:flex-start;padding-left:12px;color:var(--muted)}
+@media (hover:hover){.radd.icob{opacity:.45}.radd.icob:hover,.radd.icob:focus-visible{opacity:1}}
+/* курение */
+.sm-li .sm-ic{color:var(--muted)}
+.sm-li.ok .sm-ic{color:var(--done)}
+.sm-li.bad .sm-ic,.sm-li.now,.sm-li.now .sm-ic,.sm-li.now small{color:var(--danger)}
+.sm-st.icl{display:flex}
+.sm-cap{display:inline-flex;align-items:center;gap:3px}
+.sm-cap .ico{color:var(--accent)}
+.sm-bar .sm-want{flex:none;width:40px;padding:0}
+.smq .prggo.icob{width:36px;height:34px;padding:0}
+.hname .auto .ico{vertical-align:-2px}
+/* Дела: панель, шапки групп, канбан */
+.ghead .gday{margin-left:auto;margin-right:8px}
+.ghead .gsum{display:inline-flex;align-items:center;gap:4px;text-transform:none;letter-spacing:0}
+.kb .col h3 .kb-ic{color:var(--cink,var(--muted))}
+.kb .col h3 .kb-ic+.tag::before{display:none}
+.kb .col h3 .hsum{display:inline-flex;align-items:center;gap:3px}
+.kb .col .add.icl{display:flex;gap:6px}
+@media (hover:hover){.kb .col .add{opacity:0;transition:opacity .15s}.kb .col:hover .add,.kb .col .add:focus-visible{opacity:1}}
+.mzpill{display:inline-flex;align-items:center;gap:4px}
+/* панель задачи */
+#peek .pe-c.icl{display:inline-flex;gap:6px}
+#peek .pe-clh small{margin-left:0;color:var(--ink);font-weight:700}
+#peek .pe-clh .pe-cli{color:var(--muted)}
+#peek .pe-clh .pe-tw{margin-left:auto}
+#peek .pe-mh.icl{display:flex}
+#peek .dtbtn{display:none}
+@media (hover:hover){#peek .cli .clx{opacity:0}#peek .cli:hover .clx,#peek .cli .clx:focus-visible{opacity:1}}
+/* правая колонка: без заголовка */
+.rl-h{min-height:0;justify-content:flex-end;margin-bottom:var(--s1)}
+#rail .rl-pin i .ico{display:block}
+.bellm .ico{vertical-align:-2px}
+.dtbtn .ico{display:block}
+.sc-h .ico{color:var(--muted)}
+

@@ -36,7 +36,8 @@ function paintFocusBtn(){
   const b=document.getElementById("fbtn");b.hidden=UI.env!=="list"&&UI.env!=="kanban";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);
-  b.innerHTML='<svg class="bi" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>';b.appendChild(document.createTextNode(" Фокус"+(F.on?" · "+pr[1].toLowerCase():"")))}
+  /* 11.12 (п. 53): иконка с подсказкой; набор фокуса — в подсказке */
+  b.classList.add("icob");b.innerHTML=ico("focus",17);const ft="Фокус"+(F.on?" · "+pr[1].toLowerCase():"");b.title=ft+". ПКМ — выбрать набор";b.setAttribute("aria-label",ft);b.appendChild(el("span","sr"," "+ft))}
 function initFocusBtn(){const b=document.getElementById("fbtn");let fired=false;
   b.onclick=()=>{if(fired){fired=false;return}F.on=!F.on;if(F.on)focusCompute(UI.sys);saveF();render()};
   onMenu(b,(x,y)=>{fired=true;setTimeout(()=>{fired=false},400);

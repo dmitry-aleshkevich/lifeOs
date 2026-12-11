@@ -7,8 +7,8 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1400,height=1000)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(URL+"/archive/v2/index.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1));pg.reload();pg.wait_for_selector('#sysSeg button')
-    pg.goto(URL+"/v2b/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
+    pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
+    pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     pg.evaluate("""()=>{S.morningOnly=false;S.day.phase='day';S.tasks=[];
       S.scen=[{id:'t-x',kind:'custom',name:'Уборка',icon:'',versions:[{id:'std',name:'Стандарт'},{id:'v2',name:'Быстро'}]}];
       ['p1','p2','p3'].forEach((id,i)=>S.tasks.push(Object.assign(task({name:'Зад'+i,min:5},{type:'сценарий',sc:'t-x',sv:'std',where:'',ord:i}),{id})));

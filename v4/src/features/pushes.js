@@ -1,6 +1,6 @@
 /* ---------- редактор пушей (кнопка 🔔): «Ближайшие» · «Расписание» · «Свои». Формат для ботов — INTEGRATION.md п. 0.06 и 0.10 ----------
    Время до 04:00 — это ночь после выбранного дня, поэтому «минуты дня» бывают больше суток. */
-const PUSH_ICO={two:"💭",morning:"☀️",plan:"📝",evening:"🌙",finance:"💰",subs:"🔔"};
+const PUSH_ICO={two:"chat",morning:"sun",plan:"note",evening:"moon",finance:"wallet",subs:"bell"};
 const PUSH_NOTE={two:"после утра или в это время",morning:"повтор через 15 мин",plan:"после утра или в это время",evening:"можно и после полуночи",finance:"повтор через 30 мин",subs:"за 3 дня и за день"};
 const PUSH_WD=["пн","вт","ср","чт","пт","сб","вс"];
 const PW={tab:"soon",edit:null,form:null,err:""};
@@ -33,15 +33,16 @@ function pushDay(day){
     const time=o&&o.time?o.time:base.time;
     put({key:k,kind:"sys",day,icon:PUSH_ICO[k],name:label.replace(/^\S+\s/,""),time,usual:base.on?base.time:"",once:!!(o&&o.time),off:!!(o&&o.off),min:pwMin(time)})});
   pushMine().forEach((c)=>{if(!c.on||!occursOn(c,day))return;const o=onceOf("c:"+c.id,day),time=o&&o.time?o.time:c.time;
-    put({key:"c:"+c.id,kind:"mine",id:c.id,day,icon:"💬",name:c.text,time,usual:c.time,repeat:c.repeat,once:!!(o&&o.time),off:!!(o&&o.off),min:pwMin(time)})});
+    put({key:"c:"+c.id,kind:"mine",id:c.id,day,icon:"chat",name:c.text,time,usual:c.time,repeat:c.repeat,once:!!(o&&o.time),off:!!(o&&o.off),min:pwMin(time)})});
   S.tasks.forEach((t)=>{if(!t.push||!t.at||t.done||t.archived||t.routine||(t.type!=="дела"&&t.type!=="работа"))return;
     const d=t.due||(t.where==="today"?dayISO():t.where==="tomorrow"?pwDay(dayISO(),1):"");if(d!==day)return;
     const m=pwMin(t.at.padStart(5,"0"))-(+t.push.before||0),p=(v)=>String(v).padStart(2,"0");
-    put({key:"t:"+t.id,kind:"task",id:t.id,day,icon:"✅",name:t.name,time:p(Math.floor(m/60)%24)+":"+p(m%60),min:m})});
+    put({key:"t:"+t.id,kind:"task",id:t.id,day,icon:"check",name:t.name,time:p(Math.floor(m/60)%24)+":"+p(m%60),min:m})});
   return out.sort((a,b)=>a.min-b.min)}
 
 function pwSave(text){logA(text);PW.edit=null;PW.err="";save();pwDraw()}
 const pwEl=(tag,cls,text)=>el(tag,cls,text);
+const pwIc=(n)=>{const s=pwEl("span","pw-ic");if(ICO[n])s.innerHTML=ico(n,16);else s.textContent=n||"";return s};
 function pwBtn(cls,text,fn){const b=button(cls,text);b.onclick=fn;return b}
 function pwTime(value,cls){const i=el("input",cls||"pw-time");i.type="time";i.value=value;return i}
 const pwDayName=(day)=>{const t=dayISO(),[y,m,d]=day.split("-").map(Number),w=PUSH_WD[pwWeekday(day)-1];
@@ -55,14 +56,14 @@ function pwRow(e){
   const n=pwEl("span","pw-n");n.appendChild(pwEl("b",null,e.name));
   const sub=e.kind==="task"?"пуш задачи — открыть":e.off?"в этот день не придёт":e.past?"время прошло — можно перенести позже":e.once&&e.usual?"обычно "+e.usual:e.kind==="mine"?"своё напоминание":"";
   if(sub)n.appendChild(pwEl("small",null,sub));
-  r.append(pwEl("span","pw-t",e.time),pwEl("span","pw-ic",e.icon),n);
+  r.append(pwEl("span","pw-t",e.time),pwIc(e.icon),n);
   const tag=e.off?"пропущено":e.once?(e.day===dayISO()?"только сегодня":"только на этот день"):"";
   if(tag)r.appendChild(pwEl("span","pw-tag",tag));
   return r}
 function pwEditor(e){
   const ed=PW.edit,box=pwEl("div","pw-edit");box.dataset.key=e.key;
   const head=pwEl("div","pw-line");const n=pwEl("span","pw-n");n.appendChild(pwEl("b",null,e.name));if(e.usual)n.appendChild(pwEl("small",null,"обычно "+e.usual));
-  head.append(pwEl("span","pw-ic",e.icon),n,pwBtn("pw-x","×",()=>{PW.edit=null;PW.err="";pwDraw()}));box.appendChild(head);
+  head.append(pwIc(e.icon),n,pwBtn("pw-x","×",()=>{PW.edit=null;PW.err="";pwDraw()}));box.appendChild(head);
   const single=e.kind==="mine"&&e.repeat==="once",line=pwEl("div","pw-line"),ti=pwTime(ed.time,"pw-time big");
   ti.oninput=ti.onchange=()=>{ed.time=ti.value};line.appendChild(ti);
   if(!single){[["once",e.day===dayISO()?"Только сегодня":e.day===pwDay(dayISO(),1)?"Только завтра":"Только в этот день"],["always","Всегда"]].forEach(([v,t])=>{
@@ -98,7 +99,7 @@ function pwPlan(body){
       S.notify=Object.assign(notifyCfg(),{[k]:{on:cb.checked,time:v}});logA("уведомления: "+k+" "+(cb.checked?v:"выкл"));save()};
     cb.onchange=put;ti.onchange=put;
     const n=pwEl("span","pw-n");n.append(pwEl("b",null,label.replace(/^\S+\s/,"")),pwEl("small",null,PUSH_NOTE[k]));
-    r.append(cb,pwEl("span","pw-ic",PUSH_ICO[k]),n,ti);body.appendChild(r)});
+    r.append(cb,pwIc(PUSH_ICO[k]),n,ti);body.appendChild(r)});
   body.appendChild(pwEl("div","npn","Разовое изменение на сегодня или завтра — во вкладке «Ближайшие». Пуш о задаче включается в самой задаче: ⋯ → Пуш в Telegram."))}
 
 const pwBlank=()=>({id:null,text:"",time:"",day:pwDay(dayISO(),1),repeat:"once",days:[],pick:false});

@@ -20,7 +20,7 @@ with sync_playwright() as p:
     # пустая ячейка «главное» → «＋ Новая задача…» → своё название
     ev("()=>{['Умыться'].forEach(n=>S.tasks.push(Object.assign(task({name:n,min:2}),{type:'дела',routine:'morning',where:'today'})));S.day.phase='morning';S.morningOnly=true;render()}")
     pg.locator('.pk[data-sys=all] .pk-slot.star').click()
-    pg.get_by_role('button', name='＋ Новая задача…').click(); pg.clock.run_for(100)
+    pg.get_by_role('button', name='Новая задача…').click()   # 11.12: «＋» в меню — иконкой; pg.clock.run_for(100)
     pg.locator('.pknew input').fill('Снять ролик 90 мин'); pg.keyboard.press('Enter'); pg.clock.run_for(300)
     assert star() == ['Снять ролик'] and ev("()=>byId(S.tasks.find(t=>t.name==='Снять ролик').id).min") == 90, star()
     # повторный клик по выбранному: «Выбрать другое…» заменяет, старая перестаёт быть главной

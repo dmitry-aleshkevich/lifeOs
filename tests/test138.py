@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-11-30T14:22:00")
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL + "/v2b/build.html")
+    pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(1000)
     pg.evaluate(SEED); pg.evaluate("()=>{UI.env='kanban';render()}")   # «Спланировать» — только в канбане

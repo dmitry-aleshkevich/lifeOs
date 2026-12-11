@@ -30,7 +30,7 @@ with sync_playwright() as p:
     assert pg.locator('#peek').count() == 1 and pg.locator('#peek .pe-ti').inner_text() == 'Монтаж'
     assert ev("()=>document.body.classList.contains('tpeek')") and pg.locator('.kb .card.open').count() == 0
     assert 'В процессе' in pg.locator('#peek .pe-ch').inner_text() and 'АПК' in pg.locator('#peek .pe-ch').inner_text()
-    assert pg.locator('#peek .pe-clh').inner_text().replace('\n', ' ').endswith('1 из 2')
+    assert '1/2' in pg.locator('#peek .pe-clh').inner_text()   # 11.12: «Чек-лист 1 из 2» → иконка и 1/2
     # описание пишется в задачу
     pg.locator('#peek .pdesc').fill('без музыки'); assert ev("()=>byId('a').desc") == 'без музыки'
     # чек-лист сворачивается

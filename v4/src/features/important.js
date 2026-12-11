@@ -12,7 +12,11 @@ const pickDoneOn=(t,day)=>t.done&&t.doneAt&&dayOf(t.doneAt)===day;
 /* сколько важных сделано и выбрано за день */
 function pickStats(type,day){day=day||dayISO();const l=pickList(type,day);
   return{picked:l.length,done:l.filter((t)=>pickDoneOn(t,day)).length,star:l.some((t)=>t.pick.star&&pickDoneOn(t,day))?1:0}}
-const pickLevel=(n)=>n>=PICK_GOAL?{k:"great",t:"Отличный день 🔥",h:"всё, что важно, сделано"}:n>0?{k:"ok",t:"День не зря ✓",h:"ещё "+(PICK_GOAL-n)+" — отличный день"}:{k:"none",t:"Пока пусто",h:"сделай одно важное — и день не зря"};
+/* 11.12 (п. 53): уровень дня — иконкой; пояснение — в подсказке ⓘ */
+function pkLabFill(lab,lv){const ic=lv.k==="great"?"flame":lv.k==="ok"?"check":null;
+  if(ic){lab.appendChild(icoTxt(el("b"),ic,lv.t,15));lab.title=lv.h||""}
+  else{const i=icoEl("info",16,"pk-inf");i.title=lv.t+(lv.h?": "+lv.h:"");i.appendChild(el("span","sr",lv.t+" — "+lv.h));lab.appendChild(i)}return lab}
+const pickLevel=(n)=>n>=PICK_GOAL?{k:"great",t:"Отличный день",h:"всё, что важно, сделано"}:n>0?{k:"ok",t:"День не зря",h:"ещё "+(PICK_GOAL-n)+" — отличный день"}:{k:"none",t:"Пока пусто",h:"сделай одно важное — и день не зря"};
 
 /* пометить: mode "star" | "imp" | null (убрать). Сделанную важную не снять — она засчитана */
 function setPick(t,mode,quiet){
@@ -59,7 +63,7 @@ function pickWeek(type){const out=[];for(let i=6;i>=0;i--){const d=addDays(dayIS
 function pickAward(t){if(!isPick(t)||!PK_SYS[t.type])return;const day=dayISO();
   pickRecord();const d=S.days[day].all,n=d.done;d.aw=d.aw||0;
   const name="";
-  if(n>=PICK_GOAL&&d.aw<PICK_GOAL){d.aw=PICK_GOAL;confetti();note("Отличный день 🔥")}
+  if(n>=PICK_GOAL&&d.aw<PICK_GOAL){d.aw=PICK_GOAL;confetti();note("🔥 Отличный день")}
   else if(n>=1&&d.aw<1){d.aw=1;note("День не зря ✓ — первое важное")}}
 const _markDonePick=markDone;
 markDone=function(t){const was=t.done;_markDonePick(t);if(!was)pickAward(t)};
@@ -97,8 +101,8 @@ function pickStrip(host,type,thin){
   const w=el("section","pk"+(work?" work":""));w.dataset.sys=type;
   const top=el("div","pk-top"),bar=el("div","pk-bar");
   for(let i=0;i<PICK_GOAL;i++)bar.appendChild(el("i",i<s.done?"on":null));
-  const lab=el("div","pk-lab");lab.append(el("b",null,lv.t),el("small",null,lv.h));
-  const st=el("div","pk-streak");st.title="Дней подряд «не зря»";st.append(el("b",null,String(pickStreak(type))),el("small",null,"дн. подряд"));
+  const lab=pkLabFill(el("div","pk-lab"),lv);
+  const st=el("div","pk-streak");st.title="Дней подряд «не зря»";st.insertAdjacentHTML("beforeend",ico("flame",15));st.append(el("b",null,String(pickStreak(type))));
   top.append(el("h4",null,type==="all"?"Тройка дня":"Три дела дня"),bar,lab,st);w.appendChild(top);
   const row=el("div","pk-row");
   const star=list.find((t)=>t.pick.star),rest=list.filter((t)=>t!==star);
@@ -109,7 +113,7 @@ function pickStrip(host,type,thin){
       b.onclick=(e)=>{if(pickDoneOn(t,day)){open();return}e.stopPropagation();const r=b.getBoundingClientRect();
         popup(r.left,r.bottom+6,[["Выбрать другое…",()=>setTimeout(()=>pickChoose(type,isS?"star":"imp",r.left,r.bottom+6,t),0)],["Убрать из важных",()=>setPick(t,null)],"-",["Открыть задачу",open]])};
       onMenu(b,(x,y)=>popup(x,y,[[isS?"◆ Сделать важным":"★ Сделать главным",()=>setPick(t,isS?"imp":"star")],["Убрать из важных",()=>setPick(t,null)],"-",["Открыть задачу",open]]))}
-    else{b.append(el("span","pk-ic",isS?"★":"+"),el("span","pk-nm",isS?"Выбрать главное":"Добавить важное"));
+    else{b.append(icoEl(isS?"star":"imp",16,"pk-ic"),el("span","pk-nm",isS?"главное":"важное"));b.title=isS?"Выбрать главное":"Добавить важное";
       b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();pickChoose(type,isS?"star":"imp",r.left,r.bottom+6)}}
     pkDrop(b,isS?"star":"imp");return b};
   row.appendChild(slot(star,true));

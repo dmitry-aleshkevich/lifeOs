@@ -58,11 +58,11 @@ function aiAsk(prev){
   ta.style.cssText="width:100%;box-sizing:border-box;resize:vertical";pop.appendChild(ta);
   const f=el("div","plf"),go=el("button","chipb on","Отправить"),no=el("button","chipb","Отмена");go.type=no.type="button";go.id="aigo";no.onclick=aiClose;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(SR){const mic=el("button","chipb","🎤 Говорить");mic.type="button";mic.id="aimic";
+  if(SR){const mic=icoLabel(el("button","chipb"),"🎤 Говорить");mic.type="button";mic.id="aimic";
     mic.onclick=()=>{if(AI.rec){try{AI.rec.stop()}catch{}return}
       const r=new SR();r.lang="ru-RU";r.continuous=true;r.interimResults=false;AI.rec=r;mic.textContent="● Идёт запись… нажми, чтобы закончить";mic.classList.add("on");
       r.onresult=(e)=>{let s="";for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)s+=e.results[i][0].transcript+" ";if(s)ta.value=(ta.value?ta.value.trim()+" ":"")+s.trim()};
-      r.onend=()=>{AI.rec=null;mic.textContent="🎤 Говорить";mic.classList.remove("on")};r.onerror=()=>{};try{r.start()}catch{AI.rec=null}};
+      r.onend=()=>{AI.rec=null;icoLabel(mic,"🎤 Говорить");mic.classList.remove("on")};r.onerror=()=>{};try{r.start()}catch{AI.rec=null}};
     f.appendChild(mic)}
   else pop.appendChild(el("div","npn","Диктовка в этом браузере недоступна: нажми 🎤 на клавиатуре телефона и надиктуй в поле."));
   go.onclick=()=>{const txt=ta.value.trim();if(!txt){ta.focus();return}aiRun(txt,prev)};
@@ -82,10 +82,10 @@ function aiPreview(){
   if(r.summary){const s=el("div","npn"+(ans?" aians":""));s.textContent=r.summary;pop.appendChild(s)}
   const ok=el("button","chipb on","Применить");ok.type="button";ok.id="aiok";const chk=[];
   r.ops.forEach((o,i)=>{const row=el("label","npr");row.dataset.i=i;const c=el("input");c.type="checkbox";c.checked=o.op!=="delete"||o.explicit===true;
-    c.onchange=()=>paint();chk.push(c);row.append(c,el("span","",aiOpText(o)));pop.appendChild(row);
+    c.onchange=()=>paint();chk.push(c);row.append(c,icoLabel(el("span"),aiOpText(o),14));pop.appendChild(row);
     /* длительность не названа: спрашиваем, взять ли оценку модели; по умолчанию — без времени */
     if(o.guess&&!o.min&&o.op!=="delete"){o.useGuess=false;const g=el("button","chipb aiguess");g.type="button";
-      const gp=()=>{g.textContent=o.useGuess?"⏱ "+o.guess+" мин ✓ (нажми — без времени)":"⏱ Без времени · предположить "+o.guess+" мин?";g.classList.toggle("on",o.useGuess)};gp();
+      const gp=()=>{icoLabel(g,o.useGuess?"⏱ "+o.guess+" мин ✓ (нажми — без времени)":"⏱ Без времени · предположить "+o.guess+" мин?");g.classList.toggle("on",o.useGuess)};gp();
       g.onclick=(e)=>{e.preventDefault();o.useGuess=!o.useGuess;gp()};pop.appendChild(g)}});
   if(!r.ops.length&&!r.summary)pop.appendChild(el("div","npn","Менять нечего."));
   if(ans){ok.textContent="Понятно";ok.onclick=aiClose;const f=el("div","plf"),more=el("button","chipb","Спросить ещё");more.type="button";more.onclick=()=>aiAsk();f.append(ok,more);pop.appendChild(f);return}

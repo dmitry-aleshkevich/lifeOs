@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-11-30T12:00:00")   # понедельник
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL + "/v2b/build.html")
+    pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(2000)
     pg.evaluate("()=>{S.tasks=[];S.plan=planDefault();S.planGen='';planSync();save();render()}")

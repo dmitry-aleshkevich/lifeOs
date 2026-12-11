@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-12-03T12:00:00")
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL + "/v2b/build.html")
+    pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(1000)
     ev = pg.evaluate
@@ -62,7 +62,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/@supabase/supabase-js@2", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b')&&!localStorage.getItem('lifeos.v1'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('__fakesess',JSON.stringify({user:{id:'u'}}))")
-    pg.goto(URL + "/index.html")
+    pg.goto(URL + "/v4/index.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(2000)
     pg.evaluate("""()=>{window.__db['bot-daily']={schema:1,updatedAt:Date.now(),days:{[S.day.iso]:{cool:{text:'Из облака',at:Date.now()}}}};window.__save()}""")

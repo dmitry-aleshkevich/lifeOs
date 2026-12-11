@@ -69,8 +69,8 @@ function cardBase(t,opt={}){
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
   if(p&&!opt.noProject){const c=el("span","chip pj pc-"+p.color,p.name);c.style.setProperty("--pjc","var(--pc-"+p.color+", var(--pc-gray))");meta.appendChild(c)}   /* 10.12: тихая плашка — серый текст и цветная точка */
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
-  if(t.tpl&&!t.link)meta.appendChild(el("span","chip pc-gray","⚙ ядро"));
-  if(t.push&&!t.done&&!quiet){const b=el("span","bellm","🔔");b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
+  if(t.tpl&&!t.link)meta.appendChild(icoLabel(el("span","chip pc-gray"),"⚙ ядро",12));
+  if(t.push&&!t.done&&!quiet){const b=el("span","bellm");b.innerHTML=ico("bell",13);b.title="Пуш в Telegram: "+pushLabel(t.push.before);meta.appendChild(b)}
   const kids=kidsOf(t).length;
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
     const f=button("ftog");

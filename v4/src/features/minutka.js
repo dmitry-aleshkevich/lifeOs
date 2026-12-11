@@ -6,7 +6,7 @@ const MZ_AT=[["дом","🏠 Дома",["дом","комп"]],["кофе","☕ �
 const mzList=()=>{const ok=(MZ_AT.find((x)=>x[0]===MZ.at)||MZ_AT[0])[2];
   return S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived&&ok.includes(placeOf(t)))};
 /* ⚡ у задачи без времени: сделать минуткой */
-function mzZap(t){const b=button("zap","⚡");b.title="Сделать минуткой (1 мин)";b.setAttribute("aria-label",b.title);
+function mzZap(t){const b=button("zap");b.innerHTML=ico("bolt",14);b.title="Сделать минуткой (1 мин)";b.setAttribute("aria-label",b.title);
   b.onclick=(e)=>{e.stopPropagation();pushUndo();t.min=1;logA("минутка "+nmq(t));save();render()};return b}
 /* место минутки: нажал — следующее */
 function mzPlace(t){const k=placeOf(t),b=button("mzpl",MZ_PL[k]);b.title="Где делать: "+{"дом":"дома","комп":"за компом","путь":"в пути"}[k]+" — нажми, чтобы сменить";
@@ -19,9 +19,9 @@ function mzPaint(){
   if(!w){w=el("div","mzw");w.id="mzw";document.body.appendChild(w)}
   w.hidden=false;document.body.classList.add("mz-on");w.classList.toggle("open",MZ.open);w.innerHTML="";
   const list=mzList();
-  if(!MZ.open){const p=button("mzpill","⚡ "+list.length);p.title="Минутки: "+list.length+" для места «"+MZ_AT.find((x)=>x[0]===MZ.at)[1]+"»";p.setAttribute("aria-label",p.title);
+  if(!MZ.open){const p=button("mzpill");p.innerHTML=ico("bolt",14);p.appendChild(document.createTextNode(" "+list.length));p.title="Минутки: "+list.length+" для места «"+MZ_AT.find((x)=>x[0]===MZ.at)[1]+"»";p.setAttribute("aria-label",p.title);
     p.onclick=()=>{MZ.open=true;write("lifeos.v4.mzopen",true);mzPaint()};w.appendChild(p);return}
-  const hd=el("div","mzhd");hd.appendChild(el("b",null,"⚡ Минутка · "+list.length));
+  const hd=el("div","mzhd");hd.appendChild(icoTxt(el("b"),"bolt","Минутка · "+list.length,14));
   const x=button("mzx","свернуть –");x.onclick=()=>{MZ.open=false;MZ.all=false;write("lifeos.v4.mzopen",false);mzPaint()};hd.appendChild(x);w.appendChild(hd);
   const seg=el("div","mzseg");MZ_AT.forEach(([k,l])=>{const b=button(k===MZ.at?"on":null,l);b.dataset.k=k;b.onclick=()=>{MZ.at=k;MZ.all=false;writeRaw("lifeos.v4.mzplace",JSON.stringify(k));mzPaint()};seg.appendChild(b)});w.appendChild(seg);
   if(!list.length){w.appendChild(el("div","mzempty","Для этого места минуток нет."));return}
@@ -34,5 +34,5 @@ function mzPaint(){
     if(!MZ.all){const t4=list[3],tz=el("div","mzi mztz");tz.appendChild(el("span","mznm",t4.name||""));ul.appendChild(tz)}
     const more=button("mzmore",MZ.all?"свернуть ▴":"ещё "+(list.length-3)+" ▾");more.onclick=()=>{MZ.all=!MZ.all;mzPaint()};w.appendChild(more)}}
 function mzBtnPaint(){const b=document.getElementById("mzbtn");if(!b)return;b.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");
-  b.classList.toggle("on",MZ.show);b.setAttribute("aria-pressed",MZ.show);b.textContent=MZ.show?"⚡ Минутки":"⚡ Минутки скрыты"}
+  b.classList.toggle("on",MZ.show);b.setAttribute("aria-pressed",MZ.show);b.classList.add("icob");b.innerHTML=ico("bolt",17);const mt=MZ.show?"Минутки":"Минутки скрыты";b.appendChild(el("span","sr",mt));b.title=mt+" — показать или скрыть на канбане"}
 document.getElementById("mzbtn").onclick=()=>{MZ.show=!MZ.show;write("lifeos.v4.mzshow",MZ.show);render()};

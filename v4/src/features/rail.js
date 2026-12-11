@@ -57,15 +57,15 @@ function railDragDone(){const r=document.getElementById("rail");if(!r)return;con
    сделать обычным временем или вернуть по умолчанию. Бледная булавка — где она обычно */
 function railPin(wr,h0,k){
   const top=(rel)=>((1260+rel-h0*60)*k)+"px",cur=eveRel(),def=eveDef();
-  if(cur!==def){const g=el("div","rl-pin ghost");g.style.top=top(def);g.title="Обычно вечер с "+eveHm(def);g.appendChild(el("i",null,"🌙"));wr.appendChild(g)}
+  if(cur!==def){const g=el("div","rl-pin ghost");g.style.top=top(def);g.title="Обычно вечер с "+eveHm(def);{const gi=el("i");gi.innerHTML=ico("moon",12);g.appendChild(gi)}wr.appendChild(g)}
   const p=el("div","rl-pin");p.style.top=top(cur);p.dataset.rel=cur;p.setAttribute("role","slider");p.tabIndex=0;
   p.setAttribute("aria-label","Начало вечерней рутины");p.setAttribute("aria-valuetext",eveHm(cur));p.title="Вечер с "+eveHm(cur)+" — тяни, чтобы сдвинуть; нажми — меню";
-  const lb=el("span","lb","вечер "+eveHm(cur));p.append(el("i",null,"🌙"),lb);wr.appendChild(p);
+  const lb=el("span","lb",eveHm(cur)),pi=el("i");pi.innerHTML=ico("moon",12);p.append(pi,lb);wr.appendChild(p);
   const max=bedRel()-15;
   p.addEventListener("pointerdown",(e)=>{if(e.button)return;e.preventDefault();e.stopPropagation();
     const y0=e.clientY,r0=cur;let m=cur,moved=false;RAIL.pin=true;try{p.setPointerCapture(e.pointerId)}catch{}
     const mv=(ev)=>{const d=ev.clientY-y0;if(!moved&&Math.abs(d)<4)return;moved=true;p.classList.add("drag");
-      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent="вечер "+eveHm(m)};
+      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent=eveHm(m)};
     const up=(ev)=>{p.removeEventListener("pointermove",mv);p.removeEventListener("pointerup",up);p.removeEventListener("pointercancel",up);RAIL.pin=false;p.classList.remove("drag");
       if(moved){if(m!==cur)eveSet("day",m);else railPaint()}else if(ev.type==="pointerup")railPinMenu(ev.clientX,ev.clientY)};
     p.addEventListener("pointermove",mv);p.addEventListener("pointerup",up);p.addEventListener("pointercancel",up)});
@@ -89,7 +89,8 @@ function railPaint(){
   const h0=Math.min(8,...items.map((i)=>Math.floor(i.a/60))),h1=Math.max(28,...items.map((i)=>Math.ceil(i.z/60)));
   const PX=RAIL.px,k=PX/60,mine=UI.view==="tasks"?UI.sys:null;
   r.innerHTML="";
-  const h=el("div","rl-h");h.append(el("b",null,"Таймлайн дня"));r.appendChild(h);
+  /* 11.12 (п. 53): без заголовка — остаётся только кнопка «скрыть» */
+  const h=el("div","rl-h");r.appendChild(h);
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
   for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}

@@ -47,13 +47,13 @@ function renderHomeGrid(grid){const ws=hwList(),edit=!!UI.homeEdit;grid.classLis
 const hasPick=(type)=>pickList(type,dayISO()).length>0,pickGo=(type)=>(b)=>{const r=b.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};
 const HW_EMPTY={
   prog:{e:()=>!progEnsure().some((p)=>!p.done),ic:"＋",t:"Программа",h:"напиши в чате, чему научиться",go:()=>progAdd()},
-  pk:{e:()=>!hasPick("all"),ic:"★",t:"Тройка дня",h:"выбрать главное на сегодня",go:pickGo("all")},
-  fin:{e:()=>!FIN_DOC,ic:"₫",t:"Финансы",h:"после первого замера"},
-  hab:{e:()=>!(S.habits||[]).length,ic:"✓",t:"Привычки",h:"добавить первую",go:()=>{UI.view="habits";render()}},
-  year:{e:()=>!(S.habits||[]).length||!Object.values(S.habitLog||{}).some((a)=>Array.isArray(a)&&a.length),ic:"◎",t:"Год привычек",h:"с первой отметки",go:()=>{UI.view="habits";render()}}};
-function hGhost(g){const b=el("div","hbox hghost"+(g.work?" work":""));b.append(el("span","hg-ic",g.ic),el("b",null,g.t),el("small",null,g.h));
+  pk:{e:()=>!hasPick("all"),ic:"star",t:"Тройка дня",h:"выбрать главное на сегодня",go:pickGo("all")},
+  fin:{e:()=>!FIN_DOC,ic:"wallet",t:"Финансы",h:"после первого замера"},
+  hab:{e:()=>!(S.habits||[]).length,ic:"habits",t:"Привычки",h:"добавить первую",go:()=>{UI.view="habits";render()}},
+  year:{e:()=>!(S.habits||[]).length||!Object.values(S.habitLog||{}).some((a)=>Array.isArray(a)&&a.length),ic:"stats",t:"Год привычек",h:"с первой отметки",go:()=>{UI.view="habits";render()}}};
+function hGhost(g){const b=el("div","hbox hghost"+(g.work?" work":""));{const gi=el("span","hg-ic");if(ICO[g.ic])gi.innerHTML=ico(g.ic,22);else gi.textContent=g.ic;b.append(gi,el("b",null,g.t),el("small",null,g.h))}
   if(g.go){b.classList.add("go");b.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();g.go(b)}}return b}
-function hwEditBtn(){const b=button("hw-edit"+(UI.homeEdit?" on":""),UI.homeEdit?"Готово":"Изменить");b.onclick=()=>{UI.homeEdit=!UI.homeEdit;render()};return b}
+function hwEditBtn(){const b=UI.homeEdit?button("hw-edit on","Готово"):icoBtn("hw-edit","edit","Изменить Главную",16);b.onclick=()=>{UI.homeEdit=!UI.homeEdit;render()};return b}
 
 /* календарь месяца: сегодня — кружок, точки — запланированные траты (оранжевая) и подписки (синяя) из bot-finance; нажатие — Итоги → месяц вперёд */
 const MONTHS_RU=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
@@ -96,7 +96,7 @@ function cntRing(f,big,small,color,seg){const r=46,C=2*Math.PI*r;let a='<circle 
 function hCounter(w){const c=w.cfg||(w.cfg={name:"Счётчик",date:addDays(dayISO(),30)});if(!c.made)c.made=NOW();
   const k=cntCalc(c),col=c.color||"#65b96a",v=c.view&&c.view!=="auto"?c.view:cntAuto(k),left=k.days<=7&&!k.up&&k.days>0;
   const b=hBox((c.up?"↑ ":"")+c.name,"","hcnt v-"+v+(left?" soon":""));const ac=left?"#f0913a":col;b.style.setProperty("--cc",ac);
-  const h=b.querySelector(".hb-h"),gear=button("cnt-gear","⚙");gear.title="Настроить счётчик";gear.onclick=(e)=>{e.stopPropagation();cntEdit(w)};h.appendChild(gear);
+  const h=b.querySelector(".hb-h"),gear=icoBtn("cnt-gear","tune","Настроить счётчик",15);gear.title="Настроить счётчик";gear.onclick=(e)=>{e.stopPropagation();cntEdit(w)};h.appendChild(gear);
   const txt=cntText(k);
   if(v==="ring"||v==="seg")b.appendChild(cntRing(k.f,k.up?k.days+" дн":Math.floor(k.left/DAYMS)>=1?k.days+" дн":Math.ceil(k.left/36e5)+" ч",k.up?"прошло":"осталось",ac,v==="seg"?k.totDays:0));
   else if(v==="num"){const n=el("div","cnt-num");n.append(document.createTextNode(String(k.days)),el("span",null,k.up?" дн прошло":" дн"));b.appendChild(n)}

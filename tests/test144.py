@@ -8,7 +8,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-11-30T21:50:00")   # понедельник
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL + "/v2b/build.html")
+    pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(1000)
     ev = pg.evaluate
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=375, height=700), is_mobile=True, has_touch=True).new_page()
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
-    pg.goto(URL + "/v2b/build.html"); pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(400)
+    pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(400)
     pg.evaluate("()=>{S.morningOnly=false;S.day.phase='day';render();notifyOpen()}")
     fit = lambda: pg.evaluate("()=>{const p=document.getElementById('npop'),r=p.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&p.scrollWidth<=p.clientWidth}")
     assert fit()
