@@ -1,0 +1,100 @@
+<!doctype html><meta charset="utf-8"><title>LifeOS — круг «День», большой</title><style>
+:root{--bg:#101212;--s2:#1b1f1f;--s3:#262b2b;--ln:#ffffff14;--ink:#f1f4f3;--mu:#8f9896;--ac:#F0703C;--ok:#6FD49B;--wk:#4C8DF0;--vi:#a98bff}
+body{margin:0;background:#08090a;font:14px -apple-system,system-ui,sans-serif;color:var(--ink);padding:20px}
+.frame{width:1280px;background:var(--bg);border-radius:20px;padding:26px 30px;position:relative}
+.cap{width:1280px;color:#c9cfcd;margin:0 0 10px;line-height:1.5}.cap b{color:#fff}
+h1{margin:0 0 4px;font-size:22px}.d{color:var(--mu);margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:12px}
+.w{background:var(--s2);border-radius:20px;padding:16px 18px;position:relative;overflow:hidden}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}
+.big{grid-column:span 3;grid-row:span 3;display:grid;grid-template-columns:260px minmax(0,1fr) 260px;gap:14px;padding:20px 22px}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec{background:#ffffff06;border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
+.sec h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);display:flex;align-items:center;gap:8px}
+.sec h4 i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.tm{display:flex;align-items:center;gap:8px;font-size:15px}
+.tm .f{background:var(--s3);border:1px solid #ffffff1f;border-radius:10px;padding:6px 10px;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;cursor:text}
+.tm .f.ed{outline:2px solid var(--vi);background:#2b2540}
+.tm small{color:var(--mu)}
+.dur{margin-top:8px;font-size:12.5px;color:var(--mu)}.dur b{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;background:var(--s3);color:var(--mu)}
+.chip.on{background:#6FD49B2b;color:var(--ok);box-shadow:inset 0 0 0 1.5px #6FD49B66}
+.chip.onv{background:#a98bff2b;color:#cbb8ff;box-shadow:inset 0 0 0 1.5px #a98bff66}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);margin-top:6px}.row b{color:var(--ink)}
+.kv{display:flex;flex-direction:column;gap:2px}.kv b{font-size:22px}.kv small{color:var(--mu);font-size:12px}
+.win{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--ln)}.win:first-of-type{border-top:0}
+.win span{color:var(--mu);font-variant-numeric:tabular-nums;width:86px;flex:none}.win em{margin-left:auto;font-style:normal;font-size:12px;color:var(--ok);font-weight:700}
+.mid{display:grid;place-items:center;position:relative}
+.pop{position:absolute;background:#141717;border:1px solid #ffffff26;border-radius:14px;padding:12px;box-shadow:0 20px 50px #000b;font-size:13px;z-index:3}
+.pop .hrs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.pop .hrs span{background:var(--s3);border-radius:8px;padding:5px 0;text-align:center}
+.pop .hrs span.on{background:var(--vi);color:#160f2b;font-weight:800}
+.tip{position:absolute;background:#000d;border:1px solid #ffffff22;border-radius:8px;padding:4px 9px;font-size:12px;white-space:nowrap}
+.sm{color:var(--mu);font-size:12px}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--mu);position:absolute;left:0;right:0;bottom:-2px;justify-content:center}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{font-family:-apple-system,system-ui}
+</style>
+<p class="cap"><b>Круг «День» — самый большой виджет (3×3 клетки).</b> Слева — сон и рутины: время пишется цифрами или тянется на круге; утро и вечер — это сценарии, выбираешь версию фишкой, длина дуги = сумма пунктов. Справа — что осталось от дня: свободные окна, нагрузка, курение. Ниже — кусочки Главной для масштаба.</p>
+<div class="frame" id="d1"><h1>Добрый день, Дмитрий</h1><div class="d">Понедельник, 14 декабря · 13:20</div>
+<div class="g">
+ <div class="w big">
+  <div class="side">
+   <div class="lab">День · план</div>
+   <div class="sec"><h4><i style="background:var(--vi)"></i>Сон</h4>
+    <div class="tm"><span class="f ed">02:00</span><small>→</small><span class="f">10:00</span></div>
+    <div class="dur">спишь <b>8 ч</b> · обычно 02:00–10:00 · <u>сделать обычным</u></div></div>
+   <div class="sec"><h4><i style="background:var(--ok)"></i>Утро · с подъёма</h4>
+    <div class="row"><span>10:00 → <b>10:45</b></span><span>45 мин</span></div>
+    <div class="chips"><span class="chip on">🏠 Дом · 45 ★</span><span class="chip">🏋 Зал · 25</span><span class="chip">⚡ Короткое · 15</span></div></div>
+   <div class="sec"><h4><i style="background:#a98bff"></i>Вечер · до отбоя</h4>
+    <div class="row"><span><b>00:50</b> → 02:00</span><span>70 мин</span></div>
+    <div class="chips"><span class="chip onv">🌙 Стандарт · 70 ★</span><span class="chip">Короткий · 30</span></div></div>
+  </div>
+  <div class="mid"><svg id="dl" width="390" height="390" viewBox="0 0 470 470"></svg>
+   <div class="pop" style="left:-6px;top:4px;width:196px"><b>Отбой</b> <span class="sm">· пиши или выбери</span>
+    <div class="hrs"><span>00:00</span><span>00:30</span><span>01:00</span><span>01:30</span><span class="on">02:00</span><span>02:30</span><span>03:00</span><span>03:30</span></div>
+    <div class="sm" style="margin-top:8px">☐ только сегодня</div></div>
+   <div class="tip" style="right:24px;top:300px">клик по дуге — открыть «Продукты»</div>
+   <div class="lg"><span><i style="background:#a98bff55"></i>сон</span><span><i style="background:var(--ok)"></i>утро</span><span><i style="background:var(--vi)"></i>вечер</span><span><i style="background:var(--wk)"></i>работа</span><span><i style="background:var(--ac)"></i>дела</span><span><i style="background:#ff6b6b55"></i>нельзя курить</span><span><i style="background:#ffffff22;outline:1px dashed #6FD49B"></i>свободно</span></div>
+  </div>
+  <div class="side">
+   <div class="lab">Осталось от дня</div>
+   <div class="sec" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="kv"><b>4 ч 05</b><small>свободно</small></div><div class="kv"><b>1 ч 10</b><small>в работе</small></div>
+    <div class="kv"><b>4 / 7</b><small>дел сделано</small></div><div class="kv"><b style="color:#ff8a7a">3</b><small>сигареты</small></div></div>
+   <div class="sec"><h4>Свободные окна</h4>
+    <div class="win"><span>14:50–15:30</span>40 мин<em>+ задача</em></div>
+    <div class="win"><span>19:25–23:00</span>3 ч 35<em>+ задача</em></div>
+    <div class="win"><span>23:05–00:50</span>1 ч 45<em>+ задача</em></div>
+    <div class="sm" style="margin-top:6px">⚡ «Расставить по окнам» — задачи без времени встанут сюда</div></div>
+   <div class="sec"><h4>План / факт</h4><div class="sm">тонкое внутреннее кольцо — как день прошёл на самом деле: таймеры и сон. Вчера: лёг 02:40, встал 10:20.</div></div>
+  </div>
+ </div>
+ <div class="w"><div class="lab" style="color:var(--ac)">Сейчас</div><div style="font-weight:700;margin-top:8px">Монтаж ролика АПК</div><div style="font-size:34px;font-weight:700;margin-top:30px">47:12</div></div>
+ <div class="w"><div class="lab">Дальше</div><div class="row"><span>15:30</span><b>Созвон</b></div><div class="row"><span>17:00</span><b>Зал</b></div><div class="row"><span>18:45</span><b>Продукты</b></div></div>
+ <div class="w"><div class="lab">До Нового года</div><div style="font-size:46px;font-weight:800;margin-top:20px">18</div><div class="sm">дней</div></div>
+</div></div>
+<script>
+const C=235,R=165,SW=26,P=(r,m)=>{const a=(m/1440*360-90)*Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]};
+const arc=(m0,m1,col,o={})=>{const r=o.r||R;let d=((m1-m0)%1440+1440)%1440;const[x0,y0]=P(r,m0),[x1,y1]=P(r,m0+d);
+ return`<path d="M${x0} ${y0} A${r} ${r} 0 ${d>720?1:0} 1 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${o.w||SW}" ${o.dash?`stroke-dasharray="${o.dash}"`:''} stroke-linecap="${o.cap||'butt'}" opacity="${o.op||1}"/>`};
+const H=(h,m=0)=>h*60+m;let s=`<defs><pattern id="z" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#a98bff" opacity=".16"/><rect width="2.5" height="7" fill="#a98bff" opacity=".5"/></pattern>
+<pattern id="nr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="6" fill="#ff6b6b" opacity=".55"/></pattern></defs>`;
+s+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#ffffff0d" stroke-width="${SW}"/>`;
+// свободные окна
+[[H(14,50),H(15,30)],[H(19,25),H(23)],[H(23,5),H(0,50)]].forEach(([a,b])=>s+=arc(a,b,'#6FD49B',{w:SW,op:.24}));
+s+=arc(H(2),H(10),'url(#z)');s+=arc(H(10),H(10,45),'#6FD49B');s+=arc(H(0,50),H(2),'#a98bff');
+[[H(12,35),H(14,50),'#4C8DF0'],[H(15,30),H(16),'#4C8DF0'],[H(17),H(18,30),'#F0703C'],[H(18,45),H(19,25),'#F0703C'],[H(23),H(23,5),'#F0703C']].forEach(([a,b,c])=>s+=arc(a,b,c,{w:SW-8}));
+// нельзя курить — внешняя тонкая
+[[H(10),H(11,30)],[H(15),H(17)],[H(23),H(2)]].forEach(([a,b])=>s+=arc(a,b,'url(#nr)',{r:R+SW/2+9,w:8}));
+// факт — внутреннее кольцо
+s+=arc(H(2,40),H(10,20),'#a98bff',{r:R-SW/2-9,w:4,op:.6,cap:'round'});s+=arc(H(10,30),H(11,10),'#6FD49B',{r:R-SW/2-9,w:4,op:.6,cap:'round'});s+=arc(H(12,40),H(13,20),'#4C8DF0',{r:R-SW/2-9,w:4,op:.7,cap:'round'});
+for(let k=0;k<24;k++){const[x1,y1]=P(R+SW/2+2,k*60),[x2,y2]=P(R+SW/2+(k%3?5:9),k*60);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff33"/>`;
+ if(k%3==0){const[x,y]=P(R+SW/2+26,k*60);s+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" fill="#8f9896">${String(k).padStart(2,'0')}</text>`}}
+const now=H(13,20),[a1,b1]=P(70,now),[a2,b2]=P(R-SW/2-16,now);s+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#F0703C" stroke-width="3" stroke-linecap="round"/>`;
+[[H(2),'#cfc6ff','отбой'],[H(10),'#6FD49B','подъём']].forEach(([m,c])=>{const[x,y]=P(R,m);s+=`<circle cx="${x}" cy="${y}" r="12" fill="#101212" stroke="${c}" stroke-width="4"/>`});
+s+=`<text x="${C}" y="${C-14}" text-anchor="middle" font-size="44" font-weight="300" fill="#f1f4f3">13:20</text>
+<text x="${C}" y="${C+14}" text-anchor="middle" font-size="13" fill="#F0703C">монтаж · ещё 47 мин</text>
+<text x="${C}" y="${C+38}" text-anchor="middle" font-size="12" fill="#8f9896">до вечера 11 ч 30 · свободно 4 ч 05</text>`;
+document.getElementById('dl').innerHTML=s;
+</script>
