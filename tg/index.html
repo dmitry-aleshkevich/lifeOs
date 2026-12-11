@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>LifeOS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<!-- Mini App «LifeOS» в Telegram (OPEN п. 56, INTEGRATION.md п. 0.16): Фокус · Сегодня · Агент.
+     Ключей нет: каждый запрос идёт к боту (morning-bot/app) с подписью Telegram. Данные — витрина bot-app от LifeOS на Mac. -->
+<style>
+:root{--bg:#101212;--s2:#181b1b;--s1:#1f2323;--s3:#262b2b;--ink:#f1f4f3;--mu:#8f9896;--line:#ffffff14;
+  --ac:#F0703C;--work:#4C8DF0;--done:#6FD49B;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px -apple-system,system-ui,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#app{display:flex;flex-direction:column;height:100%}
+.top{display:flex;align-items:center;gap:8px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.top b{flex:1;font-size:17px}.top .sm{color:var(--mu);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ac)}
+main{flex:1;overflow-y:auto;padding:12px 14px 90px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--s2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:9px 0 12px;color:var(--mu);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button svg{width:22px;height:22px}
+nav button[aria-pressed=true]{color:var(--ink)}nav button.f{color:var(--ac)}
+nav button:disabled{opacity:.3;border-left:1px dashed var(--line);cursor:default}
+.sm{color:var(--mu);font-size:12px}.ac{color:var(--ac)}.c{text-align:center}
+.sec{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em;margin:14px 2px 6px}
+.it{display:flex;align-items:center;gap:10px;background:var(--s1);padding:11px 12px;border-radius:12px;margin:6px 0;width:100%;text-align:left}
+.it .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it .m{color:var(--mu);font-size:13px;white-space:nowrap}
+.ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--done);flex:none}
+.ck.w{border-color:var(--work)}.d .ck{background:var(--done)}.d .n{color:var(--mu);text-decoration:line-through}
+.ring{width:230px;height:230px;border-radius:50%;margin:16px auto 8px;display:grid;place-items:center}
+.ring>div{width:204px;height:204px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
+.big{font-size:50px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.big.over{color:var(--ac)}
+.tn{text-align:center;font-size:18px;font-weight:600;margin:6px 0 2px}
+.ctl{display:flex;justify-content:center;gap:14px;margin:16px 0 6px}
+.ctl button{width:56px;height:56px;border-radius:50%;background:var(--s1);display:grid;place-items:center;font-size:16px;font-weight:600}
+.ctl .go{background:var(--done);color:#0d1a12}
+.ctl svg{width:22px;height:22px}
+.sync{font-size:12px;color:var(--done);text-align:center}.sync.off{color:var(--mu)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips button{padding:8px 12px;border-radius:999px;background:var(--s1);font-size:13px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--ac);color:#fff;font-weight:700;margin-top:12px;text-align:center}
+.btn.g{background:var(--s1);color:var(--ink);font-weight:500}
+.seg{display:flex;background:var(--s2);border-radius:999px;padding:3px;margin-bottom:6px}
+.seg button{flex:1;padding:8px;border-radius:999px;color:var(--mu);font-size:14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mini{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));background:#2a1d10;border:1px solid var(--ac);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+.mini .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{position:fixed;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:9}
+.sheet>div{background:var(--s2);width:100%;border-radius:18px 18px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:2px 4px 10px;font-size:16px}
+.sheet .it{justify-content:flex-start}
+.msg{max-width:86%;padding:9px 12px;border-radius:16px;margin:6px 0;line-height:1.4;white-space:pre-wrap}
+.me{background:var(--work);margin-left:auto;border-bottom-right-radius:5px}
+.ai{background:var(--s1);border-bottom-left-radius:5px}
+.prev{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin:6px 0}
+.prev div.o{padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row2{display:flex;gap:8px;margin-top:8px}.row2 button{flex:1;padding:10px;border-radius:10px;background:var(--s3);font-size:14px}
+.row2 .p{background:var(--ac);color:#fff;font-weight:700}
+.inp{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
+.inp textarea{flex:1;background:var(--s1);border:0;border-radius:20px;padding:10px 14px;color:var(--ink);font:inherit;resize:none;height:42px}
+.inp button{width:42px;height:42px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;flex:none}
+.inp svg{width:20px;height:20px}
+.note{background:var(--s1);border-radius:12px;padding:12px;color:var(--mu);font-size:13px;line-height:1.45;margin:8px 0}
+.err{background:#3a1c16;color:#ffb4a6}
+.q{display:flex;gap:4px}.q button{width:34px;height:34px;border-radius:8px;background:var(--s3);color:var(--mu)}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--s3);padding:9px 14px;border-radius:12px;font-size:13px;z-index:20;max-width:90%}
+</style></head><body><div id="app"><div class="top" id="top"></div><main id="main"></main><nav id="nav"></nav></div>
+<script>
+"use strict";
+/* ---------- настройки и связь с ботом ---------- */
+const API=window.LIFEOS_TG_API||"https://grdmuoeqxdcovgmxahmv.supabase.co/functions/v1/morning-bot/app";
+const TG=window.Telegram&&Telegram.WebApp;
+const PRE=[["n3","Первые 3",{n:3}],["n5","Первые 5",{n:5}],["m30","30 мин",{m:30}],["m60","1 час",{m:60}],["m120","2 часа",{m:120}]];
+const IC={
+  focus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+  today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',
+  agent:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>',
+  prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg>',
+  done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  skip:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l9-7zM15 5h3v14h-3z"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>'};
+const ST={app:null,pending:[],mac:true,off:0,tab:"",sys:"дела",busy:false,err:"",chat:[],ans:null,demo:false};
+const now=()=>Date.now()+ST.off;
+const $=(s)=>document.querySelector(s);
+const esc=(s)=>String(s==null?"":s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const initData=()=>(TG&&TG.initData)||"";
+function toast(t){let o=$("#toast");if(o)o.remove();o=document.createElement("div");o.id="toast";o.textContent=t;document.body.appendChild(o);setTimeout(()=>o.remove(),2600)}
+function haptic(k){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred(k||"success")}catch(e){}}
+async function call(body){
+  if(ST.demo)return demoCall(body);
+  const r=await fetch(API,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({initData:initData()},body))});
+  const j=await r.json().catch(()=>({ok:false,error:"server"}));
+  if(!r.ok||!j.ok)throw Object.assign(new Error(j.error||"server"),{code:j.error||"server"});
+  return j}
+function take(j){if(j.app){ST.app=j.app;ST.pending=j.pending||[];ST.mac=j.mac!==false;if(j.now)ST.off=j.now-Date.now()}}
+async function load(){try{take(await call({action:"state"}));ST.err=""}catch(e){ST.err=e.code==="auth"?"auth":"net"}
+  if(!ST.tab)ST.tab=ST.app&&(ST.app.run||ST.app.focus.on)?"focus":"today";render()}
+async function change(body,msg){if(ST.busy)return;ST.busy=true;
+  try{take(await call(Object.assign({action:"change"},body)));if(msg)toast(msg);haptic()}catch(e){toast("Не получилось, повтори");haptic("error")}
+  finally{ST.busy=false;render()}}
+
+/* ---------- данные витрины ---------- */
+const tasks=()=>ST.app?ST.app.tasks:[];
+const byId=(id)=>tasks().find((t)=>t.id===id);
+const run=()=>ST.app&&ST.app.run;
+const left=(r)=>!r.endsAt?null:(r.pausedAt?r.endsAt-r.pausedAt:r.endsAt-now());
+const spent=(r)=>(r.pausedAt||now())-r.startedAt;
+function mmss(ms){const neg=ms<0;ms=Math.abs(ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return (neg?"−":"")+(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")}
+const fmtMin=(m)=>!m?"":m>=60?(Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":"")):m+" мин";
+const meta=(t)=>[t.carry?"со вчера":"",t.at||"",fmtMin(t.min)].filter(Boolean).join(" · ");
+const sysOf=()=>{const r=run(),t=r&&byId(r.id);return t?t.type:ST.sys};
+function queue(sys){const f=ST.app.focus,ids=(f.ids&&f.ids[sys])||[];return ids.map(byId).filter((t)=>t&&!t.done)}
+function candidates(sys){return tasks().filter((t)=>t.type===sys&&!t.done&&(sys==="работа"||t.where==="today"))}
+function pick(sys,preset){const pr=PRE.find((p)=>p[0]===preset)[2],c=candidates(sys),out=[];
+  if(pr.n)return c.slice(0,pr.n).map((t)=>t.id);let sum=0;for(const t of c){if(sum+(t.min||0)>pr.m)break;sum+=t.min||0;out.push(t.id)}return out}
+const runFor=(t,at)=>({startedAt:at,endsAt:t.min>0?at+t.min*60000:0,pausedAt:0});
+const focusBody=(on,sys,ids,preset)=>({on,preset:preset||ST.app.focus.preset||"n3",ids:{[sys]:ids}});
+
+/* ---------- действия фокуса (как в LifeOS: «Готово» — следующая стартует сразу) ---------- */
+function actPause(){const r=run();if(!r)return;const t=now();
+  if(r.pausedAt){const d=t-r.pausedAt;change({runs:{[r.id]:{startedAt:r.startedAt+d,endsAt:r.endsAt?r.endsAt+d:0,pausedAt:0}}})}
+  else change({runs:{[r.id]:{startedAt:r.startedAt,endsAt:r.endsAt,pausedAt:t}}})}
+function actPlus(){const r=run();if(!r||!r.endsAt)return;const base=Math.max(r.endsAt,r.pausedAt||now());
+  change({runs:{[r.id]:{startedAt:r.startedAt,endsAt:base+5*60000,pausedAt:r.pausedAt||0}}},"+5 минут")}
+function actDone(){const r=run();if(!r)return;const cur=byId(r.id),sys=cur?cur.type:"дела",t=now();
+  const nx=queue(sys).find((x)=>x.id!==r.id&&x.min>0);const body={events:[{item:r.id,kind:"task"}]};
+  if(ST.app.focus.on&&nx){body.runs={[nx.id]:runFor(nx,t)};change(body,"Пошла следующая: "+nx.name)}else change(body,"Готово")}
+function actSkip(){const r=run();if(!r)return;const cur=byId(r.id),sys=cur?cur.type:"дела",t=now();
+  const q=queue(sys).map((x)=>x.id),rest=q.filter((id)=>id!==r.id),nx=rest.map(byId).find((x)=>x&&x.min>0);
+  const body={runs:{[r.id]:{startedAt:r.startedAt,endsAt:r.endsAt,pausedAt:r.pausedAt||t}},focus:focusBody(true,sys,rest.concat(q.includes(r.id)?[r.id]:[]))};
+  if(nx)body.runs[nx.id]=runFor(nx,t+1);change(body,nx?"Дальше: "+nx.name:"В конец очереди")}
+function startFocus(sys,preset){const ids=pick(sys,preset);if(!ids.length){toast("Нечего ставить в фокус");return}
+  const first=ids.map(byId).find((x)=>x.min>0),body={focus:focusBody(true,sys,ids,preset)};
+  if(first)body.runs={[first.id]:runFor(first,now())};change(body,"Фокус: "+ids.length)}
+function startTask(t){const r=run(),at=now(),body={runs:{[t.id]:runFor(t,at)}};
+  if(r&&r.id!==t.id&&!r.pausedAt)body.runs[r.id]={startedAt:r.startedAt,endsAt:r.endsAt,pausedAt:at};
+  change(body,"Пошла: "+t.name)}
+function stopFocus(){const sys=sysOf();change({focus:focusBody(false,sys,queue(sys).map((t)=>t.id))},"Фокус выключен")}
+function toFocus(t){const sys=t.type,q=((ST.app.focus.ids||{})[sys]||[]).filter((id)=>id!==t.id);
+  change({focus:focusBody(true,sys,q.concat([t.id]))},"В фокусе: "+t.name)}
+function moveUp(id){const sys=sysOf(),q=queue(sys).map((t)=>t.id),i=q.indexOf(id);if(i<1)return;[q[i-1],q[i]]=[q[i],q[i-1]];
+  change({focus:focusBody(true,sys,q)})}
+const addDay=(d,n)=>new Date(Date.parse(d+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
+
+/* ---------- экраны ---------- */
+function render(){
+  const top=$("#top"),main=$("#main");
+  paintNav();
+  if(ST.err==="auth"){top.innerHTML="<b>LifeOS</b>";main.innerHTML='<div class="note err">Открой LifeOS кнопкой меню в чате бота: проверка Telegram не прошла.</div>';return}
+  if(!ST.app){top.innerHTML="<b>LifeOS</b>";main.innerHTML=ST.err?'<div class="note err">Нет связи с ботом. Потяни вниз или открой заново.</div>':'<div class="note">Загружаю…</div>';return}
+  if(ST.tab==="focus")renderFocus(top,main);else if(ST.tab==="agent")renderAgent(top,main);else renderToday(top,main);
+  paintMini()}
+function paintNav(){const n=$("#nav"),r=ST.app&&(ST.app.run||ST.app.focus.on);
+  const b=(k,ic,l,dis)=>'<button data-tab="'+k+'" aria-pressed="'+(ST.tab===k)+'"'+(k==="focus"&&r?' class="f"':"")+(dis?" disabled":"")+'>'+IC[ic]+l+"</button>";
+  n.innerHTML=b("focus","focus","Фокус")+b("today","today","Сегодня")+b("agent","agent","Агент")+b("prog","prog","скоро",true);
+  n.querySelectorAll("button[data-tab]:not([disabled])").forEach((x)=>x.onclick=()=>{ST.tab=x.dataset.tab;render()})}
+function paintMini(){let m=$(".mini");const r=run();if(m)m.remove();if(!r||ST.tab==="focus")return;
+  const t=byId(r.id);m=document.createElement("button");m.className="mini";
+  const l=left(r);m.innerHTML='<span class="n ac">◉ '+esc(t?t.name:"")+'</span><span class="tm">'+(l===null?mmss(spent(r)):mmss(l))+(r.pausedAt?" ⏸":"")+"</span>";
+  m.onclick=()=>{ST.tab="focus";render()};if(ST.tab==="agent")m.style.bottom="calc(124px + env(safe-area-inset-bottom))";document.body.appendChild(m)}
+function syncLine(){return ST.mac?'<div class="sync">● синхронно с LifeOS</div>':'<div class="sync off">LifeOS на Mac ещё не открывали</div>'}
+
+function renderFocus(top,main){
+  const r=run(),t=r&&byId(r.id),f=ST.app.focus,sys=sysOf(),q=queue(sys);
+  if(r&&t){
+    const l=left(r),tot=r.endsAt?r.endsAt-r.startedAt:0,pct=tot?Math.max(0,Math.min(100,100*(1-Math.max(l,0)/tot))):0,over=l!==null&&l<0;
+    top.innerHTML='<span class="dot"></span><b>Фокус</b><span class="sm">'+(f.on&&q.length?(q.findIndex((x)=>x.id===t.id)+1||1)+" из "+q.length:"")+"</span>";
+    const rest=q.filter((x)=>x.id!==t.id);
+    main.innerHTML=syncLine()+
+      '<div class="ring" style="background:conic-gradient(var(--ac) 0 '+(over?100:pct)+'%,var(--s3) 0 100%)"><div><div><div class="big'+(over?" over":"")+'" id="clock">'+(l===null?mmss(spent(r)):mmss(l))+'</div><div class="sm">'+(r.pausedAt?"на паузе":tot?"из "+fmtMin(Math.round(tot/60000)):"секундомер")+"</div></div></div></div>"+
+      '<div class="tn">'+(t.star?"★ ":"")+esc(t.name)+'</div><div class="sm c">'+(t.type==="работа"?"Работа":"Дела")+"</div>"+
+      '<div class="ctl"><button id="bP" aria-label="'+(r.pausedAt?"Продолжить":"Пауза")+'">'+(r.pausedAt?IC.play:IC.pause)+'</button><button id="b5" aria-label="Плюс 5 минут"'+(r.endsAt?"":" disabled")+'>+5</button><button id="bD" class="go" aria-label="Готово">'+IC.done+'</button><button id="bS" aria-label="Пропустить">'+IC.skip+"</button></div>"+
+      (rest.length?'<div class="sec">Дальше</div>'+rest.map((x,i)=>'<div class="it"><span class="n">'+esc(x.name)+'</span><span class="m">'+esc(fmtMin(x.min))+'</span><span class="q"><button data-up="'+x.id+'" aria-label="Выше"'+(i?"":" hidden")+'>↑</button><button data-go="'+x.id+'" aria-label="Начать">▶</button></span></div>').join(""):"")+
+      (f.on?'<button class="btn g" id="bOff">Выключить фокус</button>':"");
+    $("#bP").onclick=actPause;$("#b5").onclick=actPlus;$("#bD").onclick=actDone;$("#bS").onclick=actSkip;
+  }else{
+    top.innerHTML='<b>Фокус</b><span class="sm">'+(f.on?"включён":"не запущен")+"</span>";
+    const c=f.on&&q.length?q:candidates(ST.sys).slice(0,5),pr=f.preset||"n3";
+    main.innerHTML=syncLine()+'<div class="seg" style="margin-top:10px"><button data-sys="дела" aria-pressed="'+(ST.sys==="дела")+'">Дела</button><button data-sys="работа" aria-pressed="'+(ST.sys==="работа")+'">Работа</button></div>'+
+      '<div class="sec">'+(f.on&&q.length?"В фокусе":"Следующее по плану")+"</div>"+
+      (c.length?c.map((x)=>'<button class="it" data-go="'+x.id+'"><span class="n">'+(x.star?"★ ":"")+esc(x.name)+'</span><span class="m">'+esc(meta(x))+"</span>"+IC.play.replace("<svg",'<svg width="16" height="16" style="color:var(--ac)"')+"</button>").join(""):'<div class="note">На сегодня пусто.</div>')+
+      (f.on&&q.length?'<button class="btn" id="bGo">▶ Продолжить фокус</button><button class="btn g" id="bOff">Выключить фокус</button>':
+      '<div class="sec">Собрать фокус</div><div class="chips">'+PRE.map((p)=>'<button data-pre="'+p[0]+'" aria-pressed="'+(p[0]===pr)+'">'+p[1]+"</button>").join("")+'</div><button class="btn" id="bGo">▶ Начать фокус · '+pick(ST.sys,pr).length+"</button>");
+    main.querySelectorAll("[data-sys]").forEach((b)=>b.onclick=()=>{ST.sys=b.dataset.sys;render()});
+    main.querySelectorAll("[data-pre]").forEach((b)=>b.onclick=()=>{ST.app.focus.preset=b.dataset.pre;render()});
+    $("#bGo").onclick=()=>{if(f.on&&q.length){const x=q.find((y)=>y.min>0)||q[0];startTask(x)}else startFocus(ST.sys,pr)};
+  }
+  main.querySelectorAll("[data-go]").forEach((b)=>b.onclick=()=>{const x=byId(b.dataset.go);if(x)startTask(x)});
+  main.querySelectorAll("[data-up]").forEach((b)=>b.onclick=()=>moveUp(b.dataset.up));
+  const off=$("#bOff");if(off)off.onclick=stopFocus}
+
+function renderToday(top,main){
+  const d=ST.app.day,dd=d.slice(8)+"."+d.slice(5,7),all=tasks().filter((t)=>t.type===ST.sys),f=ST.app.focus,fid=new Set((f.on&&f.ids&&f.ids[ST.sys])||[]);
+  const open=all.filter((t)=>!t.done),done=all.filter((t)=>t.done),dn=tasks().filter((t)=>t.done&&t.type==="дела").length,tot=tasks().filter((t)=>t.type==="дела"&&(t.done||t.where==="today")).length;
+  top.innerHTML="<b>Сегодня</b><span class=\"sm\">"+dd+" · "+dn+"/"+tot+"</span>";
+  const row=(t)=>'<div class="it'+(t.done?" d":"")+'" data-id="'+t.id+'"><button class="ck'+(t.type==="работа"?" w":"")+'" data-ck="'+t.id+'" aria-label="Готово"></button><span class="n">'+(t.star?"★ ":"")+esc(t.name)+'</span><span class="m'+(t.carry?" ac":"")+'">'+(run()&&run().id===t.id?'<span class="ac">◉</span>':esc(meta(t)))+"</span></div>";
+  let h='<div class="seg"><button data-sys="дела" aria-pressed="'+(ST.sys==="дела")+'">Дела</button><button data-sys="работа" aria-pressed="'+(ST.sys==="работа")+'">Работа</button></div>';
+  if(ST.pending.length)h+='<div class="note">Ждут Mac: '+ST.pending.length+' — применятся, когда откроешь LifeOS.</div>';
+  if(!ST.mac)h+='<div class="note">LifeOS на Mac ещё не открывали — список появится после первого открытия.</div>';
+  const inF=open.filter((t)=>fid.has(t.id)),todayL=open.filter((t)=>!fid.has(t.id)&&(ST.sys==="работа"||t.where==="today")),tm=open.filter((t)=>ST.sys==="дела"&&t.where==="tomorrow");
+  if(ST.sys==="работа"){const st={doing:"В работе",wait:"На паузе",todo:"К выполнению"};
+    if(inF.length)h+='<div class="sec ac">В фокусе</div>'+inF.map(row).join("");
+    ["doing","wait","todo"].forEach((k)=>{const l=todayL.filter((t)=>t.status===k);if(l.length)h+='<div class="sec">'+st[k]+"</div>"+l.map(row).join("")})}
+  else{if(inF.length)h+='<div class="sec ac">В фокусе</div>'+inF.map(row).join("");
+    if(todayL.length)h+='<div class="sec">'+(inF.length?"Дальше":"Сегодня")+"</div>"+todayL.map(row).join("");
+    if(!inF.length&&!todayL.length)h+='<div class="note">На сегодня всё сделано.</div>';
+    if(tm.length)h+='<div class="sec">Завтра</div>'+tm.map(row).join("")}
+  if(done.length)h+='<div class="sec">Сделано · '+done.length+"</div>"+done.map(row).join("");
+  main.innerHTML=h;
+  main.querySelectorAll("[data-sys]").forEach((b)=>b.onclick=()=>{ST.sys=b.dataset.sys;render()});
+  main.querySelectorAll("[data-ck]").forEach((b)=>b.onclick=(e)=>{e.stopPropagation();const t=byId(b.dataset.ck);if(!t||t.done)return;
+    const r=run();if(r&&r.id===t.id){actDone();return}change({events:[{item:t.id,kind:"task"}]},"Готово: "+t.name)});
+  main.querySelectorAll(".it[data-id]").forEach((x)=>x.onclick=()=>{const t=byId(x.dataset.id);if(t&&!t.done)sheet(t)})}
+
+function sheet(t){
+  const o=document.createElement("div");o.className="sheet";const d=ST.app.day;
+  const inF=((ST.app.focus.ids||{})[t.type]||[]).includes(t.id)&&ST.app.focus.on;
+  o.innerHTML='<div><h3>'+esc(t.name)+'</h3>'+
+    '<button class="it" data-a="go">▶ Начать сейчас</button>'+
+    (inF?"":'<button class="it" data-a="focus">◉ В фокус</button>')+
+    '<button class="it" data-a="tm">→ '+(t.where==="tomorrow"?"На сегодня":"На завтра")+"</button>"+
+    '<label class="it">🕘 Время <input type="time" value="'+esc(t.at||"")+'" style="margin-left:auto;background:var(--s3);color:var(--ink);border:0;border-radius:8px;padding:6px"></label>'+
+    '<button class="it" data-a="x" style="justify-content:center;color:var(--mu)">Закрыть</button></div>';
+  const close=()=>o.remove();
+  o.onclick=(e)=>{if(e.target===o)close()};
+  o.querySelector('[data-a=go]').onclick=()=>{close();startTask(t)};
+  const fb=o.querySelector('[data-a=focus]');if(fb)fb.onclick=()=>{close();toFocus(t)};
+  o.querySelector('[data-a=tm]').onclick=()=>{close();const to=t.where==="tomorrow"?d:addDay(d,1);change({events:[{item:t.id,kind:"move",to:{day:to}}]},to===d?"На сегодня":"На завтра")};
+  o.querySelector('[data-a=x]').onclick=close;
+  o.querySelector("input").onchange=(e)=>{const v=e.target.value;if(!/^\d\d:\d\d$/.test(v))return;close();
+    change({events:[{item:t.id,kind:"move",to:{day:t.where==="tomorrow"?addDay(d,1):d,time:v}}]},"Время: "+v)};
+  document.body.appendChild(o)}
+
+/* ---------- агент: тот же ассистент, что в LifeOS; ничего не меняет без «Применить» ---------- */
+const CK="lifeos.tg.chat";
+function chatLoad(){try{const c=JSON.parse(localStorage.getItem(CK)||"null");ST.chat=c&&c.day===(ST.app&&ST.app.day)?c.items:[]}catch(e){ST.chat=[]}}
+function chatSave(){try{localStorage.setItem(CK,JSON.stringify({day:ST.app.day,items:ST.chat.slice(-40)}))}catch(e){}}
+function opText(o){const t=o.id?byId(o.id):null,nm=esc(t?t.name:o.name||""),when=[o.day&&o.day!==ST.app.day?o.day.slice(8)+"."+o.day.slice(5,7):"",o.at||"",fmtMin(o.min||o.guess)].filter(Boolean).join(" · ");
+  return {move:"↪ "+nm+(when?" → <b>"+esc(when)+"</b>":""),create:"＋ "+nm+(when?" · "+esc(when):""),done:"✓ "+nm,start:"▶ "+nm,delete:"🗑 Удалить: "+nm}[o.op]||""}
+const AERR={limit:"Лимит запросов на сегодня исчерпан",busy:"Модель занята, попробуй через минуту","no-key":"На сервере нет ключа модели",format:"Модель ответила странно, повтори",timeout:"Модель не ответила, повтори",auth:"Открой заново из чата бота"};
+function renderAgent(top,main){
+  top.innerHTML='<b>Агент</b><span class="sm">история за сегодня</span>';
+  if(!ST.chat.length&&!ST.ans)chatLoad();
+  let h=ST.chat.length?"":'<div class="note">Спроси «что мне сейчас делать?» или скажи, что поменять: «перенеси звонок маме на вечер, добавь купить корм коту». Всё изменится только после «Применить».</div>';
+  h+=ST.chat.map((m)=>'<div class="msg '+(m.me?"me":"ai")+'">'+esc(m.t)+"</div>").join("");
+  const a=ST.ans;
+  if(a&&a.ops&&a.ops.length){const ok=a.ops.filter((o)=>opText(o));
+    h+='<div class="prev">'+ok.map((o)=>'<div class="o">'+opText(o)+"</div>").join("")+'<div class="row2"><button id="aNo">Отмена</button><button class="p" id="aOk">Применить</button></div></div>'}
+  const r=run();if(a&&a.focus&&!r)h+='<div class="row2"><button class="p" id="aF">▶ Фокус</button></div>';
+  if(ST.busy)h+='<div class="msg ai sm">думаю…</div>';
+  main.innerHTML=h+'<div style="height:70px"></div>';
+  let inp=$(".inp");if(!inp){inp=document.createElement("div");inp.className="inp";
+    inp.innerHTML='<textarea placeholder="Сообщение…" rows="1"></textarea><button id="aMic" aria-label="Голосом">'+IC.mic+'</button><button id="aSend" aria-label="Отправить">'+IC.send+"</button>";document.body.appendChild(inp);
+    const ta=inp.querySelector("textarea");
+    inp.querySelector("#aSend").onclick=()=>{const v=ta.value.trim();if(v){ta.value="";ask(v)}};
+    ta.onkeydown=(e)=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();inp.querySelector("#aSend").click()}};
+    inp.querySelector("#aMic").onclick=()=>voice(ta)}
+  inp.hidden=false;
+  const ok=$("#aOk");if(ok)ok.onclick=applyAns;const no=$("#aNo");if(no)no.onclick=()=>{ST.ans=null;ST.chat.push({t:"Отменил."});chatSave();render()};
+  const fb=$("#aF");if(fb)fb.onclick=()=>{ST.tab="focus";render()};
+  main.scrollTop=main.scrollHeight}
+async function ask(text){ST.chat.push({me:1,t:text});ST.ans=null;ST.busy=true;chatSave();render();
+  try{const j=await call({action:"ask",text});ST.chat.push({t:j.summary||(j.ops&&j.ops.length?"Предлагаю:":"Готово.")});
+    const ops=(j.ops||[]).map((o)=>o.guess&&!o.min?Object.assign({},o,{min:o.guess}):o);ST.ans={ops,focus:/делать|дальше|начать|фокус/i.test(text)}}
+  catch(e){ST.chat.push({t:AERR[e.code]||"Не получилось, повтори"})}
+  finally{ST.busy=false;chatSave();render()}}
+async function applyAns(){const a=ST.ans;if(!a||ST.busy)return;ST.busy=true;render();
+  try{take(await call({action:"apply",ops:a.ops}));ST.ans=null;ST.chat.push({t:"✓ Применено. LifeOS на Mac подхватит"+(ST.pending.length?" при открытии.":".")});haptic()}
+  catch(e){ST.chat.push({t:"Не получилось применить, повтори"})}finally{ST.busy=false;chatSave();render()}}
+function voice(ta){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast("Голос здесь недоступен — запиши голосовое прямо в чат бота");return}
+  try{const r=new SR();r.lang="ru-RU";r.interimResults=false;r.onresult=(e)=>{ta.value=(ta.value+" "+e.results[0][0].transcript).trim()};r.onerror=()=>toast("Не расслышал");r.start();toast("Говори…")}catch(e){toast("Голос недоступен")}}
+
+/* ---------- запуск ---------- */
+document.addEventListener("click",()=>{const i=$(".inp");if(i&&ST.tab!=="agent")i.hidden=true},true);
+function tick(){const r=run();if(!r)return;const c=$("#clock"),l=left(r);
+  if(c&&!r.pausedAt)c.textContent=l===null?mmss(spent(r)):mmss(l);
+  const m=$(".mini .tm");if(m&&!r.pausedAt)m.textContent=l===null?mmss(spent(r)):mmss(l)}
+setInterval(tick,1000);
+setInterval(()=>{if(!document.hidden&&!ST.busy)load()},20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+function boot(){
+  if(TG){try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor("#101212");TG.setBackgroundColor&&TG.setBackgroundColor("#101212")}catch(e){}}
+  ST.demo=/[?&]demo\b/.test(location.search)&&!initData();
+  if(!initData()&&!ST.demo){$("#top").innerHTML="<b>LifeOS</b>";$("#main").innerHTML='<div class="note">Это мини-приложение открывается из Telegram: кнопка «LifeOS» в чате бота.</div>';return}
+  load()}
+/* ---------- демо без Telegram (?demo): те же экраны на примерных данных, ничего не отправляет ---------- */
+let DEMO=null;
+function demoCall(b){const t=Date.now();
+  if(!DEMO)DEMO={schema:1,updatedAt:t,day:new Date(t+7*36e5-4*36e5).toISOString().slice(0,10),focus:{on:true,preset:"n3",ids:{"дела":["a","b","c"]}},
+    run:{id:"a",at:t,startedAt:t-37*60000,endsAt:t+23*60000,pausedAt:0},
+    tasks:[{id:"a",name:"Ролик про часы",type:"дела",min:60,star:true,where:"today",done:false},{id:"b",name:"Купить корм коту",type:"дела",min:15,where:"today",done:false},
+      {id:"c",name:"Разобрать почту",type:"дела",min:20,where:"today",done:false},{id:"d",name:"Позвонить маме",type:"дела",min:10,at:"19:30",where:"today",done:false},
+      {id:"e",name:"Оплатить интернет",type:"дела",min:5,where:"today",carry:true,done:false},{id:"f",name:"Спортзал",type:"дела",min:60,where:"today",done:true}]};
+  if(b.action==="change"){(b.events||[]).forEach((e)=>{const x=DEMO.tasks.find((y)=>y.id===e.item);if(!x)return;if(e.kind==="task"){x.done=true;if(DEMO.run&&DEMO.run.id===x.id)DEMO.run=null}
+      else if(e.to){x.where=e.to.day===DEMO.day?"today":"tomorrow";if(e.to.time)x.at=e.to.time}});
+    {const ent=Object.entries(b.runs||{}),lv=ent.find(([,r])=>r&&!r.pausedAt)||ent.find(([,r])=>r);if(lv)DEMO.run=Object.assign({id:lv[0],at:t},lv[1])}
+    if(b.focus)DEMO.focus=Object.assign({},DEMO.focus,{on:b.focus.on,preset:b.focus.preset,ids:Object.assign({},DEMO.focus.ids,b.focus.ids)})}
+  if(b.action==="ask")return Promise.resolve({ok:true,summary:"Демо: агент отвечает только в Telegram.",ops:[{op:"create",name:"Пример задачи",min:15}]});
+  return Promise.resolve({ok:true,now:t,app:JSON.parse(JSON.stringify(DEMO)),pending:[],mac:true})}
+boot();
+</script></body></html>

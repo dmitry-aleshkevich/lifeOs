@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Макет: Mini App — стандарт</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#e8e9ec;--mu:#8a8f9a;--gr:#3fb27f;--bl:#4c8dff;--or:#ff9a3c}
+*{box-sizing:border-box}body{margin:0;background:#e9ebef;font:14px -apple-system,system-ui,sans-serif;color:var(--tx)}
+h1{color:#222;font-size:18px;margin:24px 32px 4px}p.n{color:#555;margin:0 32px 16px;max-width:1150px;line-height:1.45}
+.row{display:flex;gap:28px;padding:0 32px 40px;flex-wrap:wrap}
+.cap{color:#333;font-weight:600;margin:0 0 4px}.cn{color:#666;font-size:12px;margin:0 0 8px;width:300px;line-height:1.4}
+.ph{width:300px;height:620px;background:var(--bg);border-radius:36px;border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:14px 16px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.top b{flex:1}.dot{width:8px;height:8px;border-radius:50%;background:var(--or)}
+.bd{flex:1;overflow:hidden;padding:12px}
+.tab{display:flex;border-top:1px solid var(--line);background:#12141a}
+.tab div{flex:1;text-align:center;padding:10px 0 16px;color:var(--mu);font-size:11px}
+.tab div i{display:block;font-style:normal;font-size:18px}
+.tab .on{color:var(--tx)}.tab .f{color:var(--or)}.tab .z{opacity:.35;border-left:1px dashed var(--line)}
+.m{max-width:85%;padding:8px 11px;border-radius:14px;margin:6px 0;line-height:1.35}
+.me{background:var(--bl);margin-left:auto;border-bottom-right-radius:4px}
+.ai{background:var(--card);border-bottom-left-radius:4px}
+.prev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.prev div{padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}.prev div:last-of-type{border:0}
+.btns{display:flex;gap:6px;margin-top:8px}.btn{flex:1;text-align:center;padding:7px;border-radius:9px;background:var(--line);font-size:12px}
+.btn.p{background:var(--or);color:#111;font-weight:600}
+.inp{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.inp span{flex:1;background:var(--card);border-radius:18px;padding:8px 12px;color:var(--mu)}
+.inp i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--or);display:grid;place-items:center;color:#111}
+.ring{width:200px;height:200px;border-radius:50%;margin:8px auto 6px;display:grid;place-items:center;
+ background:conic-gradient(var(--or) 0 62%,var(--line) 62% 100%)}
+.ring>div{width:176px;height:176px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
+.big{font-size:42px;font-weight:700;letter-spacing:1px}.sm{color:var(--mu);font-size:12px}
+.tn{text-align:center;font-size:16px;font-weight:600;margin:4px 0 2px}
+.ctl{display:flex;justify-content:center;gap:12px;margin:12px 0}
+.ctl div{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:15px}
+.ctl .go{background:var(--gr);color:#111;font-size:20px}
+.nx{font-size:11px;color:var(--mu);text-transform:uppercase;margin:8px 2px 4px}
+.it{display:flex;justify-content:space-between;background:var(--card);padding:9px 11px;border-radius:10px;margin:5px 0}
+.it span{color:var(--mu)}.it .h{color:var(--mu);margin-right:8px}
+.sync{font-size:11px;color:var(--gr);text-align:center}
+.o{color:var(--or)}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:3px;margin-bottom:8px}
+.seg div{flex:1;text-align:center;padding:6px;border-radius:8px;font-size:12px;color:var(--mu)}.seg .on{background:var(--line);color:var(--tx)}
+.sec{font-size:11px;color:var(--mu);text-transform:uppercase;margin:10px 2px 4px}
+.ck{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.ck b{width:16px;height:16px;border-radius:50%;border:2px solid var(--gr);flex:none}
+.ck.d{color:var(--mu);text-decoration:line-through}.ck.d b{background:var(--gr)}
+.ck em{margin-left:auto;font-style:normal;color:var(--mu);font-size:12px}
+.sw{display:flex;border-radius:10px;overflow:hidden;margin:4px 0}
+.sw .t{flex:1;background:var(--card);padding:9px 11px;transform:translateX(0)}
+.sw .a{width:46px;display:grid;place-items:center;font-size:15px}
+.mini{position:absolute;left:10px;right:10px;bottom:70px;background:#2a1d10;border:1px solid var(--or);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.pre div{padding:7px 10px;border-radius:9px;background:var(--card);font-size:12px}
+.slot{border:1.5px dashed #3a3f4a;border-radius:12px;padding:10px;color:var(--mu);font-size:12px;margin-top:10px;line-height:1.4}
+.tg{background:#17212b}.tg .bd{background:#0e1621}
+.bub{background:#182533;border-radius:12px;padding:8px 11px;margin:6px 0;max-width:88%;line-height:1.35}
+.kb{background:#2b5278;text-align:center;border-radius:8px;padding:7px;margin-top:4px;font-size:13px}
+.ttl{font-size:10px;color:var(--mu);margin-top:3px}
+.note{background:#fff;color:#222;border-radius:12px;padding:14px 18px;margin:0 32px 30px;max-width:1150px;line-height:1.5}
+.note h3{margin:0 0 6px;font-size:15px}
+</style></head><body>
+<h1>Mini App LifeOS — версия «Стандарт» (макет, без реализации)</h1>
+<p class="n">Три вкладки: <b>Фокус</b> · <b>Сегодня</b> · <b>Агент</b>. Четвёртое место в нижней панели оставлено пустым под <b>Программы</b> (привычки, «Бросить курить»): добавим позже, ничего не переделывая. Фокус общий с Mac: что запущено там, видно здесь, и наоборот.</p>
+
+<div class="row">
+
+<div><p class="cap">1. Фокус идёт (запущен на Mac)</p><p class="cn">Mini App сразу открывается здесь, если фокус идёт. ✓ = готово, следующая стартует сама.</p><div class="ph">
+<div class="top"><span class="dot"></span><b>Фокус</b><span class="sm">2 из 4</span></div>
+<div class="bd">
+<div class="sync">● синхронно с Mac</div>
+<div class="ring"><div><div><div class="big">22:40</div><div class="sm">из 60 мин</div></div></div></div>
+<div class="tn">Ролик про часы</div><div class="sm" style="text-align:center">★ главное · Работа</div>
+<div class="ctl"><div>⏸</div><div>+5</div><div class="go">✓</div><div>⏭</div></div>
+<div class="nx">Дальше · держи и тяни ≡</div>
+<div class="it"><span class="h">≡</span><b style="flex:1;font-weight:400">Купить корм коту</b><span>15 мин</span></div>
+<div class="it"><span class="h">≡</span><b style="flex:1;font-weight:400">Разобрать почту</b><span>20 мин</span></div>
+</div>
+<div class="tab"><div class="on f"><i>◉</i>Фокус</div><div><i>☰</i>Сегодня</div><div><i>💬</i>Агент</div><div class="z"><i>＋</i>скоро</div></div>
+</div></div>
+
+<div><p class="cap">2. Фокуса нет — «Что дальше»</p><p class="cn">Пресеты как в LifeOS. Можно ткнуть любую задачу и начать с неё.</p><div class="ph">
+<div class="top"><b>Фокус</b><span class="sm">не запущен</span></div>
+<div class="bd">
+<div class="nx">Следующее по плану</div>
+<div class="it">★ Ролик про часы<span>60 мин</span></div>
+<div class="it">Купить корм коту<span>15 мин</span></div>
+<div class="it">Разобрать почту<span>20 мин</span></div>
+<div class="nx">Собрать фокус</div>
+<div class="pre"><div>Первые 3</div><div>Первые 5</div><div>30 мин</div><div>1 час</div><div>2 часа</div></div>
+<div class="btns" style="margin-top:14px"><div class="btn p" style="padding:12px;font-size:14px">▶ Начать фокус · 3 задачи</div></div>
+</div>
+<div class="tab"><div class="on f"><i>◉</i>Фокус</div><div><i>☰</i>Сегодня</div><div><i>💬</i>Агент</div><div class="z"><i>＋</i>скоро</div></div>
+</div></div>
+
+<div><p class="cap">3. Сегодня — Дела и Работа</p><p class="cn">Тап по кружку = готово. Свайп влево: ◉ в фокус · → завтра · 🕘 время.</p><div class="ph">
+<div class="top"><b>Сегодня</b><span class="sm">пт 12.12 · 3/7</span></div>
+<div class="bd">
+<div class="seg"><div class="on">Дела</div><div>Работа</div></div>
+<div class="sec o">В фокусе</div>
+<div class="ck"><b></b>★ Ролик про часы<em class="o">22:40</em></div>
+<div class="ck"><b></b>Купить корм коту<em>15 мин</em></div>
+<div class="sec">Дальше</div>
+<div class="sw"><div class="t">Разобрать почту</div><div class="a" style="background:var(--or);color:#111">◉</div><div class="a" style="background:var(--bl)">→</div><div class="a" style="background:#555">🕘</div></div>
+<div class="ck"><b></b>Позвонить маме<em>19:30</em></div>
+<div class="ck"><b></b>Оплатить интернет<em class="o">со вчера</em></div>
+<div class="ck d"><b></b>Спортзал<em>✓</em></div>
+</div>
+<div class="mini"><span class="o">◉ Ролик про часы</span><span>22:40 ⏸</span></div>
+<div class="tab"><div class="f"><i>◉</i>Фокус</div><div class="on"><i>☰</i>Сегодня</div><div><i>💬</i>Агент</div><div class="z"><i>＋</i>скоро</div></div>
+</div></div>
+
+<div><p class="cap">4. Агент — разговор</p><p class="cn">Голос или текст. Любое изменение — через превью «Применить». Знает сегодняшние дела и фокус.</p><div class="ph">
+<div class="top"><b>Агент</b><span class="sm">история за сегодня</span></div>
+<div class="bd">
+<div class="m me">🎤 Перенеси звонок маме на вечер и добавь купить корм коту</div>
+<div class="prev"><div>↪ Позвонить маме → <b>20:00</b></div><div>＋ Купить корм коту · 15 мин</div>
+<div class="btns"><div class="btn">Поправить</div><div class="btn p">Применить</div></div></div>
+<div class="m me">Что мне сейчас делать?</div>
+<div class="m ai">Ролик про часы, 60 мин — свободно до 15:00. Потом корм коту.</div>
+<div class="btns"><div class="btn p">▶ Фокус</div><div class="btn">Позже</div></div>
+</div>
+<div class="mini" style="bottom:122px"><span class="o">◉ Ролик про часы</span><span>22:40 ⏸</span></div>
+<div class="inp"><span>Сообщение или голос…</span><i>🎤</i></div>
+<div class="tab"><div class="f"><i>◉</i>Фокус</div><div><i>☰</i>Сегодня</div><div class="on"><i>💬</i>Агент</div><div class="z"><i>＋</i>скоро</div></div>
+</div></div>
+
+<div><p class="cap">5. Чат бота — уведомления</p><p class="cn">Всё исчезает через 10 минут. Кнопка снизу открывает Mini App.</p><div class="ph tg">
+<div class="top"><b>LifeOS бот</b><span class="sm">бот</span></div>
+<div class="bd">
+<div class="bub">⏰ Время вышло: «Ролик про часы» (60 мин)<div class="kb">Открыть фокус</div><div class="ttl">исчезнет через 10 мин</div></div>
+<div class="bub">🌙 Вечер через 15 минут<div class="ttl">исчезнет через 10 мин</div></div>
+<div class="bub">🚭 Через 15 мин окно без курения<div class="ttl">исчезнет через 10 мин</div></div>
+</div>
+<div class="inp"><span style="background:#2b5278;color:#fff;text-align:center">☰ LifeOS</span></div>
+</div></div>
+
+<div><p class="cap">6. Зазор под Программы (потом)</p><p class="cn">Так будет выглядеть 4-я вкладка, когда допилим. Сейчас её нет — только место в панели.</p><div class="ph" style="opacity:.6">
+<div class="top"><b>Программы</b><span class="sm">позже</span></div>
+<div class="bd">
+<div class="slot"><b>🚭 Бросить курить</b><br>сегодня 3 из 8 · следующее окно 14:00–16:00</div>
+<div class="slot"><b>Привычки · 2/4</b><br>вода ✓ · чтение · растяжка · сон</div>
+<div class="slot">другие программы…</div>
+</div>
+<div class="tab"><div class="f"><i>◉</i>Фокус</div><div><i>☰</i>Сегодня</div><div><i>💬</i>Агент</div><div class="on"><i>◇</i>Программы</div></div>
+</div></div>
+
+</div>
+
+<div class="note"><h3>Как это работает (простыми словами)</h3>
+• <b>Фокус один на два устройства.</b> LifeOS на Mac публикует, что сейчас в фокусе (новый документ в облаке). Телефон показывает его и шлёт нажатия ✓ ⏸ +5 ⏭ обратно. Кто нажал позже — тот и прав.<br>
+• <b>Изменения с телефона</b> (отметки, переносы, «Применить» агента) телефон показывает сразу, а LifeOS на Mac подхватывает при открытии — без повторного вопроса.<br>
+• <b>Агент</b> — тот же ассистент, что в LifeOS (лимит 30 запросов в день общий).<br>
+• <b>Входящих нет отдельной вкладкой</b>: голосовое в чат бота или в Агента сразу превращается в превью.
+</div>
+</body></html>

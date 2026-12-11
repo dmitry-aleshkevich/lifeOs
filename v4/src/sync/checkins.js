@@ -2,13 +2,27 @@
 /* 11.12: из бота приходят только кнопки задач (INTEGRATION.md п. 0.06) */
 function checkinsApply(d){
   if(!d||!d.days||!S||!S.day)return;
-  if(taskEventsApply(d)){save();render()}}
+  const a=taskEventsApply(d),b=focusEventApply(d.focus);if(a||b){save();render()}}
+/* 12.12 (INTEGRATION п. 0.16): фокус включили, выключили или переставили в Mini App */
+function focusEventApply(f){
+  if(!f||!(+f.at>0))return false;const seen=S.botSeen||(S.botSeen={});if(+f.at<=(seen.focus||0))return false;seen.focus=+f.at;
+  F.on=!!f.on;if(f.preset&&PRESETS.some((p)=>p[0]===f.preset))F.preset=f.preset;
+  if(f.ids&&typeof f.ids==="object")["дела","работа"].forEach((k)=>{if(Array.isArray(f.ids[k]))F.ids[k]=f.ids[k].map(String).filter((id)=>byId(id))});
+  F.day=dayISO();saveF();logA("фокус из Telegram: "+(F.on?"вкл":"выкл"));return true}
+/* «Применить» агента в Mini App (документ bot-ops): каждый набор один раз, без второго вопроса */
+function opsApply(d){
+  if(!d||!Array.isArray(d.items)||!S)return;const seen=S.opsSeen||(S.opsSeen={});
+  const fresh=d.items.filter((x)=>x&&x.id&&Array.isArray(x.ops)&&!seen[x.id]).sort((a,b)=>(a.at||0)-(b.at||0));
+  if(!fresh.length)return;
+  fresh.forEach((x)=>{seen[x.id]=+x.at||NOW();try{aiApply(x.ops)}catch(e){console.error(e)}});
+  const live=new Set(d.items.map((x)=>x&&x.id));Object.keys(seen).forEach((k)=>{if(!live.has(k)&&seen[k]<NOW()-7*864e5)delete seen[k]});
+  save();note("Из Telegram применено: "+fresh.length)}
 /* задачи: «Готово», «+1 час» и таймер из пушей. Берём события всех дней (приложение могли не открывать), каждое — один раз */
 function taskEventsApply(d){
   const seen=S.botSeen||(S.botSeen={});let ch=false;
   const evs=Object.values(d.days).flat().filter((e)=>e&&e.item&&(e.kind==="task"||e.kind==="move")).sort((a,b)=>(a.at||0)-(b.at||0));
   evs.forEach((ev)=>{const t=byId(ev.item),at=+ev.at||0,k=ev.kind+":"+ev.item;if(!t||at<=(seen[k]||0))return;seen[k]=at;ch=true;
-    if(ev.kind==="move"){const to=ev.to||{};if(!t.done&&to.day&&to.time){dueSync(t,to.day);t.at=to.time;delete t.aa;logA("перенесено в боте "+nmq(t))}}
+    if(ev.kind==="move"){const to=ev.to||{};if(!t.done&&to.day){dueSync(t,to.day);if(to.time){t.at=to.time;delete t.aa}logA("перенесено в боте "+nmq(t))}}
     else if(ev.done&&!t.done){markDone(t);if(ev.spent>0)t.spent=ev.spent;logA("отмечено в боте "+nmq(t))}});
   Object.entries(d.taskRuns||{}).filter(([,r])=>r&&r.at).sort((a,b)=>a[1].at-b[1].at).forEach(([id,r])=>{const t=byId(id),k="run:"+id;
     if(!t||t.done||r.at<=Math.max(seen[k]||0,t.tm&&t.tm.at||0))return;seen[k]=+r.at;timerApply(t,r);ch=true});
@@ -59,5 +73,5 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
-    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-inbox",aiInboxApply)}catch{}}
+    watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-inbox",aiInboxApply);watch("bot-ops",opsApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);

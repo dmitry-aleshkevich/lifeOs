@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Макет: LifeOS Бот (Mini App)</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#262a33;--tx:#e8e9ec;--mu:#8a8f9a;--gr:#3fb27f;--bl:#4c8dff;--or:#ff9a3c}
+*{box-sizing:border-box}body{margin:0;background:#e9ebef;font:14px -apple-system,system-ui,sans-serif;color:var(--tx)}
+h1{color:#222;font-size:18px;margin:24px 32px 4px}p.n{color:#555;margin:0 32px 16px;max-width:1100px}
+.row{display:flex;gap:28px;padding:0 32px 40px;flex-wrap:wrap}
+.cap{color:#333;font-weight:600;margin:0 0 8px}
+.ph{width:300px;height:620px;background:var(--bg);border-radius:36px;border:8px solid #111;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:14px 16px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.top b{flex:1}.dot{width:8px;height:8px;border-radius:50%;background:var(--or)}
+.bd{flex:1;overflow:hidden;padding:12px}
+.tab{display:flex;border-top:1px solid var(--line);background:#12141a}
+.tab div{flex:1;text-align:center;padding:10px 0 16px;color:var(--mu);font-size:11px}
+.tab div i{display:block;font-style:normal;font-size:18px}
+.tab .on{color:var(--tx)}.tab .f{color:var(--or)}
+.m{max-width:85%;padding:8px 11px;border-radius:14px;margin:6px 0;line-height:1.35}
+.me{background:var(--bl);margin-left:auto;border-bottom-right-radius:4px}
+.ai{background:var(--card);border-bottom-left-radius:4px}
+.prev{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.prev div{padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}.prev div:last-of-type{border:0}
+.btns{display:flex;gap:6px;margin-top:8px}.btn{flex:1;text-align:center;padding:7px;border-radius:9px;background:var(--line);font-size:12px}
+.btn.p{background:var(--or);color:#111;font-weight:600}
+.inp{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.inp span{flex:1;background:var(--card);border-radius:18px;padding:8px 12px;color:var(--mu)}
+.inp i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--or);display:grid;place-items:center;color:#111}
+.ring{width:210px;height:210px;border-radius:50%;margin:10px auto 6px;display:grid;place-items:center;
+ background:conic-gradient(var(--or) 0 62%,var(--line) 62% 100%)}
+.ring div{width:184px;height:184px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
+.big{font-size:44px;font-weight:700;letter-spacing:1px}.sm{color:var(--mu);font-size:12px}
+.tn{text-align:center;font-size:16px;font-weight:600;margin:4px 0 2px}
+.ctl{display:flex;justify-content:center;gap:14px;margin:12px 0}
+.ctl div{width:52px;height:52px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:20px}
+.ctl .go{background:var(--gr);color:#111}
+.nx{font-size:11px;color:var(--mu);text-transform:uppercase;margin:8px 2px 4px}
+.it{display:flex;justify-content:space-between;background:var(--card);padding:9px 11px;border-radius:10px;margin:5px 0}
+.it span{color:var(--mu)}
+.sync{font-size:11px;color:var(--gr);text-align:center}
+.g{color:var(--gr)}.o{color:var(--or)}
+.sec{font-size:11px;color:var(--mu);text-transform:uppercase;margin:10px 2px 4px}
+.ck{display:flex;gap:8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+.ck b{width:16px;height:16px;border-radius:50%;border:2px solid var(--gr);flex:none}
+.ck.w b{border-color:var(--bl)}.ck.d{color:var(--mu);text-decoration:line-through}.ck.d b{background:var(--gr)}
+.ck em{margin-left:auto;font-style:normal;color:var(--mu);font-size:12px}
+.mini{position:absolute;left:10px;right:10px;bottom:70px;background:#2a1d10;border:1px solid var(--or);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between}
+</style></head><body>
+<h1>LifeOS Бот — Mini App в Telegram (макет, без реализации)</h1>
+<p class="n">Четыре вкладки снизу: <b>Агент</b> · <b>Дела</b> · <b>Фокус</b> · <b>Входящие</b>. Данные те же, что в LifeOS на компе (облако), — фокус, запущенный на Mac, сразу виден на телефоне и наоборот.</p>
+<div class="row">
+
+<div><p class="cap">1. Агент — разговор</p><div class="ph">
+<div class="top"><b>LifeOS · Агент</b><span class="sm">сегодня 3/7</span></div>
+<div class="bd">
+<div class="m ai">Доброе утро. На сегодня 7 дел, главное — ★ «Ролик про часы». Свободно 14:00–17:00.</div>
+<div class="m me">🎤 Перенеси звонок маме на вечер и добавь купить корм коту</div>
+<div class="prev"><div>↪ Позвонить маме → <b>19:30</b></div><div>＋ Купить корм коту · 15 мин</div>
+<div class="btns"><div class="btn">Поправить</div><div class="btn p">Применить</div></div></div>
+<div class="m me">Что мне сейчас делать?</div>
+<div class="m ai">Ролик про часы, 60 мин — окно до 15:00. Запустить фокус?</div>
+<div class="btns"><div class="btn p">▶ Фокус</div><div class="btn">Позже</div></div>
+</div>
+<div class="inp"><span>Сообщение или голос…</span><i>🎤</i></div>
+<div class="tab"><div class="on"><i>💬</i>Агент</div><div><i>☰</i>Дела</div><div class="f"><i>◉</i>Фокус</div><div><i>⤓</i>Входящие</div></div>
+</div></div>
+
+<div><p class="cap">2. Фокус — запущен на компе</p><div class="ph">
+<div class="top"><span class="dot"></span><b>Фокус</b><span class="sm">2 из 4</span></div>
+<div class="bd">
+<div class="sync">● идёт на Mac · синхронно</div>
+<div class="ring"><div><div><div class="big">22:40</div><div class="sm">из 60 мин</div></div></div></div>
+<div class="tn">Ролик про часы</div><div class="sm" style="text-align:center">★ главное · Работа</div>
+<div class="ctl"><div>⏸</div><div class="go">✓</div><div>⏭</div></div>
+<div class="nx">Дальше</div>
+<div class="it">Купить корм коту<span>15 мин</span></div>
+<div class="it">Разобрать почту<span>20 мин</span></div>
+<div class="it">Позвонить маме<span>19:30</span></div>
+</div>
+<div class="tab"><div><i>💬</i>Агент</div><div><i>☰</i>Дела</div><div class="on f"><i>◉</i>Фокус</div><div><i>⤓</i>Входящие</div></div>
+</div></div>
+
+<div><p class="cap">3. Дела — сегодня, отметки</p><div class="ph">
+<div class="top"><b>Сегодня</b><span class="sm">пт 12.12</span></div>
+<div class="bd">
+<div class="sec o">В фокусе</div>
+<div class="ck"><b></b>★ Ролик про часы<em class="o">22:40</em></div>
+<div class="ck"><b></b>Купить корм коту<em>15 мин</em></div>
+<div class="ck w"><b></b>Разобрать почту<em>20 мин</em></div>
+<div class="sec">Позже</div>
+<div class="ck"><b></b>Позвонить маме<em>19:30</em></div>
+<div class="ck d"><b></b>Спортзал<em>✓</em></div>
+<div class="sec">Привычки · 2/4</div>
+<div class="ck d"><b></b>Вода<em>✓</em></div><div class="ck"><b></b>Чтение<em></em></div>
+<div class="sec">Сигареты</div>
+<div class="it">Сегодня 3 из 8<span>＋1</span></div>
+</div>
+<div class="mini"><span class="o">◉ Ролик про часы</span><span>22:40 ⏸</span></div>
+<div class="tab"><div><i>💬</i>Агент</div><div class="on"><i>☰</i>Дела</div><div class="f"><i>◉</i>Фокус</div><div><i>⤓</i>Входящие</div></div>
+</div></div>
+
+<div><p class="cap">4. Входящие — голосовые и уведомления</p><div class="ph">
+<div class="top"><b>Входящие</b><span class="sm">2 новых</span></div>
+<div class="bd">
+<div class="sec">Ждут решения</div>
+<div class="prev"><div class="sm">🎤 08:12</div><div>«Завтра в 11 созвон с Колей, и записаться к стоматологу»</div>
+<div class="btns"><div class="btn">Разобрать</div><div class="btn p">В задачи</div></div></div>
+<div class="sec">Уведомления · последние</div>
+<div class="it">🌙 Вечер через 15 минут<span>20:45</span></div>
+<div class="it">🚭 Через 15 мин нельзя: перед залом<span>12:45</span></div>
+<div class="it">⏰ Ролик про часы — начало<span>14:00</span></div>
+</div>
+<div class="tab"><div><i>💬</i>Агент</div><div><i>☰</i>Дела</div><div class="f"><i>◉</i>Фокус</div><div class="on"><i>⤓</i>Входящие</div></div>
+</div></div>
+
+</div></body></html>

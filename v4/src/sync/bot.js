@@ -13,7 +13,19 @@ function botPushes(day){const from=dayOf(NOW()-864e5);
 function botDocs(){
   const now=Date.now(),day=S.day&&S.day.iso||dayISO();
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
-  return Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)}})}
+  return Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)},"bot-app":botApp(now,day)})}
+/* 12.12 (OPEN п. 56): витрина для Mini App в Telegram — дела на сегодня, фокус и идущий таймер (формат — INTEGRATION.md п. 0.16) */
+function botApp(now,day){
+  const today=dayISO(),star=(t)=>!!(t.pick&&t.pick.star&&t.pick.day===today);
+  const want=(t)=>{if(t.archived||t.routine||t.tpl||t.tplVer||t.link||isMinT(t))return false;
+    if(t.done)return (t.type==="дела"||t.type==="работа")&&t.doneAt&&dayOf(t.doneAt)===today;
+    if(t.type==="дела")return t.where==="today"||t.where==="tomorrow";
+    return t.type==="работа"&&(t.status==="doing"||t.status==="wait"||t.status==="todo")};
+  const tasks=S.tasks.filter(want).slice(0,150).map((t)=>({id:t.id,name:String(t.name||"").slice(0,80),type:t.type,min:t.min||0,at:t.at||"",
+    done:!!t.done,star:star(t),where:t.type==="дела"?t.where||"":"",status:t.type==="работа"?t.status||"":"",carry:!!t.carry}));
+  const r=S.tasks.find((t)=>t.tm&&!t.done&&t.tm.run)||S.tasks.filter((t)=>t.tm&&!t.done).sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0];
+  return {schema:1,updatedAt:now,day:day,focus:{on:!!F.on,preset:F.preset,ids:{"дела":(F.ids["дела"]||[]).slice(),"работа":(F.ids["работа"]||[]).slice()}},
+    run:r?Object.assign({id:r.id},timerOf(r)):null,tasks}}
 async function botPush(){
   try{const db=await window.claude?.use("db");if(!db)return;const col=db.collection();
     const docs=botDocs();for(const id of Object.keys(docs)){const d=docs[id],key=JSON.stringify(Object.assign({},d,{updatedAt:0}));

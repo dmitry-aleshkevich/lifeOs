@@ -3,7 +3,7 @@ const FK="lifeos.v2b.focus";
 const PRESETS=[["n3","Первые 3",{n:3}],["n5","Первые 5",{n:5}],["m30","30 мин",{m:30}],["m60","1 час",{m:60}],["m90","1,5 часа",{m:90}],["m120","2 часа",{m:120}]];
 const dayISO=()=>dayOf(NOW());
 let F=Object.assign({on:false,preset:"n3",day:"",ids:{}},read(FK)||{});
-const saveF=()=>{write(FK,F)};
+const saveF=()=>{write(FK,F);try{botSync()}catch{}};   /* 12.12: фокус виден и в Mini App (bot-app) */
 function workQueue(){
   const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived&&!isMinT(t));
   const cur=w.filter((t)=>t.status==="doing"||(t.status==="wait"&&t.tm)),nxt=w.filter((t)=>t.status==="todo");
