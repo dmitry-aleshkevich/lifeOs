@@ -1,0 +1,31 @@
+# макет вечера и утра (OPEN п. 51): рисует mockups/evening-v2-1…4.png: настоящая сборка v4/build.html + макет mockups/evening-v2-2026-12.js (данные Дмитрия не трогаются: file://)
+import datetime, sys, os, pathlib
+from playwright.sync_api import sync_playwright
+ROOT = os.environ.get("LO_ROOT") or str(pathlib.Path(__file__).resolve().parent.parent)
+OUT = sys.argv[1] if len(sys.argv) > 1 else ROOT + "/mockups/"
+def off(y, mo, d, h, mi):
+    return int(datetime.datetime(y, mo, d, h, mi).timestamp() * 1000 - datetime.datetime.now().timestamp() * 1000)
+with sync_playwright() as p:
+    br = p.chromium.launch(channel="chrome")
+    pg = br.new_page(viewport=dict(width=1440, height=900), device_scale_factor=1.25)
+    errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
+    pg.goto("file://" + ROOT + "/v4/build.html"); pg.wait_for_selector('#viewSeg button')
+    pg.evaluate("(o)=>{window.__off=o}", off(2026, 12, 14, 22, 10))
+    pg.add_script_tag(path=ROOT + "/mockups/evening-v2-2026-12.js")
+    pg.evaluate("()=>MK.seed()"); pg.wait_for_timeout(1200)
+    pg.evaluate("()=>MK.shotHome()"); pg.wait_for_timeout(700)
+    pg.screenshot(path=OUT + "evening-v2-1.png")
+    pg.evaluate("()=>MK.shotStep1()"); pg.wait_for_timeout(500)
+    pg.screenshot(path=OUT + "evening-v2-2.png")
+    pg.set_viewport_size(dict(width=1440, height=1130))
+    pg.evaluate("()=>MK.shotBoard()"); pg.wait_for_timeout(500)
+    pg.screenshot(path=OUT + "evening-v2-3.png")
+    pg.evaluate("()=>MK.morningPrep()")
+    pg.evaluate("(o)=>{window.__off=o;dayRoll();render()}", off(2026, 12, 15, 10, 4)); pg.wait_for_timeout(400)
+    print("morning:", pg.evaluate("()=>MK.shotMorning()"))
+    pg.wait_for_timeout(500)
+    pg.set_viewport_size(dict(width=1440, height=1080))
+    pg.screenshot(path=OUT + "evening-v2-4.png", full_page=True)
+    print("ERRORS:", errs)
+    br.close()
