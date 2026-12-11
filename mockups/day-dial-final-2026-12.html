@@ -63,7 +63,7 @@ svg text{font-family:-apple-system,system-ui,sans-serif}
 </div></div>
 
 <div class="fr" id="f2"><h2><span>Б</span>Сегодня · бодрствование, нажато «Опаздываю»</h2>
-<div class="ds">Тот же виджет во втором виде: сон сжат в щель сверху, твои 16 часов — на весь круг, дуги крупнее, названия по дуге. Всё остальное то же.</div>
+<div class="ds">Тот же виджет во втором виде: сон сжат в щель снизу: день идёт по часовой от 10:00 слева от щели до 02:00 справа, твои 16 часов — на весь круг, дуги крупнее, названия по дуге. Всё остальное то же.</div>
 <ul><li><b>«Опаздываю»</b> → +15 / +30 / +1 ч: всё несделанное после «сейчас» сдвигается, на круге видно, что уедет за вечер</li>
 <li>Задачи со своим временем (созвон) не двигаются — их обтекает</li></ul>
 <div class="wd" style="grid-template-columns:1fr 210px">
@@ -142,7 +142,7 @@ function ring24(id,o){const W=460,C=W/2,R=172,SW=26,m=A24,S=(a,b,c,w=SW,ex='')=>
  h+=handle(C,R,m(H(2)),'#cfc6ff')+handle(C,R,m(H(10)),'#6FD49B');mk(id,W,h)}
 ring24('s1',{free:FR,items:[...WK.map(x=>[...x,'#4C8DF0']),...DL.map(x=>[...x,'#F0703C'])],ghost:[[H(14,5),H(15,5)],[H(19,30),H(21,30)]],now:H(13,20)});
 ring24('s3',{items:[[H(10,45),H(12,45),'#e8c547'],[H(13),H(13,30),'#4C8DF0'],[H(13,30),H(13,40),'#F0703C'],[H(14,30),H(16,30),'#4C8DF0'],[H(17),H(17,20),'#F0703C']],ghost:[[H(14,30),H(16,30)]]});
-{const W=470,C=W/2,R=178,SW=34,AW=m=>{const w=((m-600)%1440+1440)%1440;return w>960?null:-75+w/960*330},S=(a,b,c,w=SW,ex='')=>seg(C,R,AW(a),AW(b),c,w,ex);
+{const W=470,C=W/2,R=178,SW=34,AW=m=>{const w=((m-600)%1440+1440)%1440;return w>960?null:105+w/960*330},S=(a,b,c,w=SW,ex='')=>seg(C,R,AW(a),AW(b),c,w,ex);
  let h='';h+=seg(C,R,AW(H(10)),AW(H(2)),'#ffffff0c',SW);
  const it=[[H(10),H(10,45),'#6FD49B','Утро · Дом'],[H(12,35),H(14,5),'#4C8DF0','Монтаж АПК'],[H(15,30),H(16),'#4C8DF0',''],[H(17),H(18,30),'#F0703C','Зал'],[H(18,45),H(19,25),'#F0703C',''],[H(0,50),H(2),'#a98bff','Вечер · 70']];
  it.forEach(([a,b,c,t])=>{h+=S(a,b,c,SW-4);if(t)h+=lbl(C,R,AW(a),AW(b),t,12.5,'#101212')});
@@ -150,7 +150,7 @@ ring24('s3',{items:[[H(10,45),H(12,45),'#e8c547'],[H(13),H(13,30),'#4C8DF0'],[H(
  h+=ann(C,R-SW/2-1,R+SW/2+1,AW(H(10)),AW(H(12,35)),'#0d0f0f',.5)+seg(C,R-SW/2+6,AW(H(12,35)),AW(H(13,20)),'#fff',3,'stroke-linecap="round"');
  {const[x,y]=pt(C,R+SW/2+7,AW(H(13,20)));h+=`<circle cx="${f(x)}" cy="${f(y)}" r="7" fill="#fff" stroke="#F0703C" stroke-width="3"/>`}
  [12,14,16,18,20,22,0].forEach(k=>{const[x,y]=pt(C,R+SW/2+22,AW(k*60));h+=txt(x,y+4,String(k).padStart(2,'0'),{fs:11.5,w:500})});
- h+=handle(C,R,-105,'#cfc6ff',11)+handle(C,R,-75,'#6FD49B',11);{const[x,y]=pt(C,R,-90);h+=txt(x,y+6,'🌙',{fs:16})}
- {const[bx,by]=pt(C,R+SW/2+20,-110),[wx,wy]=pt(C,R+SW/2+20,-70);h+=txt(bx,by+4,'02:00',{a:'end',fs:12,c:'#cfc6ff',w:700})+txt(wx,wy+4,'10:00',{a:'start',fs:12,c:'#6FD49B',w:700})}
+ h+=handle(C,R,75,'#cfc6ff',11)+handle(C,R,105,'#6FD49B',11);{const[x,y]=pt(C,R,90);h+=txt(x,y+6,'🌙',{fs:16})}
+ {const[bx,by]=pt(C,R+SW/2+16,70),[wx,wy]=pt(C,R+SW/2+16,110);h+=txt(bx,by+8,'02:00',{a:'start',fs:12,c:'#cfc6ff',w:700})+txt(wx,wy+8,'10:00',{a:'end',fs:12,c:'#6FD49B',w:700})}
  mk('s2',W,h)}
 </script>
