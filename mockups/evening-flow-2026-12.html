@@ -1,0 +1,285 @@
+<!doctype html><meta charset="utf-8"><title>LifeOS — сценарий вечера и утра</title><style>
+:root{--bg:#101212;--s2:#1b1f1f;--s3:#262b2b;--ln:#ffffff14;--ink:#f1f4f3;--mu:#8f9896;--ac:#F0703C;--ok:#6FD49B;--wk:#4C8DF0;--vi:#a98bff;--gd:#e8c547}
+*{box-sizing:border-box}
+body{margin:0;background:#08090a;font:14px -apple-system,system-ui,sans-serif;color:var(--ink);padding:20px;display:flex;flex-direction:column;gap:24px}
+.fr{width:1200px;background:var(--bg);border-radius:22px;padding:26px 30px 30px}
+.fr>h2{margin:0;font-size:22px}.fr>h2 span{color:var(--ac);margin-right:8px}
+.fr>.ds{color:#c9cfcd;margin:6px 0 18px;line-height:1.5;max-width:1080px}
+.lab{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:700}
+/* 1 — смысл */
+.loop{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;gap:6px}
+.lc{background:var(--s2);border-radius:16px;padding:14px 15px 16px;box-shadow:inset 0 3px 0 var(--k)}
+.lt{font-weight:800;font-size:15.5px}.lm{color:var(--k);font-weight:700;font-size:12.5px;margin:6px 0}.ls{color:var(--mu);font-size:12.5px;line-height:1.45}
+.ar{display:grid;place-items:center;color:var(--mu);font-size:20px}
+.back{margin:0 0 18px;text-align:center;color:var(--mu);font-size:12.5px;border:1.5px dashed #ffffff22;border-top:0;border-radius:0 0 18px 18px;padding:10px 8px 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pn{background:var(--s2);border-radius:16px;padding:16px 18px}
+.pn ol{margin:10px 0 0;padding-left:20px;line-height:1.5;color:var(--mu);font-size:13.5px}.pn li{margin-bottom:7px}.pn li b{color:var(--ink)}
+.pn.bad{box-shadow:inset 0 0 0 1px #ff6b6b40}.pn.good{box-shadow:inset 0 0 0 1px #6FD49B40}
+/* экран вечера */
+.app{background:#0c0e0e;border:1px solid #ffffff12;border-radius:20px;overflow:hidden}
+.top{display:grid;grid-template-columns:270px 1fr 200px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--ln)}
+.tt{font-weight:800;font-size:17px}.tt small{display:block;color:var(--mu);font-weight:500;font-size:12px;margin-top:2px}
+.stp{display:flex;align-items:center;justify-content:center;gap:8px}
+.stp span{display:flex;align-items:center;gap:7px;color:var(--mu);font-size:12.5px;font-weight:700}
+.stp span i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--s3);font-style:normal;font-size:11.5px}
+.stp span.on{color:var(--ink)}.stp span.on i{background:var(--vi);color:#160f2c}
+.stp b{width:24px;height:2px;background:#ffffff18;border-radius:2px}
+.tr{display:flex;justify-content:flex-end;gap:8px;align-items:center}
+.chip{border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;background:var(--s3);color:var(--mu)}
+.btn{border-radius:10px;padding:6px 12px;font-size:12.5px;font-weight:700;background:var(--s3);color:var(--ink)}
+.strip{padding:9px 20px;font-size:12.5px;color:var(--mu);background:#ffffff05;border-bottom:1px solid var(--ln);display:flex;gap:6px}.strip b{color:var(--ink)}.strip span{margin-left:auto}
+.g3{display:grid;grid-template-columns:370px 1fr 320px}
+.g3>div{padding:16px 18px}.g3>div+div{border-left:1px solid var(--ln)}
+.grp{display:flex;justify-content:space-between;color:var(--mu);font-size:12px;font-weight:700;margin:12px 0 6px}.grp em{font-style:normal;color:var(--ink)}
+.row{display:grid;grid-template-columns:4px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-radius:11px;background:#ffffff05;margin-bottom:5px}
+.row>i{width:4px;height:30px;border-radius:2px;background:var(--k)}
+.row b{display:block;font-size:13.5px}.row small{display:block;color:var(--mu);font-size:11.5px;margin-top:2px}
+.row u{text-decoration:none;color:var(--gd)}.row u.r{color:#ff8a7a}
+.row.hov{background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff22}.row.dim{opacity:.5}
+.hb{display:flex;gap:4px}.hb em{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--s3);font-size:13px;font-weight:800}
+.hb em.s{color:var(--gd)}.hb em.i{color:var(--ac)}
+.mk{font-style:normal;font-size:11px;font-weight:800;border-radius:7px;padding:3px 7px;background:#ffffff0c;color:var(--mu);white-space:nowrap}
+.mk.st{color:var(--gd);background:#e8c5471c}.mk.im{color:var(--ac);background:#F0703C1c}
+.more{color:var(--mu);font-size:12.5px;padding:8px 10px;border:1px dashed #ffffff1c;border-radius:11px;margin-top:8px}
+.inp{display:flex;align-items:center;justify-content:space-between;margin:10px 0 12px;border:1px dashed #ffffff2a;border-radius:12px;padding:8px 8px 8px 12px;color:var(--mu);font-size:13px}
+.inp em,.ain em{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:13px;flex:none}
+.tro{display:flex;flex-direction:column;gap:7px}
+.slot{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;border-radius:13px;padding:10px 12px;background:#ffffff07}
+.slot .sl{font-size:12px;font-weight:800}
+.slot.st{box-shadow:inset 0 0 0 1.5px #e8c54766;background:#e8c5470d}.slot.st .sl{color:var(--gd)}
+.slot.im{box-shadow:inset 0 0 0 1.5px #F0703C55}.slot.im .sl{color:var(--ac)}
+.slot.em{border:1.5px dashed #ffffff24;background:none}.slot.em .sl{color:var(--mu)}
+.slot b{display:block;font-size:14px}.slot small{display:block;color:var(--mu);font-size:11.5px;margin-top:2px}
+.fit{margin-top:10px;font-size:12.5px;color:var(--mu);background:#6FD49B12;border-radius:11px;padding:9px 12px}.fit b{color:var(--ink)}
+.dial{position:relative;display:grid;place-items:center;margin:4px 0 6px}
+.dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.dc b{font-size:26px}.dc small{color:var(--mu);font-size:11.5px}
+.mini{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);background:#ffffff06;border:1px solid var(--ln);border-radius:11px;padding:7px 10px;margin-bottom:6px}
+.mini i{width:8px;height:8px;border-radius:50%;flex:none}.mini b{margin-left:auto;color:var(--ink);font-weight:700}
+.act{border:1px solid #4C8DF0aa;background:#4C8DF01f;border-radius:12px;padding:9px 12px;font-weight:700;font-size:13.5px;text-align:center;margin-top:8px}
+.bot{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--ln);background:#ffffff04}.bot span{color:var(--mu);font-size:12.5px}
+.go{background:var(--vi);color:#160f2c;font-weight:800;border-radius:12px;padding:10px 16px;font-size:14px;white-space:nowrap}.go.sm{padding:7px 13px;font-size:13px}.go.gh{background:var(--s3);color:var(--ink)}.go.okb{background:var(--ok);color:#08201d}
+.go kbd{font:inherit;font-size:11px;background:#160f2c26;border-radius:6px;padding:2px 6px;margin-left:8px}
+/* шаги 2–5 */
+.g22{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pnl{background:#0c0e0e;border:1px solid #ffffff12;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-height:452px}
+.ph{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:2px}.ph i{width:24px;height:24px;border-radius:50%;background:var(--vi);color:#160f2c;display:grid;place-items:center;font-style:normal;font-size:12px}
+.ph small{margin-left:auto;color:var(--mu);font-weight:500;font-size:12px}
+.smk{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#ffffff06;border-radius:13px;padding:10px 12px}
+.cnt{display:flex;align-items:center;gap:8px}.cnt em{font-style:normal;width:30px;height:30px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font-size:17px;font-weight:700}.cnt b{font-size:30px;min-width:34px;text-align:center}
+.smk small{display:block;color:var(--mu);font-size:12px;margin:2px 0 6px}
+.ck{display:flex;gap:5px;flex-wrap:wrap}.ck span{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:#ffffff0c;color:var(--mu)}.ck .ok{color:var(--ok);background:#6FD49B18}.ck .bad{color:#ff8a7a;background:#ff6b6b18}
+.q2{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff06;border-radius:12px;padding:8px 12px}.q2 small{display:block;color:var(--mu);font-size:11.5px}.q2 b{font-size:13.5px}
+.yn{display:flex;gap:5px;flex-wrap:wrap}.yn em{font-style:normal;font-size:12px;font-weight:700;border-radius:9px;padding:5px 10px;background:var(--s3);color:var(--ink);white-space:nowrap}.yn em.y{background:#6FD49B22;color:var(--ok);box-shadow:inset 0 0 0 1px #6FD49B55}
+.hab{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 6px 5px 12px;border-radius:10px;background:#ffffff05}.hab b{font-size:13px;font-weight:600}.hab small{color:var(--mu)}
+.pf{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:6px}.pf span{color:var(--mu);font-size:12px;margin-right:auto;line-height:1.35}
+.aq{display:grid;grid-template-columns:30px 1fr;gap:10px;background:#ffffff06;border-radius:13px;padding:11px 12px}.aw{width:30px;height:30px;border-radius:50%;background:#a98bff26;color:var(--vi);display:grid;place-items:center;font-weight:800}
+.aq b{display:block;font-size:13.5px;line-height:1.4;margin-bottom:7px;font-weight:600}.aq small{display:block;color:var(--mu);font-size:11.5px;margin-top:6px}
+.ain{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #ffffff22;border-radius:10px;padding:5px 5px 5px 11px;font-size:13px;color:#dfe5e3}
+.fs{display:flex;gap:10px;align-items:center;background:#ff6b6b12;border-radius:12px;padding:10px 12px}.fs .dot{width:10px;height:10px;border-radius:50%;background:#ff8a7a;flex:none}.fs small{display:block;color:var(--mu);font-size:12px}
+.fin{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 12px;border-radius:10px;background:#ffffff05;font-size:13px}.fin span{color:var(--mu)}
+.note{margin-top:auto;font-size:11.5px;color:var(--mu);border-top:1px dashed #ffffff1c;padding-top:8px}
+.card{border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#2a2140,#1b1f1f 62%);box-shadow:inset 0 0 0 1px #a98bff40}
+.cd-h{display:flex;justify-content:space-between;align-items:center}.cd-h b{font-size:15px}.cd-h span{font-size:12.5px;font-weight:800;color:#ffb37a}
+.cd-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 10px}.cd-g b{display:block;font-size:22px}.cd-g small{color:var(--mu);font-size:11.5px}
+.cd-a{font-size:12.5px;color:#d9d0ff}
+.tmr{background:#6FD49B12;border-radius:12px;padding:9px 12px;font-size:13px;color:#c9cfcd;line-height:1.45}.tmr b{color:var(--ink);margin-right:4px}
+/* утро */
+.g3m{display:grid;grid-template-columns:330px 1fr 320px}
+.g3m>div{padding:16px 18px}.g3m>div+div{border-left:1px solid var(--ln)}
+.vch{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}.vch span{border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;background:var(--s3);color:var(--mu)}.vch span.on{background:#6FD49B22;color:var(--ok);box-shadow:inset 0 0 0 1px #6FD49B55}
+.rt{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:#ffffff05;margin-bottom:5px;font-size:13.5px}.rt i{width:18px;height:18px;border-radius:6px;border:1.5px solid #ffffff3a;flex:none}.rt small{margin-left:auto;color:var(--mu);font-size:12px}
+.rt.on{background:#6FD49B14;box-shadow:inset 0 0 0 1px #6FD49B55}.rt.on i{border-color:var(--ok)}.rt.on small{color:var(--ok);font-weight:700}
+.from{display:inline-block;font-size:11px;font-weight:800;color:var(--vi);background:#a98bff1f;border-radius:999px;padding:3px 9px;margin-left:8px;letter-spacing:0;text-transform:none;vertical-align:1px}
+.qd{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;padding:7px 12px;border-radius:11px;background:#ffffff05;margin-bottom:6px;font-size:13px}.qd span{color:var(--mu);font-size:12px}.qd b{font-weight:600;color:#dfe5e3}
+svg text{font-family:-apple-system,system-ui,sans-serif}
+</style>
+
+<div class="fr" id="e1"><h2><span>☾</span>Сутки по сценарию: вечер решает — утро исполняет</h2>
+<div class="ds">Сейчас день планируется утром, а вечер — разрозненные дела. Переворачиваем: вечером за 7 минут решаешь завтра, а утром открываешь приложение, и план уже стоит. Главная днём — статистика жизни и что делать сейчас.</div>
+<div class="loop">
+ <div class="lc" style="--k:var(--vi)"><div class="lt">🌙 Вечер · «Закрыть день»</div><div class="lm">≈ 22:00 · 7 минут · один экран</div><div class="ls">Завтра → Отметить → Агент → Финансы → Итог. Всё в одном месте, ничего не уводит в другие разделы</div></div>
+ <div class="ar">→</div>
+ <div class="lc" style="--k:#cfc6ff"><div class="lt">😴 Отбой</div><div class="lm">рутина с 00:50 · сон в 02:00</div><div class="ls">пункты вечернего сценария; последняя галочка — «лёг», это идёт в круг «как было»</div></div>
+ <div class="ar">→</div>
+ <div class="lc" style="--k:var(--ok)"><div class="lt">☀️ Утро · «План готов»</div><div class="lm">10:00 · открыл — и всё ясно</div><div class="ls">тройка и время стоят со вчера, утро в выбранной версии, «Приступить ко дню»</div></div>
+ <div class="ar">→</div>
+ <div class="lc" style="--k:var(--ac)"><div class="lt">⚡ День · Главная</div><div class="lm">круг, «Сейчас», тройка, привычки</div><div class="ls">вся статистика жизни на одном экране; бот пишет только по делу</div></div>
+</div>
+<div class="back">↺ вечером снова «Закрыть день» — бот зовёт одним сообщением</div>
+<div class="two">
+ <div class="pn bad"><div class="lab" style="color:#ff8a7a">Что мешает сейчас</div><ol>
+  <li><b>Вечер в пяти местах.</b> Чек-лист в приложении и 4 сообщения бота: 21:55 «крутое/тупое», 22:30 сигареты, 23:00 замер Finance, 23:20 привычки.</li>
+  <li><b>«Дела на завтра» уводят из вечера</b> в канбан — и вечер обрывается.</li>
+  <li><b>План собираешь с нуля:</b> сам вспоминаешь, что не успел, что горит и что стоит по дате.</li>
+  <li><b>Тройку выбираешь утром,</b> поэтому вечернее планирование утром ничего не даёт.</li>
+  <li><b>В конце ничего приятного:</b> «День закрыт» и две цифры.</li></ol></div>
+ <div class="pn good"><div class="lab" style="color:var(--ok)">Что меняем</div><ol>
+  <li><b>Один вход.</b> Бот присылает одно «Закрываем день? · 7 мин»; свои вопросы задаёт, только если вечер не закрыт к 23:30.</li>
+  <li><b>Первый шаг — завтра.</b> Кандидаты собраны за тебя: раскладываешь на «главное / важное / остальное» прямо в вечере.</li>
+  <li><b>Всё подставлено.</b> Сигареты, привычки, таймеры уже известны — ты только подтверждаешь.</li>
+  <li><b>Один экран.</b> Enter — дальше, Esc — пауза; вечер не теряется, плашка на Главной вернёт.</li>
+  <li><b>Награда и связь с утром.</b> В конце — карточка дня и серия закрытых вечеров; утром план встречает тебя сам.</li></ol></div>
+</div></div>
+
+<div class="fr" id="e2"><h2><span>1</span>Вечер, шаг 1 — «Завтра»</h2>
+<div class="ds">Открывается из сообщения бота или плашки на Главной, на весь экран. Слева — то, что приложение собрало само: не успел, по дате, горит, советы агента. В середине — завтра: тройка и остальное. Справа — круг завтра со сном и версией утра.</div>
+<div class="app">
+ <div class="top">
+  <div class="tt">🌙 Закрыть день<small>понедельник, 14 декабря · 22:10</small></div>
+  <div class="stp"><span class="on"><i>1</i>Завтра</span><b></b><span><i>2</i>Отметить</span><b></b><span><i>3</i>Агент</span><b></b><span><i>4</i>Финансы</span><b></b><span><i>5</i>Итог</span></div>
+  <div class="tr"><span class="chip">≈ 7 мин</span><span class="btn">Пауза</span></div>
+ </div>
+ <div class="strip">Сегодня: <b>★ 2 из 3</b> · работа <b>4 ч 20</b> · привычки <b>5 из 7</b> · 🚬 <b>8 из 10</b><span>итог дня — на последнем шаге</span></div>
+ <div class="g3">
+  <div>
+   <div class="lab">Собрано за тебя</div>
+   <div class="grp">Не успел сегодня <em>3</em></div>
+   <div class="row hov" style="--k:var(--wk)"><i></i><div><b>Сценарий ролика</b><small>Работа · АПК · 1 ч · <u>переносишь 3-й день</u></small></div><span class="hb"><em class="s">★</em><em class="i">!</em><em>→</em><em>✕</em></span></div>
+   <div class="row dim" style="--k:var(--ac)"><i></i><div><b>Оплатить аренду</b><small>Дела · 10 мин · <u class="r">срок завтра</u></small></div><em class="mk im">! важное</em></div>
+   <div class="row dim" style="--k:var(--wk)"><i></i><div><b>Цветокор</b><small>Работа · Eronika · 2 ч</small></div><em class="mk">→ завтра</em></div>
+   <div class="grp">Срок и дата <em>3</em></div>
+   <div class="row dim" style="--k:var(--wk)"><i></i><div><b>Монтаж АПК: чистовой</b><small>Работа · 2 ч · <u>дедлайн в пятницу</u></small></div><em class="mk st">★ главное</em></div>
+   <div class="row dim" style="--k:var(--wk)"><i></i><div><b>Созвон Eronika</b><small>завтра в 13:00 · 30 мин</small></div><em class="mk">→ завтра</em></div>
+   <div class="row dim" style="--k:var(--ac)"><i></i><div><b>Забрать посылку</b><small>Дела · 20 мин · на завтра</small></div><em class="mk">→ завтра</em></div>
+   <div class="grp">Агент предлагает <em>2</em></div>
+   <div class="row" style="--k:#e88fb4"><i></i><div><b>Wedding: напомнить подрядчику</b><small>5 мин · «Жду» уже 4 дня</small></div><em class="mk">＋</em></div>
+   <div class="row" style="--k:var(--ac)"><i></i><div><b>Зал</b><small>1 ч 30 · не был 4 дня</small></div><em class="mk">＋</em></div>
+   <div class="more">Ещё 14 в «Делах» и «Работе» — поиск ▾</div>
+  </div>
+  <div>
+   <div class="lab">Завтра · вторник, 15 декабря</div>
+   <div class="inp"><span>＋ Что ещё завтра? Скажи или напиши — агент разложит</span><em>🎤</em></div>
+   <div class="tro">
+    <div class="slot st"><span class="sl">★ Главное</span><div><b>Монтаж АПК: чистовой</b><small>Работа · 2 ч · дедлайн в пятницу</small></div><em class="mk">10:45</em></div>
+    <div class="slot im"><span class="sl">! Важное</span><div><b>Оплатить аренду</b><small>Дела · 10 мин · срок завтра</small></div><em class="mk">13:30</em></div>
+    <div class="slot em"><span class="sl">! Важное</span><div><b style="color:var(--mu);font-weight:600;font-size:13px">свободно — нажми ! у задачи слева</b></div></div>
+   </div>
+   <div class="grp">Остальное <em>3</em></div>
+   <div class="row" style="--k:var(--wk)"><i></i><div><b>Созвон Eronika</b><small>30 мин · время стоит</small></div><em class="mk">13:00</em></div>
+   <div class="row" style="--k:var(--wk)"><i></i><div><b>Цветокор</b><small>Работа · 2 ч</small></div><em class="mk">14:30</em></div>
+   <div class="row" style="--k:var(--ac)"><i></i><div><b>Забрать посылку</b><small>Дела · 20 мин</small></div><em class="mk">17:00</em></div>
+   <div class="fit">Дел на <b>5 ч</b> · свободных окон завтра <b>9 ч</b> · <b style="color:var(--ok)">✓ влезает, запас 4 ч</b></div>
+  </div>
+  <div>
+   <div class="lab">Круг завтра</div>
+   <div class="dial"><svg id="d2"></svg><div class="dc"><b>5 ч</b><small>дел · запас 4 ч</small></div></div>
+   <div class="mini"><i style="background:var(--ok)"></i>Подъём<b>10:00 ▾</b></div>
+   <div class="mini"><i style="background:#cfc6ff"></i>Отбой<b>02:00 ▾</b></div>
+   <div class="mini"><i style="background:var(--ok)"></i>Утро<b>🏠 Дом · 45 ▾</b></div>
+   <div class="mini"><i style="background:var(--vi)"></i>Вечер<b>Стандарт · 70 ▾</b></div>
+   <div class="act">⚡ Расставить по окнам</div>
+  </div>
+ </div>
+ <div class="bot"><span>Esc — пауза: вечер сохранится, плашка на Главной вернёт сюда</span><div class="go">Дальше: отметить день →<kbd>Enter</kbd></div></div>
+</div></div>
+
+<div class="fr" id="e3"><h2><span>2–5</span>Вечер, шаги 2–5</h2>
+<div class="ds">Каждый шаг — один экран и одно действие «всё верно». Что уже знают бот и приложение, подставлено. Агент спрашивает, только когда есть повод. Финансы — шаг появляется, если за день ещё нет замера.</div>
+<div class="g22">
+ <div class="pnl">
+  <div class="ph"><i>2</i>Отметить день<small>подставлено из бота и таймеров — проверь</small></div>
+  <div class="smk"><div class="cnt"><em>−</em><b>8</b><em>+</em></div>
+   <div><b>🚬 Сигарет сегодня</b><small>потолок 10 · из бота 7, одну добавил сам</small><div class="ck"><span class="ok">✓ до завтрака</span><span class="bad">✕ перед залом</span><span>перед сном — впереди</span></div></div></div>
+  <div class="q2"><div><small>Крутое сегодня</small><b>«Закончить черновой монтаж»</b></div><span class="yn"><em class="y">✓ Сделал</em><em>Нет</em></span></div>
+  <div class="q2"><div><small>Тупое сегодня</small><b>«Залипать в шортсы»</b></div><span class="yn"><em class="y">✓ Удержался</em><em>Сорвался</em></span></div>
+  <div class="grp">Привычки без ответа <em>3</em></div>
+  <div class="hab"><b>Чтение 20 мин</b><span class="yn"><em>✓</em><em>✕</em><em>не считать</em></span></div>
+  <div class="hab"><b>Растяжка</b><span class="yn"><em>✓</em><em>✕</em><em>не считать</em></span></div>
+  <div class="hab"><b>Креатин</b><span class="yn"><em>✓</em><em>✕</em><em>не считать</em></span></div>
+  <div class="pf"><span>Enter — всё верно</span><div class="go sm">Дальше →</div></div>
+ </div>
+ <div class="pnl">
+  <div class="ph"><i>3</i>Агент спрашивает<small>2–3 вопроса · можно пропустить</small></div>
+  <div class="aq"><div class="aw">✦</div><div><b>«Сценарий ролика» переносишь третий день. Взять на завтра первый шаг — «набросать структуру», 25 минут — в важное?</b><span class="yn"><em class="y">Да, в важное</em><em>Убрать из планов</em><em>Оставить</em></span></div></div>
+  <div class="aq"><div class="aw">✦</div><div><b>Ложишься на 40 минут позже плана 4 дня подряд. Держим 02:00 или честно ставим 02:30?</b><span class="yn"><em class="y">Держим 02:00</em><em>Ставлю 02:30</em></span></div></div>
+  <div class="aq"><div class="aw">✦</div><div><b>Что сегодня было лучшим?</b><div class="ain">закончил черновой монтаж за один заход<em>🎤</em></div><small>записки копятся — в воскресенье агент соберёт из них итог недели</small></div></div>
+  <div class="pf"><span>ответы сразу меняют план на завтра</span><div class="go sm gh">Пропустить</div><div class="go sm">Дальше →</div></div>
+ </div>
+ <div class="pnl">
+  <div class="ph"><i>4</i>Финансы<small>только если замера за день нет</small></div>
+  <div class="fs"><span class="dot"></span><div><b>Сегодня замера ещё нет</b><small>последний — вчера в 23:04</small></div></div>
+  <div class="lab" style="margin-top:4px">Остатки на счетах</div>
+  <div class="ain" style="padding:9px 6px 9px 12px">Тинькофф 124 500, BIDV 15,2 млн, наличные 2 млн<em>🎤</em></div>
+  <div style="display:flex;align-items:center;gap:10px"><div class="go sm">Отправить в Finance</div><small style="color:var(--mu);font-size:12px">бот разнесёт по счетам и ответит итогом</small></div>
+  <div class="grp">Завтра по плану</div>
+  <div class="fin"><span>Аренда</span><b>12 000 000 ₫</b><em class="mk im">в тройке ✓</em></div>
+  <div class="fin"><span>Spotify</span><b>59 000 ₫</b><em class="mk">подписка</em></div>
+  <div class="grp">Декабрь</div>
+  <div class="fin" style="grid-template-columns:1fr auto"><span>потрачено из плана месяца</span><b>62 %</b></div>
+  <div class="note">Приём остатков и формат — на стороне чата Finance; здесь только поле и статус замера.</div>
+ </div>
+ <div class="pnl">
+  <div class="ph"><i>5</i>Итог и отбой<small>награда и завтра одним взглядом</small></div>
+  <div class="card"><div class="cd-h"><b>Понедельник, 14 декабря</b><span>🔥 5 вечеров подряд</span></div>
+   <div class="cd-g"><div><b>2 / 3</b><small>тройка ★</small></div><div><b>4 ч 20</b><small>в работе</small></div><div><b>5 / 7</b><small>привычки</small></div><div><b>8 / 10</b><small>сигарет</small></div></div>
+   <div class="cd-a">✦ Лучший фокус за неделю: 2 часа монтажа без перерыва.</div></div>
+  <div class="tmr"><b>Завтра:</b> подъём 10:00 · утро 🏠 Дом, 45 мин · главное — монтаж в 10:45 · важное — аренда, структура сценария</div>
+  <div class="grp">Отбой-рутина с 00:50 — бот напомнит <em>33 мин</em></div>
+  <div class="hab"><b>Душ</b><small>10 мин</small></div>
+  <div class="hab"><b>Зубы</b><small>3 мин</small></div>
+  <div class="hab"><b>Чтение</b><small>20 мин</small></div>
+  <div style="font-size:11.5px;color:var(--mu)">последняя галочка — «лёг»: время сна попадёт в круг «как было»</div>
+  <div class="pf"><span>после «Закрыть день» бот сегодня больше ничего не спросит</span><div class="go">🌙 Закрыть день</div></div>
+ </div>
+</div></div>
+
+<div class="fr" id="e4"><h2><span>☀️</span>Утро после такого вечера — «План готов»</h2>
+<div class="ds">Открываешь приложение — и сразу понятно, что делать: тройка и время стоят со вчера, утро — в выбранной версии. Поменять можно, решать заново не нужно. «Приступить ко дню» ведёт на Главную: круг, «Сейчас», тройка, привычки.</div>
+<div class="app">
+ <div class="top" style="grid-template-columns:1fr auto">
+  <div class="tt">Доброе утро ☀️<small>вторник, 15 декабря · 10:04 · план со вчера, вечер закрыт в 23:12</small></div>
+  <div class="tr"><span class="btn">Пропустить</span></div>
+ </div>
+ <div class="g3m">
+  <div>
+   <div class="lab">1 · Утро</div>
+   <div class="vch"><span>⚡ Быстрое · 20</span><span class="on">🏠 Дом · 45</span><span>Минимальное</span></div>
+   <div class="rt on"><i></i>Стакан воды<small>▶ 0:42</small></div>
+   <div class="rt"><i></i>Зубы<small>3 мин</small></div>
+   <div class="rt"><i></i>Лицо в лёд<small>2 мин</small></div>
+   <div class="rt"><i></i>Зарядка<small>15 мин</small></div>
+   <div class="rt"><i></i>Душ<small>10 мин</small></div>
+   <div class="rt"><i></i>Позавтракать<small>15 мин</small></div>
+  </div>
+  <div>
+   <div class="lab">2 · Тройка <span class="from">решено вчера</span></div>
+   <div class="tro" style="margin-top:10px">
+    <div class="slot st"><span class="sl">★ Главное</span><div><b>Монтаж АПК: чистовой</b><small>Работа · 2 ч · дедлайн в пятницу</small></div><em class="mk">10:45</em></div>
+    <div class="slot im"><span class="sl">! Важное</span><div><b>Оплатить аренду</b><small>Дела · 10 мин · срок сегодня</small></div><em class="mk">13:30</em></div>
+    <div class="slot im"><span class="sl">! Важное</span><div><b>Сценарий: набросать структуру</b><small>Работа · 25 мин · первый шаг</small></div><em class="mk">14:00</em></div>
+   </div>
+   <div class="grp" style="margin-top:14px">Два вопроса дня</div>
+   <div class="qd"><span>Крутое сегодня</span><b>закончить чистовой монтаж</b></div>
+   <div class="qd"><span>Тупое сегодня</span><b style="color:var(--mu)">что самое тупое ты можешь сделать?</b></div>
+   <div class="fit" style="background:#a98bff12">✦ Вчерашняя записка: «лучшее — закончил черновой монтаж за один заход»</div>
+  </div>
+  <div>
+   <div class="lab">Сегодня</div>
+   <div class="dial"><svg id="d4"></svg><div class="dc"><b>10:04</b><small>до главного 41 мин</small></div></div>
+   <div class="mini"><i style="background:#ff6b6b"></i>🚬 потолок 10<b>до завтрака нельзя</b></div>
+   <div class="mini"><i style="background:var(--vi)"></i>Отбой<b>02:00</b></div>
+  </div>
+ </div>
+ <div class="bot"><span>Утро и тройку можно поменять — но решать заново не нужно</span><div class="go okb">Приступить ко дню →</div></div>
+</div></div>
+
+<script>
+const H=(h,m=0)=>h*60+m,A24=m=>m/1440*360-90,f=n=>(+n).toFixed(2);
+function pt(C,r,a){a*=Math.PI/180;return[C+r*Math.cos(a),C+r*Math.sin(a)]}
+function arcD(C,r,a0,a1){if(a1<=a0)a1+=360;const L=a1-a0>180?1:0,[x0,y0]=pt(C,r,a0),[x1,y1]=pt(C,r,a1);return`M${f(x0)} ${f(y0)} A${r} ${r} 0 ${L} 1 ${f(x1)} ${f(y1)}`}
+const seg=(C,r,a0,a1,col,w,ex='')=>`<path d="${arcD(C,r,a0,a1)}" fill="none" stroke="${col}" stroke-width="${w}" ${ex}/>`;
+const hatch=(id,col)=>`<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${col}" opacity=".14"/><rect width="2.4" height="7" fill="${col}" opacity=".5"/></pattern>`;
+function dial(id,W,items,now){const C=W/2,R=W/2-36,SW=18,m=A24;let h=`<defs>${hatch('z'+id,'#a98bff')}</defs>`;
+ h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#ffffff0c" stroke-width="${SW}"/>`;
+ h+=seg(C,R,m(H(2)),m(H(10)),`url(#z${id})`,SW)+seg(C,R,m(H(10)),m(H(10,45)),'#6FD49B',SW)+seg(C,R,m(H(0,50)),m(H(2)),'#a98bff',SW);
+ items.forEach(([a,b,c])=>h+=seg(C,R,m(a),m(b),c,SW-6));
+ for(let k=0;k<24;k++){const a=m(k*60),[x1,y1]=pt(C,R+SW/2+3,a),[x2,y2]=pt(C,R+SW/2+(k%6?6:9),a);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#ffffff30"/>`;
+  if(k%6===0){const[x,y]=pt(C,R+SW/2+20,a);h+=`<text x="${f(x)}" y="${f(y+4)}" text-anchor="middle" font-size="11" fill="#8f9896">${String(k).padStart(2,'0')}</text>`}}
+ [[H(2),'#cfc6ff'],[H(10),'#6FD49B']].forEach(([t,c])=>{const[x,y]=pt(C,R,m(t));h+=`<circle cx="${f(x)}" cy="${f(y)}" r="8" fill="#0c0e0e" stroke="${c}" stroke-width="3.5"/>`});
+ if(now){const a=m(now),[x1,y1]=pt(C,R-SW/2-6,a),[x2,y2]=pt(C,R+SW/2+6,a);h+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#F0703C" stroke-width="3.5" stroke-linecap="round"/>`}
+ const s=document.getElementById(id);s.setAttribute('viewBox',`0 0 ${W} ${W}`);s.setAttribute('width',W);s.setAttribute('height',W);s.innerHTML=h}
+const T=[[H(10,45),H(12,45),'#e8c547'],[H(13),H(13,30),'#4C8DF0'],[H(13,30),H(13,40),'#F0703C'],[H(14,30),H(16,30),'#4C8DF0'],[H(17),H(17,20),'#F0703C']];
+dial('d2',272,T);
+dial('d4',272,[...T,[H(14),H(14,25),'#F0703C']],H(10,4));
+</script>
