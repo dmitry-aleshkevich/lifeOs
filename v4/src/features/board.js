@@ -20,7 +20,7 @@ function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!fi
     band.style.height=(h*HB_U+(h-1)*HB_G)+"px";band.style.gridTemplateColumns=on.map(([,x])=>{const c=x*6/tot;return (c*HB_U+(c-1)*HB_G).toFixed(1)+"fr"}).join(" ");   /* fr от ширины в пикселях — клетки ровно 170 */
     on.forEach(([k,x])=>{const w=first[k],cw=Math.round(x*6/tot);
       if(k==="cnt"&&!w.cfg)w.cfg={name:"Счётчик",date:addDays(dayISO(),30)};
-      const vw=Object.assign({},w,{size:hbSize(cw,h)});   /* копия: размер — от места на доске, настройки (cfg) — общие */
+      const vw=Object.assign({},w,{size:hbSize(cw,h),cw,ch:h});   /* копия: размер — от места на доске, настройки (cfg) — общие */
       let b,gh=null;try{gh=HW_EMPTY[k]&&HW_EMPTY[k].e()?HW_EMPTY[k]:null}catch(e){gh=null}
       try{b=gh?hGhost(gh):HW[k].make(vw)}catch(e){console.error(e);b=hBox(HW[k].t,"")}
       b.classList.add("hw","hs-"+vw.size);b.dataset.wid=w.id;b.dataset.kind=k;b.dataset.cw=cw;b.dataset.ch=h;band.appendChild(b)});
@@ -81,7 +81,21 @@ function hHabWeek(){const day=dayISO(),days=[...Array(7)].map((_,i)=>addDays(day
     const st=streakOf(x),ss=el("span","hr-st");if(st>1){ss.innerHTML=ico("flame",12);ss.appendChild(document.createTextNode(st));ss.title="Серия: "+st}g.appendChild(ss)});
   b.appendChild(g);if(!list.length)b.appendChild(el("small","hn-e","Привычек пока нет"));
   b.onclick=(e)=>{if(!e.target.closest(".hr-tap,.hvs")){UI.view="habits";render()}};return b}
-{HW.hab.make=()=>{const v=hbV("hab","today"),b=v==="week"?hHabWeek():v==="year"?hYear():hHabToday();
+/* год: 12 месяцев мини-календарями (последний — текущий), раскладка и размер кружка — под плитку, чтобы год занимал её целиком */
+function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=dayISO(),hs=S.habits||[],t0=fromISO(today);let full=0;
+  const W=cw*HB_U+(cw-1)*HB_G-32,H=ch*HB_U+(ch-1)*HB_G-28-26-8;let best=null;
+  [[12,1],[6,2],[4,3],[3,4],[2,6]].forEach(([c,r])=>{const p=Math.min(W/(7*c+(c-1)*1.2),(H-r*15)/(r*6+(r-1)*.6));if(!best||p>best.p)best={c,p}});
+  const g=el("div","yc");g.style.gridTemplateColumns="repeat("+best.c+",auto)";g.style.setProperty("--p",Math.floor(best.p*10)/10+"px");
+  for(let m=11;m>=0;m--){const d0=new Date(t0.getFullYear(),t0.getMonth()-m,1),y=d0.getFullYear(),mo=d0.getMonth(),pre=y+"-"+pad2(mo+1)+"-",n=new Date(y,mo+1,0).getDate();
+    const mb=el("div","yc-m"+(m===0?" cur":""));mb.appendChild(el("small",null,MONTHS_RU[mo].slice(0,3).toLowerCase()));const mg=el("div","yc-g");
+    const off=(d0.getDay()+6)%7;for(let i=0;i<off;i++)mg.appendChild(el("i","e"));
+    for(let k=1;k<=n;k++){const d=pre+pad2(k),c=el("i");c.dataset.day=d;
+      if(d>today)c.className="f";else{const ap=hs.filter((h)=>habitApplies(h,d)),hit=ap.filter((h)=>habitHit(h,d)).length,f=ap.length?hit/ap.length:0;
+        c.className=f>=1?"l3":f>=.5?"l2":f>0?"l1":"";if(f>=1)full++;if(d===today)c.classList.add("t");c.title=d+": "+hit+" из "+ap.length}
+      mg.appendChild(c)}
+    mb.appendChild(mg);g.appendChild(mb)}
+  b.querySelector(".hb-h").appendChild(el("small",null,"полных дней "+full));b.appendChild(g);b.onclick=()=>{UI.view="habits";render()};return b}
+{HW.hab.make=(w)=>{const v=hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
   if(v==="year")hbTitle(b,"habits","Привычки");
   hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet("hab"));return b}}
 

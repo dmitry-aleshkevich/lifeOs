@@ -40,7 +40,7 @@ with sync_playwright() as p:
     assert pg.evaluate("()=>document.querySelector('.hhw7 .hr-nm').getBoundingClientRect().width") > 100
     # «год»: сетка года, шапка «Привычки»
     pg.click('.hhab .hvs-b[data-v=year]'); pg.clock.run_for(200)
-    assert pg.locator('.hyear .yr').count() == 1 and 'Привычки' in pg.locator('.hyear .hb-h h3').inner_text()
+    assert pg.locator('.hyear .yc .yc-m').count() == 12 and 'Привычки' in pg.locator('.hyear .hb-h h3').inner_text()
     pg.click('.hyear .hvs-b[data-v=week]'); pg.clock.run_for(200)
     # 11.12 · круг «День»: ручки подъёма, вечера и отбоя; подъём тянется по кругу
     ev("""()=>{S.habits.push({id:'sleep',name:'Отбой до 02:00',auto:'sleep'},{id:'wake',name:'Подъём в 10',auto:'wake'});

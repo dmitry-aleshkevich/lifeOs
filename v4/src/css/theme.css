@@ -1339,3 +1339,9 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .dl-nx span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .hband>.hfin .ch-hd{display:flex;align-items:baseline;gap:12px;min-width:0}.hband>.hfin .ch-hd>:first-child{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hband>.hfin .ch-hd .ch-l{position:static;transform:none;background:none;padding:0;flex:none}
+/* привычки · год мини-календарями: размер кружка --p считает board.js */
+.hband>.hyc .yc{flex:1;min-height:0;display:grid;justify-content:space-between;align-content:space-between;column-gap:calc(var(--p)*1.2);row-gap:calc(var(--p)*.6)}
+.hyc .yc-m small{display:block;font-size:10px;line-height:13px;height:13px;color:var(--muted)}.hyc .yc-m.cur small{color:var(--ink);font-weight:600}
+.hyc .yc-g{display:grid;grid-template-columns:repeat(7,var(--p));grid-auto-rows:var(--p);margin-top:2px}
+.hyc .yc-g i{margin:12%;border-radius:50%;background:var(--soft)}.hyc .yc-g i.e{background:none}.hyc .yc-g i.f{background:color-mix(in srgb,var(--soft) 40%,transparent)}
+.hyc .yc-g i.l1{background:color-mix(in srgb,var(--done) 35%,transparent)}.hyc .yc-g i.l2{background:color-mix(in srgb,var(--done) 65%,transparent)}.hyc .yc-g i.l3{background:var(--done)}.hyc .yc-g i.t{outline:1.5px solid var(--ink);outline-offset:1px}
