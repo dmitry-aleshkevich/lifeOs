@@ -1893,8 +1893,13 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .card.prio-hi:not(.done){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc-red) 70%,transparent)}
 .card.prio-lo:not(.done){opacity:.62}
 .card.prio-lo:not(.done) .nm{color:var(--muted,inherit)}
+/* 12.12 (OPEN п. 79): важность на Главной — высокая: красная метка слева, низкая — бледная */
+.hnx-r.prio-hi b,.hrw.prio-hi b,.dl-pr.prio-hi span,.hn-n.prio-hi,.dl-n.prio-hi,.dl-n2.prio-hi{text-decoration:none;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 80%,transparent);padding-left:7px}
+.hnx-r.prio-lo,.hrw.prio-lo,.dl-pr.prio-lo{opacity:.55}
+.dl-imp .dl-nth .ico{color:var(--pc-red)}
+.dl-imp .dl-pr i{border-style:solid;border-color:var(--pc-red)}
 </style>
-<script>window.LIFEOS_BUILD="9ec5e1115b"</script>
+<script>window.LIFEOS_BUILD="79d738ff83"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -3735,6 +3740,9 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 /* даты: «день» LifeOS — строка ГГГГ-ММ-ДД, новый день начинается в 04:00 */
 const pad2=(n)=>String(n).padStart(2,"0");
+/* 12.12 (OPEN п. 77, 79): важность задачи — вес для сортировки и класс для строки */
+const prioW=(t)=>t&&t.prio==="hi"?1:t&&t.prio==="lo"?-1:0;
+const prioCls=(t)=>t&&!t.done&&(t.prio==="hi"||t.prio==="lo")?" prio-"+t.prio:"";
 const isoOf=(d)=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
 const dayOf=(ts)=>isoOf(new Date(ts-4*36e5));
 const fromISO=(k)=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
@@ -3806,6 +3814,7 @@ const ICO={
  dialAwake:'<path d="M8.2 19.4A8.2 8.2 0 1 1 15.8 19.4"/>',
  bed:'<path d="M3 18.5V6.5M3 14h18v4.5M21 14v-2.2A2.8 2.8 0 0 0 18.2 9H11v5"/><circle cx="7" cy="11" r="1.8"/>',
  wand:'<path d="M4 20 14.5 9.5"/><path d="m13 8 3 3"/><path d="M17.5 3v3.5M15.75 4.75h3.5M20.5 8.5v2M19.5 9.5h2M10 3.5v2M9 4.5h2"/>',
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
  late:'<path d="M3.5 6.5v11l7.5-5.5zM12 6.5v11l7.5-5.5z"/>',
  chev:'<path d="m7 10 5 5 5-5"/>',
  more:'<circle cx="6" cy="12" r="1.4" '+ICF+'/><circle cx="12" cy="12" r="1.4" '+ICF+'/><circle cx="18" cy="12" r="1.4" '+ICF+'/>'
@@ -6162,7 +6171,7 @@ function planApply(d){
     /* 4.0: всё из «Плана дня» — важное на сегодня, главное — ★ */
     add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
   /* память чистим, только когда пункта уже нет в документе: иначе удалённая задача вернулась бы через 30 дней (08.12) */
-  const live=new Set();d.proposals.forEach((p)=>["items","projects"].forEach((k)=>(p&&Array.isArray(p[k])?p[k]:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)})));
+  const live=new Set();d.proposals.forEach((p)=>["items","projects","ops"].forEach((k)=>(p&&Array.isArray(p[k])?p[k]:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)})));
   const old=NOW()-30*864e5;let ch=add.length>0||made>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k)){delete seen[k];ch=true}});
   if(add.length){/* свежий план — сверху, главное дело первым */
     const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
@@ -6789,7 +6798,7 @@ const HOME_GREET=()=>{const h=new Date(NOW()).getHours();return h<4||h>=22?"До
 const HB_ICO={"Тройка дня":"star","Привычки":"habits","Финансы":"wallet","Календарь":"cal","Дальше":"next"};
 function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));const h=el("div","hb-h");{const h3=el("h3"),[n,t]=icoSplit(title),ic=n||HB_ICO[t];if(ic)icoTxt(h3,ic,t,16);else h3.textContent=t;h.appendChild(h3)}if(info)h.appendChild(el("small",null,info));b.appendChild(h);return b}
 /* строка важной задачи: отметка, ★/◆, название, кнопка времени */
-function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
+function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":"")+prioCls(t));r.dataset.hid=t.id;
   const ck=button("ck",done?"✓":"");ck.setAttribute("aria-label","Отметить");
   ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();reopen(t);save();render()}else complete(t)};
   const tx=el("div","hr-tx"),nm=el("b",null,"");nm.textContent=t.name;if(!done){ck.classList.add("pkc");ck.textContent=t.pick.star?"★":"◆"}r.classList.add(t.pick.star?"pk-star":"pk-imp");
@@ -7494,7 +7503,7 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
     t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0],b=hBox("Сейчас","","hnow");
   if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
   b.classList.toggle("paused",!run);
-  const n=el("b","hn-n");n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
+  const n=el("b","hn-n"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
   const l=leftOf(t),sw=t.tm.sw;
   /* время — как в круге: больше часа «1:05:09», перебор «+3:10»; секундомер на паузе стоит */
   const s=el("div","hn-t");s.textContent=dlTimerTxt(t);
@@ -7513,7 +7522,7 @@ function hNowPick(){if(!hwList().some((w)=>w.kind==="now"))return null;
   const nx=hNextList().find((x)=>x.dl>=0&&!x.t.routine);return nx?nx.t:null}
 function hNext(w){const b=hBox("Дальше","","hnx"),skip=hNowPick(),list=hNextList().filter((x)=>x.t!==skip),max=w&&w.size!=="S"?9:4;
   if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}
-  list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":""));
+  list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":"")+prioCls(t));
     r.append(el("span","hnx-at",t.at),el("b",null,t.name),el("small",null,t.min?hmTxt(t.min):""));
     r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};b.appendChild(r)});
   if(list.length>max)b.appendChild(el("small","hb-more","ещё "+(list.length-max)));
@@ -7648,10 +7657,10 @@ function dlBusy(f){const out=[];
 function dlStats(f){const [s,e]=dlWin(f);let busy=0;dlBusy(f).forEach(([a,b])=>{busy+=Math.max(0,Math.min(b,e)-Math.max(a,s))});
   const win=Math.max(0,e-s-busy),nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)).reduce((a,t)=>a+(+t.min||0),0);
   return {win,nt,slack:win-nt}}
-/* «Собрать день»: задачи без времени (сначала главное и важные) — в первое свободное окно с перерывом 10 минут */
+/* «Собрать день»: задачи без времени (сначала главное, высокая важность, тройка; низкая — в конце) — в первое свободное окно с перерывом 10 минут */
 function dlPlan(f){const [s0,e]=dlWin(f),busy=dlBusy(f),from=Math.ceil(s0/5)*5,put=[],miss=[];
   const list=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!t.tm&&t.min>1)
-    .sort((a,b)=>(isStar(b,f.day)-isStar(a,f.day))||(isPick(b,f.day)-isPick(a,f.day))||((a.type==="работа")-(b.type==="работа")));
+    .sort((a,b)=>(isStar(b,f.day)-isStar(a,f.day))||(prioW(b)-prioW(a))||(isPick(b,f.day)-isPick(a,f.day))||((a.type==="работа")-(b.type==="работа")));   /* 12.12 (п. 79): важные раньше, неважные — последними, первыми «не влезут» */
   list.forEach((t)=>{let st=from;for(const [a,b] of busy){if(st+t.min+PL_GAP<=a)break;if(b+PL_GAP>st)st=Math.ceil((b+PL_GAP)/5)*5}
     if(st+t.min>e){miss.push(t);return}put.push({t,from:st,to:st+t.min});busy.push([st,st+t.min]);busy.sort((a,b)=>a[0]-b[0])});
   return {put,miss}}
@@ -7702,7 +7711,8 @@ function dlSvg(f,o){
   const late=o.preview==="late"?dlLate(f):null,moved=new Set(late?late.move.map((t)=>t.id):[]);
   dlTasks(f.day).forEach((t)=>{const a=hmOf(t.at);if(a==null)return;const col=t.type==="работа"?"var(--work)":"var(--done)",d=Math.max(8,t.min||30);
     if(moved.has(t.id)){h+=arc(a,d,col,{w:SW-4,op:.25});h+=arc((a+DIAL.late)%1440,d,col,{w:SW-6,dash:"4 3",op:.9});return}
-    h+=arc(a,d,col,{w:SW-4,op:t.done?.35:isStar(t,f.day)?1:.9,label:t.name})});
+    h+=arc(a,d,col,{w:SW-4,op:t.done?.35:t.prio==="lo"?.45:isStar(t,f.day)?1:.9,label:t.name});
+    if(t.prio==="hi"&&!t.done)h+=arc(a,d,"var(--pc-red)",{r:R+SW/2-1,w:2.5,cls:"dl-hi"})});   /* 12.12 (п. 79): высокая — красная кромка снаружи, низкая — бледнее */
   if(f.today){const r=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl&&!x.at);if(r&&!r.tm.sw){const left=Math.ceil((leftOf(r)||0)/6e4);
     if(left>0)h+=arc(f.now%1440,left,r.type==="работа"?"var(--work)":"var(--done)",{w:SW-4,op:.95,label:r.name})}}
   if(o.preview==="plan")dlPlan(f).put.forEach((x)=>{h+=arc(x.from%1440,x.to-x.from,x.t.type==="работа"?"var(--work)":"var(--done)",{w:SW-6,dash:"4 3",op:.85})});
@@ -7756,14 +7766,14 @@ const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&g
 function dlCenter(f){const c=el("div","dl-c");
   if(!f.today){const d=fromISO(f.day);c.appendChild(el("small","dl-k",WDF[d.getDay()]+", "+d.getDate()));
     const st=pickList("all",f.day).find((t)=>t.pick.star);
-    if(st){c.appendChild(icoEl("starF",20,"dl-star"));const n=el("b","dl-n2",st.name);c.appendChild(n);
+    if(st){c.appendChild(icoEl("starF",20,"dl-star"));const n=el("b","dl-n2"+prioCls(st),st.name);c.appendChild(n);
       c.appendChild(el("small","dl-at",[st.at,st.min?hmTxt(st.min):""].filter(Boolean).join(" · ")))}
     else c.appendChild(el("div","dl-e","Главное на завтра не выбрано"));
     return c}
   const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl),
     t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,b)=>b.tm.at-a.tm.at)[0];
   const k=el("small","dl-k"+(t&&!run?" ps":""));k.appendChild(el("i"));k.appendChild(document.createTextNode(t&&!run?"на паузе":"сейчас"));c.appendChild(k);
-  if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":""),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
+  if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":"")+prioCls(t),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
     const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.dtid=t.id;c.appendChild(tm);
     const row=el("div","dl-btns"),ps=icoBtn("dl-b",run?"pause":"play",run?"Пауза":"Продолжить",18),ok=icoBtn("dl-b ok","check","Готово",20);
     ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
@@ -7791,7 +7801,7 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
   const ph=button("dl-ah");ph.append(icoEl("wand",17),el("span",null,"Собрать день"),el("em",p.put.length?"":"z",String(p.put.length)));
   ph.title=p.put.length?"Задачи без времени встанут в свободные окна":"Нечего расставлять: нет задач без времени с длительностью";
   ph.onclick=stop(()=>{DIAL.open=DIAL.open==="plan"||!p.put.length?"":"plan";render()});pb.appendChild(ph);
-  if(DIAL.open==="plan"&&p.put.length){p.put.forEach((x)=>{const r=el("div","dl-pr"+(x.t.type==="работа"?" work":""));r.append(el("i"),el("span",null,x.t.name),el("small",null,m2hm(x.from)+" · "+hmTxt(x.t.min)));pb.appendChild(r)});
+  if(DIAL.open==="plan"&&p.put.length){p.put.forEach((x)=>{const r=el("div","dl-pr"+(x.t.type==="работа"?" work":"")+prioCls(x.t));r.append(el("i"),el("span",null,x.t.name),el("small",null,m2hm(x.from)+" · "+hmTxt(x.t.min)));pb.appendChild(r)});
     if(p.miss.length)pb.appendChild(el("small","dl-miss","Не влезли: "+p.miss.map((t)=>t.name).join(", ")));
     const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Принять",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dlplok";
     ok.onclick=stop(()=>dlPlanAccept(f));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);pb.appendChild(ft)}
@@ -7805,13 +7815,19 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
       const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Сдвинуть",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dllok";ok.disabled=!l.move.length;
       ok.onclick=stop(()=>dlLateApply(f,DIAL.late));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);lb.appendChild(ft)}
     s.appendChild(lb)}
-  {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
-    nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+  if(!DIAL.open)dlImp(s,f,stop);
+  {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)).sort((a,b)=>prioW(b)-prioW(a)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
+    nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":"")+prioCls(t));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
     if(nt.length>max)b.appendChild(el("small","dl-miss","ещё "+(nt.length-max)));s.appendChild(b)}}
   const st=dlStats(f),ft=el("div","dl-st");
   [[hmTxt(st.win),"окна",""],[hmTxt(st.nt),"без времени",""],[(st.slack<0?"−":"")+hmTxt(Math.abs(st.slack)),"запас",st.slack<0?"neg":"pos"]].forEach(([v,l,c])=>{const d=el("div",c||null);d.append(el("b",null,v),el("small",null,l));ft.appendChild(d)});
   s.appendChild(ft);return s}
 
+/* 12.12 (п. 79): «Важное» — задачи дня с высокой важностью (со временем и без), чтобы видеть их на доске, в том числе на завтра */
+function dlImp(s,f,stop){const l=dlTasks(f.day).filter((t)=>!t.done&&t.prio==="hi").sort((a,b)=>(hmOf(a.at)==null)-(hmOf(b.at)==null)||(dlM(hmOf(a.at)||0)-dlM(hmOf(b.at)||0)));if(!l.length)return;
+  const b=el("div","dl-nt dl-imp");b.appendChild(icoTxt(el("div","dl-nth"),"flag","Важное",15));
+  l.slice(0,3).forEach((t)=>{const r=el("div","dl-pr prio-hi"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.at||"без времени"));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+  if(l.length>3)b.appendChild(el("small","dl-miss","ещё "+(l.length-3)));s.appendChild(b)}
 /* сам круг: o.day — день (иначе выбор «Сегодня/Завтра»), o.fixed — без выбора дня, o.v — колонкой (в вечере) */
 function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():dayISO()),f=dlFrame(day),w=el("div","dl"+(o.v?" dl-v":""));w.dataset.day=f.today?"today":"tomorrow";
   const top=el("div","dl-top"),md=el("div","dl-seg dl-md");
@@ -7985,7 +8001,7 @@ setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySel
 {const o=startT;startT=function(t){const r=o.apply(this,arguments);if(S&&UI.view==="home"&&t&&t.type!=="работа")render();return r}}
 {const old=HW.now.make;HW.now.make=(w)=>{const b=old(w),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
   if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};
-  const n=el("b","hn-n hn-big");n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
+  const n=el("b","hn-n hn-big"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
   b.querySelectorAll(".hn-e,.hn-x").forEach((x)=>x.remove());const row=el("div","hn-row");
   row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}}
 
@@ -8164,7 +8180,7 @@ function eclQs(){const day=dayISO(),tom=dlTom(),q=[];
     q.push({id:"bed",text:"Отбой позже плана "+n+" "+plRu(n,["день","дня","дней"])+" подряд. Держим "+hm2(bed)+" или честно ставим "+hm2(b2)+"?",
       opts:[["keep","Держим "+hm2(bed),null],["late","Ставлю "+hm2(b2),()=>{const h=(S.habits||[]).find((x)=>x.id==="sleep");if(h)h.name="Отбой до "+hm2(b2)}]]})}}
   const f=dlFrame(tom),s=dlStats(f);
-  if(s.slack<0){const big=dlTasks(tom).filter((t)=>!t.done&&!t.at&&!isPick(t,tom)&&t.min>0).sort((a,c)=>c.min-a.min)[0];
+  if(s.slack<0){const big=dlTasks(tom).filter((t)=>!t.done&&!t.at&&!isPick(t,tom)&&t.min>0&&t.prio!=="hi").sort((a,c)=>(prioW(a)-prioW(c))||(c.min-a.min))[0];   /* п. 79: сначала неважные, высокую не предлагаем */
     if(big)q.push({id:"fit:"+big.id,text:"Завтра не влезает на "+hmTxt(-s.slack)+". Перенести «"+big.name+"» ("+hmTxt(big.min)+") на послезавтра?",
       opts:[["move","Перенести",()=>{if(big.type==="дела")dueSync(big,addDays(tom,1));else big.due=addDays(tom,1)}],["keep","Оставить",null]]})}
   if(!pickList("all",tom).some((t)=>t.pick.star)){const c=pickList("all",tom)[0]||dlTasks(tom).filter((t)=>!t.done).sort((a,c2)=>(c2.min||0)-(a.min||0))[0];

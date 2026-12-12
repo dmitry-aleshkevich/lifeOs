@@ -163,7 +163,7 @@ function eclQs(){const day=dayISO(),tom=dlTom(),q=[];
     q.push({id:"bed",text:"Отбой позже плана "+n+" "+plRu(n,["день","дня","дней"])+" подряд. Держим "+hm2(bed)+" или честно ставим "+hm2(b2)+"?",
       opts:[["keep","Держим "+hm2(bed),null],["late","Ставлю "+hm2(b2),()=>{const h=(S.habits||[]).find((x)=>x.id==="sleep");if(h)h.name="Отбой до "+hm2(b2)}]]})}}
   const f=dlFrame(tom),s=dlStats(f);
-  if(s.slack<0){const big=dlTasks(tom).filter((t)=>!t.done&&!t.at&&!isPick(t,tom)&&t.min>0).sort((a,c)=>c.min-a.min)[0];
+  if(s.slack<0){const big=dlTasks(tom).filter((t)=>!t.done&&!t.at&&!isPick(t,tom)&&t.min>0&&t.prio!=="hi").sort((a,c)=>(prioW(a)-prioW(c))||(c.min-a.min))[0];   /* п. 79: сначала неважные, высокую не предлагаем */
     if(big)q.push({id:"fit:"+big.id,text:"Завтра не влезает на "+hmTxt(-s.slack)+". Перенести «"+big.name+"» ("+hmTxt(big.min)+") на послезавтра?",
       opts:[["move","Перенести",()=>{if(big.type==="дела")dueSync(big,addDays(tom,1));else big.due=addDays(tom,1)}],["keep","Оставить",null]]})}
   if(!pickList("all",tom).some((t)=>t.pick.star)){const c=pickList("all",tom)[0]||dlTasks(tom).filter((t)=>!t.done).sort((a,c2)=>(c2.min||0)-(a.min||0))[0];

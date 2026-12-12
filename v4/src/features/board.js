@@ -158,7 +158,7 @@ setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySel
 {const o=startT;startT=function(t){const r=o.apply(this,arguments);if(S&&UI.view==="home"&&t&&t.type!=="работа")render();return r}}
 {const old=HW.now.make;HW.now.make=(w)=>{const b=old(w),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
   if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};
-  const n=el("b","hn-n hn-big");n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
+  const n=el("b","hn-n hn-big"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
   b.querySelectorAll(".hn-e,.hn-x").forEach((x)=>x.remove());const row=el("div","hn-row");
   row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}}
 

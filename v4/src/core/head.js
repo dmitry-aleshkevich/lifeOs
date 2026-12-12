@@ -6,6 +6,9 @@ const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 /* даты: «день» LifeOS — строка ГГГГ-ММ-ДД, новый день начинается в 04:00 */
 const pad2=(n)=>String(n).padStart(2,"0");
+/* 12.12 (OPEN п. 77, 79): важность задачи — вес для сортировки и класс для строки */
+const prioW=(t)=>t&&t.prio==="hi"?1:t&&t.prio==="lo"?-1:0;
+const prioCls=(t)=>t&&!t.done&&(t.prio==="hi"||t.prio==="lo")?" prio-"+t.prio:"";
 const isoOf=(d)=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
 const dayOf=(ts)=>isoOf(new Date(ts-4*36e5));
 const fromISO=(k)=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};

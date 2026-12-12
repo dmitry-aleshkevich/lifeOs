@@ -9,7 +9,7 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
     t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0],b=hBox("Сейчас","","hnow");
   if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
   b.classList.toggle("paused",!run);
-  const n=el("b","hn-n");n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
+  const n=el("b","hn-n"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
   const l=leftOf(t),sw=t.tm.sw;
   /* время — как в круге: больше часа «1:05:09», перебор «+3:10»; секундомер на паузе стоит */
   const s=el("div","hn-t");s.textContent=dlTimerTxt(t);
@@ -28,7 +28,7 @@ function hNowPick(){if(!hwList().some((w)=>w.kind==="now"))return null;
   const nx=hNextList().find((x)=>x.dl>=0&&!x.t.routine);return nx?nx.t:null}
 function hNext(w){const b=hBox("Дальше","","hnx"),skip=hNowPick(),list=hNextList().filter((x)=>x.t!==skip),max=w&&w.size!=="S"?9:4;
   if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}
-  list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":""));
+  list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":"")+prioCls(t));
     r.append(el("span","hnx-at",t.at),el("b",null,t.name),el("small",null,t.min?hmTxt(t.min):""));
     r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};b.appendChild(r)});
   if(list.length>max)b.appendChild(el("small","hb-more","ещё "+(list.length-max)));

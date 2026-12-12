@@ -60,6 +60,7 @@ const ICO={
  dialAwake:'<path d="M8.2 19.4A8.2 8.2 0 1 1 15.8 19.4"/>',
  bed:'<path d="M3 18.5V6.5M3 14h18v4.5M21 14v-2.2A2.8 2.8 0 0 0 18.2 9H11v5"/><circle cx="7" cy="11" r="1.8"/>',
  wand:'<path d="M4 20 14.5 9.5"/><path d="m13 8 3 3"/><path d="M17.5 3v3.5M15.75 4.75h3.5M20.5 8.5v2M19.5 9.5h2M10 3.5v2M9 4.5h2"/>',
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
  late:'<path d="M3.5 6.5v11l7.5-5.5zM12 6.5v11l7.5-5.5z"/>',
  chev:'<path d="m7 10 5 5 5-5"/>',
  more:'<circle cx="6" cy="12" r="1.4" '+ICF+'/><circle cx="12" cy="12" r="1.4" '+ICF+'/><circle cx="18" cy="12" r="1.4" '+ICF+'/>'

@@ -45,10 +45,10 @@ function dlBusy(f){const out=[];
 function dlStats(f){const [s,e]=dlWin(f);let busy=0;dlBusy(f).forEach(([a,b])=>{busy+=Math.max(0,Math.min(b,e)-Math.max(a,s))});
   const win=Math.max(0,e-s-busy),nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)).reduce((a,t)=>a+(+t.min||0),0);
   return {win,nt,slack:win-nt}}
-/* «Собрать день»: задачи без времени (сначала главное и важные) — в первое свободное окно с перерывом 10 минут */
+/* «Собрать день»: задачи без времени (сначала главное, высокая важность, тройка; низкая — в конце) — в первое свободное окно с перерывом 10 минут */
 function dlPlan(f){const [s0,e]=dlWin(f),busy=dlBusy(f),from=Math.ceil(s0/5)*5,put=[],miss=[];
   const list=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!t.tm&&t.min>1)
-    .sort((a,b)=>(isStar(b,f.day)-isStar(a,f.day))||(isPick(b,f.day)-isPick(a,f.day))||((a.type==="работа")-(b.type==="работа")));
+    .sort((a,b)=>(isStar(b,f.day)-isStar(a,f.day))||(prioW(b)-prioW(a))||(isPick(b,f.day)-isPick(a,f.day))||((a.type==="работа")-(b.type==="работа")));   /* 12.12 (п. 79): важные раньше, неважные — последними, первыми «не влезут» */
   list.forEach((t)=>{let st=from;for(const [a,b] of busy){if(st+t.min+PL_GAP<=a)break;if(b+PL_GAP>st)st=Math.ceil((b+PL_GAP)/5)*5}
     if(st+t.min>e){miss.push(t);return}put.push({t,from:st,to:st+t.min});busy.push([st,st+t.min]);busy.sort((a,b)=>a[0]-b[0])});
   return {put,miss}}
@@ -99,7 +99,8 @@ function dlSvg(f,o){
   const late=o.preview==="late"?dlLate(f):null,moved=new Set(late?late.move.map((t)=>t.id):[]);
   dlTasks(f.day).forEach((t)=>{const a=hmOf(t.at);if(a==null)return;const col=t.type==="работа"?"var(--work)":"var(--done)",d=Math.max(8,t.min||30);
     if(moved.has(t.id)){h+=arc(a,d,col,{w:SW-4,op:.25});h+=arc((a+DIAL.late)%1440,d,col,{w:SW-6,dash:"4 3",op:.9});return}
-    h+=arc(a,d,col,{w:SW-4,op:t.done?.35:isStar(t,f.day)?1:.9,label:t.name})});
+    h+=arc(a,d,col,{w:SW-4,op:t.done?.35:t.prio==="lo"?.45:isStar(t,f.day)?1:.9,label:t.name});
+    if(t.prio==="hi"&&!t.done)h+=arc(a,d,"var(--pc-red)",{r:R+SW/2-1,w:2.5,cls:"dl-hi"})});   /* 12.12 (п. 79): высокая — красная кромка снаружи, низкая — бледнее */
   if(f.today){const r=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl&&!x.at);if(r&&!r.tm.sw){const left=Math.ceil((leftOf(r)||0)/6e4);
     if(left>0)h+=arc(f.now%1440,left,r.type==="работа"?"var(--work)":"var(--done)",{w:SW-4,op:.95,label:r.name})}}
   if(o.preview==="plan")dlPlan(f).put.forEach((x)=>{h+=arc(x.from%1440,x.to-x.from,x.t.type==="работа"?"var(--work)":"var(--done)",{w:SW-6,dash:"4 3",op:.85})});
@@ -153,14 +154,14 @@ const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&g
 function dlCenter(f){const c=el("div","dl-c");
   if(!f.today){const d=fromISO(f.day);c.appendChild(el("small","dl-k",WDF[d.getDay()]+", "+d.getDate()));
     const st=pickList("all",f.day).find((t)=>t.pick.star);
-    if(st){c.appendChild(icoEl("starF",20,"dl-star"));const n=el("b","dl-n2",st.name);c.appendChild(n);
+    if(st){c.appendChild(icoEl("starF",20,"dl-star"));const n=el("b","dl-n2"+prioCls(st),st.name);c.appendChild(n);
       c.appendChild(el("small","dl-at",[st.at,st.min?hmTxt(st.min):""].filter(Boolean).join(" · ")))}
     else c.appendChild(el("div","dl-e","Главное на завтра не выбрано"));
     return c}
   const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl),
     t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,b)=>b.tm.at-a.tm.at)[0];
   const k=el("small","dl-k"+(t&&!run?" ps":""));k.appendChild(el("i"));k.appendChild(document.createTextNode(t&&!run?"на паузе":"сейчас"));c.appendChild(k);
-  if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":""),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
+  if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":"")+prioCls(t),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
     const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.dtid=t.id;c.appendChild(tm);
     const row=el("div","dl-btns"),ps=icoBtn("dl-b",run?"pause":"play",run?"Пауза":"Продолжить",18),ok=icoBtn("dl-b ok","check","Готово",20);
     ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
@@ -188,7 +189,7 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
   const ph=button("dl-ah");ph.append(icoEl("wand",17),el("span",null,"Собрать день"),el("em",p.put.length?"":"z",String(p.put.length)));
   ph.title=p.put.length?"Задачи без времени встанут в свободные окна":"Нечего расставлять: нет задач без времени с длительностью";
   ph.onclick=stop(()=>{DIAL.open=DIAL.open==="plan"||!p.put.length?"":"plan";render()});pb.appendChild(ph);
-  if(DIAL.open==="plan"&&p.put.length){p.put.forEach((x)=>{const r=el("div","dl-pr"+(x.t.type==="работа"?" work":""));r.append(el("i"),el("span",null,x.t.name),el("small",null,m2hm(x.from)+" · "+hmTxt(x.t.min)));pb.appendChild(r)});
+  if(DIAL.open==="plan"&&p.put.length){p.put.forEach((x)=>{const r=el("div","dl-pr"+(x.t.type==="работа"?" work":"")+prioCls(x.t));r.append(el("i"),el("span",null,x.t.name),el("small",null,m2hm(x.from)+" · "+hmTxt(x.t.min)));pb.appendChild(r)});
     if(p.miss.length)pb.appendChild(el("small","dl-miss","Не влезли: "+p.miss.map((t)=>t.name).join(", ")));
     const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Принять",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dlplok";
     ok.onclick=stop(()=>dlPlanAccept(f));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);pb.appendChild(ft)}
@@ -202,13 +203,19 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
       const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Сдвинуть",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dllok";ok.disabled=!l.move.length;
       ok.onclick=stop(()=>dlLateApply(f,DIAL.late));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);lb.appendChild(ft)}
     s.appendChild(lb)}
-  {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
-    nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+  if(!DIAL.open)dlImp(s,f,stop);
+  {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)).sort((a,b)=>prioW(b)-prioW(a)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
+    nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":"")+prioCls(t));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
     if(nt.length>max)b.appendChild(el("small","dl-miss","ещё "+(nt.length-max)));s.appendChild(b)}}
   const st=dlStats(f),ft=el("div","dl-st");
   [[hmTxt(st.win),"окна",""],[hmTxt(st.nt),"без времени",""],[(st.slack<0?"−":"")+hmTxt(Math.abs(st.slack)),"запас",st.slack<0?"neg":"pos"]].forEach(([v,l,c])=>{const d=el("div",c||null);d.append(el("b",null,v),el("small",null,l));ft.appendChild(d)});
   s.appendChild(ft);return s}
 
+/* 12.12 (п. 79): «Важное» — задачи дня с высокой важностью (со временем и без), чтобы видеть их на доске, в том числе на завтра */
+function dlImp(s,f,stop){const l=dlTasks(f.day).filter((t)=>!t.done&&t.prio==="hi").sort((a,b)=>(hmOf(a.at)==null)-(hmOf(b.at)==null)||(dlM(hmOf(a.at)||0)-dlM(hmOf(b.at)||0)));if(!l.length)return;
+  const b=el("div","dl-nt dl-imp");b.appendChild(icoTxt(el("div","dl-nth"),"flag","Важное",15));
+  l.slice(0,3).forEach((t)=>{const r=el("div","dl-pr prio-hi"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.at||"без времени"));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+  if(l.length>3)b.appendChild(el("small","dl-miss","ещё "+(l.length-3)));s.appendChild(b)}
 /* сам круг: o.day — день (иначе выбор «Сегодня/Завтра»), o.fixed — без выбора дня, o.v — колонкой (в вечере) */
 function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():dayISO()),f=dlFrame(day),w=el("div","dl"+(o.v?" dl-v":""));w.dataset.day=f.today?"today":"tomorrow";
   const top=el("div","dl-top"),md=el("div","dl-seg dl-md");

@@ -4,7 +4,7 @@ const HOME_GREET=()=>{const h=new Date(NOW()).getHours();return h<4||h>=22?"До
 const HB_ICO={"Тройка дня":"star","Привычки":"habits","Финансы":"wallet","Календарь":"cal","Дальше":"next"};
 function hBox(title,info,cls){const b=el("section","hbox"+(cls?" "+cls:""));const h=el("div","hb-h");{const h3=el("h3"),[n,t]=icoSplit(title),ic=n||HB_ICO[t];if(ic)icoTxt(h3,ic,t,16);else h3.textContent=t;h.appendChild(h3)}if(info)h.appendChild(el("small",null,info));b.appendChild(h);return b}
 /* строка важной задачи: отметка, ★/◆, название, кнопка времени */
-function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":""));r.dataset.hid=t.id;
+function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(done?" done":"")+(t.tm&&t.tm.run?" run":"")+prioCls(t));r.dataset.hid=t.id;
   const ck=button("ck",done?"✓":"");ck.setAttribute("aria-label","Отметить");
   ck.onclick=(e)=>{e.stopPropagation();if(t.done){pushUndo();reopen(t);save();render()}else complete(t)};
   const tx=el("div","hr-tx"),nm=el("b",null,"");nm.textContent=t.name;if(!done){ck.classList.add("pkc");ck.textContent=t.pick.star?"★":"◆"}r.classList.add(t.pick.star?"pk-star":"pk-imp");
