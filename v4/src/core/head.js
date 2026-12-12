@@ -2,7 +2,7 @@
 const V1="lifeos.v1", V2="lifeos.v2b";
 const read=(k)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch{return null}};
 /* запись в localStorage: write — значение как JSON, writeRaw — строка как есть (переполнение и приватный режим молча пропускаются) */
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{try{dropBackups(0);localStorage.setItem(k,JSON.stringify(v))}catch{}}};   /* не хватило места — копии уступают живым данным */
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 /* даты: «день» LifeOS — строка ГГГГ-ММ-ДД, новый день начинается в 04:00 */
 const pad2=(n)=>String(n).padStart(2,"0");

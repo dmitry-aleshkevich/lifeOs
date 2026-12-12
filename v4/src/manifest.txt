@@ -76,4 +76,5 @@ features/parts.js
 features/tags.js
 features/pencil.js
 screens/stats4.js
+core/backup.js
 core/boot.js

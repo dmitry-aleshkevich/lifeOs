@@ -15,6 +15,7 @@ function seedMorning(){
     .forEach(([n,m],i)=>{const t=task({name:n,min:m},{routine:"morning",where:"today"});t.ord=i+1;S.tasks.push(t)});save()}
 function start(){
   initFocusBtn();
+  backupState();   /* копия данных ДО любых разовых переделок этой загрузки */
   const v2=read(V2);
   if(v2&&v2.v===2&&Array.isArray(v2.tasks)){S=v2;S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});ensureExtras();seedMorning();if(S.morningOnly===undefined){S.morningOnly=true;save()}render();return}
   if(fromBeta()){ensureExtras();seedMorning();if(S.morningOnly===undefined)S.morningOnly=true;save();render();return}

@@ -3595,7 +3595,7 @@ var qrcode = function() {
 const V1="lifeos.v1", V2="lifeos.v2b";
 const read=(k)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch{return null}};
 /* запись в localStorage: write — значение как JSON, writeRaw — строка как есть (переполнение и приватный режим молча пропускаются) */
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{try{dropBackups(0);localStorage.setItem(k,JSON.stringify(v))}catch{}}};   /* не хватило места — копии уступают живым данным */
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 /* даты: «день» LifeOS — строка ГГГГ-ММ-ДД, новый день начинается в 04:00 */
 const pad2=(n)=>String(n).padStart(2,"0");
@@ -9067,6 +9067,15 @@ function renderStats4(v){ensureExtras();
   const row=el("div","st4-row");row.append(ch,hWeek());w.appendChild(row);
   w.appendChild(finStatsBox());
   v.appendChild(w)}
+/* ---------- 13.12 · копия данных на этом компьютере ----------
+   Раз в день, при первой загрузке, состояние как есть (до разовых переделок при старте) кладётся в
+   localStorage «lifeos.v4.bak.ГГГГ-ММ-ДД»; хранятся 3 последние. Переделки данных (флажки вида S.rtHab) остаются
+   там, где были. Вернуть копию — в консоли браузера: localStorage.setItem("lifeos.v2b",localStorage.getItem("lifeos.v4.bak.<дата>")) и перезагрузить. */
+const BAK_PREFIX="lifeos.v4.bak.",BAK_KEEP=3,BAK_MAX=1200000;
+function backupKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(BAK_PREFIX))a.push(k)}return a.sort()}
+function dropBackups(keep){try{const a=backupKeys();a.slice(0,Math.max(0,a.length-keep)).forEach((k)=>localStorage.removeItem(k))}catch{}}
+function backupState(){try{const raw=localStorage.getItem(V2);if(!raw||raw.length>BAK_MAX)return;const d=new Date(),k=BAK_PREFIX+d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+  if(localStorage.getItem(k)!=null)return;dropBackups(BAK_KEEP-1);localStorage.setItem(k,raw)}catch{}}
 const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage};
 function boot(){
   const v1=read(V1);
@@ -9084,6 +9093,7 @@ function seedMorning(){
     .forEach(([n,m],i)=>{const t=task({name:n,min:m},{routine:"morning",where:"today"});t.ord=i+1;S.tasks.push(t)});save()}
 function start(){
   initFocusBtn();
+  backupState();   /* копия данных ДО любых разовых переделок этой загрузки */
   const v2=read(V2);
   if(v2&&v2.v===2&&Array.isArray(v2.tasks)){S=v2;S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});ensureExtras();seedMorning();if(S.morningOnly===undefined){S.morningOnly=true;save()}render();return}
   if(fromBeta()){ensureExtras();seedMorning();if(S.morningOnly===undefined)S.morningOnly=true;save();render();return}
