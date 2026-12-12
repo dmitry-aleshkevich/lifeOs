@@ -28,7 +28,7 @@ function dlVer(k,day){const sc=dlScen(k);if(!sc||!sc.versions.length)return null
   return sc.versions.find((v)=>v.id===id)||sc.versions.find((v)=>v.id===dlDefVer(sc,day))||sc.versions[0]}
 const dlVerMin=(k,day)=>{const sc=dlScen(k),v=dlVer(k,day);return sc&&v?scenSum(sc,v):0};
 function dlSetVer(k,day,v){const sc=dlScen(k);if(!sc||!v)return;
-  if(day===dayISO()){scenApply(sc,v,k==="evening");return}
+  if(day===dayISO()){if(k==="evening"){const mn=scenSum(sc,v);S.eve=Object.assign({},S.eve||{});if(mn>0)S.eve.day={d:day,m:Math.max(0,bedRel()-mn)};else delete S.eve.day}scenApply(sc,v,k==="evening");return}
   S.next=Object.assign({},S.next&&S.next.d===day?S.next:{d:day},{[k]:v.id});logA((k==="morning"?"утро":"вечер")+" на завтра: "+v.name);save();render()}
 function dlVerMenu(k,day,x,y){const sc=dlScen(k);if(!sc)return;const cur=dlVer(k,day);
   popup(x,y,sc.versions.map((v)=>[(cur&&cur.id===v.id?"✓ ":"")+v.name+" · "+scenSum(sc,v)+" мин",()=>dlSetVer(k,day,v)]))}
@@ -106,14 +106,14 @@ function dlSvg(f,o){
   const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h;
   /* ручки: подъём, вечер, отбой — тянуть по кругу (шаг 15 мин). В виде «бодрствование» подъём и отбой — края щели, тянется только вечер */
   const hs=[["wake",f.wake,"sun","Подъём и утро"],["eve",f.eve,"moon","Начало вечера"],["bed",f.bed,"bed","Отбой"]];
-  if(!(S.habits||[]).some((x)=>x.id==="sleep"))hs.pop();
-  hs.forEach(([k,m,ic,lb])=>{const drag=!g.awake||k==="eve",G=document.createElementNS(NS,"g"),[x,y]=P(R,g.a(m));
+    hs.forEach(([k,m,ic,lb])=>{const drag=!g.awake||k==="eve",G=document.createElementNS(NS,"g"),[x,y]=P(R,g.a(m));
     G.setAttribute("class",drag?"hd-h":"hd-k");G.dataset.k=k;G.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
     G.innerHTML=`<circle r="11" fill="var(--surface-2)" stroke="#E8C547" stroke-width="2"/><g transform="translate(-6.5 -6.5) scale(.54)" color="#E8C547">${ico(ic,24).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><${"title"}>${lb} ${hm2(m)}${drag?" — тяни по кругу":""}</${"title"}>`;
     G.querySelector("g").setAttribute("fill","none");G.querySelector("g").setAttribute("stroke","currentColor");G.querySelector("g").setAttribute("stroke-width","2.2");
     if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
-      const bx=svg.getBoundingClientRect(),kk=Math.min(bx.width,bx.height)/W,ox=bx.left+(bx.width-W*kk)/2,oy=bx.top+(bx.height-W*kk)/2;let cur=m;const tip=o.tip;
-      const mv=(ev)=>{const dx=(ev.clientX-ox)/kk-C,dy=(ev.clientY-oy)/kk-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
+      let cur=m;const tip=o.tip;
+      /* курсор → координаты круга через матрицу самого svg: верно при любом масштабе доски (zoom) и любой форме плитки */
+      const mv=(ev)=>{const M=svg.getScreenCTM();if(!M)return;const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(M.inverse()),dx=q.x-C,dy=q.y-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
         cur=Math.round(g.m(deg)/15)*15%1440;const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
       const up=()=>{G.removeEventListener("pointermove",mv);G.removeEventListener("pointerup",up);G.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;

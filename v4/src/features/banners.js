@@ -6,7 +6,7 @@ const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600
    тон зелёный → жёлтый → оранжевый → красный (запас: время до рутины минус длительность дел) → фиолетовый (рутина, счёт до отбоя) */
 const BED_LEAD=60;
 const evDur=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r+" мин":""):r+" мин"};
-function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
+function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):Number.isFinite(S.bedR)?(1260+S.bedR)%1440:120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
 /* 08.12: булавка 🌙 — начало вечерней рутины в минутах от 21:00. Обычно за час до отбоя (01:00 при отбое 02:00);
    S.eve.def — своё обычное время, S.eve.day {d,m} — сдвиг только на сегодня. Пуш «🌙 Вечер» сдвигается на столько же */
 function eveDef(){const d=S.eve&&S.eve.def;return Math.max(0,Math.min(bedRel()-15,Number.isFinite(d)?d:bedRel()-BED_LEAD))}

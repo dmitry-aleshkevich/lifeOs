@@ -35,9 +35,11 @@ function wakeMin(){const h=(S.habits||[]).find((x)=>x.id==="wake"||x.auto==="wak
   if(m)return Math.min(14*60,Math.max(4*60,(+m[1])*60+(+(m[2]||0))));return Number.isFinite(S.wakeM)?S.wakeM:600}
 function wakeSet(m){m=Math.min(14*60,Math.max(4*60,m));const h=(S.habits||[]).find((x)=>x.id==="wake"||x.auto==="wake");
   if(h)h.name="Подъём в "+(m%60?hm2(m):String(m/60));else S.wakeM=m;logA("подъём "+hm2(m));save();render()}
-function bedSet(rel){rel=Math.min(420,Math.max(120,rel));const h=(S.habits||[]).find((x)=>x.id==="sleep");const ev=eveDef(),gap=bedRel()-ev;
-  if(h)h.name="Отбой до "+hm2(1260+rel);else return;
-  if(S.eve&&Number.isFinite(S.eve.def))S.eve.def=Math.max(0,Math.min(rel-15,S.eve.def));
+/* отбой двигает и вечер: вечерняя рутина сохраняет длину и заканчивается к отбою. Нет привычки «Отбой» — время хранится в S.bedR */
+function bedSet(rel){rel=Math.min(420,Math.max(120,rel));const h=(S.habits||[]).find((x)=>x.id==="sleep");const ev=eveDef(),d=rel-bedRel();
+  if(h)h.name="Отбой до "+hm2(1260+rel);else S.bedR=rel;
+  S.eve=Object.assign({},S.eve||{});S.eve.def=Math.max(0,Math.min(rel-15,ev+d));
+  if(S.eve.day&&Number.isFinite(S.eve.day.m))S.eve.day.m=Math.max(0,Math.min(rel-15,S.eve.day.m+d));
   logA("отбой "+hm2(1260+rel));eveSyncPush(ev);save();render()}
 const MORN_MIN=()=>{const r=(S.routines&&S.routines.morning)||[];const s=r.reduce((a,x)=>a+(+x.min||0),0);return s>=15?Math.min(180,s):60};
 

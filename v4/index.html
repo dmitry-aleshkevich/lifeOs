@@ -1831,7 +1831,7 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .hyc .yc-g i{margin:12%;border-radius:50%;background:var(--soft)}.hyc .yc-g i.e{background:none}.hyc .yc-g i.f{background:color-mix(in srgb,var(--soft) 40%,transparent)}
 .hyc .yc-g i.l1{background:color-mix(in srgb,var(--done) 35%,transparent)}.hyc .yc-g i.l2{background:color-mix(in srgb,var(--done) 65%,transparent)}.hyc .yc-g i.l3{background:var(--done)}.hyc .yc-g i.t{outline:1.5px solid var(--ink);outline-offset:1px}
 </style>
-<script>window.LIFEOS_BUILD="a385ee37ae"</script>
+<script>window.LIFEOS_BUILD="158f0810a0"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -5112,7 +5112,7 @@ const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600
    тон зелёный → жёлтый → оранжевый → красный (запас: время до рутины минус длительность дел) → фиолетовый (рутина, счёт до отбоя) */
 const BED_LEAD=60;
 const evDur=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r+" мин":""):r+" мин"};
-function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
+function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):Number.isFinite(S.bedR)?(1260+S.bedR)%1440:120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
 /* 08.12: булавка 🌙 — начало вечерней рутины в минутах от 21:00. Обычно за час до отбоя (01:00 при отбое 02:00);
    S.eve.def — своё обычное время, S.eve.day {d,m} — сдвиг только на сегодня. Пуш «🌙 Вечер» сдвигается на столько же */
 function eveDef(){const d=S.eve&&S.eve.def;return Math.max(0,Math.min(bedRel()-15,Number.isFinite(d)?d:bedRel()-BED_LEAD))}
@@ -5373,7 +5373,7 @@ const planDefault=()=>[
   {id:"p-lunch-b",name:"Обед 🍽️",at:"16:15",min:30,days:[1,3,5],pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]},
   {id:"p-dinner",name:"Ужин 🍽️",at:"21:30",min:30,days:PLAN_ALL.slice(),pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]}];
 const HABITS_RT=[{id:"rt-morning",name:"Утренняя рутина",auto:"morning"},{id:"rt-evening",name:"Вечерняя рутина",auto:"evening"}];
-const HABITS_DEF=[{id:"sleep",name:"Отбой до 02:00",auto:"sleep"},{id:"wake",name:"Подъём в 10",auto:"wake"},{id:"smoke",name:"Без сигарет 🚭"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
+const HABITS_DEF=[{id:"sleep",name:"Отбой до 02:00",auto:"sleep"},{id:"wake",name:"Подъём в 10",auto:"wake"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
 /* данные для привычек/итогов/шаблонов берутся из v1 один раз, дальше живут в Beta 2.0 */
 function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!Array.isArray(S.plan)){S.plan=Array.isArray(v1.plan)&&v1.plan.length?v1.plan:planDefault();ch=true}
@@ -5381,7 +5381,9 @@ function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!S.habitLog||typeof S.habitLog!=="object"){S.habitLog=v1.habitLog&&typeof v1.habitLog==="object"?v1.habitLog:{};ch=true}
   if(!Array.isArray(S.log)){S.log=Array.isArray(v1.log)?v1.log.slice(-800):[];ch=true}
   if(!S.sleep||typeof S.sleep!=="object"){S.sleep=v1.sleep&&typeof v1.sleep==="object"?v1.sleep:{};ch=true}
-  S.habits.forEach((h)=>{if(h.id==="sleep"&&h.name==="Отбой до 01:00"){h.name="Отбой до 02:00";ch=true}if(h.id==="wake"&&h.name==="Подъём в 9"){h.name="Подъём в 10";ch=true}});
+  /* 12.12: переименование «Подъём в 9» → 10 и «Отбой до 01:00» → 02:00 убрано: срабатывало при каждом запуске и сбрасывало время, выставленное на круге */
+  /* 12.12 (OPEN п. 69): «Без сигарет» убран из привычек — курение ведёт программа «Курение». Один раз; отметки в habitLog не трогаем */
+  if(!S.smokeHabOff){S.smokeHabOff=1;S.habits=S.habits.filter((h)=>h.id!=="smoke"&&!/сигарет/i.test(h.name||""));ch=true}
   if(ch)save()}
 /* общий для всех устройств (S.coreShow уходит в облако); пока кнопку не нажимали — как было на этом устройстве */
 let CORE_OLD=read("lifeos.v2b.core")!==false;
@@ -7339,9 +7341,11 @@ function wakeMin(){const h=(S.habits||[]).find((x)=>x.id==="wake"||x.auto==="wak
   if(m)return Math.min(14*60,Math.max(4*60,(+m[1])*60+(+(m[2]||0))));return Number.isFinite(S.wakeM)?S.wakeM:600}
 function wakeSet(m){m=Math.min(14*60,Math.max(4*60,m));const h=(S.habits||[]).find((x)=>x.id==="wake"||x.auto==="wake");
   if(h)h.name="Подъём в "+(m%60?hm2(m):String(m/60));else S.wakeM=m;logA("подъём "+hm2(m));save();render()}
-function bedSet(rel){rel=Math.min(420,Math.max(120,rel));const h=(S.habits||[]).find((x)=>x.id==="sleep");const ev=eveDef(),gap=bedRel()-ev;
-  if(h)h.name="Отбой до "+hm2(1260+rel);else return;
-  if(S.eve&&Number.isFinite(S.eve.def))S.eve.def=Math.max(0,Math.min(rel-15,S.eve.def));
+/* отбой двигает и вечер: вечерняя рутина сохраняет длину и заканчивается к отбою. Нет привычки «Отбой» — время хранится в S.bedR */
+function bedSet(rel){rel=Math.min(420,Math.max(120,rel));const h=(S.habits||[]).find((x)=>x.id==="sleep");const ev=eveDef(),d=rel-bedRel();
+  if(h)h.name="Отбой до "+hm2(1260+rel);else S.bedR=rel;
+  S.eve=Object.assign({},S.eve||{});S.eve.def=Math.max(0,Math.min(rel-15,ev+d));
+  if(S.eve.day&&Number.isFinite(S.eve.day.m))S.eve.day.m=Math.max(0,Math.min(rel-15,S.eve.day.m+d));
   logA("отбой "+hm2(1260+rel));eveSyncPush(ev);save();render()}
 const MORN_MIN=()=>{const r=(S.routines&&S.routines.morning)||[];const s=r.reduce((a,x)=>a+(+x.min||0),0);return s>=15?Math.min(180,s):60};
 
@@ -7443,7 +7447,7 @@ function dlVer(k,day){const sc=dlScen(k);if(!sc||!sc.versions.length)return null
   return sc.versions.find((v)=>v.id===id)||sc.versions.find((v)=>v.id===dlDefVer(sc,day))||sc.versions[0]}
 const dlVerMin=(k,day)=>{const sc=dlScen(k),v=dlVer(k,day);return sc&&v?scenSum(sc,v):0};
 function dlSetVer(k,day,v){const sc=dlScen(k);if(!sc||!v)return;
-  if(day===dayISO()){scenApply(sc,v,k==="evening");return}
+  if(day===dayISO()){if(k==="evening"){const mn=scenSum(sc,v);S.eve=Object.assign({},S.eve||{});if(mn>0)S.eve.day={d:day,m:Math.max(0,bedRel()-mn)};else delete S.eve.day}scenApply(sc,v,k==="evening");return}
   S.next=Object.assign({},S.next&&S.next.d===day?S.next:{d:day},{[k]:v.id});logA((k==="morning"?"утро":"вечер")+" на завтра: "+v.name);save();render()}
 function dlVerMenu(k,day,x,y){const sc=dlScen(k);if(!sc)return;const cur=dlVer(k,day);
   popup(x,y,sc.versions.map((v)=>[(cur&&cur.id===v.id?"✓ ":"")+v.name+" · "+scenSum(sc,v)+" мин",()=>dlSetVer(k,day,v)]))}
@@ -7521,14 +7525,14 @@ function dlSvg(f,o){
   const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h;
   /* ручки: подъём, вечер, отбой — тянуть по кругу (шаг 15 мин). В виде «бодрствование» подъём и отбой — края щели, тянется только вечер */
   const hs=[["wake",f.wake,"sun","Подъём и утро"],["eve",f.eve,"moon","Начало вечера"],["bed",f.bed,"bed","Отбой"]];
-  if(!(S.habits||[]).some((x)=>x.id==="sleep"))hs.pop();
-  hs.forEach(([k,m,ic,lb])=>{const drag=!g.awake||k==="eve",G=document.createElementNS(NS,"g"),[x,y]=P(R,g.a(m));
+    hs.forEach(([k,m,ic,lb])=>{const drag=!g.awake||k==="eve",G=document.createElementNS(NS,"g"),[x,y]=P(R,g.a(m));
     G.setAttribute("class",drag?"hd-h":"hd-k");G.dataset.k=k;G.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
     G.innerHTML=`<circle r="11" fill="var(--surface-2)" stroke="#E8C547" stroke-width="2"/><g transform="translate(-6.5 -6.5) scale(.54)" color="#E8C547">${ico(ic,24).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><${"title"}>${lb} ${hm2(m)}${drag?" — тяни по кругу":""}</${"title"}>`;
     G.querySelector("g").setAttribute("fill","none");G.querySelector("g").setAttribute("stroke","currentColor");G.querySelector("g").setAttribute("stroke-width","2.2");
     if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
-      const bx=svg.getBoundingClientRect(),kk=Math.min(bx.width,bx.height)/W,ox=bx.left+(bx.width-W*kk)/2,oy=bx.top+(bx.height-W*kk)/2;let cur=m;const tip=o.tip;
-      const mv=(ev)=>{const dx=(ev.clientX-ox)/kk-C,dy=(ev.clientY-oy)/kk-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
+      let cur=m;const tip=o.tip;
+      /* курсор → координаты круга через матрицу самого svg: верно при любом масштабе доски (zoom) и любой форме плитки */
+      const mv=(ev)=>{const M=svg.getScreenCTM();if(!M)return;const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(M.inverse()),dx=q.x-C,dy=q.y-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
         cur=Math.round(g.m(deg)/15)*15%1440;const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
       const up=()=>{G.removeEventListener("pointermove",mv);G.removeEventListener("pointerup",up);G.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;

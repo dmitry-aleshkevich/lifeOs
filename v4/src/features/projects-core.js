@@ -80,7 +80,7 @@ const planDefault=()=>[
   {id:"p-lunch-b",name:"Обед 🍽️",at:"16:15",min:30,days:[1,3,5],pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]},
   {id:"p-dinner",name:"Ужин 🍽️",at:"21:30",min:30,days:PLAN_ALL.slice(),pre:[planKid("Готовка 🍳",20)],post:[planKid("Посуда 🧽",10)]}];
 const HABITS_RT=[{id:"rt-morning",name:"Утренняя рутина",auto:"morning"},{id:"rt-evening",name:"Вечерняя рутина",auto:"evening"}];
-const HABITS_DEF=[{id:"sleep",name:"Отбой до 02:00",auto:"sleep"},{id:"wake",name:"Подъём в 10",auto:"wake"},{id:"smoke",name:"Без сигарет 🚭"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
+const HABITS_DEF=[{id:"sleep",name:"Отбой до 02:00",auto:"sleep"},{id:"wake",name:"Подъём в 10",auto:"wake"},{id:"alco",name:"Без алкоголя"},{id:"gym",name:"Зал",days:[1,3,5]},{id:"posture",name:"Осанка 10 минут"},{id:"blog",name:"Контент для блога"},{id:"speech",name:"10 минут говорю вслух"}];
 /* данные для привычек/итогов/шаблонов берутся из v1 один раз, дальше живут в Beta 2.0 */
 function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!Array.isArray(S.plan)){S.plan=Array.isArray(v1.plan)&&v1.plan.length?v1.plan:planDefault();ch=true}
@@ -88,7 +88,9 @@ function ensureExtras(){const v1=read(V1)||{};let ch=false;
   if(!S.habitLog||typeof S.habitLog!=="object"){S.habitLog=v1.habitLog&&typeof v1.habitLog==="object"?v1.habitLog:{};ch=true}
   if(!Array.isArray(S.log)){S.log=Array.isArray(v1.log)?v1.log.slice(-800):[];ch=true}
   if(!S.sleep||typeof S.sleep!=="object"){S.sleep=v1.sleep&&typeof v1.sleep==="object"?v1.sleep:{};ch=true}
-  S.habits.forEach((h)=>{if(h.id==="sleep"&&h.name==="Отбой до 01:00"){h.name="Отбой до 02:00";ch=true}if(h.id==="wake"&&h.name==="Подъём в 9"){h.name="Подъём в 10";ch=true}});
+  /* 12.12: переименование «Подъём в 9» → 10 и «Отбой до 01:00» → 02:00 убрано: срабатывало при каждом запуске и сбрасывало время, выставленное на круге */
+  /* 12.12 (OPEN п. 69): «Без сигарет» убран из привычек — курение ведёт программа «Курение». Один раз; отметки в habitLog не трогаем */
+  if(!S.smokeHabOff){S.smokeHabOff=1;S.habits=S.habits.filter((h)=>h.id!=="smoke"&&!/сигарет/i.test(h.name||""));ch=true}
   if(ch)save()}
 /* общий для всех устройств (S.coreShow уходит в облако); пока кнопку не нажимали — как было на этом устройстве */
 let CORE_OLD=read("lifeos.v2b.core")!==false;

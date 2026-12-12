@@ -2,7 +2,7 @@
 import json
 from playwright.sync_api import sync_playwright
 from paths import URL
-V1={"tasks":[{"id":"a","name":"Дело","where":"today"}],"routines":{"morning":[],"evening":[]},"habits":[{"id":"smoke","name":"Без сигарет"},{"id":"gym","name":"Зал","days":[1,3,5]}],"habitLog":{}}
+V1={"tasks":[{"id":"a","name":"Дело","where":"today"}],"routines":{"morning":[],"evening":[]},"habits":[{"id":"cof","name":"Без кофе"},{"id":"gym","name":"Зал","days":[1,3,5]}],"habitLog":{}}
 with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1200,height=1000)).new_page();errs=[]
@@ -27,18 +27,18 @@ with sync_playwright() as p:
     pg.click("#viewSeg button:has-text('Привычки')")
     assert pg.locator(".hwrap").count()==2
     today=pg.evaluate("()=>dayISO()")
-    pg.click(f".hwrap[data-hid=smoke] .dot[data-d='{today}']")
-    assert pg.evaluate("()=>habitDone('smoke',dayISO())")
+    pg.click(f".hwrap[data-hid=cof] .dot[data-d='{today}']")
+    assert pg.evaluate("()=>habitDone('cof',dayISO())")
     # редактор: добавить, переименовать, дни, порядок, удалить
     pg.click("#habedit");pg.fill("#newhab","Читать");pg.press("#newhab","Enter")
-    assert pg.evaluate("()=>S.habits.map(h=>h.name).join()")=="Без сигарет,Зал,Читать"
+    assert pg.evaluate("()=>S.habits.map(h=>h.name).join()")=="Без кофе,Зал,Читать"
     pg.locator(".hwrap").nth(2).locator(".hin").first.fill("Читать 20 мин");pg.keyboard.press("Tab")
     pg.locator(".hwrap").nth(2).locator("[data-day='0']").click()
     assert pg.evaluate("()=>S.habits[2].name")=="Читать 20 мин" and 0 not in pg.evaluate("()=>S.habits[2].days")
     pg.locator(".hwrap").nth(2).locator(".ib",has_text="↑").click()
     assert pg.evaluate("()=>S.habits[1].name")=="Читать 20 мин"
     pg.locator(".hwrap").nth(1).locator(".ib.danger").click();pg.locator(".hwrap").nth(1).locator(".ib.danger").click()
-    assert pg.evaluate("()=>S.habits.map(h=>h.name).join()")=="Без сигарет,Зал"
+    assert pg.evaluate("()=>S.habits.map(h=>h.name).join()")=="Без кофе,Зал"
     pg.click("#habedit")
     # итоги и шаблоны открываются, шаблон редактируется
     pg.evaluate("()=>{logT({project:'',routine:''},600000);render()}")
