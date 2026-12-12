@@ -1894,7 +1894,7 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .card.prio-lo:not(.done){opacity:.62}
 .card.prio-lo:not(.done) .nm{color:var(--muted,inherit)}
 </style>
-<script>window.LIFEOS_BUILD="f060bac699"</script>
+<script>window.LIFEOS_BUILD="9ec5e1115b"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -5078,6 +5078,7 @@ function dayRoll(){
     const cand=(t)=>t.type==="дела"&&!t.done&&live(t);
     S.tasks.forEach((t)=>{if(cand(t)&&t.where==="today")t.carry=(+t.carry||0)+1});   /* 11.12: число — какой день переносится (вечер спросит на третий) */
     S.tasks.forEach((t)=>{if(cand(t)&&t.where!=="today"&&(t.where==="tomorrow"||t.due===iso)){t.where="today";if(t.due&&t.due<iso)t.due=iso}})}
+  if(S.day.iso&&typeof pvRoutineRecord==="function")pvRoutineRecord(S.day.iso);   /* 12.12 (п. 75): рутины дня — в историю для планировщика */
   if(S.day.iso)S.tasks.filter((t)=>t.routine).forEach((t)=>Object.assign(t,{done:false,doneAt:0,spent:0,acc:0,sessions:0,tm:null,archived:false}));
   S.day.iso=iso;S.day.back=wasOpen;S.day.mdone=0;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};S.day.close=null;S.day.plan=null;
   /* 11.12 (п. 51): план со вчерашнего вечера — версии утра и вечера, отметка «решено вчера» */
@@ -6197,6 +6198,97 @@ async function checkinsInit(){
     const watch=(id,apply)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{apply(snap.data())}catch{}});
     watch("bot-checkins",checkinsApply);watch("bot-plan-proposals",planApply);watch("bot-inbox",aiInboxApply);watch("bot-ops",opsApply)}catch{}}
 if(window.claude)setTimeout(checkinsInit,0);
+/* ---------- чат-планировщик: полный доступ к задачам (12.12, OPEN п. 75, INTEGRATION.md п. 6.2) ----------
+   1) LifeOS пишет витрину planner-view: все незакрытые задачи (с датой, без даты, на другие дни), сделанное за 14 дней,
+      проекты, колонки, рутины сегодня и история дней. Только приложение пишет, планировщик только читает.
+   2) Планировщик в своём предложении (bot-plan-proposals, src:"planner") присылает ops — правки уже заведённых задач по id.
+      Каждая операция применяется один раз (по её id). Перед правкой запоминаем, какими задачи были (S.plUndo),
+      чтобы её можно было отменить: Cmd+Z / «Отменить» в LifeOS или операцией {op:"revert", ref:<id предложения>} из чата. */
+const PV_DAYS=14;
+const pvMin=(ms)=>Math.round((+ms||0)/60000);
+function pvDay(t){const today=dayISO();if(t.due)return t.due;
+  if(t.type==="дела")return t.where==="today"?today:t.where==="tomorrow"?addDays(today,1):"";return ""}
+function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.type,day:pvDay(t),time:t.at||"",min:t.min||0,
+  project:t.project||"",prio:t.prio||"",done:!!t.done};
+  if(t.type==="дела")o.where=t.where||"";else o.status=t.status||"";
+  if(t.col)o.col=t.col;if(t.link)o.parent=t.link;if(t.carry)o.carry=+t.carry||1;
+  if(isPick(t))o.pick=t.pick.star?"star":"imp";
+  if(t.desc)o.note=String(t.desc).slice(0,400);
+  if(Array.isArray(t.check)&&t.check.length)o.check=t.check.map((c)=>({text:String(c.text||"").slice(0,100),done:!!c.done}));
+  if(t.done){o.doneDay=t.doneAt?dayOf(t.doneAt):"";o.spent=pvMin(t.spent)}
+  else if(t.acc)o.spent=pvMin(t.acc);
+  if(t.push)o.push=+t.push.before||0;
+  return o}
+function plannerView(now){
+  const from=addDays(dayISO(),-PV_DAYS);
+  const want=(t)=>(t.type==="дела"||t.type==="работа")&&!t.archived&&!t.routine&&!t.tpl&&!t.tplVer&&
+    (!t.done||(t.doneAt&&dayOf(t.doneAt)>=from));
+  const rt=(k)=>rItems(k).map((t)=>({name:String(t.name||"").slice(0,80),min:t.min||0,done:!!t.done,spent:pvMin(t.done?t.spent:t.acc)}));
+  const days={};Object.keys(S.days||{}).filter((d)=>d>=from).sort().forEach((d)=>{const x=S.days[d]||{};
+    days[d]={closed:!!x.closed,auto:!!x.auto,best:x.best||"",picked:(x.all||{}).picked||0,pickDone:(x.all||{}).done||0,rt:x.rt||null}});
+  return{schema:1,updatedAt:now,day:dayISO(),
+    tasks:S.tasks.filter(want).slice(0,800).map(pvTask),
+    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived})),
+    cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
+    routines:{morning:rt("morning"),evening:rt("evening")},days}}
+{const old=botDocs;botDocs=function(){const d=old();try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}return d}}
+
+/* рутины прошедшего дня — в историю до того, как dayRoll их обнулит */
+function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.days[iso]=S.days[iso]||{};
+  const r=(k)=>rItems(k).map((t)=>({name:String(t.name||"").slice(0,60),done:!!t.done,spent:pvMin(t.done?t.spent:t.acc)}));
+  d.rt={morning:r("morning"),evening:r("evening")}}
+
+/* --- правки из чата --- */
+const PO_OPS=["edit","done","undone","delete","check","revert"];
+function poEdit(t,o){
+  if(typeof o.name==="string"&&o.name.trim())t.name=o.name.trim().slice(0,200);
+  if(o.min!==undefined&&+o.min>=0)t.min=Math.round(+o.min);
+  if(o.prio!==undefined)if(o.prio==="hi"||o.prio==="lo")t.prio=o.prio;else delete t.prio;
+  if(o.note!==undefined){if(o.note)t.desc=String(o.note);else delete t.desc}
+  if(o.project!==undefined){if(!o.project)t.project="";else{const pj=planProjFind(o.project,t.type)||planProjFind(o.project,t.type==="дела"?"работа":"дела");
+    if(pj){if(pj.type&&pj.type!==t.type){t.type=pj.type;if(pj.type==="работа"){t.status=t.status||"todo";delete t.col}else t.where=t.where||"backlog"}t.project=pj.id}}}
+  if(o.day!==undefined){if(o.day==="none"||!o.day){t.due="";t.at="";delete t.aa;if(t.type==="дела"){t.where="backlog";delete t.carry}}
+    else if(/^\d{4}-\d\d-\d\d$/.test(o.day)){const d=o.day<dayISO()?dayISO():o.day;dueSync(t,d);
+      if(t.type==="работа"&&!["todo","doing","wait"].includes(t.status))t.status="todo";if(d!==dayISO())delete t.carry}}
+  if(o.time!==undefined){if(/^\d\d:\d\d$/.test(o.time||"")){t.at=o.time;delete t.aa}else if(!o.time){t.at="";delete t.aa}}
+  if(o.push!==undefined){if(o.push===null||o.push===false)delete t.push;else if(+o.push>=0)t.push={before:+o.push}}
+  if(o.main!==undefined&&!t.done){if(o.main===true)setPick(t,"star",true);else if(o.main===false&&isStar(t))setPick(t,null,true)}}
+function poCheck(t,o){t.check=Array.isArray(t.check)?t.check:[];const ix=(a)=>(Array.isArray(a)?a:[]).map(Number).filter((i)=>i>=0&&i<t.check.length);
+  ix(o.done).forEach((i)=>{t.check[i].done=true});ix(o.undone).forEach((i)=>{t.check[i].done=false});
+  ix(o.remove).sort((a,b)=>b-a).forEach((i)=>t.check.splice(i,1));
+  (Array.isArray(o.add)?o.add:[]).forEach((x)=>{const s=String(x||"").trim();if(s)t.check.push({text:s.slice(0,200),done:false})})}
+/* что было до правки: копии задач (null — задачи не было) */
+function poRemember(rec,id){if(id in rec)return;const t=byId(id);rec[id]=t?JSON.parse(JSON.stringify(t)):null}
+function poRevert(ref){const u=(S.plUndo||{})[ref];if(!u||u.back)return 0;let n=0;
+  Object.entries(u.tasks).forEach(([id,was])=>{const i=S.tasks.findIndex((x)=>x.id===id);
+    if(was===null){if(i>=0){S.tasks.splice(i,1);n++}}
+    else if(i>=0){S.tasks[i]=was;n++}else{S.tasks.push(was);n++}});
+  u.back=NOW();logA("отменены правки из чата "+ref);return n}
+function planOpsApply(d){
+  if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
+  const seen=S.planSeen||(S.planSeen={}),undoMap=S.plUndo||(S.plUndo={});let n=0,first=true,last="";
+  d.proposals.filter((p)=>p&&p.src==="planner"&&Array.isArray(p.ops)).sort((a,b)=>(a.at||0)-(b.at||0)).forEach((p)=>{
+    const rec={},after=[];
+    p.ops.forEach((o)=>{if(!o||!o.id||seen[o.id]||!PO_OPS.includes(o.op))return;seen[o.id]=NOW();
+      if(first){pushUndo();first=false}
+      if(o.op==="revert"){n+=poRevert(String(o.ref||""));return}
+      const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
+      if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;
+      poRemember(rec,t.id);S.tasks.filter((k)=>k.link===t.id).forEach((k)=>poRemember(rec,k.id));
+      if(o.op==="edit")poEdit(t,o);
+      else if(o.op==="check")poCheck(t,o);
+      else if(o.op==="done"){if(!t.done)after.push(()=>{markDone(t);if(+o.spent>0)t.spent=+o.spent*60000})}
+      else if(o.op==="undone"){if(t.done)reopen(t)}
+      else if(o.op==="delete"){S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id)}
+      logA("из чата: "+o.op+" "+nmq(t));n++});
+    BATCH=true;try{after.forEach((f)=>{try{f()}catch(e){console.error(e)}})}finally{BATCH=false}
+    if(Object.keys(rec).length){undoMap[p.id]=Object.assign(undoMap[p.id]||{at:NOW(),tasks:{}},{});Object.entries(rec).forEach(([k,v])=>{if(!(k in undoMap[p.id].tasks))undoMap[p.id].tasks[k]=v});last=p.id}});
+  const old=NOW()-7*864e5;Object.keys(undoMap).forEach((k)=>{if((undoMap[k].at||0)<old)delete undoMap[k]});
+  if(!n)return;save();render();poNote("Из чата изменено: "+n,last)}
+function poNote(text,ref){note(text);const t=document.getElementById("note2");if(!t)return;
+  const b=el("button","chipb","Отменить");b.type="button";b.style.marginLeft="10px";
+  b.onclick=()=>{if(ref&&poRevert(ref)){save();render();note("Правки из чата отменены")}else undoNow()};t.appendChild(b)}
+{const old=planApply;planApply=function(d){old(d);try{planOpsApply(d)}catch(e){console.error(e)}}}
 /* ---------- меню задачи «⋯», перенос, пуши в Telegram и настройки уведомлений ---------- */
 const PUSH_OPTS=[0,5,15,30,60];
 const pushLabel=(m)=>m?"за "+(m<60?m+" мин":m%60?m+" мин":m/60+" ч"):"в момент начала";

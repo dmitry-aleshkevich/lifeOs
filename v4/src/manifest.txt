@@ -41,6 +41,7 @@ features/wishcard.js
 screens/scenarios.js
 sync/bot.js
 sync/checkins.js
+sync/planops.js
 features/notify.js
 features/pushes.js
 features/daily.js
