@@ -14,6 +14,13 @@ const habitSkipped=(hid,iso)=>((S.habitSkip||{})[iso]||[]).includes(hid);
 function habitStamp(hid,iso){S.habitAt=S.habitAt||{};S.habitAt[iso+"|"+hid]=NOW()}
 function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso);
   const t=S.tasks&&S.tasks.find((x)=>x.habit===hid&&x.hday===iso);if(t&&!!t.done!==!!on){t.done=!!on;t.doneAt=on?NOW():0}}   /* задача привычки на этот день — в ту же сторону */
+/* 12.12 (OPEN п. 57): поздравление за серию теперь считает приложение (раньше ставил бот). Отметка сегодня или вчера,
+   серия дошла до 3, 7, 14, 21, 30, 60, 100 дней → плашка «Серия» на Главной (S.habitCheer). Сняли отметку — плашка уходит */
+const CHEER_DAYS=[3,7,14,21,30,60,100];
+{const o=setHabit;setHabit=function(hid,iso,on){o(hid,iso,on);const k=hid+":"+iso,today=dayISO();
+  if(!on){if(S.habitCheer&&S.habitCheer[k]){delete S.habitCheer[k]}return}
+  if(iso!==today&&iso!==addDays(today,-1))return;const h=(S.habits||[]).find((x)=>x.id===hid);if(!h)return;
+  const n=habitRun(h,iso,false);if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:hid,day:iso,n}}}}
 function setSkip(hid,iso,on){S.habitSkip=S.habitSkip||{};const a=new Set(S.habitSkip[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitSkip[iso]=[...a];else delete S.habitSkip[iso];habitStamp(hid,iso)}
 function autoHabit(kind,iso){const h=(S.habits||[]).find((x)=>x.auto===kind);if(h)setHabit(h.id,iso,true)}
 /* подряд назад от дня iso: miss=false — выполненные (пропуск разрывает), miss=true — пропуски (выполненное разрывает); «не считать» пропускается */

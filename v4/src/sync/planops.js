@@ -18,6 +18,9 @@ function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.
   if(t.done){o.doneDay=t.doneAt?dayOf(t.doneAt):"";o.spent=pvMin(t.spent)}
   else if(t.acc)o.spent=pvMin(t.acc);
   if(t.push)o.push=+t.push.before||0;
+  /* 12.12 (п. 78): часть проекта (сектор) и временные теги — именами */
+  {const parts=t.project?projParts(t.project):null;if(parts)o.part=(parts.find((x)=>x.id===partOf(t,parts))||{}).name||""}
+  {const gs=tagsOf(t);if(gs.length)o.tags=gs.map((g)=>g.name)}
   return o}
 function plannerView(now){
   const from=addDays(dayISO(),-PV_DAYS);
@@ -28,7 +31,8 @@ function plannerView(now){
     days[d]={closed:!!x.closed,auto:!!x.auto,best:x.best||"",picked:(x.all||{}).picked||0,pickDone:(x.all||{}).done||0,rt:x.rt||null}});
   return{schema:1,updatedAt:now,day:dayISO(),
     tasks:S.tasks.filter(want).slice(0,800).map(pvTask),
-    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived})),
+    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{})})),
+    tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
 {const old=botDocs;botDocs=function(){const d=old();try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}return d}}
@@ -52,7 +56,17 @@ function poEdit(t,o){
       if(t.type==="работа"&&!["todo","doing","wait"].includes(t.status))t.status="todo";if(d!==dayISO())delete t.carry}}
   if(o.time!==undefined){if(/^\d\d:\d\d$/.test(o.time||"")){t.at=o.time;delete t.aa}else if(!o.time){t.at="";delete t.aa}}
   if(o.push!==undefined){if(o.push===null||o.push===false)delete t.push;else if(+o.push>=0)t.push={before:+o.push}}
+  if(o.part!==undefined&&t.project)poPart(t,o.part);
+  if(Array.isArray(o.tags)){const ns=o.tags.map((x)=>String(x||"").trim()).filter(Boolean).slice(0,8);
+    (Array.isArray(t.tags)?t.tags:[]).forEach((id)=>{const g=tagById(id);if(g&&!g.done)tagSet(t,g,false)});ns.forEach((n)=>{const g=tagMake(n);if(g)tagSet(t,g,true)})}
   if(o.main!==undefined&&!t.done){if(o.main===true)setPick(t,"star",true);else if(o.main===false&&isStar(t))setPick(t,null,true)}}
+/* часть проекта по имени: нет такой — создаём (до 5); у проекта без частей первой встаёт «Общее», чтобы остальные задачи не уехали в новую */
+function poPart(t,name){const p=S.projects.find((x)=>x.id===t.project);if(!p)return;const nm=String(name||"").trim().slice(0,40);
+  if(!nm){if(Array.isArray(p.parts)&&p.parts.length)t.part=p.parts[0].id;return}
+  if(!Array.isArray(p.parts)||!p.parts.length)p.parts=[{id:"pt-"+uid(),name:"Общее"}];
+  let pt=p.parts.find((x)=>x.name.toLowerCase()===nm.toLowerCase());
+  if(!pt){if(p.parts.length>=5)return;pt={id:"pt-"+uid(),name:nm};p.parts.push(pt);logA("часть проекта из чата: "+p.name+" → "+nm)}
+  t.part=pt.id}
 function poCheck(t,o){t.check=Array.isArray(t.check)?t.check:[];const ix=(a)=>(Array.isArray(a)?a:[]).map(Number).filter((i)=>i>=0&&i<t.check.length);
   ix(o.done).forEach((i)=>{t.check[i].done=true});ix(o.undone).forEach((i)=>{t.check[i].done=false});
   ix(o.remove).sort((a,b)=>b-a).forEach((i)=>t.check.splice(i,1));

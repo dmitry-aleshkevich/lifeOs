@@ -27,7 +27,8 @@ function taskMenu(t,x,y){
     if(isPick(t)&&!d)items.push(["Убрать из важных",()=>setPick(t,null)]);
     items.push("-")}
   if(plain&&!t.link){const cur=t.prio||"",mk=(v)=>cur===v?"✓ ":"    ";
-    items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]])}
+    items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]]);
+    {const gs=tagsOf(t);items.push(["Теги: "+(gs.length?gs.map((g)=>"#"+g.name).join(" "):"нет")+" ›",null,()=>tagMenuItems(t)])}}   /* 12.12 (п. 78) */
   if(plain){
     items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",null,()=>{
       const cur=t.push?t.push.before:null,mark=(v)=>cur===v?"✓ ":"    ";

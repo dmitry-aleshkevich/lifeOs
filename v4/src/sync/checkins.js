@@ -74,6 +74,7 @@ function planProjects(d,seen){const cols=["blue","orange","violet","green","yell
     if(planProjFind(String(x.id),type)||planProjFind(name,type))return;
     const np={id:String(x.id),name,color:cols.includes(x.color)?x.color:cols[S.projects.length%cols.length],type};
     if(x.price!==undefined&&x.price!==null&&x.price!=="")np.price=String(x.price).slice(0,20);
+    if(Array.isArray(x.parts)){const ps=x.parts.map((n)=>String(n||"").trim().slice(0,40)).filter(Boolean).slice(0,5);if(ps.length>1)np.parts=ps.map((n)=>({id:"pt-"+uid(),name:n}))}   /* 12.12 (п. 78): части сразу */
     S.projects.push(np);n++;logA("проект из чата: "+name)})});
   return n}
 /* чат-планировщик (src:"planner", INTEGRATION.md п. 6.1): свой день (day), Работа или Дела, пуш до начала; важным становится только main */

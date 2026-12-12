@@ -59,6 +59,7 @@ features/smoke.js
 features/home47.js
 features/dial.js
 features/board.js
+features/views64.js
 features/evening.js
 features/nowbar.js
 features/important.js
@@ -72,5 +73,6 @@ features/tabbar.js
 features/minutka.js
 features/aiplan.js
 features/parts.js
+features/tags.js
 screens/stats4.js
 core/boot.js

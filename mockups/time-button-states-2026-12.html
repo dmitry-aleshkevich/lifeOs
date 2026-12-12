@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>п. 49 · кнопка времени: все состояния</title>
+<style>
+:root{--bg:#101212;--s2:#181b1b;--s:#1f2323;--s3:#262b2b;--ink:#f1f4f3;--mu:#8f9896;--line:#ffffff14;--ac:#F0703C;--work:#4C8DF0;--done:#6FD49B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;padding:28px 32px;width:1500px}
+h1{font-size:20px;margin:0 0 4px}p.n{color:var(--mu);margin:0 0 20px;max-width:1100px;line-height:1.45}
+.grid{display:grid;grid-template-columns:130px repeat(6,1fr);gap:12px 12px;align-items:stretch}
+.hd{color:var(--ink);font-weight:700;font-size:13px;padding:0 2px 2px}.hd small{display:block;color:var(--mu);font-weight:400;font-size:12px;margin-top:3px;line-height:1.35}
+.lab{font-weight:700;padding-top:16px}.lab small{display:block;color:var(--mu);font-weight:400;margin-top:4px}
+.box{background:var(--s2);border-radius:14px;padding:8px;border:1px solid var(--line);display:flex;align-items:center}
+.row{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 6px;border-radius:9px;width:100%}
+.row>div{min-width:0;overflow:hidden}.row small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row.h{background:var(--s3)}.row.run{background:#F0703C14}
+.ck{width:16px;height:16px;border-radius:50%;border:1.6px solid var(--ac);display:grid;place-items:center;color:var(--ac);font-size:10px}
+.row b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}.row small{color:var(--mu);display:block;font-size:11.5px;margin-top:2px}
+.nx{grid-template-columns:38px minmax(0,1fr) auto}.nx .t{color:var(--mu);font-variant-numeric:tabular-nums;font-size:13px}
+.dur{color:var(--mu);font-variant-numeric:tabular-nums;font-size:13px}
+.b{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;white-space:nowrap}
+.play{width:28px;height:28px;background:var(--ac);box-shadow:0 0 0 4px #F0703C22}.play svg{fill:#fff;width:12px;height:12px;margin-left:2px}
+.tm{height:28px;padding:0 10px;gap:6px;background:var(--ac);color:#fff}
+.tm.ps{background:var(--s3);color:var(--mu);border:1px solid var(--line)}
+.pair{display:inline-flex;gap:5px}.ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:13px;height:13px}.ic.pa{background:var(--s);border:1px solid var(--ring,#4a5250)}.ic.pa svg{fill:var(--ink)}
+.ic.ok{background:var(--done)}.ic.ok svg{stroke:#0d1a12;fill:none;stroke-width:3}
+.ic.go{background:var(--ac)}.ic.go svg{fill:#fff;margin-left:2px}
+.blk{width:100%;border-radius:10px;padding:10px 10px;background:#6FD49B22;border-left:3px solid var(--done);display:flex;justify-content:space-between;align-items:center;min-height:52px}
+.blk b{font-size:13.5px}.blk.run{background:#F0703C26;border-left-color:var(--ac)}
+.dot{width:7px;height:7px;border-radius:50%;background:#fff;animation:none}
+.note{margin-top:22px;color:var(--mu);line-height:1.55;max-width:1200px}.note b{color:var(--ink)}
+.legend{display:flex;gap:18px;margin-top:10px;color:var(--mu);font-size:13px;align-items:center}.legend span{display:inline-flex;gap:6px;align-items:center}
+</style></head><body>
+<h1>п. 49 · кнопка времени в строке — все состояния</h1>
+<p class=n>Одна кнопка справа в строке, шесть состояний. Работает одинаково в Тройке, «Дальше» и на таймлайне. Правило то же, что в карточках и в «Сейчас»: <b>нажать на идущий таймер — задача готова</b>, значок паузы — пауза.</p>
+<div class=grid>
+ <div></div>
+ <div class=hd>1 · Обычно<small>длительность серым</small></div>
+ <div class=hd>2 · Наведение<small>▶ — запустить</small></div>
+ <div class=hd>3 · Идёт<small>оранжевый таймер, остаток</small></div>
+ <div class=hd>4 · Идёт + наведение<small>⏸ пауза · ✓ готово</small></div>
+ <div class=hd>5 · На паузе<small>серый таймер, стоит</small></div>
+ <div class=hd>6 · Пауза + наведение<small>▶ продолжить · ✓ готово</small></div>
+
+ <div class=lab>Тройка дня<small>строка задачи</small></div>
+ <div class=box><div class=row><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · 11:00</small></div><span class=dur>1 ч 30</span></div></div>
+ <div class=box><div class="row h"><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · 11:00</small></div><span class="b play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div></div>
+ <div class=box><div class="row run"><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · идёт</small></div><span class="b tm"><i class=dot></i>1:12:40</span></div></div>
+ <div class=box><div class="row run h"><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · идёт</small></div><span class=pair><span class="ic pa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div></div>
+ <div class=box><div class=row><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · на паузе</small></div><span class="b tm ps">1:12:40</span></div></div>
+ <div class=box><div class="row h"><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · на паузе</small></div><span class=pair><span class="ic go"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div></div>
+
+ <div class=lab>Дальше<small>время · название</small></div>
+ <div class=box><div class="row nx"><span class=t>15:00</span><b>Монтаж</b><span class=dur>2 ч</span></div></div>
+ <div class=box><div class="row nx h"><span class=t>15:00</span><b>Монтаж</b><span class="b play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div></div>
+ <div class=box><div class="row nx run"><span class=t style="color:var(--ac)">15:00</span><b>Монтаж</b><span class="b tm"><i class=dot></i>1:48</span></div></div>
+ <div class=box><div class="row nx run h"><span class=t style="color:var(--ac)">15:00</span><b>Монтаж</b><span class=pair><span class="ic pa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div></div>
+ <div class=box><div class="row nx"><span class=t>15:00</span><b>Монтаж</b><span class="b tm ps">1:48</span></div></div>
+ <div class=box><div class="row nx h"><span class=t>15:00</span><b>Монтаж</b><span class=pair><span class="ic go"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div></div>
+
+ <div class=lab>Таймлайн<small>блок задачи</small></div>
+ <div class=box><div class=blk><b>Монтаж</b><span class=dur>2 ч</span></div></div>
+ <div class=box><div class=blk style="background:#6FD49B33"><b>Монтаж</b><span class="b play"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div></div>
+ <div class=box><div class="blk run"><b>Монтаж</b><span class="b tm"><i class=dot></i>1:48</span></div></div>
+ <div class=box><div class="blk run" style="background:#F0703C33"><b>Монтаж</b><span class=pair><span class="ic pa"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div></div>
+ <div class=box><div class=blk><b>Монтаж</b><span class="b tm ps">1:48</span></div></div>
+ <div class=box><div class=blk style="background:#6FD49B33"><b>Монтаж</b><span class=pair><span class="ic go"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span><span class="ic ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span></div></div>
+</div>
+<div class=legend><span><span class="b play" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:9px;height:9px;fill:#fff"><path d="M6 4l14 8-14 8z"/></svg></span>запустить / продолжить</span><span><span class="ic pa" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:9px;fill:var(--ink)"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>пауза</span><span><span class="ic ok" style="width:20px;height:20px"><svg viewBox="0 0 24 24" style="width:10px;stroke:#0d1a12;fill:none;stroke-width:3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>готово</span></div>
+<p class=note><b>Идёт</b> — таймер оранжевый, строка чуть подсвечена; время — сколько осталось (перебор — «+0:05» красным), у секундомера — сколько прошло. Нажать на сам таймер без наведения нельзя случайно: при наведении он сразу раскладывается в ⏸ и ✓. <b>На паузе</b> — тот же таймер серым и стоит; при наведении ▶ и ✓. Правый клик по кнопке — как сейчас в карточках: +1 / +5 / +10 / +15 мин. Идёт только одна задача: ▶ на другой ставит текущую на паузу.</p>
+</body></html>

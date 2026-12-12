@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>п. 49 · кнопка при наведении</title>
+<style>
+:root{--bg:#101212;--s2:#181b1b;--s:#1f2323;--s3:#262b2b;--ink:#f1f4f3;--mu:#8f9896;--line:#ffffff14;--ac:#F0703C;--work:#4C8DF0;--done:#6FD49B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;padding:28px 32px;width:1180px}
+h1{font-size:20px;margin:0 0 4px}p.n{color:var(--mu);margin:0 0 22px;max-width:900px;line-height:1.45}
+.grid{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px 18px;align-items:start}
+.hd{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding-bottom:2px}
+.lab{font-weight:700;padding-top:14px}.lab small{display:block;color:var(--mu);font-weight:400;margin-top:4px;line-height:1.4}
+.box{background:var(--s2);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:22px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:7px 4px;border-radius:9px}
+.row.h{background:var(--s3)}
+.ck{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--ac);display:grid;place-items:center;color:var(--ac);font-size:11px}
+.row b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row small{color:var(--mu);display:block;font-size:12px;margin-top:2px}
+.r{justify-self:end;color:var(--mu);font-variant-numeric:tabular-nums}
+.play{justify-self:end;width:30px;height:30px;border-radius:50%;background:var(--ac);display:grid;place-items:center;box-shadow:0 0 0 4px #F0703C22}
+.play svg{fill:#fff;width:13px;height:13px;margin-left:2px}
+.nx{grid-template-columns:44px minmax(0,1fr) 64px}.nx .t{color:var(--mu);font-variant-numeric:tabular-nums}
+.tl{position:relative;height:120px;border-left:1px solid var(--line);margin-left:40px}
+.tl .hr{position:absolute;left:-40px;color:var(--mu);font-size:12px}
+.blk{position:absolute;left:10px;right:10px;border-radius:10px;padding:8px 10px;background:#4C8DF033;border-left:3px solid var(--work);display:flex;justify-content:space-between;align-items:center}
+.blk.d{background:#6FD49B26;border-left-color:var(--done)}
+.blk .play{width:26px;height:26px}
+.cnt{display:flex;flex-direction:column;gap:2px;position:relative;height:96px}
+.cnt h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.cnt .big{font-size:34px;font-weight:800;letter-spacing:-.02em}.cnt small{color:var(--mu)}
+.gear{width:26px;height:26px;border-radius:8px;background:var(--s3);display:grid;place-items:center}
+.gear svg,.plus svg{width:15px;height:15px;stroke:var(--ink);fill:none;stroke-width:1.8}
+.prog{display:flex;flex-direction:column;gap:8px}.prog h3{margin:0;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.pr{display:flex;align-items:center;gap:10px}.bar{flex:1;height:6px;border-radius:3px;background:var(--s3)}.bar i{display:block;height:100%;border-radius:3px;background:var(--ac)}
+.plus{width:26px;height:26px;border-radius:8px;border:1px dashed var(--mu);display:grid;place-items:center}
+.cur{position:absolute;width:14px;height:20px}
+.ghost{visibility:hidden}
+.note{margin-top:24px;color:var(--mu);line-height:1.5;max-width:1000px}.note b{color:var(--ink)}
+</style></head><body>
+<h1>п. 49 · «цифра, при наведении — кнопка»</h1>
+<p class=n>Слева — как сейчас (спокойно: только цифра или ничего). Справа — курсор над строкой или плиткой: на месте цифры появляется кнопка. Увёл мышь — снова цифра. Ничего не сдвигается: кнопка встаёт ровно в место цифры.</p>
+<div class=grid>
+ <div></div><div class=hd>обычно</div><div class=hd>при наведении</div>
+
+ <div class=lab>Тройка дня<small>длительность → ▶ «Запустить таймер»</small></div>
+ <div class=box><div class=row><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · 11:00</small></div><span class=r>1 ч 30</span></div>
+  <div class=row><span class=ck>◆</span><div><b>Зал</b><small>Дела · 17:00</small></div><span class=r>1 ч</span></div></div>
+ <div class=box><div class="row h"><span class=ck>★</span><div><b>Отчёт по проекту</b><small>Работа · 11:00</small></div><span class=play><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>
+  <div class=row><span class=ck>◆</span><div><b>Зал</b><small>Дела · 17:00</small></div><span class=r>1 ч</span></div></div>
+
+ <div class=lab>Дальше<small>длительность → ▶</small></div>
+ <div class=box><div class="row nx"><span class=t>14:00</span><b>Созвон с Эроникой</b><span class=r>30 м</span></div><div class="row nx"><span class=t>15:00</span><b>Монтаж</b><span class=r>2 ч</span></div></div>
+ <div class=box><div class="row nx h"><span class=t>14:00</span><b>Созвон с Эроникой</b><span class=play><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div><div class="row nx"><span class=t>15:00</span><b>Монтаж</b><span class=r>2 ч</span></div></div>
+
+ <div class=lab>Таймлайн справа<small>длительность в блоке → ▶</small></div>
+ <div class=box><div class=tl><span class=hr style="top:0">14:00</span><span class=hr style="top:60px">15:00</span>
+  <div class=blk style="top:4px;height:44px"><b>Созвон</b><span class=r>30 м</span></div><div class="blk d" style="top:64px;height:50px"><b>Монтаж</b><span class=r>2 ч</span></div></div></div>
+ <div class=box><div class=tl><span class=hr style="top:0">14:00</span><span class=hr style="top:60px">15:00</span>
+  <div class=blk style="top:4px;height:44px"><b>Созвон</b><span class=r>30 м</span></div><div class="blk d" style="top:64px;height:50px;background:#6FD49B3a"><b>Монтаж</b><span class=play><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div></div></div>
+
+ <div class=lab>Счётчик<small>⚙ настройки появляются в углу</small></div>
+ <div class=box><div class=cnt><h3>Новый год <span class="gear ghost"></span></h3><span class=big>19</span><small>дней</small></div></div>
+ <div class=box style="background:var(--s)"><div class=cnt><h3>Новый год <span class=gear><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span></h3><span class=big>19</span><small>дней</small></div></div>
+
+ <div class=lab>Программы<small>＋ «Новая программа» в шапке</small></div>
+ <div class=box><div class=prog><h3>Программы <span class="plus ghost"></span></h3><div class=pr><span>Бросить курить</span><span class=bar><i style="width:40%"></i></span><small style="color:var(--mu)">этап 2</small></div><div class=pr><span>Английский</span><span class=bar><i style="width:15%"></i></span><small style="color:var(--mu)">5 / 30</small></div></div></div>
+ <div class=box style="background:var(--s)"><div class=prog><h3>Программы <span class=plus><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></h3><div class=pr><span>Бросить курить</span><span class=bar><i style="width:40%"></i></span><small style="color:var(--mu)">этап 2</small></div><div class=pr><span>Английский</span><span class=bar><i style="width:15%"></i></span><small style="color:var(--mu)">5 / 30</small></div></div></div>
+</div>
+<p class=note><b>Как это работает:</b> кнопка появляется плавно (0,15 с) и только у той строки, над которой курсор. Подсказка при наведении на кнопку — «Запустить таймер». В Тройке и «Дальше» по клику на ▶ задача сразу стартует, как в «Сейчас». Идущая задача по-прежнему показывает таймер, а не ▶. В канбане («+ Задача») так уже сделано (п. 53).</p>
+</body></html>

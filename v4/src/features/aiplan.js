@@ -13,13 +13,19 @@ function aiTasks(){
   return S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)).slice(0,300).map((t)=>({
     id:t.id,name:String(t.name||"").slice(0,80),type:t.type,day:t.due||(t.type==="дела"?(t.where==="today"?today:t.where==="tomorrow"?tm:""):""),
     at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",project:t.project||"",prio:t.prio||"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
-const aiPrj=(id)=>id?(S.projects||[]).find((p)=>p.id===id):null;
+let AI_REF={};   /* 12.12 (п. 58): новый проект из ассистента — ref из ответа → id созданного проекта */
+const aiPrj=(id)=>id?(S.projects||[]).find((p)=>p.id===(AI_REF[id]||id)):null;
 const aiProjects=()=>(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived).slice(0,200).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}));
 function aiDayWhere(day){const today=dayISO();return day===today?"today":day===addDays(today,1)?"tomorrow":"backlog"}
 /* применяем одним шагом отмены; удаление — вместе с шагами, без вопросов */
 function aiApply(ops){
-  pushUndo();BATCH=true;let n=0;const after=[];
+  pushUndo();BATCH=true;let n=0;const after=[];AI_REF={};
   try{ops.forEach((o)=>{
+    if(o.op==="project"){const name=String(o.name||"").trim().slice(0,40),type=o.type==="работа"?"работа":"дела";if(!name||!o.ref)return;
+      const old=planProjFind(name,type);if(old){AI_REF[o.ref]=old.id;return}   /* тёзка того же раздела — не дублируем */
+      if(!Array.isArray(S.projects))S.projects=[];const cols=["blue","orange","violet","green","yellow","gray"];
+      const np={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,color:cols[S.projects.length%cols.length],type};
+      S.projects.push(np);AI_REF[o.ref]=np.id;logA("проект (ИИ): "+name);n++;return}
     if(o.op==="move"){const t=byId(o.id);if(!t||t.done)return;
       const pj=aiPrj(o.project);if(pj){if(pj.type&&pj.type!==t.type){t.type=pj.type;if(pj.type==="работа"&&!t.status)t.status="todo"}t.project=pj.id}
       if(o.day)dueSync(t,o.day);if(o.at){t.at=o.at;delete t.aa}const mn=o.min||(o.useGuess?o.guess:0);if(mn)t.min=mn;n++}
@@ -34,11 +40,14 @@ function aiApply(ops){
     else if(o.op==="habit"){const h=(S.habits||[]).find((x)=>x.id===o.habit);if(h){setHabit(h.id,dayISO(),true);logA("привычка (ИИ): "+h.name);n++}}
     else if(o.op==="delete"){const t=byId(o.id);if(!t||t.prog||(t.tm&&t.tm.run))return;
       logA("удалена ИИ "+nmq(t));S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);n++}})}
-  finally{BATCH=false}
+  finally{BATCH=false;AI_REF={}}
   logA("ИИ-план: "+n+" операций");save();render();after.forEach((f)=>{try{f()}catch(e){console.error(e)}});return n}
-function aiOpText(o){const pj=aiPrj(o.project);return aiOpText0(o)+(pj?" · 📁 "+pj.name:"")}
+function aiOpText(o){if(o.op==="project")return aiOpText0(o);const nw=o.project&&AI_NEW(o.project),pj=nw?null:aiPrj(o.project);return aiOpText0(o)+(pj?" · 📁 "+pj.name:nw?" · 📁 "+nw:"")}
+/* превью до «Применить»: имя нового проекта по ref из того же ответа */
+let AI_PREV=[];const AI_NEW=(ref)=>{const x=AI_PREV.find((o)=>o.op==="project"&&o.ref===ref);return x?x.name:""};
 function aiOpText0(o){
   const t=o.id?byId(o.id):null,nm=t?t.name:o.name||"";
+  if(o.op==="project")return "＋ Новый проект: "+nm+(o.type==="работа"?" · работа":" · дела");
   if(o.op==="delete")return "🗑 Удалить: "+nm;
   if(o.op==="done")return "✓ Сделано: "+nm;
   if(o.op==="start")return "▶ Запустить: "+nm;
@@ -80,7 +89,7 @@ async function aiRun(txt,prev){
   if(!res||!res.ok){aiClose();note(AI_ERR[res&&res.error]||"Не получилось, повтори");return}
   AI.last={text:txt,summary:res.summary||"",ops:res.ops||[]};aiPreview()}
 function aiPreview(){
-  const r=AI.last,ans=!r.ops.length&&!!r.summary,pop=aiShell(ans?"Ассистент":"Предложение");
+  const r=AI.last;AI_PREV=r.ops||[];const ans=!r.ops.length&&!!r.summary,pop=aiShell(ans?"Ассистент":"Предложение");
   if(r.summary){const s=el("div","npn"+(ans?" aians":""));s.textContent=r.summary;pop.appendChild(s)}
   const ok=el("button","chipb on","Применить");ok.type="button";ok.id="aiok";const chk=[];
   r.ops.forEach((o,i)=>{const row=el("label","npr");row.dataset.i=i;const c=el("input");c.type="checkbox";c.checked=o.op!=="delete"||o.explicit===true;
