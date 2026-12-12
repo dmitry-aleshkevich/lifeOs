@@ -13,15 +13,20 @@ with sync_playwright() as p:
         pg.wait_for_selector('#viewSeg button')
         pg.clock.run_for(800)
         ev = pg.evaluate
-        ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks=[Object.assign(task({name:'Поесть (доставка)',min:30,at:'18:45'}),{id:'e',type:'дела',where:'today'})];
+        ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.tasks=[Object.assign(task({name:'Поесть (доставка)',min:30,at:'18:45'}),{id:'e',type:'дела',where:'today'}),Object.assign(task({name:'Позвонить маме',min:15,at:'20:00'}),{id:'f',type:'дела',where:'today'})];
           UI.view='home';save();render()}"""); pg.clock.run_for(300)
         assert pg.locator('.head').is_hidden()
         # 11.12: «Дальше» — виджет-список в сетке, полосы под приветствием нет
         assert pg.locator('#view > .hnext').count() == 0
         nx = pg.locator('.hgrid .hnx')
-        assert nx.count() == 1 and 'Поесть' in nx.inner_text() and '18:45' in nx.inner_text(), nx.inner_text()
-        # без виджета «Дальше» — снова полоса под приветствием
+        # 12.12: ближайшая задача крупно в «Сейчас», «Дальше» её не повторяет
+        assert nx.count() == 1 and 'Позвонить' in nx.inner_text() and '20:00' in nx.inner_text() and 'Поесть' not in nx.inner_text(), nx.inner_text()
+        assert 'Поесть' in pg.locator('.hgrid .hnow').inner_text()
+        # без «Дальше», но с «Сейчас» — полосы нет: задача уже крупно в «Сейчас»
         ev("()=>{S.home.ws=S.home.ws.filter((w)=>w.kind!=='next');render()}"); pg.clock.run_for(200)
+        assert pg.locator('#view > .hnext').count() == 0
+        # без обоих виджетов — снова полоса под приветствием
+        ev("()=>{S.home.ws=S.home.ws.filter((w)=>w.kind!=='now');render()}"); pg.clock.run_for(200)
         nx = pg.locator('#view > .hnext')
         assert nx.count() == 1 and 'через 1 ч 15 мин' in nx.inner_text()
         a, b = nx.bounding_box(), pg.locator('.hw-edit').bounding_box()

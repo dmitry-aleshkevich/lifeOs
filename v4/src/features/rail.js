@@ -61,11 +61,12 @@ function railPin(wr,h0,k){
   const p=el("div","rl-pin");p.style.top=top(cur);p.dataset.rel=cur;p.setAttribute("role","slider");p.tabIndex=0;
   p.setAttribute("aria-label","Начало вечерней рутины");p.setAttribute("aria-valuetext",eveHm(cur));p.title="Вечер с "+eveHm(cur)+" — тяни, чтобы сдвинуть; нажми — меню";
   const lb=el("span","lb",eveHm(cur)),pi=el("i");pi.innerHTML=ico("moon",12);p.append(pi,lb);wr.appendChild(p);
+  const hrs=(rel)=>wr.querySelectorAll(".rl-hr").forEach((l)=>l.classList.toggle("pin",Math.abs(+l.dataset.m-(1260+rel))<20));hrs(cur);   /* 12.12: значок луны не наезжает на подпись часа — она прячется */
   const max=bedRel()-15;
   p.addEventListener("pointerdown",(e)=>{if(e.button)return;e.preventDefault();e.stopPropagation();
     const y0=e.clientY,r0=cur;let m=cur,moved=false;RAIL.pin=true;try{p.setPointerCapture(e.pointerId)}catch{}
     const mv=(ev)=>{const d=ev.clientY-y0;if(!moved&&Math.abs(d)<4)return;moved=true;p.classList.add("drag");
-      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent=eveHm(m)};
+      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent=eveHm(m);hrs(m)};
     const up=(ev)=>{p.removeEventListener("pointermove",mv);p.removeEventListener("pointerup",up);p.removeEventListener("pointercancel",up);RAIL.pin=false;p.classList.remove("drag");
       if(moved){if(m!==cur)eveSet("day",m);else railPaint()}else if(ev.type==="pointerup")railPinMenu(ev.clientX,ev.clientY)};
     p.addEventListener("pointermove",mv);p.addEventListener("pointerup",up);p.addEventListener("pointercancel",up)});
@@ -93,7 +94,7 @@ function railPaint(){
   const h=el("div","rl-h");r.appendChild(h);
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
-  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
+  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.dataset.m=x*60;l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
   /* 08.12: после отбоя (привычка «Отбой до ЧЧ:ММ») — штриховка «сон» */
   {const bm=1260+bedRel();if(bm<h1*60){const z=el("div","rl-night");z.style.top=((bm-h0*60)*k)+"px";z.style.height=((h1*60-bm)*k+16)+"px";z.appendChild(el("span",null,"сон · с "+railHm(bm)));wr.appendChild(z)}}
   if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;n.dataset.t=railHm(nm);wr.appendChild(n)}

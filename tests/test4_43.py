@@ -23,7 +23,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('#viewSeg button')
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(300)
-        z = float(pg.evaluate("()=>parseFloat(document.querySelector('.hboard').style.zoom||1)"))
+        z = float(pg.evaluate("()=>+(document.querySelector('.hboard').dataset.z||1)"))   # уже 1080 — доска сжата transform
         assert 0.5 < z <= 1, (W, z)
         u = float(pg.evaluate("()=>parseFloat(document.querySelector('.hboard').style.getPropertyValue('--hu'))")); zs.append(u * z)   # шире окна растут клетки, текст — нет
         # доска занимает ширину и не вылезает

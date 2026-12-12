@@ -26,17 +26,24 @@ function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!fi
       b.classList.add("hw","hs-"+vw.size);b.dataset.wid=w.id;b.dataset.kind=k;b.dataset.cw=cw;b.dataset.ch=h;band.appendChild(b)});
     grid.appendChild(band)})}
 
-/* масштаб: доска шириной 1080 растягивается на всё место (до 140%), в узком окне — уменьшается */
+/* масштаб: шире 1080 — растут клетки (до 230 px: круг и графики крупнее), текст своего размера;
+   уже 1080 — доска сжимается целиком (клетка 170, как в макете), иначе текст не влезает в плитки.
+   Сжатие — transform, не zoom: zoom в Safari по-разному сдвигает картинку и координаты мыши (ручки круга отставали от курсора),
+   transform сдвигает их одинаково во всех браузерах. Доска лежит в обёртке .hbwrap: её высота — высота сжатой доски,
+   иначе под доской оставалась пустота (отрицательный отступ снизу «схлопывается» с отступом страницы и не работает) */
 let HG_RO=null,HG_EL=null;
 function hgFit(g){const p=g.parentNode;if(!p)return;const cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(W<=0)return;
-  /* шире 1080: растут клетки (круг и графики крупнее), текст остаётся своего размера; уже — доска уменьшается целиком */
-  /* без CSS zoom: в Safari и Chrome он по-разному сдвигает координаты мыши — ручки круга отставали от курсора.
-     Клетка сама меняет размер (до 230 px), текст всегда своего размера */
-  const u=Math.min(230,(W-5*HB_G)/6);g.style.zoom="";g.dataset.z="1";
-  g.style.setProperty("--hu",u.toFixed(1)+"px");g.style.width=(6*u+5*HB_G).toFixed(1)+"px"}
+  const u=Math.max(HB_U,Math.min(230,(W-5*HB_G)/6)),bw=6*u+5*HB_G,z=Math.min(1,W/bw),wrap=p.classList.contains("hbwrap");
+  g.style.zoom="";g.dataset.z=z.toFixed(4);if(wrap&&p.parentNode)p.parentNode.style.setProperty("--hbw",(bw*z).toFixed(1)+"px");   /* приветствие — по ширине доски */
+  g.style.setProperty("--hu",u.toFixed(1)+"px");g.style.width=bw.toFixed(1)+"px";
+  if(z<.999){g.style.transform="scale("+z.toFixed(4)+")";g.style.transformOrigin="0 0";g.style.margin="0";if(wrap)p.style.height=(g.offsetHeight*z).toFixed(1)+"px"}
+  else{g.style.transform="";g.style.transformOrigin="";g.style.margin="";if(wrap)p.style.height=""}}
 function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   if(!HG_RO)HG_RO=new ResizeObserver(()=>{if(HG_EL&&HG_EL.isConnected)hgFit(HG_EL)});
-  const p=g.parentNode;if(HG_EL&&HG_EL.parentNode&&HG_EL.parentNode!==p)HG_RO.unobserve(HG_EL.parentNode);HG_EL=g;if(p)HG_RO.observe(p)}
+  HG_RO.disconnect();HG_EL=g;
+  /* следим за полоской нулевой высоты над доской (ширина места) и за самой доской (выросла плашка — пересчитать высоту обёртки).
+     За обёрткой не следим: её высоту ставим мы сами, и наблюдение за ней давало «ResizeObserver loop…» в журнале ошибок */
+  const p=g.parentNode,s=p&&p.previousElementSibling;if(s&&s.classList.contains("hbsense"))HG_RO.observe(s);else if(p)HG_RO.observe(p);HG_RO.observe(g)}
 
 /* «Изменить» — список включателей: какие виджеты на доске */
 function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return b}
@@ -108,7 +115,7 @@ function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=d
 /* Календарь: месяц / платежи (из bot-finance) */
 function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"платежи","hcal hpay"),l=el("div","hp-l");
   const ev=FIN_DOC?finEvents(FIN_DOC,45).filter((x)=>x.k!=="in").slice(0,7):[];
-  ev.forEach((x)=>{const r=el("div","hp-r"+(x.k==="sub"?" sub":""));r.append(el("span",null,dm(x.day)),el("b",null,x.name||"—"),el("small",null,typeof x.amount==="number"?usd(x.amount):(x.amount||"")));l.appendChild(r)});
+  ev.forEach((x)=>{const r=el("div","hp-r"+(x.k==="sub"?" hsub":""));r.append(el("span",null,dm(x.day)),el("b",null,x.name||"—"),el("small",null,typeof x.amount==="number"?usd(x.amount):(x.amount||"")));l.appendChild(r)});
   if(!ev.length)l.appendChild(el("small","hn-e",FIN_DOC?"Ближайших платежей нет":"Платежи появятся после замера Finance"));
   b.appendChild(l);b.onclick=()=>{UI.view="stats";render()};return b}
 {const old=HW.cal.make;HW.cal.make=(w)=>{const v=hbV("cal","month"),b=v==="pay"?hPay():old(w);
@@ -137,15 +144,21 @@ function hDaysMonth(){const sc=weekScore(),b=hBox("Мои дни","30 дней",
 
 /* «Сейчас», когда таймер не идёт: следующая задача крупно, сколько до неё и запуск */
 /* «Сейчас», таймер идёт: время и полоса тикают каждую секунду (раньше стояли до следующей перерисовки) */
-const hnSec=(t)=>{const l=leftOf(t),sw=t.tm.sw;return Math.max(0,Math.round(Math.abs(sw?(NOW()-(t.tm.seg||NOW()))+(t.acc||0):(l||0))/1000))};
 setInterval(()=>{if(!S)return;document.querySelectorAll(".hnow .hn-t[data-ntid]").forEach((x)=>{const t=byId(x.dataset.ntid);if(!t||t.done||!t.tm||!t.tm.run)return;
-  const sec=hnSec(t),v=Math.floor(sec/60)+":"+pad2(sec%60);if(x.textContent!==v)x.textContent=v;
+  const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v;
   const i=!t.tm.sw&&t.min?x.closest(".hnow").querySelector(".hn-p i"):null;if(i)i.style.width=(Math.min(1,Math.max(0,1-(leftOf(t)||0)/(t.min*6e4)))*100).toFixed(1)+"%"})},1000);
+/* Главная живёт по минутам: стрелка «сейчас» и часы в центре круга, «через 40 м», «Дальше» — перерисовка раз в минуту
+   (раньше стояли до первого клика). Не мешаем: не перерисовываем, пока тянут ручку, держат кнопку мыши, печатают или открыто меню */
+let HM_MIN=0,HM_DOWN=false;
+document.addEventListener("pointerdown",()=>{HM_DOWN=true},true);["pointerup","pointercancel"].forEach((t)=>document.addEventListener(t,()=>{HM_DOWN=false},true));
+setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
+  if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  if(document.querySelector(".pop,.npop,#peek.open,#dpop,.prgsheet,.smx,.wmo,#fsf"))return;HM_MIN=m;render()},5000);   /* открытое меню, окно или полноэкранный фокус не закрываются сами */
 /* запуск таймера на Главной перерисовывает её: «Сейчас» и круг сразу показывают идущий таймер (раньше — только для работы) */
 {const o=startT;startT=function(t){const r=o.apply(this,arguments);if(S&&UI.view==="home"&&t&&t.type!=="работа")render();return r}}
 {const old=HW.now.make;HW.now.make=(w)=>{const b=old(w),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
-  if(!b.querySelector(".hn-e"))return b;const nx=hNextList().find((x)=>x.dl>=0&&!x.t.routine);if(!nx)return b;
-  const t=nx.t,n=el("b","hn-n hn-big");n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
+  if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};
+  const n=el("b","hn-n hn-big");n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
   b.querySelectorAll(".hn-e,.hn-x").forEach((x)=>x.remove());const row=el("div","hn-row");
   row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}}
 

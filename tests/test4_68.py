@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ev(SEED); pg.clock.run_for(1200)
     # центр: идёт «Монтаж», таймер, пауза и готово; дальше — созвон
     assert pg.locator('.dl-c .dl-n').inner_text() == 'Монтаж'
-    assert pg.locator('.dl-c .dl-tm[data-tid=m]').count() == 1
+    assert pg.locator('.dl-c .dl-tm[data-dtid=m]').count() == 1
     assert pg.locator('.dl-c [aria-label="Пауза"]').count() == 1 and pg.locator('.dl-c [aria-label="Готово"]').count() == 1
     # три ручки, справа сон, утро, вечер; внизу окна / без времени / запас
     assert pg.locator('.dl .hd-h').count() == 3

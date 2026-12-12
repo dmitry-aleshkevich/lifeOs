@@ -83,10 +83,11 @@ function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
   g.appendChild(hwEditBtn());v.appendChild(g);
   /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */
-  {const nx=hwList().some((w)=>w.kind==="next")?null:homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
+  {const nx=hwList().some((w)=>w.kind==="next")?null:homeNextT();if(nx&&nx.t!==hNowPick()){   /* 12.12: эта задача уже крупно в «Сейчас» — полосу не повторяем */const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
     const go=pillBtn(nx.t,"","Запустить таймер");n.appendChild(go);n.onclick=(e)=>{if(e.target.closest(".mins"))return;UI.sys=nx.t.type==="работа"?"работа":"дела";UI.view="tasks";UI.env="list";render()};v.appendChild(n)}}
-  {const q=dailyBanners();if(q)v.appendChild(q)}
-  const grid=el("div","hgrid");
+  const grid=el("div","hgrid"),wrap=el("div","hbwrap"),sense=el("div","hbsense");
   renderHomeGrid(grid);
-  v.appendChild(grid);hgWatch(grid)}
+  /* 12.12: плашки «вчера без ответа» — первой строкой доски: та же ширина и тот же масштаб, что у плиток */
+  {const q=dailyBanners();if(q)grid.insertBefore(q,grid.firstChild)}
+  wrap.appendChild(grid);v.append(sense,wrap);hgWatch(grid)}
 /* масштаб доски под ширину окна — features/board.js (hgWatch) */

@@ -47,8 +47,8 @@ with sync_playwright() as p:
     assert 'Зал' in nw.locator('.hn-big').inner_text() and nw.locator('.mins').count() == 1
     nw.locator('.mins').click(); pg.clock.run_for(300)
     assert ev("()=>!!(byId('g').tm&&byId('g').tm.run)")
-    # таймер идёт — время в «Сейчас» тикает без перерисовки
-    assert pg.locator('.hnow .hn-t').inner_text() == '60:00', pg.locator('.hnow .hn-t').inner_text()
+    # таймер идёт — время в «Сейчас» тикает без перерисовки; час и больше — как в круге: «1:00:00» (12.12, п. 74)
+    assert pg.locator('.hnow .hn-t').inner_text() == '1:00:00', pg.locator('.hnow .hn-t').inner_text()
     pg.clock.run_for(65000)
     assert pg.locator('.hnow .hn-t').inner_text() == '58:55', pg.locator('.hnow .hn-t').inner_text()
     # «Тройка дня»: внизу «Сделано сегодня»

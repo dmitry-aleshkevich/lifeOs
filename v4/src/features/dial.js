@@ -62,7 +62,16 @@ function dlLateApply(f,d){const l=dlLate(f);if(!l.move.length)return;pushUndo();
   DIAL.open="";logA("опаздываю +"+d+" мин: "+l.move.length);save();render();note("Сдвинул на "+hmTxt(d)+": "+l.move.length+" · Cmd+Z вернёт")}
 function dlTimerTxt(t){const sw=t.tm.sw,ms=sw?(t.tm.run?NOW()-t.tm.seg:0)+(t.acc||0):(leftOf(t)||0),sec=Math.round(Math.abs(ms)/1000),
     h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (!sw&&ms<0?"+":"")+(h?h+":"+pad2(m):m)+":"+pad2(s)}
-setInterval(()=>{document.querySelectorAll(".dl-tm[data-tid]").forEach((x)=>{const t=S&&byId(x.dataset.tid);if(t&&t.tm){const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v}})},1000);
+/* таймер в центре — data-dtid: по data-tid общий тикер кнопок (core/timer.js) превращал текст в «таблетку» с паузой, время мигало */
+setInterval(()=>{document.querySelectorAll(".dl-tm[data-dtid]").forEach((x)=>{const t=S&&byId(x.dataset.dtid);if(t&&t.tm){const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v}})},1000);
+
+/* перетаскивание ручки: пока тянут, перерисовка страницы ждёт (иначе круг пересоздаётся под курсором и ручка «улетает»).
+   Упоры — по кругу, к ближнему краю: подъём 04:00–14:00, отбой 23:00–09:00, вечер — от 21:00 до «за 15 минут до отбоя» */
+const DL_DRAG={on:false,pend:false};
+{const o=render;render=function(){if(DL_DRAG.on){DL_DRAG.pend=true;return}return o.apply(this,arguments)}}
+const dlCirc=(m,lo,hi)=>{m=((m%1440)+1440)%1440;const len=((hi-lo)%1440+1440)%1440,off=((m-lo)%1440+1440)%1440;return off<=len?m:off-len<1440-off?hi:lo};
+const dlLim=(k,m,f)=>k==="wake"?dlCirc(m,240,840):k==="bed"?dlCirc(m,1380,(1260+BED_MAX)%1440):dlCirc(m,1260,(f.bed-15+1440)%1440);
+const dlCd=(a,b)=>{const d=((a-b)%1440+1440)%1440;return Math.min(d,1440-d)};
 
 /* геометрия: 24 часа — 00 сверху; бодрствование — от подъёма до отбоя по часовой, сон — щель снизу */
 function dlGeo(f,mode){
@@ -91,18 +100,21 @@ function dlSvg(f,o){
   dlTasks(f.day).forEach((t)=>{const a=hmOf(t.at);if(a==null)return;const col=t.type==="работа"?"var(--work)":"var(--done)",d=Math.max(8,t.min||30);
     if(moved.has(t.id)){h+=arc(a,d,col,{w:SW-4,op:.25});h+=arc((a+DIAL.late)%1440,d,col,{w:SW-6,dash:"4 3",op:.9});return}
     h+=arc(a,d,col,{w:SW-4,op:t.done?.35:isStar(t,f.day)?1:.9,label:t.name})});
+  if(f.today){const r=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl&&!x.at);if(r&&!r.tm.sw){const left=Math.ceil((leftOf(r)||0)/6e4);
+    if(left>0)h+=arc(f.now%1440,left,r.type==="работа"?"var(--work)":"var(--done)",{w:SW-4,op:.95,label:r.name})}}
   if(o.preview==="plan")dlPlan(f).put.forEach((x)=>{h+=arc(x.from%1440,x.to-x.from,x.t.type==="работа"?"var(--work)":"var(--done)",{w:SW-6,dash:"4 3",op:.85})});
   /* часы */
   const lab=(m,txt,col)=>{const [x,y]=P(R+SW/2+14,g.a(m));h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${col||"var(--muted)"}">${txt}</text>`};
   const tick=(m)=>{const [x0,y0]=P(R+SW/2+2,g.a(m)),[x1,y1]=P(R+SW/2+5,g.a(m));h+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--muted)" stroke-width="1" opacity=".5"/>`};
-  if(!g.awake)for(let k=0;k<24;k++){if(k%3===0)lab(k*60,pad2(k));else tick(k*60)}
-  else{for(let m=Math.ceil(f.wake/60)*60+60;g.rel(m)<g.span-50;m+=60){const hh=(m/60)%24;if(hh%2===0&&g.rel(m)>40)lab(m%1440,pad2(hh));else tick(m%1440)}
-    lab(f.wake,hm2(f.wake),"#E8C547");lab(f.bed,hm2(f.bed),"#E8C547");
+  const near=(m)=>f.today&&dlCd(m,f.now)<50;   /* у стрелки «сейчас» своя подпись времени — час рядом с ней не пишем */
+  if(!g.awake)for(let k=0;k<24;k++){if(k%3===0&&!near(k*60))lab(k*60,pad2(k));else tick(k*60)}
+  else{for(let m=Math.ceil(f.wake/60)*60+60;g.rel(m)<g.span-50;m+=60){const hh=(m/60)%24;if(hh%2===0&&g.rel(m)>40&&!near(m))lab(m%1440,pad2(hh));else tick(m%1440)}
+    if(!near(f.wake))lab(f.wake,hm2(f.wake),"#E8C547");if(!near(f.bed))lab(f.bed,hm2(f.bed),"#E8C547");
     const [sx,sy]=P(R-2,90);h+=`<text x="${sx.toFixed(1)}" y="${(sy+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--muted)">${hmTxt(((f.wake-f.bed)+1440)%1440)}</text>`}
   /* стрелка «сейчас» */
-  if(f.today){const nm=f.now%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),[lx,ly]=P(R+SW/2+16,g.a(nm));
+  if(f.today){const nm=f.now%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),ca=Math.cos(g.a(nm)*Math.PI/180),anc="middle",[lx,ly]=P(R+SW/2+16+5*Math.abs(ca),g.a(nm));   /* сбоку круга подпись чуть дальше — не наезжает на дугу */
     h+=`<line class="dl-now" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
-    h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--accent)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${hm2(nm)}</text>`}}
+    h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="11.5" font-weight="800" fill="var(--accent)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${hm2(nm)}</text>`}}
   const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h+`<circle class="dl-ref" cx="${C}" cy="${C}" r="${R}" fill="none" stroke="none" pointer-events="none"/>`;
   /* ручки: подъём, вечер, отбой — тянуть по кругу (шаг 15 мин). В виде «бодрствование» подъём и отбой — края щели, тянется только вечер */
   const hs=[["wake",f.wake,"sun","Подъём и утро"],["eve",f.eve,"moon","Начало вечера"],["bed",f.bed,"bed","Отбой"]];
@@ -110,22 +122,29 @@ function dlSvg(f,o){
     G.setAttribute("class",drag?"hd-h":"hd-k");G.dataset.k=k;G.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
     G.innerHTML=`<circle r="11" fill="var(--surface-2)" stroke="#E8C547" stroke-width="2"/><g transform="translate(-6.5 -6.5) scale(.54)" color="#E8C547">${ico(ic,24).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><${"title"}>${lb} ${hm2(m)}${drag?" — тяни по кругу":""}</${"title"}>`;
     G.querySelector("g").setAttribute("fill","none");G.querySelector("g").setAttribute("stroke","currentColor");G.querySelector("g").setAttribute("stroke-width","2.2");
-    if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
-      let cur=m;const tip=o.tip;
-      /* курсор → координаты круга через матрицу самого svg: верно при любом масштабе доски (zoom) и любой форме плитки */
-      const mv=(ev)=>{ev.preventDefault();const rf=svg.getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);const deg=Math.atan2(dy,dx)*180/Math.PI;
-        cur=Math.round(g.m(deg)/15)*15%1440;if(k==="wake")cur=Math.min(14*60,Math.max(4*60,cur));else if(k==="bed")cur=(1260+Math.min(BED_MAX,Math.max(120,((cur-1260)%1440+1440)%1440)))%1440;
-        const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
-        /* дуги перерисовываются сразу: утро едет с подъёмом, вечер — с отбоем (той же длины) */
-        const f2=Object.assign({},f,{[k]:cur});if(k==="bed")f2.eve=(f.eve+(((cur-f.bed)%1440+2160)%1440-720)+1440)%1440;
+    if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit||DL_DRAG.on)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
+      let cur=m,fin=false;const tip=o.tip;DL_DRAG.on=true;DL_DRAG.pend=false;document.body.classList.add("dl-drag");G.classList.add("on");
+      /* дуги перерисовываются сразу: утро едет с подъёмом, вечер — с отбоем (той же длины, не раньше 21:00) */
+      const paint=()=>{const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
+        const f2=Object.assign({},f,{[k]:cur});
+        if(k==="bed"){const d=((cur-f.bed)%1440+2160)%1440-720,br=((cur-1260)%1440+1440)%1440,er=((f.eve-1260)%1440+1440)%1440;f2.eve=(1260+Math.max(0,Math.min(br-15,er+d)))%1440}
         const n=dlSvg(f2,Object.assign({},o,{nodrag:1}));[...svg.childNodes].forEach((x)=>{if(!x.classList||!x.classList.contains("hd-h")&&!x.classList.contains("hd-k"))x.remove()});
         const first=svg.querySelector(".hd-h,.hd-k");[...n.childNodes].forEach((x)=>{if(x.classList&&(x.classList.contains("hd-h")||x.classList.contains("hd-k"))){const y=svg.querySelector("[data-k="+x.dataset.k+"]");if(y&&y!==G)y.setAttribute("transform",x.getAttribute("transform"))}else svg.insertBefore(x,first)});
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
-      const up=()=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
-        if(cur===m)return;if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
+      /* конец: отпустили — сохранить (сохранение перерисует страницу); сорвалось (ушли из окна, круг пропал) — вернуть как было */
+      const end=(ok)=>{if(fin)return;fin=true;["pointermove","pointerup","pointercancel"].forEach((t)=>window.removeEventListener(t,on));window.removeEventListener("blur",cancel);
+        DL_DRAG.on=false;DL_DRAG.pend=false;document.body.classList.remove("dl-drag");if(tip)tip.hidden=true;
+        if(!ok||cur===m){render();return}
+        if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
         else{const rel=((cur-1260)%1440+1440)%1440;eveSet("def",Math.max(0,Math.min(bedRel()-15,rel>1200?0:rel)))}};
+      /* угол — от центра круга на экране; новое положение рисуется, только когда ручка сменила 15-минутку */
+      const on=(ev)=>{if(ev.type!=="pointermove"){end(ev.type==="pointerup");return}
+        if(!svg.isConnected){end(false);return}
+        if(ev.pointerType==="mouse"&&ev.buttons===0){end(true);return}   /* кнопку отпустили за окном */
+        ev.preventDefault();const rf=svg.getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);if(dx*dx+dy*dy<16)return;
+        const nc=dlLim(k,Math.round(g.m(Math.atan2(dy,dx)*180/Math.PI)/15)*15%1440,f);if(nc!==cur){cur=nc;paint()}},cancel=()=>end(false);
       /* слушаем окно, а не ручку: Safari не держит захват на элементах svg и терял курсор, стоило ему сойти с ручки */
-      window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)});
+      ["pointermove","pointerup","pointercancel"].forEach((t)=>window.addEventListener(t,on));window.addEventListener("blur",cancel)});
     G.addEventListener("click",(e)=>e.stopPropagation());svg.appendChild(G)});
   return svg}
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -142,7 +161,7 @@ function dlCenter(f){const c=el("div","dl-c");
     t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,b)=>b.tm.at-a.tm.at)[0];
   const k=el("small","dl-k"+(t&&!run?" ps":""));k.appendChild(el("i"));k.appendChild(document.createTextNode(t&&!run?"на паузе":"сейчас"));c.appendChild(k);
   if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":""),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
-    const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.tid=t.id;c.appendChild(tm);
+    const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.dtid=t.id;c.appendChild(tm);
     const row=el("div","dl-btns"),ps=icoBtn("dl-b",run?"pause":"play",run?"Пауза":"Продолжить",18),ok=icoBtn("dl-b ok","check","Готово",20);
     ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
     row.append(ps,ok);c.appendChild(row)}
@@ -160,9 +179,9 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
     r.append(mk("отбой",hm2(f.bed),(m)=>bedSet(((m-1260)%1440+1440)%1440)),mk("подъём",hm2(f.wake),(m)=>wakeSet(m)));
     const x=icoBtn("dl-x","check","Готово",15);x.onclick=stop(()=>{DIAL.edit=false;render()});r.appendChild(x);rows.appendChild(r)}
   else rows.appendChild(row("sleep","bed","Сон",hm2(f.bed)+"–"+hm2(f.wake),()=>{DIAL.edit=true;render()},"edit"));
-  const mv=dlVer("morning",f.day),ev=dlVer("evening",f.day);
-  rows.appendChild(row("morning","sun","Утро",mv?mv.name.replace(/^[^\wА-Яа-яЁё]+/u,"")+" · "+dlVerMin("morning",f.day):hmTxt(f.morn),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("morning",f.day,b.left,b.bottom+4)},"chev"));
-  rows.appendChild(row("evening","moon","Вечер",hm2(f.eve)+(ev?" · "+dlVerMin("evening",f.day):""),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("evening",f.day,b.left,b.bottom+4)},"chev"));
+  const mv=dlVer("morning",f.day),ev=dlVer("evening",f.day),mvm=dlVerMin("morning",f.day),evm=dlVerMin("evening",f.day);   /* версия без пунктов — без «· 0» */
+  rows.appendChild(row("morning","sun","Утро",mv?mv.name.replace(/^[^\wА-Яа-яЁё]+/u,"")+(mvm?" · "+mvm:""):hmTxt(f.morn),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("morning",f.day,b.left,b.bottom+4)},"chev"));
+  rows.appendChild(row("evening","moon","Вечер",hm2(f.eve)+(ev&&evm?" · "+evm:""),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("evening",f.day,b.left,b.bottom+4)},"chev"));
   s.appendChild(rows);
   /* «Собрать день» */
   const p=dlPlan(f),pb=el("div","dl-act"+(DIAL.open==="plan"?" open":""));pb.dataset.act="plan";
@@ -183,9 +202,9 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
       const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Сдвинуть",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dllok";ok.disabled=!l.move.length;
       ok.onclick=stop(()=>dlLateApply(f,DIAL.late));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);lb.appendChild(ft)}
     s.appendChild(lb)}
-  else{const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at);if(nt.length){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
-    nt.slice(0,5).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));b.appendChild(r)});
-    if(nt.length>5)b.appendChild(el("small","dl-miss","ещё "+(nt.length-5)));s.appendChild(b)}}
+  {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
+    nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+    if(nt.length>max)b.appendChild(el("small","dl-miss","ещё "+(nt.length-max)));s.appendChild(b)}}
   const st=dlStats(f),ft=el("div","dl-st");
   [[hmTxt(st.win),"окна",""],[hmTxt(st.nt),"без времени",""],[(st.slack<0?"−":"")+hmTxt(Math.abs(st.slack)),"запас",st.slack<0?"neg":"pos"]].forEach(([v,l,c])=>{const d=el("div",c||null);d.append(el("b",null,v),el("small",null,l));ft.appendChild(d)});
   s.appendChild(ft);return s}

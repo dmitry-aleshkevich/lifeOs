@@ -1345,3 +1345,62 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .hyc .yc-g{display:grid;grid-template-columns:repeat(7,var(--p));grid-auto-rows:var(--p);margin-top:2px}
 .hyc .yc-g i{margin:12%;border-radius:50%;background:var(--soft)}.hyc .yc-g i.e{background:none}.hyc .yc-g i.f{background:color-mix(in srgb,var(--soft) 40%,transparent)}
 .hyc .yc-g i.l1{background:color-mix(in srgb,var(--done) 35%,transparent)}.hyc .yc-g i.l2{background:color-mix(in srgb,var(--done) 65%,transparent)}.hyc .yc-g i.l3{background:var(--done)}.hyc .yc-g i.t{outline:1.5px solid var(--ink);outline-offset:1px}
+
+/* ---------- 12.12 (OPEN п. 74) · Главная — полировка: содержимое заполняет плитку, без «дыр» и обрезков ---------- */
+/* доска в обёртке: в узком окне она сжата transform, обёртка держит её настоящую высоту (board.js, hgFit) */
+.hbwrap{min-width:0}
+/* Тройка: уголок «важное» обрезается по скруглению строки, а не торчит за ним */
+.hpick .hrw{overflow:hidden}
+/* счётчик: кольцо растёт с плиткой; остальные виды — по центру свободного места */
+.hband>.hcnt .cnt-ring{flex:1;min-height:0;width:100%}
+.hband>.hcnt .cnt-ring svg{width:100%;height:100%;max-height:170px}
+.hband>.hcnt:not(.v-ring):not(.v-seg)>.hb-h+*{margin-top:auto}.hband>.hcnt:not(.v-ring):not(.v-seg)>:last-child{margin-bottom:auto}
+.hband .cnt-cells.yr{width:100%;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(7,auto)}.hband .cnt-cells.yr i{aspect-ratio:1}
+/* календарь: недели делят высоту плитки, ближайшие платежи — внизу */
+.hband .hcal .hc-g{flex:1;min-height:0;grid-template-rows:16px;grid-auto-rows:minmax(0,1fr);align-items:center}
+/* платёж-подписка: своя метка (класс .sub совпадал с общим стилем — серый фон и отступ 16 px) */
+.hpay .hp-r.hsub b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--work);margin-left:6px;vertical-align:middle}
+/* мои дни: столбики дней и полоса 30 дней тянутся на высоту плитки */
+.hband>.hmydays{grid-template-rows:auto minmax(0,1fr);align-content:stretch}
+.hband>.hmydays .wk{min-height:0}
+.hband>.hmydays .wkd{flex:1;min-height:0}
+.hband>.hmydays .dc{justify-content:flex-end;gap:5px;padding:6px 0 5px}
+.hband>.hmydays .dc i{flex:1;height:auto;min-height:6px;max-height:18px;border-radius:6px}
+.hband>.hmydays .dc small{margin-top:2px}
+.hband .hdm .dm-r{flex:1;min-height:24px}.hband .hdm .dm-r i{height:auto;border-radius:4px}
+/* привычки · год: ряды месяцев — равными промежутками */
+.hband>.hyc .yc{align-content:space-evenly}
+/* курение: неделя — посередине между кольцом и кнопками */
+.hband>.hsmoke .sm-cap{margin-top:auto}.hband>.hsmoke .sm-wk{margin-bottom:auto}
+/* «вчера без ответа»: у всех баннеров одинаково — название, под ним подпись; длинное название — многоточием */
+.qd-c.yb .qd-t{flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap}
+.qd-c.yb .qd-t b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* круг: пока тянут ручку — курсор «схватил» везде, текст страницы не выделяется */
+body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.dl .hd-h.on circle{stroke-width:3}
+/* «Без времени» справа от круга: строка открывает задачу; не помещается — обрезается, итог окон остаётся внизу */
+.dl-nt .dl-pr{cursor:pointer;border-radius:8px}.dl-nt .dl-pr:hover{background:var(--soft)}
+.hband .dl-nt{min-height:0;overflow:hidden;flex-shrink:1}
+.dl-nt>.dl-miss{padding-left:6px}
+/* сон вручную: отбой | подъём | ✓ в одну строку (галочка не уезжает на вторую) */
+.dl-ed{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:6px}.dl-ed label{min-width:0}.dl-ed input{width:100%;min-width:0;box-sizing:border-box}
+.dl-ed input::-webkit-calendar-picker-indicator{display:none}.dl-ed input{padding:5px 8px;font-variant-numeric:tabular-nums}
+/* пустые виджеты-приглашения на доске: пунктир и всё по центру (правило .hgrid>.hghost сюда не доставало — плитки лежат в полосах) */
+.hband>.hbox.hghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:none;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--muted)}
+.hband>.hghost .hg-ic{width:44px;height:44px}
+/* «Сейчас» и «Дальше» без дел: короткая серая строка посередине плитки, а не крупный текст в углу */
+.hnx .hn-e{color:var(--muted);font-size:var(--fs-2)}
+.hband>.hnx>.hn-e,.hband>.hnow>.hn-e:last-child{margin:auto 0}
+/* 12.12: таймлайн — в узкой колонке у идущей задачи название сверху, таймер под ним; ничего не вылезает за край */
+:is(#rail,.wkv) .tl .slot.narrow.run:not(.short) .card:not(.open){flex-wrap:wrap;align-content:center;row-gap:4px}
+:is(#rail,.wkv) .tl .slot.narrow.run:not(.short) .card:not(.open) .txt{flex:1 1 calc(100% - 28px)}
+:is(#rail,.wkv) .tl .slot.narrow.run .card:not(.open) .rl-time{display:none}
+:is(#rail,.wkv) .tl .slot.narrow.run .card:not(.open)>.mins{max-width:100%;min-width:0;overflow:hidden;flex:none}
+:is(#rail,.wkv) .tl .slot.narrow.run.short .card:not(.open) .txt{display:none}
+#rail .rl-hr.pin span{visibility:hidden}
+/* 12.12: плашки «вчера» внутри доски — до трёх в ряд; приветствие и полоса «Дальше» — по ширине доски (на широком экране доска по центру) */
+.hboard>.qd{margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.hgreet,.hnext{box-sizing:border-box;max-width:var(--hbw,none);margin-left:auto;margin-right:auto}
+/* пустая плитка «Программы» — подсказка по центру, а не в углу над пустотой */
+.hband>.hbox>.fin-empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);line-height:1.45}
+.hbsense{height:0;margin:0;padding:0;pointer-events:none}

@@ -1830,6 +1830,65 @@ body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .hyc .yc-g{display:grid;grid-template-columns:repeat(7,var(--p));grid-auto-rows:var(--p);margin-top:2px}
 .hyc .yc-g i{margin:12%;border-radius:50%;background:var(--soft)}.hyc .yc-g i.e{background:none}.hyc .yc-g i.f{background:color-mix(in srgb,var(--soft) 40%,transparent)}
 .hyc .yc-g i.l1{background:color-mix(in srgb,var(--done) 35%,transparent)}.hyc .yc-g i.l2{background:color-mix(in srgb,var(--done) 65%,transparent)}.hyc .yc-g i.l3{background:var(--done)}.hyc .yc-g i.t{outline:1.5px solid var(--ink);outline-offset:1px}
+
+/* ---------- 12.12 (OPEN п. 74) · Главная — полировка: содержимое заполняет плитку, без «дыр» и обрезков ---------- */
+/* доска в обёртке: в узком окне она сжата transform, обёртка держит её настоящую высоту (board.js, hgFit) */
+.hbwrap{min-width:0}
+/* Тройка: уголок «важное» обрезается по скруглению строки, а не торчит за ним */
+.hpick .hrw{overflow:hidden}
+/* счётчик: кольцо растёт с плиткой; остальные виды — по центру свободного места */
+.hband>.hcnt .cnt-ring{flex:1;min-height:0;width:100%}
+.hband>.hcnt .cnt-ring svg{width:100%;height:100%;max-height:170px}
+.hband>.hcnt:not(.v-ring):not(.v-seg)>.hb-h+*{margin-top:auto}.hband>.hcnt:not(.v-ring):not(.v-seg)>:last-child{margin-bottom:auto}
+.hband .cnt-cells.yr{width:100%;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(7,auto)}.hband .cnt-cells.yr i{aspect-ratio:1}
+/* календарь: недели делят высоту плитки, ближайшие платежи — внизу */
+.hband .hcal .hc-g{flex:1;min-height:0;grid-template-rows:16px;grid-auto-rows:minmax(0,1fr);align-items:center}
+/* платёж-подписка: своя метка (класс .sub совпадал с общим стилем — серый фон и отступ 16 px) */
+.hpay .hp-r.hsub b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--work);margin-left:6px;vertical-align:middle}
+/* мои дни: столбики дней и полоса 30 дней тянутся на высоту плитки */
+.hband>.hmydays{grid-template-rows:auto minmax(0,1fr);align-content:stretch}
+.hband>.hmydays .wk{min-height:0}
+.hband>.hmydays .wkd{flex:1;min-height:0}
+.hband>.hmydays .dc{justify-content:flex-end;gap:5px;padding:6px 0 5px}
+.hband>.hmydays .dc i{flex:1;height:auto;min-height:6px;max-height:18px;border-radius:6px}
+.hband>.hmydays .dc small{margin-top:2px}
+.hband .hdm .dm-r{flex:1;min-height:24px}.hband .hdm .dm-r i{height:auto;border-radius:4px}
+/* привычки · год: ряды месяцев — равными промежутками */
+.hband>.hyc .yc{align-content:space-evenly}
+/* курение: неделя — посередине между кольцом и кнопками */
+.hband>.hsmoke .sm-cap{margin-top:auto}.hband>.hsmoke .sm-wk{margin-bottom:auto}
+/* «вчера без ответа»: у всех баннеров одинаково — название, под ним подпись; длинное название — многоточием */
+.qd-c.yb .qd-t{flex-direction:column;align-items:flex-start;gap:1px;flex-wrap:nowrap}
+.qd-c.yb .qd-t b{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* круг: пока тянут ручку — курсор «схватил» везде, текст страницы не выделяется */
+body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+.dl .hd-h.on circle{stroke-width:3}
+/* «Без времени» справа от круга: строка открывает задачу; не помещается — обрезается, итог окон остаётся внизу */
+.dl-nt .dl-pr{cursor:pointer;border-radius:8px}.dl-nt .dl-pr:hover{background:var(--soft)}
+.hband .dl-nt{min-height:0;overflow:hidden;flex-shrink:1}
+.dl-nt>.dl-miss{padding-left:6px}
+/* сон вручную: отбой | подъём | ✓ в одну строку (галочка не уезжает на вторую) */
+.dl-ed{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:6px}.dl-ed label{min-width:0}.dl-ed input{width:100%;min-width:0;box-sizing:border-box}
+.dl-ed input::-webkit-calendar-picker-indicator{display:none}.dl-ed input{padding:5px 8px;font-variant-numeric:tabular-nums}
+/* пустые виджеты-приглашения на доске: пунктир и всё по центру (правило .hgrid>.hghost сюда не доставало — плитки лежат в полосах) */
+.hband>.hbox.hghost{background:transparent;border:1.5px dashed color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:none;align-items:center;justify-content:center;text-align:center;gap:6px;color:var(--muted)}
+.hband>.hghost .hg-ic{width:44px;height:44px}
+/* «Сейчас» и «Дальше» без дел: короткая серая строка посередине плитки, а не крупный текст в углу */
+.hnx .hn-e{color:var(--muted);font-size:var(--fs-2)}
+.hband>.hnx>.hn-e,.hband>.hnow>.hn-e:last-child{margin:auto 0}
+/* 12.12: таймлайн — в узкой колонке у идущей задачи название сверху, таймер под ним; ничего не вылезает за край */
+:is(#rail,.wkv) .tl .slot.narrow.run:not(.short) .card:not(.open){flex-wrap:wrap;align-content:center;row-gap:4px}
+:is(#rail,.wkv) .tl .slot.narrow.run:not(.short) .card:not(.open) .txt{flex:1 1 calc(100% - 28px)}
+:is(#rail,.wkv) .tl .slot.narrow.run .card:not(.open) .rl-time{display:none}
+:is(#rail,.wkv) .tl .slot.narrow.run .card:not(.open)>.mins{max-width:100%;min-width:0;overflow:hidden;flex:none}
+:is(#rail,.wkv) .tl .slot.narrow.run.short .card:not(.open) .txt{display:none}
+#rail .rl-hr.pin span{visibility:hidden}
+/* 12.12: плашки «вчера» внутри доски — до трёх в ряд; приветствие и полоса «Дальше» — по ширине доски (на широком экране доска по центру) */
+.hboard>.qd{margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.hgreet,.hnext{box-sizing:border-box;max-width:var(--hbw,none);margin-left:auto;margin-right:auto}
+/* пустая плитка «Программы» — подсказка по центру, а не в углу над пустотой */
+.hband>.hbox>.fin-empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);line-height:1.45}
+.hbsense{height:0;margin:0;padding:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -6500,12 +6559,13 @@ function renderHome(v){ensureExtras();
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
   g.appendChild(hwEditBtn());v.appendChild(g);
   /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */
-  {const nx=hwList().some((w)=>w.kind==="next")?null:homeNextT();if(nx){const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
+  {const nx=hwList().some((w)=>w.kind==="next")?null:homeNextT();if(nx&&nx.t!==hNowPick()){   /* 12.12: эта задача уже крупно в «Сейчас» — полосу не повторяем */const n=el("div","hnext");n.append(el("span","hn-l","Дальше"),el("b",null,nx.t.name),el("span","hn-in",nx.u.txt));
     const go=pillBtn(nx.t,"","Запустить таймер");n.appendChild(go);n.onclick=(e)=>{if(e.target.closest(".mins"))return;UI.sys=nx.t.type==="работа"?"работа":"дела";UI.view="tasks";UI.env="list";render()};v.appendChild(n)}}
-  {const q=dailyBanners();if(q)v.appendChild(q)}
-  const grid=el("div","hgrid");
+  const grid=el("div","hgrid"),wrap=el("div","hbwrap"),sense=el("div","hbsense");
   renderHomeGrid(grid);
-  v.appendChild(grid);hgWatch(grid)}
+  /* 12.12: плашки «вчера без ответа» — первой строкой доски: та же ширина и тот же масштаб, что у плиток */
+  {const q=dailyBanners();if(q)grid.insertBefore(q,grid.firstChild)}
+  wrap.appendChild(grid);v.append(sense,wrap);hgWatch(grid)}
 /* масштаб доски под ширину окна — features/board.js (hgWatch) */
 /* ---------- Главная: два баннера дня — «Делать крутое» и «Не делать тупое» ----------
    Есть ответ — карточка с кружком отметки слева (как у задачи), клик по тексту правит. Нет ответа — вопрос и поле.
@@ -7126,8 +7186,9 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
   if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
   b.classList.toggle("paused",!run);
   const n=el("b","hn-n");n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
-  const l=leftOf(t),sw=t.tm.sw,sec=Math.max(0,Math.round(Math.abs(sw?(NOW()-(t.tm.seg||NOW()))+(t.acc||0):(l||0))/1000));
-  const s=el("div","hn-t");s.textContent=Math.floor(sec/60)+":"+pad2(sec%60);
+  const l=leftOf(t),sw=t.tm.sw;
+  /* время — как в круге: больше часа «1:05:09», перебор «+3:10»; секундомер на паузе стоит */
+  const s=el("div","hn-t");s.textContent=dlTimerTxt(t);
   const row=el("div","hn-row"),ps=button("hn-b"),ok=button("hn-b ok");ps.innerHTML=ico(run?"pause":"play",15);ok.innerHTML=ico("check",18);ps.title=run?"Пауза":"Продолжить";ok.title="Готово";ps.setAttribute("aria-label",ps.title);ok.setAttribute("aria-label",ok.title);
   ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
   row.append(s,ps,ok);b.append(n,row);
@@ -7137,7 +7198,11 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
 /* «Дальше»: сегодняшнее со временем, по порядку — время, название, длительность */
 function hNextList(){return S.tasks.filter((t)=>!t.done&&!t.tpl&&t.at).map((t)=>({t,dl:startDelta(t)}))
   .filter((x)=>x.dl!==null&&x.dl>-(x.t.min||0)*6e4&&x.dl<20*36e5).sort((a,c)=>a.dl-c.dl)}
-function hNext(w){const b=hBox("Дальше","","hnx"),list=hNextList(),max=w&&w.size!=="S"?9:4;
+/* «Сейчас» без таймера показывает крупно ближайшее дело (board.js) — «Дальше» его не повторяет */
+function hNowPick(){if(!hwList().some((w)=>w.kind==="now"))return null;
+  if(S.tasks.some((x)=>x.tm&&!x.done&&(x.tm.run||x.tm.at&&NOW()-x.tm.at<12*36e5)))return null;
+  const nx=hNextList().find((x)=>x.dl>=0&&!x.t.routine);return nx?nx.t:null}
+function hNext(w){const b=hBox("Дальше","","hnx"),skip=hNowPick(),list=hNextList().filter((x)=>x.t!==skip),max=w&&w.size!=="S"?9:4;
   if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}
   list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":""));
     r.append(el("span","hnx-at",t.at),el("b",null,t.name),el("small",null,t.min?hmTxt(t.min):""));
@@ -7291,7 +7356,16 @@ function dlLateApply(f,d){const l=dlLate(f);if(!l.move.length)return;pushUndo();
   DIAL.open="";logA("опаздываю +"+d+" мин: "+l.move.length);save();render();note("Сдвинул на "+hmTxt(d)+": "+l.move.length+" · Cmd+Z вернёт")}
 function dlTimerTxt(t){const sw=t.tm.sw,ms=sw?(t.tm.run?NOW()-t.tm.seg:0)+(t.acc||0):(leftOf(t)||0),sec=Math.round(Math.abs(ms)/1000),
     h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (!sw&&ms<0?"+":"")+(h?h+":"+pad2(m):m)+":"+pad2(s)}
-setInterval(()=>{document.querySelectorAll(".dl-tm[data-tid]").forEach((x)=>{const t=S&&byId(x.dataset.tid);if(t&&t.tm){const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v}})},1000);
+/* таймер в центре — data-dtid: по data-tid общий тикер кнопок (core/timer.js) превращал текст в «таблетку» с паузой, время мигало */
+setInterval(()=>{document.querySelectorAll(".dl-tm[data-dtid]").forEach((x)=>{const t=S&&byId(x.dataset.dtid);if(t&&t.tm){const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v}})},1000);
+
+/* перетаскивание ручки: пока тянут, перерисовка страницы ждёт (иначе круг пересоздаётся под курсором и ручка «улетает»).
+   Упоры — по кругу, к ближнему краю: подъём 04:00–14:00, отбой 23:00–09:00, вечер — от 21:00 до «за 15 минут до отбоя» */
+const DL_DRAG={on:false,pend:false};
+{const o=render;render=function(){if(DL_DRAG.on){DL_DRAG.pend=true;return}return o.apply(this,arguments)}}
+const dlCirc=(m,lo,hi)=>{m=((m%1440)+1440)%1440;const len=((hi-lo)%1440+1440)%1440,off=((m-lo)%1440+1440)%1440;return off<=len?m:off-len<1440-off?hi:lo};
+const dlLim=(k,m,f)=>k==="wake"?dlCirc(m,240,840):k==="bed"?dlCirc(m,1380,(1260+BED_MAX)%1440):dlCirc(m,1260,(f.bed-15+1440)%1440);
+const dlCd=(a,b)=>{const d=((a-b)%1440+1440)%1440;return Math.min(d,1440-d)};
 
 /* геометрия: 24 часа — 00 сверху; бодрствование — от подъёма до отбоя по часовой, сон — щель снизу */
 function dlGeo(f,mode){
@@ -7320,18 +7394,21 @@ function dlSvg(f,o){
   dlTasks(f.day).forEach((t)=>{const a=hmOf(t.at);if(a==null)return;const col=t.type==="работа"?"var(--work)":"var(--done)",d=Math.max(8,t.min||30);
     if(moved.has(t.id)){h+=arc(a,d,col,{w:SW-4,op:.25});h+=arc((a+DIAL.late)%1440,d,col,{w:SW-6,dash:"4 3",op:.9});return}
     h+=arc(a,d,col,{w:SW-4,op:t.done?.35:isStar(t,f.day)?1:.9,label:t.name})});
+  if(f.today){const r=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl&&!x.at);if(r&&!r.tm.sw){const left=Math.ceil((leftOf(r)||0)/6e4);
+    if(left>0)h+=arc(f.now%1440,left,r.type==="работа"?"var(--work)":"var(--done)",{w:SW-4,op:.95,label:r.name})}}
   if(o.preview==="plan")dlPlan(f).put.forEach((x)=>{h+=arc(x.from%1440,x.to-x.from,x.t.type==="работа"?"var(--work)":"var(--done)",{w:SW-6,dash:"4 3",op:.85})});
   /* часы */
   const lab=(m,txt,col)=>{const [x,y]=P(R+SW/2+14,g.a(m));h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${col||"var(--muted)"}">${txt}</text>`};
   const tick=(m)=>{const [x0,y0]=P(R+SW/2+2,g.a(m)),[x1,y1]=P(R+SW/2+5,g.a(m));h+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--muted)" stroke-width="1" opacity=".5"/>`};
-  if(!g.awake)for(let k=0;k<24;k++){if(k%3===0)lab(k*60,pad2(k));else tick(k*60)}
-  else{for(let m=Math.ceil(f.wake/60)*60+60;g.rel(m)<g.span-50;m+=60){const hh=(m/60)%24;if(hh%2===0&&g.rel(m)>40)lab(m%1440,pad2(hh));else tick(m%1440)}
-    lab(f.wake,hm2(f.wake),"#E8C547");lab(f.bed,hm2(f.bed),"#E8C547");
+  const near=(m)=>f.today&&dlCd(m,f.now)<50;   /* у стрелки «сейчас» своя подпись времени — час рядом с ней не пишем */
+  if(!g.awake)for(let k=0;k<24;k++){if(k%3===0&&!near(k*60))lab(k*60,pad2(k));else tick(k*60)}
+  else{for(let m=Math.ceil(f.wake/60)*60+60;g.rel(m)<g.span-50;m+=60){const hh=(m/60)%24;if(hh%2===0&&g.rel(m)>40&&!near(m))lab(m%1440,pad2(hh));else tick(m%1440)}
+    if(!near(f.wake))lab(f.wake,hm2(f.wake),"#E8C547");if(!near(f.bed))lab(f.bed,hm2(f.bed),"#E8C547");
     const [sx,sy]=P(R-2,90);h+=`<text x="${sx.toFixed(1)}" y="${(sy+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--muted)">${hmTxt(((f.wake-f.bed)+1440)%1440)}</text>`}
   /* стрелка «сейчас» */
-  if(f.today){const nm=f.now%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),[lx,ly]=P(R+SW/2+16,g.a(nm));
+  if(f.today){const nm=f.now%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),ca=Math.cos(g.a(nm)*Math.PI/180),anc="middle",[lx,ly]=P(R+SW/2+16+5*Math.abs(ca),g.a(nm));   /* сбоку круга подпись чуть дальше — не наезжает на дугу */
     h+=`<line class="dl-now" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
-    h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--accent)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${hm2(nm)}</text>`}}
+    h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="11.5" font-weight="800" fill="var(--accent)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${hm2(nm)}</text>`}}
   const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h+`<circle class="dl-ref" cx="${C}" cy="${C}" r="${R}" fill="none" stroke="none" pointer-events="none"/>`;
   /* ручки: подъём, вечер, отбой — тянуть по кругу (шаг 15 мин). В виде «бодрствование» подъём и отбой — края щели, тянется только вечер */
   const hs=[["wake",f.wake,"sun","Подъём и утро"],["eve",f.eve,"moon","Начало вечера"],["bed",f.bed,"bed","Отбой"]];
@@ -7339,22 +7416,29 @@ function dlSvg(f,o){
     G.setAttribute("class",drag?"hd-h":"hd-k");G.dataset.k=k;G.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
     G.innerHTML=`<circle r="11" fill="var(--surface-2)" stroke="#E8C547" stroke-width="2"/><g transform="translate(-6.5 -6.5) scale(.54)" color="#E8C547">${ico(ic,24).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><${"title"}>${lb} ${hm2(m)}${drag?" — тяни по кругу":""}</${"title"}>`;
     G.querySelector("g").setAttribute("fill","none");G.querySelector("g").setAttribute("stroke","currentColor");G.querySelector("g").setAttribute("stroke-width","2.2");
-    if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
-      let cur=m;const tip=o.tip;
-      /* курсор → координаты круга через матрицу самого svg: верно при любом масштабе доски (zoom) и любой форме плитки */
-      const mv=(ev)=>{ev.preventDefault();const rf=svg.getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);const deg=Math.atan2(dy,dx)*180/Math.PI;
-        cur=Math.round(g.m(deg)/15)*15%1440;if(k==="wake")cur=Math.min(14*60,Math.max(4*60,cur));else if(k==="bed")cur=(1260+Math.min(BED_MAX,Math.max(120,((cur-1260)%1440+1440)%1440)))%1440;
-        const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
-        /* дуги перерисовываются сразу: утро едет с подъёмом, вечер — с отбоем (той же длины) */
-        const f2=Object.assign({},f,{[k]:cur});if(k==="bed")f2.eve=(f.eve+(((cur-f.bed)%1440+2160)%1440-720)+1440)%1440;
+    if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit||DL_DRAG.on)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
+      let cur=m,fin=false;const tip=o.tip;DL_DRAG.on=true;DL_DRAG.pend=false;document.body.classList.add("dl-drag");G.classList.add("on");
+      /* дуги перерисовываются сразу: утро едет с подъёмом, вечер — с отбоем (той же длины, не раньше 21:00) */
+      const paint=()=>{const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
+        const f2=Object.assign({},f,{[k]:cur});
+        if(k==="bed"){const d=((cur-f.bed)%1440+2160)%1440-720,br=((cur-1260)%1440+1440)%1440,er=((f.eve-1260)%1440+1440)%1440;f2.eve=(1260+Math.max(0,Math.min(br-15,er+d)))%1440}
         const n=dlSvg(f2,Object.assign({},o,{nodrag:1}));[...svg.childNodes].forEach((x)=>{if(!x.classList||!x.classList.contains("hd-h")&&!x.classList.contains("hd-k"))x.remove()});
         const first=svg.querySelector(".hd-h,.hd-k");[...n.childNodes].forEach((x)=>{if(x.classList&&(x.classList.contains("hd-h")||x.classList.contains("hd-k"))){const y=svg.querySelector("[data-k="+x.dataset.k+"]");if(y&&y!==G)y.setAttribute("transform",x.getAttribute("transform"))}else svg.insertBefore(x,first)});
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
-      const up=()=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
-        if(cur===m)return;if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
+      /* конец: отпустили — сохранить (сохранение перерисует страницу); сорвалось (ушли из окна, круг пропал) — вернуть как было */
+      const end=(ok)=>{if(fin)return;fin=true;["pointermove","pointerup","pointercancel"].forEach((t)=>window.removeEventListener(t,on));window.removeEventListener("blur",cancel);
+        DL_DRAG.on=false;DL_DRAG.pend=false;document.body.classList.remove("dl-drag");if(tip)tip.hidden=true;
+        if(!ok||cur===m){render();return}
+        if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
         else{const rel=((cur-1260)%1440+1440)%1440;eveSet("def",Math.max(0,Math.min(bedRel()-15,rel>1200?0:rel)))}};
+      /* угол — от центра круга на экране; новое положение рисуется, только когда ручка сменила 15-минутку */
+      const on=(ev)=>{if(ev.type!=="pointermove"){end(ev.type==="pointerup");return}
+        if(!svg.isConnected){end(false);return}
+        if(ev.pointerType==="mouse"&&ev.buttons===0){end(true);return}   /* кнопку отпустили за окном */
+        ev.preventDefault();const rf=svg.getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);if(dx*dx+dy*dy<16)return;
+        const nc=dlLim(k,Math.round(g.m(Math.atan2(dy,dx)*180/Math.PI)/15)*15%1440,f);if(nc!==cur){cur=nc;paint()}},cancel=()=>end(false);
       /* слушаем окно, а не ручку: Safari не держит захват на элементах svg и терял курсор, стоило ему сойти с ручки */
-      window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)});
+      ["pointermove","pointerup","pointercancel"].forEach((t)=>window.addEventListener(t,on));window.addEventListener("blur",cancel)});
     G.addEventListener("click",(e)=>e.stopPropagation());svg.appendChild(G)});
   return svg}
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -7371,7 +7455,7 @@ function dlCenter(f){const c=el("div","dl-c");
     t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,b)=>b.tm.at-a.tm.at)[0];
   const k=el("small","dl-k"+(t&&!run?" ps":""));k.appendChild(el("i"));k.appendChild(document.createTextNode(t&&!run?"на паузе":"сейчас"));c.appendChild(k);
   if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":""),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
-    const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.tid=t.id;c.appendChild(tm);
+    const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.dtid=t.id;c.appendChild(tm);
     const row=el("div","dl-btns"),ps=icoBtn("dl-b",run?"pause":"play",run?"Пауза":"Продолжить",18),ok=icoBtn("dl-b ok","check","Готово",20);
     ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
     row.append(ps,ok);c.appendChild(row)}
@@ -7389,9 +7473,9 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
     r.append(mk("отбой",hm2(f.bed),(m)=>bedSet(((m-1260)%1440+1440)%1440)),mk("подъём",hm2(f.wake),(m)=>wakeSet(m)));
     const x=icoBtn("dl-x","check","Готово",15);x.onclick=stop(()=>{DIAL.edit=false;render()});r.appendChild(x);rows.appendChild(r)}
   else rows.appendChild(row("sleep","bed","Сон",hm2(f.bed)+"–"+hm2(f.wake),()=>{DIAL.edit=true;render()},"edit"));
-  const mv=dlVer("morning",f.day),ev=dlVer("evening",f.day);
-  rows.appendChild(row("morning","sun","Утро",mv?mv.name.replace(/^[^\wА-Яа-яЁё]+/u,"")+" · "+dlVerMin("morning",f.day):hmTxt(f.morn),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("morning",f.day,b.left,b.bottom+4)},"chev"));
-  rows.appendChild(row("evening","moon","Вечер",hm2(f.eve)+(ev?" · "+dlVerMin("evening",f.day):""),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("evening",f.day,b.left,b.bottom+4)},"chev"));
+  const mv=dlVer("morning",f.day),ev=dlVer("evening",f.day),mvm=dlVerMin("morning",f.day),evm=dlVerMin("evening",f.day);   /* версия без пунктов — без «· 0» */
+  rows.appendChild(row("morning","sun","Утро",mv?mv.name.replace(/^[^\wА-Яа-яЁё]+/u,"")+(mvm?" · "+mvm:""):hmTxt(f.morn),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("morning",f.day,b.left,b.bottom+4)},"chev"));
+  rows.appendChild(row("evening","moon","Вечер",hm2(f.eve)+(ev&&evm?" · "+evm:""),(e)=>{const b=e.currentTarget.getBoundingClientRect();dlVerMenu("evening",f.day,b.left,b.bottom+4)},"chev"));
   s.appendChild(rows);
   /* «Собрать день» */
   const p=dlPlan(f),pb=el("div","dl-act"+(DIAL.open==="plan"?" open":""));pb.dataset.act="plan";
@@ -7412,9 +7496,9 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
       const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Сдвинуть",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dllok";ok.disabled=!l.move.length;
       ok.onclick=stop(()=>dlLateApply(f,DIAL.late));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);lb.appendChild(ft)}
     s.appendChild(lb)}
-  else{const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at);if(nt.length){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
-    nt.slice(0,5).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));b.appendChild(r)});
-    if(nt.length>5)b.appendChild(el("small","dl-miss","ещё "+(nt.length-5)));s.appendChild(b)}}
+  {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
+    nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+    if(nt.length>max)b.appendChild(el("small","dl-miss","ещё "+(nt.length-max)));s.appendChild(b)}}
   const st=dlStats(f),ft=el("div","dl-st");
   [[hmTxt(st.win),"окна",""],[hmTxt(st.nt),"без времени",""],[(st.slack<0?"−":"")+hmTxt(Math.abs(st.slack)),"запас",st.slack<0?"neg":"pos"]].forEach(([v,l,c])=>{const d=el("div",c||null);d.append(el("b",null,v),el("small",null,l));ft.appendChild(d)});
   s.appendChild(ft);return s}
@@ -7460,17 +7544,24 @@ function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!fi
       b.classList.add("hw","hs-"+vw.size);b.dataset.wid=w.id;b.dataset.kind=k;b.dataset.cw=cw;b.dataset.ch=h;band.appendChild(b)});
     grid.appendChild(band)})}
 
-/* масштаб: доска шириной 1080 растягивается на всё место (до 140%), в узком окне — уменьшается */
+/* масштаб: шире 1080 — растут клетки (до 230 px: круг и графики крупнее), текст своего размера;
+   уже 1080 — доска сжимается целиком (клетка 170, как в макете), иначе текст не влезает в плитки.
+   Сжатие — transform, не zoom: zoom в Safari по-разному сдвигает картинку и координаты мыши (ручки круга отставали от курсора),
+   transform сдвигает их одинаково во всех браузерах. Доска лежит в обёртке .hbwrap: её высота — высота сжатой доски,
+   иначе под доской оставалась пустота (отрицательный отступ снизу «схлопывается» с отступом страницы и не работает) */
 let HG_RO=null,HG_EL=null;
 function hgFit(g){const p=g.parentNode;if(!p)return;const cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(W<=0)return;
-  /* шире 1080: растут клетки (круг и графики крупнее), текст остаётся своего размера; уже — доска уменьшается целиком */
-  /* без CSS zoom: в Safari и Chrome он по-разному сдвигает координаты мыши — ручки круга отставали от курсора.
-     Клетка сама меняет размер (до 230 px), текст всегда своего размера */
-  const u=Math.min(230,(W-5*HB_G)/6);g.style.zoom="";g.dataset.z="1";
-  g.style.setProperty("--hu",u.toFixed(1)+"px");g.style.width=(6*u+5*HB_G).toFixed(1)+"px"}
+  const u=Math.max(HB_U,Math.min(230,(W-5*HB_G)/6)),bw=6*u+5*HB_G,z=Math.min(1,W/bw),wrap=p.classList.contains("hbwrap");
+  g.style.zoom="";g.dataset.z=z.toFixed(4);if(wrap&&p.parentNode)p.parentNode.style.setProperty("--hbw",(bw*z).toFixed(1)+"px");   /* приветствие — по ширине доски */
+  g.style.setProperty("--hu",u.toFixed(1)+"px");g.style.width=bw.toFixed(1)+"px";
+  if(z<.999){g.style.transform="scale("+z.toFixed(4)+")";g.style.transformOrigin="0 0";g.style.margin="0";if(wrap)p.style.height=(g.offsetHeight*z).toFixed(1)+"px"}
+  else{g.style.transform="";g.style.transformOrigin="";g.style.margin="";if(wrap)p.style.height=""}}
 function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   if(!HG_RO)HG_RO=new ResizeObserver(()=>{if(HG_EL&&HG_EL.isConnected)hgFit(HG_EL)});
-  const p=g.parentNode;if(HG_EL&&HG_EL.parentNode&&HG_EL.parentNode!==p)HG_RO.unobserve(HG_EL.parentNode);HG_EL=g;if(p)HG_RO.observe(p)}
+  HG_RO.disconnect();HG_EL=g;
+  /* следим за полоской нулевой высоты над доской (ширина места) и за самой доской (выросла плашка — пересчитать высоту обёртки).
+     За обёрткой не следим: её высоту ставим мы сами, и наблюдение за ней давало «ResizeObserver loop…» в журнале ошибок */
+  const p=g.parentNode,s=p&&p.previousElementSibling;if(s&&s.classList.contains("hbsense"))HG_RO.observe(s);else if(p)HG_RO.observe(p);HG_RO.observe(g)}
 
 /* «Изменить» — список включателей: какие виджеты на доске */
 function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return b}
@@ -7542,7 +7633,7 @@ function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=d
 /* Календарь: месяц / платежи (из bot-finance) */
 function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"платежи","hcal hpay"),l=el("div","hp-l");
   const ev=FIN_DOC?finEvents(FIN_DOC,45).filter((x)=>x.k!=="in").slice(0,7):[];
-  ev.forEach((x)=>{const r=el("div","hp-r"+(x.k==="sub"?" sub":""));r.append(el("span",null,dm(x.day)),el("b",null,x.name||"—"),el("small",null,typeof x.amount==="number"?usd(x.amount):(x.amount||"")));l.appendChild(r)});
+  ev.forEach((x)=>{const r=el("div","hp-r"+(x.k==="sub"?" hsub":""));r.append(el("span",null,dm(x.day)),el("b",null,x.name||"—"),el("small",null,typeof x.amount==="number"?usd(x.amount):(x.amount||"")));l.appendChild(r)});
   if(!ev.length)l.appendChild(el("small","hn-e",FIN_DOC?"Ближайших платежей нет":"Платежи появятся после замера Finance"));
   b.appendChild(l);b.onclick=()=>{UI.view="stats";render()};return b}
 {const old=HW.cal.make;HW.cal.make=(w)=>{const v=hbV("cal","month"),b=v==="pay"?hPay():old(w);
@@ -7571,15 +7662,21 @@ function hDaysMonth(){const sc=weekScore(),b=hBox("Мои дни","30 дней",
 
 /* «Сейчас», когда таймер не идёт: следующая задача крупно, сколько до неё и запуск */
 /* «Сейчас», таймер идёт: время и полоса тикают каждую секунду (раньше стояли до следующей перерисовки) */
-const hnSec=(t)=>{const l=leftOf(t),sw=t.tm.sw;return Math.max(0,Math.round(Math.abs(sw?(NOW()-(t.tm.seg||NOW()))+(t.acc||0):(l||0))/1000))};
 setInterval(()=>{if(!S)return;document.querySelectorAll(".hnow .hn-t[data-ntid]").forEach((x)=>{const t=byId(x.dataset.ntid);if(!t||t.done||!t.tm||!t.tm.run)return;
-  const sec=hnSec(t),v=Math.floor(sec/60)+":"+pad2(sec%60);if(x.textContent!==v)x.textContent=v;
+  const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v;
   const i=!t.tm.sw&&t.min?x.closest(".hnow").querySelector(".hn-p i"):null;if(i)i.style.width=(Math.min(1,Math.max(0,1-(leftOf(t)||0)/(t.min*6e4)))*100).toFixed(1)+"%"})},1000);
+/* Главная живёт по минутам: стрелка «сейчас» и часы в центре круга, «через 40 м», «Дальше» — перерисовка раз в минуту
+   (раньше стояли до первого клика). Не мешаем: не перерисовываем, пока тянут ручку, держат кнопку мыши, печатают или открыто меню */
+let HM_MIN=0,HM_DOWN=false;
+document.addEventListener("pointerdown",()=>{HM_DOWN=true},true);["pointerup","pointercancel"].forEach((t)=>document.addEventListener(t,()=>{HM_DOWN=false},true));
+setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
+  if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+  if(document.querySelector(".pop,.npop,#peek.open,#dpop,.prgsheet,.smx,.wmo,#fsf"))return;HM_MIN=m;render()},5000);   /* открытое меню, окно или полноэкранный фокус не закрываются сами */
 /* запуск таймера на Главной перерисовывает её: «Сейчас» и круг сразу показывают идущий таймер (раньше — только для работы) */
 {const o=startT;startT=function(t){const r=o.apply(this,arguments);if(S&&UI.view==="home"&&t&&t.type!=="работа")render();return r}}
 {const old=HW.now.make;HW.now.make=(w)=>{const b=old(w),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
-  if(!b.querySelector(".hn-e"))return b;const nx=hNextList().find((x)=>x.dl>=0&&!x.t.routine);if(!nx)return b;
-  const t=nx.t,n=el("b","hn-n hn-big");n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
+  if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};
+  const n=el("b","hn-n hn-big");n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
   b.querySelectorAll(".hn-e,.hn-x").forEach((x)=>x.remove());const row=el("div","hn-row");
   row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}}
 
@@ -8106,11 +8203,12 @@ function railPin(wr,h0,k){
   const p=el("div","rl-pin");p.style.top=top(cur);p.dataset.rel=cur;p.setAttribute("role","slider");p.tabIndex=0;
   p.setAttribute("aria-label","Начало вечерней рутины");p.setAttribute("aria-valuetext",eveHm(cur));p.title="Вечер с "+eveHm(cur)+" — тяни, чтобы сдвинуть; нажми — меню";
   const lb=el("span","lb",eveHm(cur)),pi=el("i");pi.innerHTML=ico("moon",12);p.append(pi,lb);wr.appendChild(p);
+  const hrs=(rel)=>wr.querySelectorAll(".rl-hr").forEach((l)=>l.classList.toggle("pin",Math.abs(+l.dataset.m-(1260+rel))<20));hrs(cur);   /* 12.12: значок луны не наезжает на подпись часа — она прячется */
   const max=bedRel()-15;
   p.addEventListener("pointerdown",(e)=>{if(e.button)return;e.preventDefault();e.stopPropagation();
     const y0=e.clientY,r0=cur;let m=cur,moved=false;RAIL.pin=true;try{p.setPointerCapture(e.pointerId)}catch{}
     const mv=(ev)=>{const d=ev.clientY-y0;if(!moved&&Math.abs(d)<4)return;moved=true;p.classList.add("drag");
-      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent=eveHm(m)};
+      m=Math.max(0,Math.min(max,Math.round((r0+d/k)/15)*15));p.style.top=top(m);lb.textContent=eveHm(m);hrs(m)};
     const up=(ev)=>{p.removeEventListener("pointermove",mv);p.removeEventListener("pointerup",up);p.removeEventListener("pointercancel",up);RAIL.pin=false;p.classList.remove("drag");
       if(moved){if(m!==cur)eveSet("day",m);else railPaint()}else if(ev.type==="pointerup")railPinMenu(ev.clientX,ev.clientY)};
     p.addEventListener("pointermove",mv);p.addEventListener("pointerup",up);p.addEventListener("pointercancel",up)});
@@ -8138,7 +8236,7 @@ function railPaint(){
   const h=el("div","rl-h");r.appendChild(h);
   {const x=button("rl-shut");x.title="Скрыть таймлайн";x.setAttribute("aria-label",x.title);x.innerHTML=railChev("M9 6l6 6-6 6");x.onclick=railToggle;h.appendChild(x)}
   const b=el("div","rl-b"),wr=el("div","tl");wr.dataset.h0=h0;wr.dataset.h1=h1;wr.dataset.px=PX;wr.style.height=((h1-h0)*PX+16)+"px";b.appendChild(wr);r.appendChild(b);
-  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
+  for(let x=h0;x<=h1;x++){const l=el("div","rl-hr");l.style.top=((x-h0)*PX)+"px";l.dataset.m=x*60;l.appendChild(el("span",null,String(x%24).padStart(2,"0")+":00"));wr.appendChild(l)}
   /* 08.12: после отбоя (привычка «Отбой до ЧЧ:ММ») — штриховка «сон» */
   {const bm=1260+bedRel();if(bm<h1*60){const z=el("div","rl-night");z.style.top=((bm-h0*60)*k)+"px";z.style.height=((h1*60-bm)*k+16)+"px";z.appendChild(el("span",null,"сон · с "+railHm(bm)));wr.appendChild(z)}}
   if(nm>=h0*60&&nm<=h1*60){const n=el("div","rl-now");n.style.top=((nm-h0*60)*k)+"px";n.dataset.m=nm;n.dataset.t=railHm(nm);wr.appendChild(n)}
