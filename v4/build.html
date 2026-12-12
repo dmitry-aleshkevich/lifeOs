@@ -5957,6 +5957,7 @@ function planApply(d){
   if(!S.plPickFix&&d.proposals.some((p)=>p&&p.src==="planner")){S.plPickFix=1;let n=0;
     d.proposals.forEach((p)=>{if(p&&p.src==="planner"&&Array.isArray(p.items))p.items.forEach((x)=>{const t=x&&!x.main&&byId(String(x.id));if(t&&t.pick&&!t.pick.star){delete t.pick;n++}})});
     if(n)logA("план из чата: снято важных "+n);save()}
+  const made=planProjects(d,seen);
   d.proposals.slice().sort((a,b)=>((b&&b.at)||0)-((a&&a.at)||0)).forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{
     if(!x||!x.id||!String(x.name||"").trim()||seen[x.id])return;seen[x.id]=NOW();
     if(byId(String(x.id)))return;
@@ -5965,19 +5966,34 @@ function planApply(d){
     /* 4.0: всё из «Плана дня» — важное на сегодня, главное — ★ */
     add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
   /* память чистим, только когда пункта уже нет в документе: иначе удалённая задача вернулась бы через 30 дней (08.12) */
-  const live=new Set();d.proposals.forEach((p)=>(p&&Array.isArray(p.items)?p.items:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)}));
-  const old=NOW()-30*864e5;let ch=add.length>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k)){delete seen[k];ch=true}});
+  const live=new Set();d.proposals.forEach((p)=>["items","projects"].forEach((k)=>(p&&Array.isArray(p[k])?p[k]:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)})));
+  const old=NOW()-30*864e5;let ch=add.length>0||made>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k)){delete seen[k];ch=true}});
   if(add.length){/* свежий план — сверху, главное дело первым */
     const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
     logA("план из бота: "+add.length)}
   if(ch){save();render()}
-  if(add.length)note((d.proposals.some((p)=>p&&p.src==="planner")?"План из чата добавлен: ":"План из бота добавлен: ")+add.length)}
+  if(add.length)note((d.proposals.some((p)=>p&&p.src==="planner")?"План из чата добавлен: ":"План из бота добавлен: ")+add.length+(made?" · проектов: "+made:""));
+  else if(made)note("Из чата добавлено проектов: "+made)}
+/* 12.12 (INTEGRATION.md п. 6.1): чат-планировщик создаёт проекты — projects[{id,name,type,price}]; тёзку того же раздела не дублируем */
+const planProjFind=(ref,type)=>{const r=String(ref||"").trim().toLowerCase();if(!r)return null;
+  return (S.projects||[]).find((p)=>p.id===ref)||(S.projects||[]).find((p)=>(p.type||"дела")===type&&String(p.name).trim().toLowerCase()===r)||null};
+function planProjects(d,seen){const cols=["blue","orange","violet","green","yellow","gray"];let n=0;
+  d.proposals.forEach((p)=>{if(!p||p.src!=="planner"||!Array.isArray(p.projects))return;p.projects.forEach((x)=>{
+    const name=String(x&&x.name||"").trim().slice(0,40);if(!x||!x.id||!name||seen[x.id])return;seen[x.id]=NOW();
+    const type=x.type==="работа"?"работа":"дела";if(!Array.isArray(S.projects))S.projects=[];
+    if(planProjFind(String(x.id),type)||planProjFind(name,type))return;
+    const np={id:String(x.id),name,color:cols.includes(x.color)?x.color:cols[S.projects.length%cols.length],type};
+    if(x.price!==undefined&&x.price!==null&&x.price!=="")np.price=String(x.price).slice(0,20);
+    S.projects.push(np);n++;logA("проект из чата: "+name)})});
+  return n}
 /* чат-планировщик (src:"planner", INTEGRATION.md п. 6.1): свой день (day), Работа или Дела, пуш до начала; важным становится только main */
 function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x.day||"")?x.day:p.day,day=!dd||dd<today?today:dd,work=x.type==="работа";
-  const t=task({id:x.id,name:String(x.name).trim(),min:x.min,at},work?{type:"работа",status:"todo",where:""}:{type:"дела",where:"today"});
-  if(work)t.due=day;else dueSync(t,day);
+  const pj=planProjFind(x.project,work?"работа":"дела"),none=x.day==="none"&&!at;   /* "none" — без даты: в проект или на склад */
+  const t=task({id:x.id,name:String(x.name).trim(),min:x.min,at},work?{type:"работа",status:none&&pj?"":"todo",where:""}:{type:"дела",where:none?"backlog":"today"});
+  if(pj)t.project=pj.id;
+  if(!none){if(work)t.due=day;else dueSync(t,day)}
   if(x.push!==undefined&&x.push!==null&&at&&+x.push>=0)t.push={before:+x.push};
-  if(x.main&&day===today)t.pick={day,star:true,at:NOW()};
+  if(x.main&&!none&&day===today)t.pick={day,star:true,at:NOW()};
   if(x.note)t.desc=String(x.note);
   return t}
 async function checkinsInit(){
