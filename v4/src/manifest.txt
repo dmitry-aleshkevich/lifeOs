@@ -74,5 +74,6 @@ features/minutka.js
 features/aiplan.js
 features/parts.js
 features/tags.js
+features/pencil.js
 screens/stats4.js
 core/boot.js

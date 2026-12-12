@@ -1913,8 +1913,36 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .chip.tagc:hover{color:var(--ink);border-color:var(--muted)}
 /* 12.12: меню задачи (и выпадающие списки) — поверх плашки курения внизу экрана, иначе нижние пункты под ней не нажать */
 .pop{z-index:320}
+/* 13.12 (OPEN п. 49): кнопка времени в строках Тройки, «Дальше» и таймлайна. Обычно — длительность; наведение — ▶;
+   идёт — оранжевый таймер с точкой, наведение — ⏸ и ✓; пауза — серый таймер, наведение — ▶ и ✓ */
+.rtw .mins{min-height:28px;height:28px;padding:0 10px;gap:6px;transition:background .15s,color .15s}
+.rtw .mins:not(.run):not(.pause):not(.over){background:transparent;color:var(--muted);font-weight:500}
+.rtw .mins:not(.run):not(.pause):not(.over)::before{display:none}
+.rtw .mins:not(.run):not(.pause):not(.over)[data-d]{font-size:0}
+.rtw .mins:not(.run):not(.pause):not(.over)[data-d]::after{content:attr(data-d);font-size:13px}
+.rtw:hover .mins:not(.run):not(.pause):not(.over){padding:0;font-size:0}
+.rtw:hover .mins:not(.run):not(.pause):not(.over)::after{content:none}
+.rtw:hover .mins:not(.run):not(.pause):not(.over)::before{display:inline-grid;content:"▶";background:var(--accent);color:#fff;width:28px;height:28px;font-size:10px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+.rtw .mins:is(.run,.pause,.over)>.pi{display:none}
+.rtw .mins.run>.pt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.rtw .mins.pause{background:var(--surface-3);color:var(--muted);border:1px solid var(--line)}
+.rtw:hover .mins:is(.run,.pause,.over){background:transparent;border:0;padding:0;gap:6px}
+.rtw:hover .mins:is(.run,.pause,.over)>.pi{display:inline-grid;width:28px;height:28px;background:var(--surface);color:var(--ink);border:1px solid var(--ring)}
+.rtw:hover .mins.pause>.pi{background:var(--accent);color:#fff;border:0}
+.rtw:hover .mins:is(.run,.pause,.over)>.pt{font-size:0;width:28px;height:28px;border-radius:50%;background:var(--done);display:inline-grid;place-items:center}
+.rtw:hover .mins:is(.run,.pause,.over)>.pt::before{content:"✓";width:auto;height:auto;background:none;margin:0;font-size:14px;font-weight:800;color:#08201d}
+.hnx .hnx-r.rtw{grid-template-columns:44px minmax(0,1fr) auto;align-items:center}
+/* 13.12: «Карандаш» — кнопка рядом с «Виджеты на Главной» и список мыслей */
+.hw-pair{position:absolute;right:0;top:0;display:flex;gap:8px}.hw-pair .hw-edit{position:static}
+.pn-btn.icob{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.pn-btn .pn-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.pnpop{width:320px;padding:12px;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.pnpop .pn-h{color:var(--muted);font-size:12px;margin-top:-2px}
+.pnpop .pn-in{background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:8px 10px}
+.pnpop .pn-r{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pnpop .pn-r span{flex:1;min-width:0}
+.pnpop .pn-e{color:var(--muted);font-size:13px;padding:6px 2px}
 </style>
-<script>window.LIFEOS_BUILD="c147a90239"</script>
+<script>window.LIFEOS_BUILD="6ad03993e2"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -6244,7 +6272,8 @@ function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.
   project:t.project||"",prio:t.prio||"",done:!!t.done};
   if(t.type==="дела")o.where=t.where||"";else o.status=t.status||"";
   if(t.col)o.col=t.col;if(t.link)o.parent=t.link;if(t.carry)o.carry=+t.carry||1;
-  if(isPick(t))o.pick=t.pick.star?"star":"imp";
+  if(t.pick&&t.pick.day&&t.pick.day>=dayISO()){o.pick=t.pick.star?"star":"imp";o.pickDay=t.pick.day}   /* 13.12: тройка и на будущие дни */
+  if(Number.isFinite(t.ord))o.ord=t.ord;if(t.focus)o.focus=true;
   if(t.desc)o.note=String(t.desc).slice(0,400);
   if(Array.isArray(t.check)&&t.check.length)o.check=t.check.map((c)=>({text:String(c.text||"").slice(0,100),done:!!c.done}));
   if(t.done){o.doneDay=t.doneAt?dayOf(t.doneAt):"";o.spent=pvMin(t.spent)}
@@ -6266,6 +6295,7 @@ function plannerView(now){
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
+    pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
 {const old=botDocs;botDocs=function(){const d=old();try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}return d}}
 
@@ -6275,7 +6305,25 @@ function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.day
   d.rt={morning:r("morning"),evening:r("evening")}}
 
 /* --- правки из чата --- */
-const PO_OPS=["edit","done","undone","delete","check","revert"];
+const PO_OPS=["edit","done","undone","delete","check","revert","pick","order","step","unstep","focus","start","day","pencil"];
+/* 13.12 (задание планировщика, п. 0–6): тройка на любую дату, закрыть день и «лучшее», порядок задач, шаги, фокус и таймер, карандаш.
+   Всё отменяется так же: Cmd+Z, «Отменить» на плашке или revert из чата (дни и карандаш — тоже, rec.extra) */
+const poDay=(x)=>/^\d{4}-\d\d-\d\d$/.test(String(x||""))?String(x):"";
+/* порядок: задачи из списка встают в этом порядке на те же места (ord и место в массиве), остальные не двигаются */
+function poOrder(ids){const ts=ids.map((id)=>byId(String(id))).filter((t,i,a)=>t&&a.indexOf(t)===i);if(ts.length<2)return 0;
+  const ords=ts.map((t,i)=>Number.isFinite(t.ord)?t.ord:S.tasks.indexOf(t)).sort((a,b)=>a-b),pos=ts.map((t)=>S.tasks.indexOf(t)).sort((a,b)=>a-b);
+  ts.forEach((t,i)=>{t.ord=ords[i]});pos.forEach((p,i)=>{S.tasks[p]=ts[i]});return ts.length}
+/* новый шаг задачи: после последнего шага (или после after), длительность и время — как скажут */
+function poStep(par,o){const nm=String(o.name||"").trim().slice(0,200);if(!nm)return null;
+  if(!par.box&&!hasKids(par))par.box=1;
+  const k=task({name:nm,min:+o.min>0?Math.round(+o.min):0,at:/^\d\d:\d\d$/.test(o.time||"")?o.time:""},{type:par.type,where:par.where,due:par.due||"",project:par.project||"",status:par.type==="работа"?(par.status||"todo"):"",link:par.id,rel:"post"});
+  const kids=kidsOf(par),aft=o.after?byId(String(o.after)):null,ref=aft&&aft.link===par.id?aft:kids[kids.length-1]||par;
+  S.tasks.splice(S.tasks.indexOf(ref)+1,0,k);return k}
+/* вынести шаг в отдельную задачу: остаётся рядом с бывшей задачей, тот же раздел и проект */
+function poUnstep(t){const par=byId(t.link);t.link="";t.rel="";delete t.aa;
+  if(par&&!hasKids(par))delete par.box;return true}
+function poFocus(t,on){if(t.done)return;if(on===false){delete t.focus;if(t.type==="работа"&&t.status==="doing")t.status="todo";return}
+  if(t.type==="работа")t.status="doing";else{t.where="today";t.focus=true;if(t.due&&t.due!==dayISO())t.due=dayISO()}}
 function poEdit(t,o){
   if(typeof o.name==="string"&&o.name.trim())t.name=o.name.trim().slice(0,200);
   if(o.min!==undefined&&+o.min>=0)t.min=Math.round(+o.min);
@@ -6309,26 +6357,48 @@ function poRevert(ref){const u=(S.plUndo||{})[ref];if(!u||u.back)return 0;let n=
   Object.entries(u.tasks).forEach(([id,was])=>{const i=S.tasks.findIndex((x)=>x.id===id);
     if(was===null){if(i>=0){S.tasks.splice(i,1);n++}}
     else if(i>=0){S.tasks[i]=was;n++}else{S.tasks.push(was);n++}});
+  const x=u.extra||{};
+  if(x.days)Object.entries(x.days).forEach(([d,v])=>{S.days=S.days||{};if(v===null)delete S.days[d];else S.days[d]=v;n++});
+  if("pencil" in x){S.pencil=x.pencil;n++}
+  if(x.close){if(x.close.v===null)delete S.day.close;else S.day.close=x.close.v}
   u.back=NOW();logA("отменены правки из чата "+ref);return n}
 function planOpsApply(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
   const seen=S.planSeen||(S.planSeen={}),undoMap=S.plUndo||(S.plUndo={});let n=0,first=true,last="";
   d.proposals.filter((p)=>p&&p.src==="planner"&&Array.isArray(p.ops)).sort((a,b)=>(a.at||0)-(b.at||0)).forEach((p)=>{
     const rec={},after=[];
+    const extra={};
     p.ops.forEach((o)=>{if(!o||!o.id||seen[o.id]||!PO_OPS.includes(o.op))return;seen[o.id]=NOW();
       if(first){pushUndo();first=false}
       if(o.op==="revert"){n+=poRevert(String(o.ref||""));return}
+      /* без одной задачи: день, карандаш, порядок */
+      if(o.op==="day"){const d=poDay(o.date)||dayISO();S.days=S.days||{};extra.days=extra.days||{};if(!(d in extra.days))extra.days[d]=S.days[d]?JSON.parse(JSON.stringify(S.days[d])):null;
+        const x=S.days[d]=S.days[d]||{};if(typeof o.best==="string")x.best=o.best.trim().slice(0,300);
+        if(o.close===true&&!x.closed){x.closed=NOW();if(d===dayISO()){extra.close=extra.close||{v:S.day.close?JSON.parse(JSON.stringify(S.day.close)):null};S.day.close=Object.assign({},S.day.close||{},{done:NOW(),k:"sum",run:false})}}
+        logA("из чата: день "+d+(o.close?" закрыт":"")+(o.best?" · лучшее":""));n++;return}
+      if(o.op==="pencil"){if(!("pencil" in extra))extra.pencil=JSON.parse(JSON.stringify(pencilAll()));
+        if(o.text)pencilAdd(o.text,"planner");else if(o.pencil&&o.remove)S.pencil=pencilAll().filter((x)=>x.id!==String(o.pencil));
+        logA("из чата: карандаш");n++;return}
+      if(o.op==="order"){const ids=(Array.isArray(o.tasks)?o.tasks:[]).map(String).slice(0,60);ids.forEach((id)=>{if(byId(id))poRemember(rec,id)});if(poOrder(ids)){logA("из чата: порядок "+ids.length);n++}return}
       const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
       if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;
       poRemember(rec,t.id);S.tasks.filter((k)=>k.link===t.id).forEach((k)=>poRemember(rec,k.id));
       if(o.op==="edit")poEdit(t,o);
+      else if(o.op==="pick"){const d=poDay(o.date)||dayISO();if(d<dayISO())return;S.tasks.filter((x)=>isPick(x,d)).forEach((x)=>poRemember(rec,x.id));setPick(t,o.pick==="star"||o.pick==="imp"?o.pick:null,true,d)}
+      else if(o.op==="step"){if(t.link)return;const k=poStep(t,o);if(!k)return;rec[k.id]=null}
+      else if(o.op==="unstep"){if(!t.link)return;poRemember(rec,t.link);poUnstep(t);if(o.day!==undefined||o.time!==undefined)poEdit(t,{day:o.day,time:o.time})}
+      else if(o.op==="focus")poFocus(t,o.on);
+      else if(o.op==="start"){if(!t.done&&!(t.tm&&t.tm.run)&&NOW()-(+p.at||0)<3*36e5)after.push(()=>startT(t))}   /* старое предложение таймер не запускает */
       else if(o.op==="check")poCheck(t,o);
       else if(o.op==="done"){if(!t.done)after.push(()=>{markDone(t);if(+o.spent>0)t.spent=+o.spent*60000})}
       else if(o.op==="undone"){if(t.done)reopen(t)}
       else if(o.op==="delete"){S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id)}
       logA("из чата: "+o.op+" "+nmq(t));n++});
     BATCH=true;try{after.forEach((f)=>{try{f()}catch(e){console.error(e)}})}finally{BATCH=false}
-    if(Object.keys(rec).length){undoMap[p.id]=Object.assign(undoMap[p.id]||{at:NOW(),tasks:{}},{});Object.entries(rec).forEach(([k,v])=>{if(!(k in undoMap[p.id].tasks))undoMap[p.id].tasks[k]=v});last=p.id}});
+    if(Object.keys(rec).length||Object.keys(extra).length){const u=undoMap[p.id]=undoMap[p.id]||{at:NOW(),tasks:{}};Object.entries(rec).forEach(([k,v])=>{if(!(k in u.tasks))u.tasks[k]=v});
+      if(Object.keys(extra).length){u.extra=u.extra||{};if(extra.days){u.extra.days=u.extra.days||{};Object.entries(extra.days).forEach(([d,v])=>{if(!(d in u.extra.days))u.extra.days[d]=v})}
+        if("pencil" in extra&&!("pencil" in u.extra))u.extra.pencil=extra.pencil;if(extra.close&&!u.extra.close)u.extra.close=extra.close}
+      last=p.id}});
   const old=NOW()-7*864e5;Object.keys(undoMap).forEach((k)=>{if((undoMap[k].at||0)<old)delete undoMap[k]});
   if(!n)return;save();render();poNote("Из чата изменено: "+n,last)}
 function poNote(text,ref){note(text);const t=document.getElementById("note2");if(!t)return;
@@ -6843,7 +6913,7 @@ function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(don
   const meta=[];const p=S.projects.find((x)=>x.id===t.project);if(p)meta.push(p.name);if(t.at)meta.push(t.at);if(done&&t.doneAt)meta.push("сделано в "+clock(t.doneAt));
   tx.append(nm,el("small",null,meta.join(" · ")));
   tx.onclick=()=>{UI.sys=t.type;UI.view="tasks";UI.open=t.id;render()};
-  r.append(ck,tx);if(!done&&!isCheck(t))r.appendChild(pillBtn(t,""));
+  r.append(ck,tx);if(!done&&!isCheck(t)){const pb=pillBtn(t,"");if(t.min)pb.dataset.d=hmTxt(t.min);r.classList.add("rtw");r.appendChild(pb)}   /* 13.12 (п. 49): длительность, при наведении ▶ */
   onMenu(r,(x,y)=>taskMenu(t,x,y));return r}
 function hPicks(type){const work=type==="работа",day=dayISO(),list=pickList(type,day),s=pickStats(type,day),lv=pickLevel(s.done);
   const b=hBox(type==="all"?"Тройка дня":work?"Работа":"Дела","важных "+list.length,"hpick"+(work?" work":""));
@@ -7561,7 +7631,7 @@ function hNowPick(){if(!hwList().some((w)=>w.kind==="now"))return null;
 function hNext(w){const b=hBox("Дальше","","hnx"),skip=hNowPick(),list=hNextList().filter((x)=>x.t!==skip),max=w&&w.size!=="S"?9:4;
   if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}
   list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":"")+prioCls(t));
-    r.append(el("span","hnx-at",t.at),el("b",null,t.name),el("small",null,t.min?hmTxt(t.min):""));
+    r.append(el("span","hnx-at",t.at),el("b",null,t.name));{const pb=pillBtn(t,"");if(t.min)pb.dataset.d=hmTxt(t.min);r.classList.add("rtw");r.appendChild(pb)}   /* 13.12 (п. 49) */
     r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};b.appendChild(r)});
   if(list.length>max)b.appendChild(el("small","hb-more","ещё "+(list.length-max)));
   return b}
@@ -8648,6 +8718,7 @@ function railPaint(){
     else if(lane){s.style.left=L0+"px"}
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
     const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
+    {const pb=li.querySelector(":scope>.mins");if(pb){s.classList.add("rtw");if(t.min)pb.dataset.d=hmTxt(t.min)}}   /* 13.12 (п. 49) */
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
   railPin(wr,h0,k);
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);
@@ -9140,6 +9211,29 @@ function tagPop(g,x,y){const ts=S.tasks.filter((t)=>(t.tags||[]).includes(g.id)&
   gs.forEach((g)=>{const c=button("chip tagc","#"+g.name);c.dataset.tag=g.id;c.title="Задачи с тегом";
     c.onclick=(e)=>{e.stopPropagation();const r=c.getBoundingClientRect();tagPop(g,r.left,r.bottom+4)};meta.appendChild(c)});
   return li}}
+/* ---------- 13.12 (задание планировщика, п. 6) · «Карандаш»: мысль, которая не задача ----------
+   «надо бы в банк», «может, купить…» — записано, чтобы не забыть, но в планы и счётчики не идёт.
+   S.pencil [{id,text,at,src}]. На Главной в шапке — кнопка-карандаш с числом: список, «В задачи», «Убрать», поле «Записать». */
+const pencilAll=()=>Array.isArray(S.pencil)?S.pencil:(S.pencil=[]);
+function pencilAdd(text,src){const s=String(text||"").trim().slice(0,300);if(!s)return null;const x={id:"pn-"+uid(),text:s,at:NOW()};if(src)x.src=src;pencilAll().unshift(x);return x}
+function pencilToTask(x){const t=makeTask({name:x.text.slice(0,200),min:0,at:""},{type:"дела",where:"backlog"});S.pencil=pencilAll().filter((y)=>y!==x);logA("из карандаша в задачи: "+x.text);return t}
+function pencilPop(btn){closePop();const p=el("div","pop pnpop");p.appendChild(icoTxt(el("b"),"note","Карандаш",15));
+  p.appendChild(el("small","pn-h","Мысли, которые пока не задачи"));
+  const inp=el("input","pn-in");inp.type="text";inp.placeholder="Записать мысль…";inp.maxLength=300;
+  inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"&&inp.value.trim()){pushUndo();pencilAdd(inp.value);save();render();const b=document.querySelector(".pn-btn");if(b)pencilPop(b)}else if(e.key==="Escape")closePop()};
+  p.appendChild(inp);
+  const l=pencilAll();if(!l.length)p.appendChild(el("div","pn-e","Пусто"));
+  l.slice(0,30).forEach((x)=>{const r=el("div","pn-r");r.appendChild(el("span",null,x.text));
+    const go=icoBtn("pn-go","plus","В задачи",14),dl=icoBtn("pn-x","close","Убрать",14);
+    go.onclick=(e)=>{e.stopPropagation();pencilToTask(x);save();render();note("В задачах: склад Дел")};
+    dl.onclick=(e)=>{e.stopPropagation();pushUndo();S.pencil=pencilAll().filter((y)=>y!==x);save();render();const b=document.querySelector(".pn-btn");if(b)pencilPop(b)};
+    r.append(go,dl);p.appendChild(r)});
+  p.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(p);
+  const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,r.right-320)+"px";setTimeout(()=>inp.focus(),0);
+  const out=(e)=>{if(!p.isConnected||!p.contains(e.target)&&!e.target.closest(".pn-btn")){p.remove();document.removeEventListener("pointerdown",out,true)}};
+  setTimeout(()=>document.addEventListener("pointerdown",out,true),0)}
+{const o=hwEditBtn;hwEditBtn=function(){const b=o(),w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
+  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}}
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

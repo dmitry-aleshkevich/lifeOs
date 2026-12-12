@@ -29,7 +29,7 @@ function hNowPick(){if(!hwList().some((w)=>w.kind==="now"))return null;
 function hNext(w){const b=hBox("Дальше","","hnx"),skip=hNowPick(),list=hNextList().filter((x)=>x.t!==skip),max=w&&w.size!=="S"?9:4;
   if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}
   list.slice(0,max).forEach(({t,dl})=>{const r=el("div","hnx-r"+(dl<=0?" now":"")+(t.type==="работа"?" work":"")+prioCls(t));
-    r.append(el("span","hnx-at",t.at),el("b",null,t.name),el("small",null,t.min?hmTxt(t.min):""));
+    r.append(el("span","hnx-at",t.at),el("b",null,t.name));{const pb=pillBtn(t,"");if(t.min)pb.dataset.d=hmTxt(t.min);r.classList.add("rtw");r.appendChild(pb)}   /* 13.12 (п. 49) */
     r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};b.appendChild(r)});
   if(list.length>max)b.appendChild(el("small","hb-more","ещё "+(list.length-max)));
   return b}

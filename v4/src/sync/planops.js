@@ -12,7 +12,8 @@ function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.
   project:t.project||"",prio:t.prio||"",done:!!t.done};
   if(t.type==="дела")o.where=t.where||"";else o.status=t.status||"";
   if(t.col)o.col=t.col;if(t.link)o.parent=t.link;if(t.carry)o.carry=+t.carry||1;
-  if(isPick(t))o.pick=t.pick.star?"star":"imp";
+  if(t.pick&&t.pick.day&&t.pick.day>=dayISO()){o.pick=t.pick.star?"star":"imp";o.pickDay=t.pick.day}   /* 13.12: тройка и на будущие дни */
+  if(Number.isFinite(t.ord))o.ord=t.ord;if(t.focus)o.focus=true;
   if(t.desc)o.note=String(t.desc).slice(0,400);
   if(Array.isArray(t.check)&&t.check.length)o.check=t.check.map((c)=>({text:String(c.text||"").slice(0,100),done:!!c.done}));
   if(t.done){o.doneDay=t.doneAt?dayOf(t.doneAt):"";o.spent=pvMin(t.spent)}
@@ -34,6 +35,7 @@ function plannerView(now){
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
+    pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
 {const old=botDocs;botDocs=function(){const d=old();try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}return d}}
 
@@ -43,7 +45,25 @@ function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.day
   d.rt={morning:r("morning"),evening:r("evening")}}
 
 /* --- правки из чата --- */
-const PO_OPS=["edit","done","undone","delete","check","revert"];
+const PO_OPS=["edit","done","undone","delete","check","revert","pick","order","step","unstep","focus","start","day","pencil"];
+/* 13.12 (задание планировщика, п. 0–6): тройка на любую дату, закрыть день и «лучшее», порядок задач, шаги, фокус и таймер, карандаш.
+   Всё отменяется так же: Cmd+Z, «Отменить» на плашке или revert из чата (дни и карандаш — тоже, rec.extra) */
+const poDay=(x)=>/^\d{4}-\d\d-\d\d$/.test(String(x||""))?String(x):"";
+/* порядок: задачи из списка встают в этом порядке на те же места (ord и место в массиве), остальные не двигаются */
+function poOrder(ids){const ts=ids.map((id)=>byId(String(id))).filter((t,i,a)=>t&&a.indexOf(t)===i);if(ts.length<2)return 0;
+  const ords=ts.map((t,i)=>Number.isFinite(t.ord)?t.ord:S.tasks.indexOf(t)).sort((a,b)=>a-b),pos=ts.map((t)=>S.tasks.indexOf(t)).sort((a,b)=>a-b);
+  ts.forEach((t,i)=>{t.ord=ords[i]});pos.forEach((p,i)=>{S.tasks[p]=ts[i]});return ts.length}
+/* новый шаг задачи: после последнего шага (или после after), длительность и время — как скажут */
+function poStep(par,o){const nm=String(o.name||"").trim().slice(0,200);if(!nm)return null;
+  if(!par.box&&!hasKids(par))par.box=1;
+  const k=task({name:nm,min:+o.min>0?Math.round(+o.min):0,at:/^\d\d:\d\d$/.test(o.time||"")?o.time:""},{type:par.type,where:par.where,due:par.due||"",project:par.project||"",status:par.type==="работа"?(par.status||"todo"):"",link:par.id,rel:"post"});
+  const kids=kidsOf(par),aft=o.after?byId(String(o.after)):null,ref=aft&&aft.link===par.id?aft:kids[kids.length-1]||par;
+  S.tasks.splice(S.tasks.indexOf(ref)+1,0,k);return k}
+/* вынести шаг в отдельную задачу: остаётся рядом с бывшей задачей, тот же раздел и проект */
+function poUnstep(t){const par=byId(t.link);t.link="";t.rel="";delete t.aa;
+  if(par&&!hasKids(par))delete par.box;return true}
+function poFocus(t,on){if(t.done)return;if(on===false){delete t.focus;if(t.type==="работа"&&t.status==="doing")t.status="todo";return}
+  if(t.type==="работа")t.status="doing";else{t.where="today";t.focus=true;if(t.due&&t.due!==dayISO())t.due=dayISO()}}
 function poEdit(t,o){
   if(typeof o.name==="string"&&o.name.trim())t.name=o.name.trim().slice(0,200);
   if(o.min!==undefined&&+o.min>=0)t.min=Math.round(+o.min);
@@ -77,26 +97,48 @@ function poRevert(ref){const u=(S.plUndo||{})[ref];if(!u||u.back)return 0;let n=
   Object.entries(u.tasks).forEach(([id,was])=>{const i=S.tasks.findIndex((x)=>x.id===id);
     if(was===null){if(i>=0){S.tasks.splice(i,1);n++}}
     else if(i>=0){S.tasks[i]=was;n++}else{S.tasks.push(was);n++}});
+  const x=u.extra||{};
+  if(x.days)Object.entries(x.days).forEach(([d,v])=>{S.days=S.days||{};if(v===null)delete S.days[d];else S.days[d]=v;n++});
+  if("pencil" in x){S.pencil=x.pencil;n++}
+  if(x.close){if(x.close.v===null)delete S.day.close;else S.day.close=x.close.v}
   u.back=NOW();logA("отменены правки из чата "+ref);return n}
 function planOpsApply(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
   const seen=S.planSeen||(S.planSeen={}),undoMap=S.plUndo||(S.plUndo={});let n=0,first=true,last="";
   d.proposals.filter((p)=>p&&p.src==="planner"&&Array.isArray(p.ops)).sort((a,b)=>(a.at||0)-(b.at||0)).forEach((p)=>{
     const rec={},after=[];
+    const extra={};
     p.ops.forEach((o)=>{if(!o||!o.id||seen[o.id]||!PO_OPS.includes(o.op))return;seen[o.id]=NOW();
       if(first){pushUndo();first=false}
       if(o.op==="revert"){n+=poRevert(String(o.ref||""));return}
+      /* без одной задачи: день, карандаш, порядок */
+      if(o.op==="day"){const d=poDay(o.date)||dayISO();S.days=S.days||{};extra.days=extra.days||{};if(!(d in extra.days))extra.days[d]=S.days[d]?JSON.parse(JSON.stringify(S.days[d])):null;
+        const x=S.days[d]=S.days[d]||{};if(typeof o.best==="string")x.best=o.best.trim().slice(0,300);
+        if(o.close===true&&!x.closed){x.closed=NOW();if(d===dayISO()){extra.close=extra.close||{v:S.day.close?JSON.parse(JSON.stringify(S.day.close)):null};S.day.close=Object.assign({},S.day.close||{},{done:NOW(),k:"sum",run:false})}}
+        logA("из чата: день "+d+(o.close?" закрыт":"")+(o.best?" · лучшее":""));n++;return}
+      if(o.op==="pencil"){if(!("pencil" in extra))extra.pencil=JSON.parse(JSON.stringify(pencilAll()));
+        if(o.text)pencilAdd(o.text,"planner");else if(o.pencil&&o.remove)S.pencil=pencilAll().filter((x)=>x.id!==String(o.pencil));
+        logA("из чата: карандаш");n++;return}
+      if(o.op==="order"){const ids=(Array.isArray(o.tasks)?o.tasks:[]).map(String).slice(0,60);ids.forEach((id)=>{if(byId(id))poRemember(rec,id)});if(poOrder(ids)){logA("из чата: порядок "+ids.length);n++}return}
       const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
       if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;
       poRemember(rec,t.id);S.tasks.filter((k)=>k.link===t.id).forEach((k)=>poRemember(rec,k.id));
       if(o.op==="edit")poEdit(t,o);
+      else if(o.op==="pick"){const d=poDay(o.date)||dayISO();if(d<dayISO())return;S.tasks.filter((x)=>isPick(x,d)).forEach((x)=>poRemember(rec,x.id));setPick(t,o.pick==="star"||o.pick==="imp"?o.pick:null,true,d)}
+      else if(o.op==="step"){if(t.link)return;const k=poStep(t,o);if(!k)return;rec[k.id]=null}
+      else if(o.op==="unstep"){if(!t.link)return;poRemember(rec,t.link);poUnstep(t);if(o.day!==undefined||o.time!==undefined)poEdit(t,{day:o.day,time:o.time})}
+      else if(o.op==="focus")poFocus(t,o.on);
+      else if(o.op==="start"){if(!t.done&&!(t.tm&&t.tm.run)&&NOW()-(+p.at||0)<3*36e5)after.push(()=>startT(t))}   /* старое предложение таймер не запускает */
       else if(o.op==="check")poCheck(t,o);
       else if(o.op==="done"){if(!t.done)after.push(()=>{markDone(t);if(+o.spent>0)t.spent=+o.spent*60000})}
       else if(o.op==="undone"){if(t.done)reopen(t)}
       else if(o.op==="delete"){S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id)}
       logA("из чата: "+o.op+" "+nmq(t));n++});
     BATCH=true;try{after.forEach((f)=>{try{f()}catch(e){console.error(e)}})}finally{BATCH=false}
-    if(Object.keys(rec).length){undoMap[p.id]=Object.assign(undoMap[p.id]||{at:NOW(),tasks:{}},{});Object.entries(rec).forEach(([k,v])=>{if(!(k in undoMap[p.id].tasks))undoMap[p.id].tasks[k]=v});last=p.id}});
+    if(Object.keys(rec).length||Object.keys(extra).length){const u=undoMap[p.id]=undoMap[p.id]||{at:NOW(),tasks:{}};Object.entries(rec).forEach(([k,v])=>{if(!(k in u.tasks))u.tasks[k]=v});
+      if(Object.keys(extra).length){u.extra=u.extra||{};if(extra.days){u.extra.days=u.extra.days||{};Object.entries(extra.days).forEach(([d,v])=>{if(!(d in u.extra.days))u.extra.days[d]=v})}
+        if("pencil" in extra&&!("pencil" in u.extra))u.extra.pencil=extra.pencil;if(extra.close&&!u.extra.close)u.extra.close=extra.close}
+      last=p.id}});
   const old=NOW()-7*864e5;Object.keys(undoMap).forEach((k)=>{if((undoMap[k].at||0)<old)delete undoMap[k]});
   if(!n)return;save();render();poNote("Из чата изменено: "+n,last)}
 function poNote(text,ref){note(text);const t=document.getElementById("note2");if(!t)return;

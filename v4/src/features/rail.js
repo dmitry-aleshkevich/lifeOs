@@ -112,6 +112,7 @@ function railPaint(){
     else if(lane){s.style.left=L0+"px"}
     const li=card(t,{noAt:true,rail:true});li.dataset.rail="1";li.title=t.name+" · "+railHm(a)+"–"+railHm(z);
     const nameBox=li.querySelector(".txt");if(nameBox)nameBox.appendChild(el("small","rl-time",railHm(a)+"–"+railHm(z)));{const pr=t.link&&byId(t.link),hb=li.querySelector(".txt");if(pr&&hb)hb.appendChild(el("small","kpar","↳ "+pr.name))}
+    {const pb=li.querySelector(":scope>.mins");if(pb){s.classList.add("rtw");if(t.min)pb.dataset.d=hmTxt(t.min)}}   /* 13.12 (п. 49) */
     s.appendChild(li);boxSegs(s,t,k);const rs=el("div","rs");rs.dataset.rid=t.id;rs.title="Тяни — длительность";s.appendChild(rs);wr.appendChild(s)});
   railPin(wr,h0,k);
   const off=el("div","rl-off","⤓ Убрать время");off.hidden=true;r.appendChild(off);

@@ -11,7 +11,7 @@ function hRow(t){const day=dayISO(),done=pickDoneOn(t,day),r=el("div","hrw"+(don
   const meta=[];const p=S.projects.find((x)=>x.id===t.project);if(p)meta.push(p.name);if(t.at)meta.push(t.at);if(done&&t.doneAt)meta.push("сделано в "+clock(t.doneAt));
   tx.append(nm,el("small",null,meta.join(" · ")));
   tx.onclick=()=>{UI.sys=t.type;UI.view="tasks";UI.open=t.id;render()};
-  r.append(ck,tx);if(!done&&!isCheck(t))r.appendChild(pillBtn(t,""));
+  r.append(ck,tx);if(!done&&!isCheck(t)){const pb=pillBtn(t,"");if(t.min)pb.dataset.d=hmTxt(t.min);r.classList.add("rtw");r.appendChild(pb)}   /* 13.12 (п. 49): длительность, при наведении ▶ */
   onMenu(r,(x,y)=>taskMenu(t,x,y));return r}
 function hPicks(type){const work=type==="работа",day=dayISO(),list=pickList(type,day),s=pickStats(type,day),lv=pickLevel(s.done);
   const b=hBox(type==="all"?"Тройка дня":work?"Работа":"Дела","важных "+list.length,"hpick"+(work?" work":""));

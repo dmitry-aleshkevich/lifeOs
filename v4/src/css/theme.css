@@ -1428,3 +1428,31 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .chip.tagc:hover{color:var(--ink);border-color:var(--muted)}
 /* 12.12: меню задачи (и выпадающие списки) — поверх плашки курения внизу экрана, иначе нижние пункты под ней не нажать */
 .pop{z-index:320}
+/* 13.12 (OPEN п. 49): кнопка времени в строках Тройки, «Дальше» и таймлайна. Обычно — длительность; наведение — ▶;
+   идёт — оранжевый таймер с точкой, наведение — ⏸ и ✓; пауза — серый таймер, наведение — ▶ и ✓ */
+.rtw .mins{min-height:28px;height:28px;padding:0 10px;gap:6px;transition:background .15s,color .15s}
+.rtw .mins:not(.run):not(.pause):not(.over){background:transparent;color:var(--muted);font-weight:500}
+.rtw .mins:not(.run):not(.pause):not(.over)::before{display:none}
+.rtw .mins:not(.run):not(.pause):not(.over)[data-d]{font-size:0}
+.rtw .mins:not(.run):not(.pause):not(.over)[data-d]::after{content:attr(data-d);font-size:13px}
+.rtw:hover .mins:not(.run):not(.pause):not(.over){padding:0;font-size:0}
+.rtw:hover .mins:not(.run):not(.pause):not(.over)::after{content:none}
+.rtw:hover .mins:not(.run):not(.pause):not(.over)::before{display:inline-grid;content:"▶";background:var(--accent);color:#fff;width:28px;height:28px;font-size:10px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
+.rtw .mins:is(.run,.pause,.over)>.pi{display:none}
+.rtw .mins.run>.pt::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.rtw .mins.pause{background:var(--surface-3);color:var(--muted);border:1px solid var(--line)}
+.rtw:hover .mins:is(.run,.pause,.over){background:transparent;border:0;padding:0;gap:6px}
+.rtw:hover .mins:is(.run,.pause,.over)>.pi{display:inline-grid;width:28px;height:28px;background:var(--surface);color:var(--ink);border:1px solid var(--ring)}
+.rtw:hover .mins.pause>.pi{background:var(--accent);color:#fff;border:0}
+.rtw:hover .mins:is(.run,.pause,.over)>.pt{font-size:0;width:28px;height:28px;border-radius:50%;background:var(--done);display:inline-grid;place-items:center}
+.rtw:hover .mins:is(.run,.pause,.over)>.pt::before{content:"✓";width:auto;height:auto;background:none;margin:0;font-size:14px;font-weight:800;color:#08201d}
+.hnx .hnx-r.rtw{grid-template-columns:44px minmax(0,1fr) auto;align-items:center}
+/* 13.12: «Карандаш» — кнопка рядом с «Виджеты на Главной» и список мыслей */
+.hw-pair{position:absolute;right:0;top:0;display:flex;gap:8px}.hw-pair .hw-edit{position:static}
+.pn-btn.icob{position:relative;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.pn-btn .pn-n{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-style:normal;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.pnpop{width:320px;padding:12px;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.pnpop .pn-h{color:var(--muted);font-size:12px;margin-top:-2px}
+.pnpop .pn-in{background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:8px 10px}
+.pnpop .pn-r{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pnpop .pn-r span{flex:1;min-width:0}
+.pnpop .pn-e{color:var(--muted);font-size:13px;padding:6px 2px}
