@@ -4,9 +4,9 @@ const saveDnb=()=>{write("lifeos.v2b.dnb",{day:dayISO(),min:DNB.min,off:DNB.off}
 const hms=(ms)=>{const sec=Math.max(0,Math.floor(ms/1000)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s2=sec%60,p=(n)=>String(n).padStart(2,"0");return h?h+":"+p(m)+":"+p(s2):p(m)+":"+p(s2)};
 /* вечер: баннер с 21:00 считает время до вечерней рутины (за час до отбоя из привычки «Отбой до ЧЧ:ММ», по умолчанию 02:00),
    тон зелёный → жёлтый → оранжевый → красный (запас: время до рутины минус длительность дел) → фиолетовый (рутина, счёт до отбоя) */
-const BED_LEAD=60;
+const BED_LEAD=60,BED_MAX=720;   /* отбой — от 23:00 до 09:00 (было до 04:00: дальше ручка не ставилась) */
 const evDur=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r+" мин":""):r+" мин"};
-function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):Number.isFinite(S.bedR)?(1260+S.bedR)%1440:120;return Math.min(420,Math.max(120,(bm-21*60+1440)%1440))}
+function bedRel(){const h=(S.habits||[]).find((x)=>x.id==="sleep"),m=/(\d{1,2}):(\d{2})/.exec(h&&h.name||""),bm=m?(+m[1]%24)*60+(+m[2]):Number.isFinite(S.bedR)?(1260+S.bedR)%1440:120;return Math.min(BED_MAX,Math.max(120,(bm-21*60+1440)%1440))}
 /* 08.12: булавка 🌙 — начало вечерней рутины в минутах от 21:00. Обычно за час до отбоя (01:00 при отбое 02:00);
    S.eve.def — своё обычное время, S.eve.day {d,m} — сдвиг только на сегодня. Пуш «🌙 Вечер» сдвигается на столько же */
 function eveDef(){const d=S.eve&&S.eve.def;return Math.max(0,Math.min(bedRel()-15,Number.isFinite(d)?d:bedRel()-BED_LEAD))}

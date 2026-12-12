@@ -103,18 +103,23 @@ function dlSvg(f,o){
   if(f.today){const nm=f.now%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),[lx,ly]=P(R+SW/2+16,g.a(nm));
     h+=`<line class="dl-now" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
     h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--accent)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${hm2(nm)}</text>`}}
-  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h;
+  const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h+`<circle class="dl-ref" cx="${C}" cy="${C}" r="${R}" fill="none" stroke="none" pointer-events="none"/>`;
   /* ручки: подъём, вечер, отбой — тянуть по кругу (шаг 15 мин). В виде «бодрствование» подъём и отбой — края щели, тянется только вечер */
   const hs=[["wake",f.wake,"sun","Подъём и утро"],["eve",f.eve,"moon","Начало вечера"],["bed",f.bed,"bed","Отбой"]];
-    hs.forEach(([k,m,ic,lb])=>{const drag=!g.awake||k==="eve",G=document.createElementNS(NS,"g"),[x,y]=P(R,g.a(m));
+    hs.forEach(([k,m,ic,lb])=>{const drag=(!g.awake||k==="eve")&&!o.nodrag,G=document.createElementNS(NS,"g"),[x,y]=P(R,g.a(m));
     G.setAttribute("class",drag?"hd-h":"hd-k");G.dataset.k=k;G.setAttribute("transform","translate("+x.toFixed(1)+" "+y.toFixed(1)+")");
     G.innerHTML=`<circle r="11" fill="var(--surface-2)" stroke="#E8C547" stroke-width="2"/><g transform="translate(-6.5 -6.5) scale(.54)" color="#E8C547">${ico(ic,24).replace(/^<svg[^>]*>|<\/svg>$/g,"")}</g><${"title"}>${lb} ${hm2(m)}${drag?" — тяни по кругу":""}</${"title"}>`;
     G.querySelector("g").setAttribute("fill","none");G.querySelector("g").setAttribute("stroke","currentColor");G.querySelector("g").setAttribute("stroke-width","2.2");
     if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
       let cur=m;const tip=o.tip;
       /* курсор → координаты круга через матрицу самого svg: верно при любом масштабе доски (zoom) и любой форме плитки */
-      const mv=(ev)=>{const M=svg.getScreenCTM();if(!M)return;const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const q=pt.matrixTransform(M.inverse()),dx=q.x-C,dy=q.y-C;const deg=Math.atan2(dy,dx)*180/Math.PI;
-        cur=Math.round(g.m(deg)/15)*15%1440;const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
+      const mv=(ev)=>{const rf=svg.querySelector(".dl-ref").getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);const deg=Math.atan2(dy,dx)*180/Math.PI;
+        cur=Math.round(g.m(deg)/15)*15%1440;if(k==="wake")cur=Math.min(14*60,Math.max(4*60,cur));else if(k==="bed")cur=(1260+Math.min(BED_MAX,Math.max(120,((cur-1260)%1440+1440)%1440)))%1440;
+        const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
+        /* дуги перерисовываются сразу: утро едет с подъёмом, вечер — с отбоем (той же длины) */
+        const f2=Object.assign({},f,{[k]:cur});if(k==="bed")f2.eve=(f.eve+(((cur-f.bed)%1440+2160)%1440-720)+1440)%1440;
+        const n=dlSvg(f2,Object.assign({},o,{nodrag:1}));[...svg.childNodes].forEach((x)=>{if(!x.classList||!x.classList.contains("hd-h")&&!x.classList.contains("hd-k"))x.remove()});
+        const first=svg.querySelector(".hd-h,.hd-k");[...n.childNodes].forEach((x)=>{if(x.classList&&(x.classList.contains("hd-h")||x.classList.contains("hd-k"))){const y=svg.querySelector("[data-k="+x.dataset.k+"]");if(y&&y!==G)y.setAttribute("transform",x.getAttribute("transform"))}else svg.insertBefore(x,first)});
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
       const up=()=>{G.removeEventListener("pointermove",mv);G.removeEventListener("pointerup",up);G.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
         if(cur===m)return;if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
