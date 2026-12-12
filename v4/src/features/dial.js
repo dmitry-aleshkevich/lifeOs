@@ -227,5 +227,18 @@ function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():day
   ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip}),dlCenter(f),tip);
   const L=el("div","dl-l");L.append(top,ring);w.append(L,dlSide(f,o));return w}
 /* 11.12: круг — большой виджет (во всю ширину); один раз переводит у всех, дальше размер меняется как обычно */
-function hDial2(w){if(w&&S.home&&!S.home.dXL){S.home.dXL=1;w.size="XL";save();setTimeout(render,0)}const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());return b}
+function hDial2(w){if(w&&S.home&&!S.home.dXL){S.home.dXL=1;w.size="XL";save();setTimeout(render,0)}const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());requestAnimationFrame(()=>dlFit(b));return b}
+/* 13.12 (полный дебаг): правая колонка круга на доске фиксированной высоты — списки урезаются целыми строками
+   («Без времени», потом «Важное», потом строки «Собрать день»), вместо них — «ещё N»; итог окон всегда виден */
+function dlFit(box){const side=box&&box.querySelector(".hband .dl-side");if(!side)return;
+  const over=()=>side.scrollHeight>side.clientHeight+1||[...side.querySelectorAll(".dl-nt,.dl-act")].some((b)=>b.scrollHeight>b.clientHeight+1);
+  const more=(blk,n)=>{let m=blk.querySelector(":scope>.dl-fit");if(!m){m=el("small","dl-miss dl-fit");const ft=blk.querySelector(":scope>.dl-ft");blk.insertBefore(m,ft||null)}
+    const was=+(blk.dataset.cut||0)+n,old=blk.querySelector(":scope>.dl-miss:not(.dl-fit)"),base=old?+(String(old.textContent).match(/\d+/)||[0])[0]:0;if(old)old.remove();
+    blk.dataset.cut=String(was);m.textContent="ещё "+(was+base)};
+  for(let i=0;i<40&&over();i++){let done=false;
+    for(const q of [".dl-nt:not(.dl-imp)",".dl-imp",".dl-act.open"]){const blk=side.querySelector(q);if(!blk)continue;const rows=blk.querySelectorAll(":scope>.dl-pr");
+      if(rows.length>1){rows[rows.length-1].remove();more(blk,1);done=true;break}}
+    if(done)continue;
+    const nt=side.querySelector(".dl-nt:not(.dl-imp)")||side.querySelector(".dl-imp");if(nt){nt.remove();continue}
+    break}}
 HW.dial={t:"День",size:"XL",make:(w)=>hDial2(w)};

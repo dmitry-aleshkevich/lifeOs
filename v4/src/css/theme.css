@@ -1456,3 +1456,9 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .pnpop .pn-in{background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:8px 10px}
 .pnpop .pn-r{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pnpop .pn-r span{flex:1;min-width:0}
 .pnpop .pn-e{color:var(--muted);font-size:13px;padding:6px 2px}
+/* 13.12 (полный дебаг): плашка тега без точки; «Финансы» на доске не вылезают из плитки; «Важное» в круге — одна метка */
+.chip.tagc::before{display:none}
+.hband>.hfin .fin-home>*{min-height:0;max-height:100%;overflow:hidden}
+.dl-imp .dl-pr.prio-hi span{box-shadow:none;padding-left:0}
+/* 13.12 (полный дебаг): плавающая плашка курения внизу не закрывает конец страницы — под неё можно долистать */
+body:has(#smq:not([hidden])){padding-bottom:120px}

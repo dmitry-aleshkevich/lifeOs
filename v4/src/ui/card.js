@@ -21,7 +21,7 @@ function startDelta(t){   /* мс до времени начала сегодн�
   if(!t||!t.at||t.done||t.tm||t.archived)return null;
   const [y,m,d]=dayOf(NOW()).split("-").map(Number);
   const key=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-  if(!(t.due===key||(!t.due&&t.where==="today")))return null;
+  if(!(t.due===key||(!t.due&&(t.type==="работа"?t.status==="todo"||t.status==="doing":t.where==="today"))))return null;   /* 13.12: работа без даты — как в круге и таймлайне (planIsToday) */
   const [hh,mm]=t.at.split(":").map(Number);if(!(hh>=0&&mm>=0))return null;
   return new Date(y,m-1,d+(hh<4?1:0),hh,mm,0,0).getTime()-NOW()}
 function untilInfo(t){

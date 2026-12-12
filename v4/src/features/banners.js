@@ -38,7 +38,7 @@ function evData(ph,items){
     if(lm<=30||slack<0)tone="hot";else if(lm<=90||slack<=30)tone="warm";else if(lm<=180)tone="note";else tone="calm";
     head=tone==="hot"?(slack<0&&lm>30?"Всего не успеть — выбери главное":"Закрывай начатое"):tone==="warm"?"Пора собираться, закрывай главное":tone==="note"?"Вечер приближается":"Можно спокойно работать"}
   const gap=!left||over||tone==="go"?"":(slack>=0?" · запас "+evDur(slack):" · не хватает "+evDur(-slack));
-  const sub=inEv?"Вечерняя рутина: ещё "+items.filter((t)=>!t.done).length
+  const nLeft=items.filter((t)=>!t.done).length,sub=inEv?(nLeft?"осталось пунктов: "+nLeft:"все пункты сделаны")   /* 13.12: заголовок уже «Вечерняя рутина» — не повторяем */
     :(left?"Дел ещё на "+evDur(rest)+gap:"Дела закрыты — можно на вечернюю рутину")+" · важных "+pickStats("дела").done+" из 3";
   return {ms,lbl,over,late:tone==="hot",go:ph==="day",sub,tone,p,head,rest,slack,rel,routMs,bedMs}}
 function evScale(e){
