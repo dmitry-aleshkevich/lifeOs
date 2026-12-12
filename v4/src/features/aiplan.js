@@ -12,7 +12,7 @@ function aiTasks(){
   const today=dayISO(),tm=addDays(today,1);
   return S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)).slice(0,300).map((t)=>({
     id:t.id,name:String(t.name||"").slice(0,80),type:t.type,day:t.due||(t.type==="дела"?(t.where==="today"?today:t.where==="tomorrow"?tm:""):""),
-    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",project:t.project||"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
+    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",project:t.project||"",prio:t.prio||"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
 const aiPrj=(id)=>id?(S.projects||[]).find((p)=>p.id===id):null;
 const aiProjects=()=>(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived).slice(0,200).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}));
 function aiDayWhere(day){const today=dayISO();return day===today?"today":day===addDays(today,1)?"tomorrow":"backlog"}

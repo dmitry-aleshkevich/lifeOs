@@ -16,6 +16,9 @@ function plusHour(t){pushUndo();let base=NOW();
     base=Math.max(base,new Date(y,mo-1,d+(h<4?1:0),h,m).getTime())}
   setWhen(t,Math.ceil((base+36e5)/6e4)*6e4);logA("перенос на час "+nmq(t));save();render();note("Перенёс на "+dateLabel(t))}
 function toTomorrow(t){pushUndo();dueSync(t,dayOf(NOW()+864e5));logA("перенос на завтра "+nmq(t));save();render();note("Перенёс на завтра")}
+/* 12.12 (OPEN п. 77): важность — свойство задачи, живёт дольше тройки дня. "hi" | "lo" | нет поля = обычная */
+const PRIO_TXT={hi:"высокая",lo:"низкая","":"обычная"};
+function setPrio(t,v){if(!t)return;pushUndo();if(v==="hi"||v==="lo")t.prio=v;else delete t.prio;logA("важность "+PRIO_TXT[t.prio||""]+" "+nmq(t));save();render()}
 function taskMenu(t,x,y){
   const plain=t.type!=="сценарий"&&!t.routine,items=[];
   if(plain&&!t.link){const d=t.done&&isPick(t);
@@ -23,6 +26,8 @@ function taskMenu(t,x,y){
     if(!isPick(t)||isStar(t)&&!d)items.push([isStar(t)?"◆ Сделать важным, не главным":"◆ Важное сегодня",()=>setPick(t,"imp")]);
     if(isPick(t)&&!d)items.push(["Убрать из важных",()=>setPick(t,null)]);
     items.push("-")}
+  if(plain&&!t.link){const cur=t.prio||"",mk=(v)=>cur===v?"✓ ":"    ";
+    items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]])}
   if(plain){
     items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",null,()=>{
       const cur=t.push?t.push.before:null,mark=(v)=>cur===v?"✓ ":"    ";

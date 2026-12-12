@@ -1404,3 +1404,7 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 /* пустая плитка «Программы» — подсказка по центру, а не в углу над пустотой */
 .hband>.hbox>.fin-empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);line-height:1.45}
 .hbsense{height:0;margin:0;padding:0;pointer-events:none}
+/* 12.12 (OPEN п. 77): важность задачи — высокая в красной рамке, низкая приглушена */
+.card.prio-hi:not(.done){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc-red) 70%,transparent)}
+.card.prio-lo:not(.done){opacity:.62}
+.card.prio-lo:not(.done) .nm{color:var(--muted,inherit)}

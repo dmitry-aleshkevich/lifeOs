@@ -85,6 +85,7 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
   if(x.push!==undefined&&x.push!==null&&at&&+x.push>=0)t.push={before:+x.push};
   if(x.main&&!none&&day===today)t.pick={day,star:true,at:NOW()};
   if(x.note)t.desc=String(x.note);
+  if(x.prio==="hi"||x.prio==="lo")t.prio=x.prio;
   return t}
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;

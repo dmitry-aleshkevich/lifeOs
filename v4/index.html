@@ -1889,8 +1889,12 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 /* пустая плитка «Программы» — подсказка по центру, а не в углу над пустотой */
 .hband>.hbox>.fin-empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);line-height:1.45}
 .hbsense{height:0;margin:0;padding:0;pointer-events:none}
+/* 12.12 (OPEN п. 77): важность задачи — высокая в красной рамке, низкая приглушена */
+.card.prio-hi:not(.done){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc-red) 70%,transparent)}
+.card.prio-lo:not(.done){opacity:.62}
+.card.prio-lo:not(.done) .nm{color:var(--muted,inherit)}
 </style>
-<script>window.LIFEOS_BUILD="8cdd44f664"</script>
+<script>window.LIFEOS_BUILD="f060bac699"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -3933,6 +3937,7 @@ function cardBase(t,opt={}){
   if(isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
     if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=st?"Главное дело дня":"Важное дело дня"}
   li.classList.add(t.type==="работа"?"is-work":"is-dela");
+  if(t.prio==="hi"||t.prio==="lo")li.classList.add("prio-"+t.prio);   /* 12.12 (OPEN п. 77): важность задачи — высокая / обычная / низкая */
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
   /* 08.12: «со вчера» — спокойная серая метка, по нажатию убирается навсегда для этой задачи */
@@ -6083,7 +6088,7 @@ function botApp(now,day){
     if(t.type==="дела")return t.where==="today"||t.where==="tomorrow";
     return t.type==="работа"&&(t.status==="doing"||t.status==="wait"||t.status==="todo")};
   const tasks=S.tasks.filter(want).slice(0,150).map((t)=>({id:t.id,name:String(t.name||"").slice(0,80),type:t.type,min:t.min||0,at:t.at||"",
-    done:!!t.done,star:star(t),where:t.type==="дела"?t.where||"":"",status:t.type==="работа"?t.status||"":"",carry:!!t.carry,project:t.project||""}));
+    done:!!t.done,star:star(t),where:t.type==="дела"?t.where||"":"",status:t.type==="работа"?t.status||"":"",carry:!!t.carry,project:t.project||"",prio:t.prio||""}));
   /* таймер — только задачи из списка (не рутина и не LifeCore): идущий, иначе последний на паузе. 12.12: в телефоне висел таймер без имени */
   const shown=new Set(tasks.map((t)=>t.id)),tmd=S.tasks.filter((t)=>t.tm&&!t.done&&shown.has(t.id));
   const r=tmd.find((t)=>t.tm.run)||tmd.sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0];
@@ -6185,6 +6190,7 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
   if(x.push!==undefined&&x.push!==null&&at&&+x.push>=0)t.push={before:+x.push};
   if(x.main&&!none&&day===today)t.pick={day,star:true,at:NOW()};
   if(x.note)t.desc=String(x.note);
+  if(x.prio==="hi"||x.prio==="lo")t.prio=x.prio;
   return t}
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;
@@ -6209,6 +6215,9 @@ function plusHour(t){pushUndo();let base=NOW();
     base=Math.max(base,new Date(y,mo-1,d+(h<4?1:0),h,m).getTime())}
   setWhen(t,Math.ceil((base+36e5)/6e4)*6e4);logA("перенос на час "+nmq(t));save();render();note("Перенёс на "+dateLabel(t))}
 function toTomorrow(t){pushUndo();dueSync(t,dayOf(NOW()+864e5));logA("перенос на завтра "+nmq(t));save();render();note("Перенёс на завтра")}
+/* 12.12 (OPEN п. 77): важность — свойство задачи, живёт дольше тройки дня. "hi" | "lo" | нет поля = обычная */
+const PRIO_TXT={hi:"высокая",lo:"низкая","":"обычная"};
+function setPrio(t,v){if(!t)return;pushUndo();if(v==="hi"||v==="lo")t.prio=v;else delete t.prio;logA("важность "+PRIO_TXT[t.prio||""]+" "+nmq(t));save();render()}
 function taskMenu(t,x,y){
   const plain=t.type!=="сценарий"&&!t.routine,items=[];
   if(plain&&!t.link){const d=t.done&&isPick(t);
@@ -6216,6 +6225,8 @@ function taskMenu(t,x,y){
     if(!isPick(t)||isStar(t)&&!d)items.push([isStar(t)?"◆ Сделать важным, не главным":"◆ Важное сегодня",()=>setPick(t,"imp")]);
     if(isPick(t)&&!d)items.push(["Убрать из важных",()=>setPick(t,null)]);
     items.push("-")}
+  if(plain&&!t.link){const cur=t.prio||"",mk=(v)=>cur===v?"✓ ":"    ";
+    items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]])}
   if(plain){
     items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",null,()=>{
       const cur=t.push?t.push.before:null,mark=(v)=>cur===v?"✓ ":"    ";
@@ -8782,7 +8793,7 @@ function aiTasks(){
   const today=dayISO(),tm=addDays(today,1);
   return S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&live(t)).slice(0,300).map((t)=>({
     id:t.id,name:String(t.name||"").slice(0,80),type:t.type,day:t.due||(t.type==="дела"?(t.where==="today"?today:t.where==="tomorrow"?tm:""):""),
-    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",project:t.project||"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
+    at:t.at||"",min:t.min||0,status:t.type==="работа"?(t.status||""):"",project:t.project||"",prio:t.prio||"",protected:!!(t.prog||(t.tm&&t.tm.run)||t.sc)}))}
 const aiPrj=(id)=>id?(S.projects||[]).find((p)=>p.id===id):null;
 const aiProjects=()=>(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived).slice(0,200).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}));
 function aiDayWhere(day){const today=dayISO();return day===today?"today":day===addDays(today,1)?"tomorrow":"backlog"}
