@@ -113,7 +113,7 @@ function dlSvg(f,o){
     if(drag)G.addEventListener("pointerdown",(e)=>{if(e.button||UI.homeEdit)return;e.preventDefault();e.stopPropagation();try{G.setPointerCapture(e.pointerId)}catch{}
       let cur=m;const tip=o.tip;
       /* курсор → координаты круга через матрицу самого svg: верно при любом масштабе доски (zoom) и любой форме плитки */
-      const mv=(ev)=>{const rf=svg.querySelector(".dl-ref").getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);const deg=Math.atan2(dy,dx)*180/Math.PI;
+      const mv=(ev)=>{ev.preventDefault();const rf=svg.getBoundingClientRect(),dx=ev.clientX-(rf.left+rf.width/2),dy=ev.clientY-(rf.top+rf.height/2);const deg=Math.atan2(dy,dx)*180/Math.PI;
         cur=Math.round(g.m(deg)/15)*15%1440;if(k==="wake")cur=Math.min(14*60,Math.max(4*60,cur));else if(k==="bed")cur=(1260+Math.min(BED_MAX,Math.max(120,((cur-1260)%1440+1440)%1440)))%1440;
         const [nx,ny]=P(R,g.a(cur));G.setAttribute("transform","translate("+nx.toFixed(1)+" "+ny.toFixed(1)+")");
         /* дуги перерисовываются сразу: утро едет с подъёмом, вечер — с отбоем (той же длины) */
@@ -121,10 +121,11 @@ function dlSvg(f,o){
         const n=dlSvg(f2,Object.assign({},o,{nodrag:1}));[...svg.childNodes].forEach((x)=>{if(!x.classList||!x.classList.contains("hd-h")&&!x.classList.contains("hd-k"))x.remove()});
         const first=svg.querySelector(".hd-h,.hd-k");[...n.childNodes].forEach((x)=>{if(x.classList&&(x.classList.contains("hd-h")||x.classList.contains("hd-k"))){const y=svg.querySelector("[data-k="+x.dataset.k+"]");if(y&&y!==G)y.setAttribute("transform",x.getAttribute("transform"))}else svg.insertBefore(x,first)});
         if(tip){tip.hidden=false;tip.textContent=lb+" "+hm2(m)+" → "+hm2(cur)}};
-      const up=()=>{G.removeEventListener("pointermove",mv);G.removeEventListener("pointerup",up);G.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
+      const up=()=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);if(tip)tip.hidden=true;
         if(cur===m)return;if(k==="wake")wakeSet(cur);else if(k==="bed")bedSet(((cur-1260)%1440+1440)%1440);
         else{const rel=((cur-1260)%1440+1440)%1440;eveSet("def",Math.max(0,Math.min(bedRel()-15,rel>1200?0:rel)))}};
-      G.addEventListener("pointermove",mv);G.addEventListener("pointerup",up);G.addEventListener("pointercancel",up)});
+      /* слушаем окно, а не ручку: Safari не держит захват на элементах svg и терял курсор, стоило ему сойти с ручки */
+      window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)});
     G.addEventListener("click",(e)=>e.stopPropagation());svg.appendChild(G)});
   return svg}
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
