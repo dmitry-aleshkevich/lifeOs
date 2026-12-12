@@ -1,6 +1,6 @@
 /* ---------- итоги недели ---------- */
 let statsOff=0;
-function renderStats(v){ensureExtras();
+function renderStats(v){renderStats4(v);ensureExtras();
   const col=xcol(),today=dayISO(),mon=addDays(mondayOf(today),statsOff*7),sun=addDays(mon,6),inWeek=(k)=>k>=mon&&k<=sun;
   const h=xcard((statsOff===0?"Эта неделя":statsOff===-1?"Прошлая неделя":"Неделя")+" · "+fromISO(mon).getDate()+"–"+fromISO(sun).getDate()+" "+MONN[fromISO(sun).getMonth()]);
   const nav=el("div","wknav");const pv=button("chipb","‹");pv.id="wprev";pv.onclick=()=>{statsOff--;render()};

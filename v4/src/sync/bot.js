@@ -13,7 +13,10 @@ function botPushes(day){const from=dayOf(NOW()-864e5);
 function botDocs(){
   const now=Date.now(),day=S.day&&S.day.iso||dayISO();
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
-  return Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)},"bot-app":botApp(now,day)})}
+  const d=Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)},"bot-app":botApp(now,day)});
+  try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}
+  const sm=smBotDoc();if(sm)d["bot-smoke"]=sm;
+  return d}
 /* 12.12 (OPEN п. 56): витрина для Mini App в Telegram — дела на сегодня, фокус и идущий таймер (формат — INTEGRATION.md п. 0.16) */
 function botApp(now,day){
   const today=dayISO(),star=(t)=>!!(t.pick&&t.pick.star&&t.pick.day===today);

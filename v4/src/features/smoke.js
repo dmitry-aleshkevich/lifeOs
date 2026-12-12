@@ -86,7 +86,6 @@ const smCig=(n)=>{const a=n%10,b=n%100;return a===1&&b!==11?"сигарету":a
 /* автозапуск (просьба Дмитрия 10.12): программа появляется сама один раз; удалил — не возвращается (флаг S.smAuto) */
 function smWidgetL(){if(S.smL)return;S.smL=1;const w=hwList().find((x)=>x.kind==="smoke");if(w)w.size="L"}
 function smAuto(){smWidgetL();if(S.smAuto)return false;S.smAuto=1;if(!smokeOf())smokeAdd();return true}
-{const pt=progTasks;progTasks=function(){const a=smAuto();return pt()||a}}
 /* ---------- правила дня галочками (просьба Дмитрия 10.12) ----------
    По правилам этапа: до завтрака, перед залом, после зала одна, якорные, потолок, перед сном. Галочка ✓ ставится сама, когда окно прошло без «Покурил»
    (до завтрака — когда отмечен завтрак); ✗ — сигарета была в этом окне; ● — окно идёт; ○ — ещё не началось. Нажатие по строке — отметить вручную (d.ck[день][k]). */
@@ -195,7 +194,7 @@ function hSmoke(w){const p=smokeOf(),size=w?w.size:"L",b=hBox("🚭 Курени
     for(let i=6;i>=0;i--){const dd=addDays(day,-i),c=el("div","sm-wd"+(i?"":" today"));c.append(smRing(smStates(p,dd),15),el("small",null,String(+dd.slice(8))));c.title=dm(dd)+" · "+smN(p,dd);wk.appendChild(c)}
     b.appendChild(wk)}
   b.appendChild(bar);return b}
-HW.smoke={t:"Курение · программа",size:"L",make:(w)=>hSmoke(w)};
+HW.smoke={t:"Курение · программа",size:"L",make:(w)=>hwSmoke(w)};
 /* страница программы */
 function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
   const ti=el("div","pg-ti");ti.append(icoLabel(el("h2"),"🚭 "+p.name,22),el("small",null,"цель — ноль с 01.01.2027"));top.appendChild(ti);w.appendChild(top);
@@ -261,7 +260,6 @@ function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const today=da
     if(st&&st.sl)w.push({kind:"sl",label:"перед сном",from:W.sl[0],to:null});if(st&&st.gy&&W.gy)w.push({kind:"gy",label:"перед залом",from:W.gy[0],to:W.gy[1]});
     return{day,stage:st?{k:st.k,name:st.name,cap:st.cap==null?null:st.cap}:null,rules:smRules(p,day),n:smN(p,day),windows:w,
       checks:smChecks(p,day).map((r)=>({k:r.k,label:r.label,state:r.state}))}})}}
-{const bd=botDocs;botDocs=function(){const o=bd(),s=smBotDoc();if(s)o["bot-smoke"]=s;return o}}
 /* события из бота: «Покурил» и тяги с ответом — по id, один раз */
 function smLogApply(doc){const p=smokeOf();if(!p||!doc||!Array.isArray(doc.events))return;const d=smD(p);d.seen=d.seen||{};let ch=false;
   doc.events.filter((e)=>e&&e.id&&+e.at>0&&!d.seen[e.id]).sort((a,b)=>a.at-b.at).forEach((e)=>{const at=+e.at,day=dayOf(at);

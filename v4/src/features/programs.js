@@ -11,7 +11,9 @@ function progToday(p,day){if(p.paused||p.done||p.pos>=p.steps.length)return fals
   return!(p.log||[]).some((l)=>l.day===day)}
 function progName(p,s){return s.t+(s.min?" · "+s.min+" мин":"")}
 /* задачи программ на сегодня; вчерашние несделанные убираются (шаг не сгорает — придёт снова) */
-function progTasks(){if(!S||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;progEnsure();
+function progTasks(){const a=smAuto();   /* сначала авто-отметки курения */
+  return progDayTasks()||a}
+function progDayTasks(){if(!S||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;progEnsure();
   const old=S.tasks.filter((t)=>t.prog&&t.pday<day&&!t.done);if(old.length){S.tasks=S.tasks.filter((t)=>!old.includes(t));ch=true}
   S.programs.forEach((p)=>{const id="prg-"+p.id+"-"+day;if(S.tasks.some((t)=>t.id===id))return;if(!progToday(p,day))return;
     const s=progStep(p),t=Object.assign(task({name:progName(p,s),min:s.min||0}),{id,type:"дела",where:"today",due:day,prog:p.id,pi:p.pos,pday:day});
@@ -28,20 +30,18 @@ function progAsk(t){closePop();const p=el("div","pop progfb");p.appendChild(el("
   [["easy","😌 Легко"],["ok","🙂 Норм"],["hard","😬 Тяжело"]].forEach(([k,n])=>{const b=button("pf",n);b.onclick=()=>{p.remove();progFb(t,k)};p.appendChild(b)});
   p.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;display:flex;gap:8px;align-items:center;padding:10px 14px";
   document.body.appendChild(p);setTimeout(()=>p.remove(),20000)}
-{const md=markDone;markDone=function(t){const was=t.done;md(t);if(!was&&t.prog){progDone(t);setTimeout(()=>progAsk(t),0)}}}
-{const ro=reopen;reopen=function(t){ro(t);const p=progOf(t);if(p){p.log=(p.log||[]).filter((l)=>l.day!==t.pday);p.pos=t.pi|0;p.done=null}}}
+function progReopen(t){const p=progOf(t);if(p){p.log=(p.log||[]).filter((l)=>l.day!==t.pday);p.pos=t.pi|0;p.done=null}}
 /* 11.12 (OPEN п. 48): «счёт или ▶» — справа цифры, при наведении на фишку/карточку вместо них ▶ «Веди меня» */
 function prgSlot(txt,go){const w=el("span","pgs");w.appendChild(el("em","pgs-n",txt));
   if(go){const g=button("prggo pgs-go","▶");g.title="Веди меня";g.setAttribute("aria-label","Веди меня");g.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)go()};w.appendChild(g);w.classList.add("can")}
   return w}
 /* карточка: фишка программы — клик открывает программу, ▶ по наведению — «Веди меня» */
-{const cb=cardBase;cardBase=function(t,opt){const li=cb(t,opt);const p=progOf(t);if(!p)return li;
+function progChip(li,t,opt){const p=progOf(t);if(!p)return;
   const meta=li.querySelector(".meta"),c=el("span","chip prgchip hvgo");c.appendChild(el("span",null,(p.icon||"◎")+" "+p.name));
   const can=!t.done&&(progStep(p).guide||[]).length;c.appendChild(prgSlot(((t.pi|0)+1)+"/"+p.steps.length,can?()=>guideRun(t):null));
   c.title="Открыть программу"+(can?" · ▶ — Веди меня":"");c.onclick=(e)=>{e.stopPropagation();progOpen(p)};
   /* канбан (opt.v): в карточке сетка по порядку детей — лишний элемент рядом с названием сдвигал его вправо (08.12); там значок — в строку под названием */
-  const nm=li.querySelector(".nm");if(opt&&opt.v&&meta)meta.appendChild(c);else if(nm)nm.after(c);else li.appendChild(c);
-  return li}}
+  const nm=li.querySelector(".nm");if(opt&&opt.v&&meta)meta.appendChild(c);else if(nm)nm.after(c);else li.appendChild(c)}
 /* инструкция шага: шаги, норма, стоп, завтра */
 function progStepBox(p,i){const s=p.steps[i],w=el("div","prg-step");if(!s)return w;
   w.appendChild(el("div","prg-h",(s.stage?s.stage+" · ":"")+"день "+(i+1)+" из "+p.steps.length));

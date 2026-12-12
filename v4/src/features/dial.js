@@ -67,8 +67,6 @@ setInterval(()=>{document.querySelectorAll(".dl-tm[data-dtid]").forEach((x)=>{co
 
 /* перетаскивание ручки: пока тянут, перерисовка страницы ждёт (иначе круг пересоздаётся под курсором и ручка «улетает»).
    Упоры — по кругу, к ближнему краю: подъём 04:00–14:00, отбой 23:00–09:00, вечер — от 21:00 до «за 15 минут до отбоя» */
-const DL_DRAG={on:false,pend:false};
-{const o=render;render=function(){if(DL_DRAG.on){DL_DRAG.pend=true;return}return o.apply(this,arguments)}}
 const dlCirc=(m,lo,hi)=>{m=((m%1440)+1440)%1440;const len=((hi-lo)%1440+1440)%1440,off=((m-lo)%1440+1440)%1440;return off<=len?m:off-len<1440-off?hi:lo};
 const dlLim=(k,m,f)=>k==="wake"?dlCirc(m,240,840):k==="bed"?dlCirc(m,1380,(1260+BED_MAX)%1440):dlCirc(m,1260,(f.bed-15+1440)%1440);
 const dlCd=(a,b)=>{const d=((a-b)%1440+1440)%1440;return Math.min(d,1440-d)};

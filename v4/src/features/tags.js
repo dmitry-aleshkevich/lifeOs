@@ -20,8 +20,7 @@ function tagPop(g,x,y){const ts=S.tasks.filter((t)=>(t.tags||[]).includes(g.id)&
   items.push("-",["Переименовать…",()=>{const v=prompt("Тег:",g.name);if(v&&v.trim()){pushUndo();g.name=v.trim().replace(/^#/,"").slice(0,30);save();render()}}],
     ["Тег закончен — убрать плашки",()=>{pushUndo();g.done=true;logA("тег закончен #"+g.name);save();render();note("#"+g.name+" закончен · Cmd+Z вернёт")}]);
   popup(x,y,items)}
-{const o=cardBase;cardBase=function(t,opt){const li=o.apply(this,arguments),gs=tagsOf(t);if(!gs.length||!li)return li;
-  let meta=li.querySelector(".meta");if(!meta){meta=el("div","meta");const tx=li.querySelector(".txt");if(!tx)return li;tx.appendChild(meta)}
+function tagChips(li,t){const gs=tagsOf(t);if(!gs.length||!li)return;
+  let meta=li.querySelector(".meta");if(!meta){meta=el("div","meta");const tx=li.querySelector(".txt");if(!tx)return;tx.appendChild(meta)}
   gs.forEach((g)=>{const c=button("chip tagc","#"+g.name);c.dataset.tag=g.id;c.title="Задачи с тегом";
-    c.onclick=(e)=>{e.stopPropagation();const r=c.getBoundingClientRect();tagPop(g,r.left,r.bottom+4)};meta.appendChild(c)});
-  return li}}
+    c.onclick=(e)=>{e.stopPropagation();const r=c.getBoundingClientRect();tagPop(g,r.left,r.bottom+4)};meta.appendChild(c)})}

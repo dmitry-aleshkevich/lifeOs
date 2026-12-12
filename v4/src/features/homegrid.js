@@ -1,14 +1,14 @@
 /* ---------- Главная · виджеты как на Mac: размеры S/M/L/XL, режим «Изменить», перетаскивание, галерея, счётчики ---------- */
 const HW_SIZES=["S","M","L","XL"];
 const HW={
-  pk:{t:"Тройка дня",size:"M",make:()=>hPicks("all")},
-  fin:{t:"Финансы",size:"XL",make:()=>finBox()},
-  days:{t:"Мои дни",size:"M",make:()=>hDays()},
-  hab:{t:"Привычки",size:"S",make:(w)=>hHabits(w)},
+  pk:{t:"Тройка дня",size:"M",make:()=>hwPk()},
+  fin:{t:"Финансы",size:"XL",make:()=>hwFin()},
+  days:{t:"Мои дни",size:"M",make:()=>hwDays()},
+  hab:{t:"Привычки",size:"S",make:(w)=>hwHab(w)},
   year:{t:"Привычки · год",size:"L",make:()=>hYear()},
-  now:{t:"Сейчас",size:"S",make:()=>hNow()},
-  cal:{t:"Календарь",size:"S",make:()=>hCal()},
-  cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hCounter(w)}};
+  now:{t:"Сейчас",size:"S",make:()=>hwNow()},
+  cal:{t:"Календарь",size:"S",make:()=>hwCal()},
+  cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hwCnt(w)}};
 function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
     S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["cal","S"],["prog","M"],["pk","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
       .map(([kind,size,cfg],i)=>({id:"w"+i,kind,size,cfg:cfg||null}))}}

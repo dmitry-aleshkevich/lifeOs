@@ -22,5 +22,3 @@ function renderStats4(v){ensureExtras();
   const row=el("div","st4-row");row.append(ch,hWeek());w.appendChild(row);
   w.appendChild(finStatsBox());
   v.appendChild(w)}
-const _renderStatsOld=renderStats;
-renderStats=function(v){renderStats4(v);_renderStatsOld(v)};

@@ -97,18 +97,6 @@ function hDial(w){const b=hBox("День","○ тяни: подъём, вече�
   return b}
 HW.dial={t:"День",size:"L",make:(w)=>hDial(w)};
 
-/* подробные привычки (L/XL): отметка сегодня, название и время, 7 дней кружками, серия */
-function hHabitsRich(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)||[...Array(7)].some((_,i)=>habitApplies(x,addDays(day,-i)))),
-    on=list.filter((x)=>habitApplies(x,day)&&habitHit(x,day)).length,ap=list.filter((x)=>habitApplies(x,day)).length;
-  const b=hBox("Привычки",on+" из "+ap,"hhab hhr"),g=el("div","hr-g"),days=[...Array(7)].map((_,i)=>addDays(day,i-6));
-  g.append(el("i"),el("i"),el("i"));days.forEach((d)=>g.appendChild(el("i","hr-wd"+(d===day?" t":""),WD2[fromISO(d).getDay()])));g.appendChild(el("i"));
-  list.forEach((x)=>{const ok=habitApplies(x,day)&&habitHit(x,day),ck=button("hr-ck"+(ok?" on":""),ok?"✓":"");ck.title=ok?"Снять отметку":"Отметить сегодня";
-    ck.disabled=!habitApplies(x,day);ck.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;setHabit(x.id,day,!ok);save();render()};
-    const nm=el("div","hr-nm");nm.appendChild(el("b",null,x.name));g.append(ck,nm,el("span","hr-at",x.at||""));
-    days.forEach((d)=>{const a=habitApplies(x,d),hit=a&&habitHit(x,d);g.appendChild(el("i","hr-d"+(!a?" na":hit?" on":d===day?" wait":" off")+(d===day?" t":"")))});
-    const st=streakOf(x),ss=el("span","hr-st");if(st>1){ss.innerHTML=ico("flame",12);ss.appendChild(document.createTextNode(st));ss.title="Серия: "+st}g.appendChild(ss)});
-  b.appendChild(g);b.onclick=(e)=>{if(!UI.homeEdit&&!e.target.closest(".hr-ck")){UI.view="habits";render()}};return b}
-{const old=HW.hab.make;HW.hab.make=(w)=>w&&(w.size==="L"||w.size==="XL")?hHabitsRich():old(w)}
 
 /* один раз у всех: «Дальше» после «Сейчас», «День» после привычек, привычки — большие */
 function hw47(){if(!S.home||!Array.isArray(S.home.ws)||S.home.v47)return;S.home.v47=true;const ws=S.home.ws,id=(s)=>"w"+Date.now().toString(36)+s;

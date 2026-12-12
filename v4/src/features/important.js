@@ -40,7 +40,8 @@ function setPick(t,mode,quiet,on){   /* on — день (11.12, п. 51: трой
 
 /* история дня: пишется вживую при каждом сохранении, вчерашние дни уже закрыты */
 function pickRecord(){if(!S)return;const day=dayISO();S.days=S.days||{};const d=S.days[day]||(S.days[day]={});
-  Object.entries(PK_SYS).forEach(([type,k])=>{const s=pickStats(type,day),o=d[k]||{};d[k]=Object.assign(o,s)})}
+  Object.entries(PK_SYS).forEach(([type,k])=>{const s=pickStats(type,day),o=d[k]||{};d[k]=Object.assign(o,s)});
+  d.wdone=workDoneLive(day)}   /* работа в «Мои дни»: сколько рабочих задач сделано за день — в историю (задачу потом могут удалить) */
 const isWeekend=(day)=>{const w=fromISO(day).getDay();return w===0||w===6};
 /* серия «не зря»: дней подряд с хотя бы одним сделанным важным; сегодня, пока не сделано, серию не рвёт.
    У работы суббота/воскресенье без выбранных и сделанных — отдых */

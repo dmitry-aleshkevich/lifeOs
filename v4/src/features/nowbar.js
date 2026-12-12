@@ -22,4 +22,3 @@ function nowPaint(){
   w.classList.toggle("over",over);
   w.querySelector(".nb-bar i").style.width=(sw?0:Math.min(100,spent/tot*100)).toFixed(1)+"%"}
 setInterval(()=>{try{nowPaint()}catch{}},1000);
-const _startTNow=startT;startT=function(t){_startTNow(t);try{nowPaint()}catch{}};

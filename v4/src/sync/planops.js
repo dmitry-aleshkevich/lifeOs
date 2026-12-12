@@ -37,7 +37,6 @@ function plannerView(now){
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
-{const old=botDocs;botDocs=function(){const d=old();try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}return d}}
 
 /* рутины прошедшего дня — в историю до того, как dayRoll их обнулит */
 function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.days[iso]=S.days[iso]||{};
@@ -144,4 +143,3 @@ function planOpsApply(d){
 function poNote(text,ref){note(text);const t=document.getElementById("note2");if(!t)return;
   const b=el("button","chipb","Отменить");b.type="button";b.style.marginLeft="10px";
   b.onclick=()=>{if(ref&&poRevert(ref)){save();render();note("Правки из чата отменены")}else undoNow()};t.appendChild(b)}
-{const old=planApply;planApply=function(d){old(d);try{planOpsApply(d)}catch(e){console.error(e)}}}

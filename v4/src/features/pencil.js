@@ -19,5 +19,5 @@ function pencilPop(btn){closePop();const p=el("div","pop pnpop");p.appendChild(i
   const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,r.right-320)+"px";setTimeout(()=>inp.focus(),0);
   const out=(e)=>{if(!p.isConnected||!p.contains(e.target)&&!e.target.closest(".pn-btn")){p.remove();document.removeEventListener("pointerdown",out,true)}};
   setTimeout(()=>document.addEventListener("pointerdown",out,true),0)}
-{const o=hwEditBtn;hwEditBtn=function(){const b=o(),w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
-  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}}
+function pencilPair(b){const w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
+  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}

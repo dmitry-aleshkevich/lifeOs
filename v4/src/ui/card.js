@@ -48,7 +48,8 @@ function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
-function cardBase(t,opt={}){
+function cardBase(t,opt={}){const li=cardCore(t,opt);progChip(li,t,opt);tagChips(li,t);return li}
+function cardCore(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
   ck.onclick=(e)=>{e.stopPropagation();if(ckGuard(t,e))return;pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};

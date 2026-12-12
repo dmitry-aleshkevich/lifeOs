@@ -17,4 +17,4 @@ const mondayOf=(k)=>{const d=fromISO(k);d.setDate(d.getDate()-(d.getDay()+6)%7);
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 /* кнопка, которая не отправляет форму */
 const button=(c,x)=>{const b=el("button",c,x);b.type="button";return b};
-
+const DL_DRAG={on:false,pend:false};   /* перетаскивание ручки круга дня: render() ждёт */

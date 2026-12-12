@@ -40,7 +40,8 @@ function timerApply(t,r){const at=+r.at||0;
     if(end&&!m.sw){m.end=end;m.rang=end<=NOW()}}
   t.tm.at=at;logA("таймер из бота "+nmq(t))}
 /* «План дня» из бота (bot-plan-proposals, формат — INTEGRATION.md п. 6): принятые пункты становятся задачами в «Сегодня», каждый один раз */
-function planApply(d){
+function planApply(d){planItems(d);try{planOpsApply(d)}catch(e){console.error(e)}}   /* пункты плана, потом правки из чата-планировщика */
+function planItems(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
   const seen=S.planSeen||(S.planSeen={}),add=[];
   /* 07.12, один раз: план из чата, принятый старой версией (открытая до обновления вкладка), стал весь «важным» — снять, кроме main */

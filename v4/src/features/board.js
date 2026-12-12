@@ -46,7 +46,7 @@ function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   const p=g.parentNode,s=p&&p.previousElementSibling;if(s&&s.classList.contains("hbsense"))HG_RO.observe(s);else if(p)HG_RO.observe(p);HG_RO.observe(g)}
 
 /* «Изменить» — список включателей: какие виджеты на доске */
-function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return b}
+function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return pencilPair(b)}
 function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop");p.appendChild(el("b",null,"Виджеты на Главной"));
   HB_BANDS.forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
     r.append(el("span",null,HB_NAMES[k]||HW[k].t),el("i","hb-sw"));r.setAttribute("aria-pressed",on?"true":"false");
@@ -108,9 +108,9 @@ function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=d
       mg.appendChild(c)}
     mb.appendChild(mg);g.appendChild(mb)}
   b.querySelector(".hb-h").appendChild(el("small",null,"полных дней "+full));b.appendChild(g);b.onclick=()=>{UI.view="habits";render()};return b}
-{HW.hab.make=(w)=>{const v=hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
+function hwHab(w){const v=hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
   if(v==="year")hbTitle(b,"habits","Привычки");
-  hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet("hab"));return b}}
+  hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet("hab"));return b}
 
 /* Календарь: месяц / платежи (из bot-finance) */
 function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"платежи","hcal hpay"),l=el("div","hp-l");
@@ -118,8 +118,8 @@ function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"
   ev.forEach((x)=>{const r=el("div","hp-r"+(x.k==="sub"?" hsub":""));r.append(el("span",null,dm(x.day)),el("b",null,x.name||"—"),el("small",null,typeof x.amount==="number"?usd(x.amount):(x.amount||"")));l.appendChild(r)});
   if(!ev.length)l.appendChild(el("small","hn-e",FIN_DOC?"Ближайших платежей нет":"Платежи появятся после замера Finance"));
   b.appendChild(l);b.onclick=()=>{UI.view="stats";render()};return b}
-{const old=HW.cal.make;HW.cal.make=(w)=>{const v=hbV("cal","month"),b=v==="pay"?hPay():old(w);
-  hbVar(b,v,[["month","cal","Месяц"],["pay","list","Платежи"]],hbSet("cal"));return b}}
+function hwCal(){const v=hbV("cal","month"),b=v==="pay"?hPay():hCal();
+  hbVar(b,v,[["month","cal","Месяц"],["pay","list","Платежи"]],hbSet("cal"));return b}
 
 /* Мои дни: неделя / месяц (30 дней полосой: яркость — сколько из трёх) */
 function hDaysMonth(){const sc=weekScore(),b=hBox("Мои дни","30 дней","hmydays hdm");
@@ -131,16 +131,14 @@ function hDaysMonth(){const sc=weekScore(),b=hBox("Мои дни","30 дней",
       const c=el("i","n"+k+(i===0?" t":""));c.title=d+": "+(work?"рабочих задач ":"важных ")+n;row.appendChild(c)}
     w.appendChild(row);w.appendChild(el("small","dm-s",sum+" из "+30*PICK_GOAL));b.appendChild(w)});
   b.title="Неделя: "+sc.rows.map((r)=>r[0]+" "+r[1]).join(" · ");return b}
-{const old=HW.days.make;HW.days.make=(w)=>{const v=hbV("days","week"),b=v==="month"?hDaysMonth():old(w);
-  hbVar(b,v,[["week","cal","Неделя"],["month","stats","30 дней"]],hbSet("days"));return b}}
+function hwDays(){const v=hbV("days","week"),b=v==="month"?hDaysMonth():hDays();
+  hbVar(b,v,[["week","cal","Неделя"],["month","stats","30 дней"]],hbSet("days"));return b}
 
 /* Счётчик: кубики / кольцо — это его же настройка «Вид» */
 /* активна кнопка того вида, что нарисован на самом деле (вид «Сам» выбирает сегменты или кольцо по длине срока) */
-{const old=HW.cnt.make;HW.cnt.make=(w)=>{const b=old(w),c=w.cfg||{},rv=(b.className.match(/\bv-(\w+)/)||[])[1],cur=rv==="ring"||rv==="seg"?"ring":rv==="cubes"?"cubes":"";
-  hbVar(b,cur,[["cubes","stats","Кубики"],["ring","dial24","Кольцо"]],(id)=>{if(id==="cubes")c.view="cubes";else{let a="ring";try{a=cntAuto(cntCalc(c))}catch(e){}c.view=a==="seg"?"seg":"ring"}save();render()});return b}}
+function hwCnt(w){const b=hCounter(w),c=w.cfg||{},rv=(b.className.match(/\bv-(\w+)/)||[])[1],cur=rv==="ring"||rv==="seg"?"ring":rv==="cubes"?"cubes":"";
+  hbVar(b,cur,[["cubes","stats","Кубики"],["ring","dial24","Кольцо"]],(id)=>{if(id==="cubes")c.view="cubes";else{let a="ring";try{a=cntAuto(cntCalc(c))}catch(e){}c.view=a==="seg"?"seg":"ring"}save();render()});return b}
 
-/* Работа в «Мои дни»: сколько рабочих задач сделано за день — пишется в историю дня (задачу потом могут удалить) */
-{const old=pickRecord;pickRecord=function(){old();if(!S)return;const day=dayISO(),d=S.days&&S.days[day];if(d){d.wdone=workDoneLive(day)}}}
 
 /* «Сейчас», когда таймер не идёт: следующая задача крупно, сколько до неё и запуск */
 /* «Сейчас», таймер идёт: время и полоса тикают каждую секунду (раньше стояли до следующей перерисовки) */
@@ -154,21 +152,14 @@ document.addEventListener("pointerdown",()=>{HM_DOWN=true},true);["pointerup","p
 setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
   if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
   if(document.querySelector(".pop,.npop,#peek.open,#dpop,.prgsheet,.smx,.wmo,#fsf"))return;HM_MIN=m;render()},5000);   /* открытое меню, окно или полноэкранный фокус не закрываются сами */
-/* запуск таймера на Главной перерисовывает её: «Сейчас» и круг сразу показывают идущий таймер (раньше — только для работы) */
-{const o=startT;startT=function(t){const r=o.apply(this,arguments);if(S&&UI.view==="home"&&t&&t.type!=="работа")render();return r}}
-{const old=HW.now.make;HW.now.make=(w)=>{const b=old(w),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
+function hwNow(){const b=hNow(),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
   if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};
   const n=el("b","hn-n hn-big"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
   b.querySelectorAll(".hn-e,.hn-x").forEach((x)=>x.remove());const row=el("div","hn-row");
-  row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}}
+  row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}
 
-/* Тройка дня: внизу — что уже сделано сегодня (любые задачи) */
-{const old=HW.pk.make;HW.pk.make=(w)=>{const b=old(w),day=dayISO(),done=S.tasks.filter((t)=>t.done&&!t.tpl&&!t.routine&&t.doneAt&&dayOf(t.doneAt)===day).sort((a,c)=>c.doneAt-a.doneAt);
-  const f=el("div","pk-done");f.appendChild(el("small",null,done.length?"Сделано сегодня · "+done.length:"Сегодня пока ничего не сделано"));
-  done.slice(0,4).forEach((t)=>{const r=el("div","pkd-r"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,clock(t.doneAt)));f.appendChild(r)});
-  b.appendChild(f);return b}}
 
 /* Финансы 6×1: график низкий — подписи «в среднем» и «лимит» не помещаются на линиях, ставим их в строку заголовка графика */
-{const old=HW.fin.make;HW.fin.make=(w)=>{const b=old(w),ch=b.querySelector(".fin-ch"),ls=ch?[...ch.querySelectorAll(".ch-l")]:[];
+function hwFinHome(){const b=finBox(),ch=b.querySelector(".fin-ch"),ls=ch?[...ch.querySelectorAll(".ch-l")]:[];
   if(ls.length&&ch.firstElementChild){const hd=el("div","ch-hd"),t=ch.firstElementChild;ch.insertBefore(hd,t);hd.appendChild(t);ls.forEach((x)=>{x.style.top="";hd.appendChild(x)})}
-  return b}}
+  return b}

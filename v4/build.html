@@ -3610,7 +3610,7 @@ const mondayOf=(k)=>{const d=fromISO(k);d.setDate(d.getDate()-(d.getDay()+6)%7);
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 /* кнопка, которая не отправляет форму */
 const button=(c,x)=>{const b=el("button",c,x);b.type="button";return b};
-
+const DL_DRAG={on:false,pend:false};   /* перетаскивание ручки круга дня: render() ждёт */
 /* ---------- 11.12 (OPEN п. 53): один набор линейных иконок — сетка 24, линия 1.8, как в меню. Правила: эмодзи в интерфейсе нет
    (они остаются только в названиях задач); у кнопки-иконки всегда подсказка и скрытый текст; цифра с иконкой вместо фразы ---------- */
 const ICF='fill="currentColor" stroke="none"';
@@ -3795,7 +3795,8 @@ function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
-function cardBase(t,opt={}){
+function cardBase(t,opt={}){const li=cardCore(t,opt);progChip(li,t,opt);tagChips(li,t);return li}
+function cardCore(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
   ck.onclick=(e)=>{e.stopPropagation();if(ckGuard(t,e))return;pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
@@ -3887,18 +3888,23 @@ function startT(t){if(t.box){const k=S.tasks.find((x)=>x.link===t.id&&!x.done);i
   if(!t.tm){const sw=!t.min;t.tm={run:true,sw,end:NOW()+(sw?0:t.min*60000),left:0,seg:NOW(),rang:false}}
   else if(!t.tm.run){t.tm.run=true;t.tm.end=NOW()+t.tm.left;t.tm.seg=NOW()}
   if(t.type==="работа"&&!t.done)t.status="doing";
-  t.tm.at=NOW();save();tick();if(t.type==="работа")render()}
+  t.tm.at=NOW();save();tick();if(t.type==="работа")render();
+  else if(S&&UI.view==="home")render();   /* на Главной «Сейчас» и круг сразу показывают идущий таймер */
+  try{nowPaint()}catch{}}
 function toggleT(t){logA((t.tm&&t.tm.run?"пауза ":"старт ")+nmq(t));if(t.tm&&t.tm.run){pauseT(t);save();tick();if(t.type==="работа")render()}else startT(t)}
 function addT(t,min){const add=min*60000;
   if(!t.tm){t.min=(t.min||0)+min;save();render();return}
   if(t.tm.sw)return;
   const l=leftOf(t);const nl=l<0?add:l+add;t.tm.left=nl;if(t.tm.run)t.tm.end=NOW()+nl;t.tm.rang=false;t.tm.at=NOW();save();tick()}
-function markDone(t){
+function markDone(t){const was=t.done;
   if(t.tm){if(t.tm.run)pauseT(t);t.tm=null}
-  delete t.carry;t.spent=t.acc||0;t.acc=0;t.done=true;t.doneAt=NOW();if(t.type==="работа")t.status="done";logDone(t);if(t.routine&&S&&S.day)phaseCheck()}
+  delete t.carry;t.spent=t.acc||0;t.acc=0;t.done=true;t.doneAt=NOW();if(t.type==="работа")t.status="done";logDone(t);if(t.routine&&S&&S.day)phaseCheck();
+  if(!was){if(t.habit&&t.hday)setHabit(t.habit,t.hday,true);   /* задача привычки → отметка */
+    if(t.prog){progDone(t);setTimeout(()=>progAsk(t),0)}}}   /* задача программы → шаг засчитан, потом «Как прошло?» */
 /* снять отметку. У оболочки, где все шаги сделаны, открывается последний шаг — иначе она сразу закроется снова */
 function reopen(t){t.done=false;t.doneAt=0;if(t.type==="работа")t.status="todo";
-  if(t.box){const ks=kidsOf(t);if(ks.length&&ks.every((k)=>k.done)){const k=ks[ks.length-1];k.done=false;k.doneAt=0;if(k.type==="работа")k.status="todo"}}}
+  if(t.box){const ks=kidsOf(t);if(ks.length&&ks.every((k)=>k.done)){const k=ks[ks.length-1];k.done=false;k.doneAt=0;if(k.type==="работа")k.status="todo"}}
+  if(t.habit&&t.hday)setHabit(t.habit,t.hday,false);progReopen(t)}
 function complete(t){
   logA("готово "+nmq(t));const wasRun=!!(t.tm&&t.tm.run);
   if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});
@@ -5139,7 +5145,8 @@ function paintDnb(){
   else if(w.parentNode!==document.body||w.nextSibling)document.body.appendChild(w);
   document.body.style.paddingTop=(!DNB.min&&matchMedia("(max-width:480px)").matches)?(w.offsetHeight+14)+"px":""}
 setInterval(()=>{try{paintDnb()}catch{}},1000);
-function render(){
+function render(){if(DL_DRAG.on){DL_DRAG.pend=true;return}   /* пока тянут ручку круга дня (features/dial.js), перерисовка ждёт */
+
   if(S){dayRoll();planSync();try{routineHabits()}catch(e){console.error(e)}try{if(habitTasks())save()}catch(e){console.error(e)}try{if(typeof progTasks==="function"&&progTasks())save()}catch(e){console.error(e)}try{if(subNorm())save()}catch(e){console.error(e)}try{eveInit()}catch(e){console.error(e)}}   /* старые пред-/пост-задачи становятся шагами сразу при открытии */
   write("lifeos.v2b.ui",{sys:UI.sys,env:UI.env,view:UI.view})
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
@@ -5392,14 +5399,15 @@ const habitSkipped=(hid,iso)=>((S.habitSkip||{})[iso]||[]).includes(hid);
 /* когда отметку или «не считать» поставили в последний раз: бот-ответ применяется, только если он новее (S.habitAt) */
 function habitStamp(hid,iso){S.habitAt=S.habitAt||{};S.habitAt[iso+"|"+hid]=NOW()}
 function setHabit(hid,iso,on){S.habitLog=S.habitLog||{};const a=new Set(S.habitLog[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitLog[iso]=[...a];else delete S.habitLog[iso];habitStamp(hid,iso);
-  const t=S.tasks&&S.tasks.find((x)=>x.habit===hid&&x.hday===iso);if(t&&!!t.done!==!!on){t.done=!!on;t.doneAt=on?NOW():0}}   /* задача привычки на этот день — в ту же сторону */
+  const t=S.tasks&&S.tasks.find((x)=>x.habit===hid&&x.hday===iso);if(t&&!!t.done!==!!on){t.done=!!on;t.doneAt=on?NOW():0}
+  habitCheer(hid,iso,on)}   /* задача привычки на этот день — в ту же сторону */
 /* 12.12 (OPEN п. 57): поздравление за серию теперь считает приложение (раньше ставил бот). Отметка сегодня или вчера,
    серия дошла до 3, 7, 14, 21, 30, 60, 100 дней → плашка «Серия» на Главной (S.habitCheer). Сняли отметку — плашка уходит */
 const CHEER_DAYS=[3,7,14,21,30,60,100];
-{const o=setHabit;setHabit=function(hid,iso,on){o(hid,iso,on);const k=hid+":"+iso,today=dayISO();
+function habitCheer(hid,iso,on){const k=hid+":"+iso,today=dayISO();
   if(!on){if(S.habitCheer&&S.habitCheer[k]){delete S.habitCheer[k]}return}
   if(iso!==today&&iso!==addDays(today,-1))return;const h=(S.habits||[]).find((x)=>x.id===hid);if(!h)return;
-  const n=habitRun(h,iso,false);if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:hid,day:iso,n}}}}
+  const n=habitRun(h,iso,false);if(CHEER_DAYS.includes(n)){S.habitCheer=S.habitCheer||{};S.habitCheer[k]={id:hid,day:iso,n}}}
 function setSkip(hid,iso,on){S.habitSkip=S.habitSkip||{};const a=new Set(S.habitSkip[iso]||[]);on?a.add(hid):a.delete(hid);if(a.size)S.habitSkip[iso]=[...a];else delete S.habitSkip[iso];habitStamp(hid,iso)}
 function autoHabit(kind,iso){const h=(S.habits||[]).find((x)=>x.auto===kind);if(h)setHabit(h.id,iso,true)}
 /* подряд назад от дня iso: miss=false — выполненные (пропуск разрывает), miss=true — пропуски (выполненное разрывает); «не считать» пропускается */
@@ -5450,8 +5458,6 @@ function habitTasks(){
     const t=Object.assign(task({name:h.name,min:h.min||15}),{id,type:"дела",where:"today",due:day,at:h.at,habit:h.id,hday:day});
     if(habitDone(h.id,day)){t.done=true;t.doneAt=NOW()}S.tasks.push(t)});
   return ch}
-{const md=markDone;markDone=function(t){const was=t.done;md(t);if(!was&&t.habit&&t.hday)setHabit(t.habit,t.hday,true)}}
-{const ro=reopen;reopen=function(t){ro(t);if(t.habit&&t.hday)setHabit(t.habit,t.hday,false)}}
 /* ---------- вкладки Beta 2.0 ---------- */
 const VIEWS_NAV=[["home","Главная"],["дела","Дела"],["работа","Работа"],["scen","Сценарии"],["habits","Привычки"],["stats","Итоги"],["map","Карта"]];
 const _I=(d)=>'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
@@ -5509,7 +5515,7 @@ function renderHabits(v){ensureExtras();
   col.appendChild(c);v.appendChild(col)}
 /* ---------- итоги недели ---------- */
 let statsOff=0;
-function renderStats(v){ensureExtras();
+function renderStats(v){renderStats4(v);ensureExtras();
   const col=xcol(),today=dayISO(),mon=addDays(mondayOf(today),statsOff*7),sun=addDays(mon,6),inWeek=(k)=>k>=mon&&k<=sun;
   const h=xcard((statsOff===0?"Эта неделя":statsOff===-1?"Прошлая неделя":"Неделя")+" · "+fromISO(mon).getDate()+"–"+fromISO(sun).getDate()+" "+MONN[fromISO(sun).getMonth()]);
   const nav=el("div","wknav");const pv=button("chipb","‹");pv.id="wprev";pv.onclick=()=>{statsOff--;render()};
@@ -5955,7 +5961,10 @@ function botPushes(day){const from=dayOf(NOW()-864e5);
 function botDocs(){
   const now=Date.now(),day=S.day&&S.day.iso||dayISO();
   const cfg=S.notify||S.pushOnce||S.pushMine?{"bot-pushcfg":Object.assign({schema:1,updatedAt:now},notifyCfg(),pushExtra())}:{};
-  return Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)},"bot-app":botApp(now,day)})}
+  const d=Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)},"bot-app":botApp(now,day)});
+  try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}
+  const sm=smBotDoc();if(sm)d["bot-smoke"]=sm;
+  return d}
 /* 12.12 (OPEN п. 56): витрина для Mini App в Telegram — дела на сегодня, фокус и идущий таймер (формат — INTEGRATION.md п. 0.16) */
 function botApp(now,day){
   const today=dayISO(),star=(t)=>!!(t.pick&&t.pick.star&&t.pick.day===today);
@@ -6021,7 +6030,8 @@ function timerApply(t,r){const at=+r.at||0;
     if(end&&!m.sw){m.end=end;m.rang=end<=NOW()}}
   t.tm.at=at;logA("таймер из бота "+nmq(t))}
 /* «План дня» из бота (bot-plan-proposals, формат — INTEGRATION.md п. 6): принятые пункты становятся задачами в «Сегодня», каждый один раз */
-function planApply(d){
+function planApply(d){planItems(d);try{planOpsApply(d)}catch(e){console.error(e)}}   /* пункты плана, потом правки из чата-планировщика */
+function planItems(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
   const seen=S.planSeen||(S.planSeen={}),add=[];
   /* 07.12, один раз: план из чата, принятый старой версией (открытая до обновления вкладка), стал весь «важным» — снять, кроме main */
@@ -6113,7 +6123,6 @@ function plannerView(now){
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
-{const old=botDocs;botDocs=function(){const d=old();try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}return d}}
 
 /* рутины прошедшего дня — в историю до того, как dayRoll их обнулит */
 function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.days[iso]=S.days[iso]||{};
@@ -6220,7 +6229,6 @@ function planOpsApply(d){
 function poNote(text,ref){note(text);const t=document.getElementById("note2");if(!t)return;
   const b=el("button","chipb","Отменить");b.type="button";b.style.marginLeft="10px";
   b.onclick=()=>{if(ref&&poRevert(ref)){save();render();note("Правки из чата отменены")}else undoNow()};t.appendChild(b)}
-{const old=planApply;planApply=function(d){old(d);try{planOpsApply(d)}catch(e){console.error(e)}}}
 /* ---------- меню задачи «⋯», перенос, пуши в Telegram и настройки уведомлений ---------- */
 const PUSH_OPTS=[0,5,15,30,60];
 const pushLabel=(m)=>m?"за "+(m<60?m+" мин":m%60?m+" мин":m/60+" ч"):"в момент начала";
@@ -6867,14 +6875,14 @@ function habitBanners(){
 /* ---------- Главная · виджеты как на Mac: размеры S/M/L/XL, режим «Изменить», перетаскивание, галерея, счётчики ---------- */
 const HW_SIZES=["S","M","L","XL"];
 const HW={
-  pk:{t:"Тройка дня",size:"M",make:()=>hPicks("all")},
-  fin:{t:"Финансы",size:"XL",make:()=>finBox()},
-  days:{t:"Мои дни",size:"M",make:()=>hDays()},
-  hab:{t:"Привычки",size:"S",make:(w)=>hHabits(w)},
+  pk:{t:"Тройка дня",size:"M",make:()=>hwPk()},
+  fin:{t:"Финансы",size:"XL",make:()=>hwFin()},
+  days:{t:"Мои дни",size:"M",make:()=>hwDays()},
+  hab:{t:"Привычки",size:"S",make:(w)=>hwHab(w)},
   year:{t:"Привычки · год",size:"L",make:()=>hYear()},
-  now:{t:"Сейчас",size:"S",make:()=>hNow()},
-  cal:{t:"Календарь",size:"S",make:()=>hCal()},
-  cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hCounter(w)}};
+  now:{t:"Сейчас",size:"S",make:()=>hwNow()},
+  cal:{t:"Календарь",size:"S",make:()=>hwCal()},
+  cnt:{t:"Счётчик",size:"S",many:true,make:(w)=>hwCnt(w)}};
 function hwList(){if(!S.home||!Array.isArray(S.home.ws)){
     S.home={ws:[["cnt","S",{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}],["now","S"],["cal","S"],["prog","M"],["pk","M"],["days","M"],["hab","S"],["year","M"],["fin","XL"]]
       .map(([kind,size,cfg],i)=>({id:"w"+i,kind,size,cfg:cfg||null}))}}
@@ -6981,7 +6989,9 @@ function progToday(p,day){if(p.paused||p.done||p.pos>=p.steps.length)return fals
   return!(p.log||[]).some((l)=>l.day===day)}
 function progName(p,s){return s.t+(s.min?" · "+s.min+" мин":"")}
 /* задачи программ на сегодня; вчерашние несделанные убираются (шаг не сгорает — придёт снова) */
-function progTasks(){if(!S||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;progEnsure();
+function progTasks(){const a=smAuto();   /* сначала авто-отметки курения */
+  return progDayTasks()||a}
+function progDayTasks(){if(!S||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;progEnsure();
   const old=S.tasks.filter((t)=>t.prog&&t.pday<day&&!t.done);if(old.length){S.tasks=S.tasks.filter((t)=>!old.includes(t));ch=true}
   S.programs.forEach((p)=>{const id="prg-"+p.id+"-"+day;if(S.tasks.some((t)=>t.id===id))return;if(!progToday(p,day))return;
     const s=progStep(p),t=Object.assign(task({name:progName(p,s),min:s.min||0}),{id,type:"дела",where:"today",due:day,prog:p.id,pi:p.pos,pday:day});
@@ -6998,20 +7008,18 @@ function progAsk(t){closePop();const p=el("div","pop progfb");p.appendChild(el("
   [["easy","😌 Легко"],["ok","🙂 Норм"],["hard","😬 Тяжело"]].forEach(([k,n])=>{const b=button("pf",n);b.onclick=()=>{p.remove();progFb(t,k)};p.appendChild(b)});
   p.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:400;display:flex;gap:8px;align-items:center;padding:10px 14px";
   document.body.appendChild(p);setTimeout(()=>p.remove(),20000)}
-{const md=markDone;markDone=function(t){const was=t.done;md(t);if(!was&&t.prog){progDone(t);setTimeout(()=>progAsk(t),0)}}}
-{const ro=reopen;reopen=function(t){ro(t);const p=progOf(t);if(p){p.log=(p.log||[]).filter((l)=>l.day!==t.pday);p.pos=t.pi|0;p.done=null}}}
+function progReopen(t){const p=progOf(t);if(p){p.log=(p.log||[]).filter((l)=>l.day!==t.pday);p.pos=t.pi|0;p.done=null}}
 /* 11.12 (OPEN п. 48): «счёт или ▶» — справа цифры, при наведении на фишку/карточку вместо них ▶ «Веди меня» */
 function prgSlot(txt,go){const w=el("span","pgs");w.appendChild(el("em","pgs-n",txt));
   if(go){const g=button("prggo pgs-go","▶");g.title="Веди меня";g.setAttribute("aria-label","Веди меня");g.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)go()};w.appendChild(g);w.classList.add("can")}
   return w}
 /* карточка: фишка программы — клик открывает программу, ▶ по наведению — «Веди меня» */
-{const cb=cardBase;cardBase=function(t,opt){const li=cb(t,opt);const p=progOf(t);if(!p)return li;
+function progChip(li,t,opt){const p=progOf(t);if(!p)return;
   const meta=li.querySelector(".meta"),c=el("span","chip prgchip hvgo");c.appendChild(el("span",null,(p.icon||"◎")+" "+p.name));
   const can=!t.done&&(progStep(p).guide||[]).length;c.appendChild(prgSlot(((t.pi|0)+1)+"/"+p.steps.length,can?()=>guideRun(t):null));
   c.title="Открыть программу"+(can?" · ▶ — Веди меня":"");c.onclick=(e)=>{e.stopPropagation();progOpen(p)};
   /* канбан (opt.v): в карточке сетка по порядку детей — лишний элемент рядом с названием сдвигал его вправо (08.12); там значок — в строку под названием */
-  const nm=li.querySelector(".nm");if(opt&&opt.v&&meta)meta.appendChild(c);else if(nm)nm.after(c);else li.appendChild(c);
-  return li}}
+  const nm=li.querySelector(".nm");if(opt&&opt.v&&meta)meta.appendChild(c);else if(nm)nm.after(c);else li.appendChild(c)}
 /* инструкция шага: шаги, норма, стоп, завтра */
 function progStepBox(p,i){const s=p.steps[i],w=el("div","prg-step");if(!s)return w;
   w.appendChild(el("div","prg-h",(s.stage?s.stage+" · ":"")+"день "+(i+1)+" из "+p.steps.length));
@@ -7218,7 +7226,6 @@ const smCig=(n)=>{const a=n%10,b=n%100;return a===1&&b!==11?"сигарету":a
 /* автозапуск (просьба Дмитрия 10.12): программа появляется сама один раз; удалил — не возвращается (флаг S.smAuto) */
 function smWidgetL(){if(S.smL)return;S.smL=1;const w=hwList().find((x)=>x.kind==="smoke");if(w)w.size="L"}
 function smAuto(){smWidgetL();if(S.smAuto)return false;S.smAuto=1;if(!smokeOf())smokeAdd();return true}
-{const pt=progTasks;progTasks=function(){const a=smAuto();return pt()||a}}
 /* ---------- правила дня галочками (просьба Дмитрия 10.12) ----------
    По правилам этапа: до завтрака, перед залом, после зала одна, якорные, потолок, перед сном. Галочка ✓ ставится сама, когда окно прошло без «Покурил»
    (до завтрака — когда отмечен завтрак); ✗ — сигарета была в этом окне; ● — окно идёт; ○ — ещё не началось. Нажатие по строке — отметить вручную (d.ck[день][k]). */
@@ -7327,7 +7334,7 @@ function hSmoke(w){const p=smokeOf(),size=w?w.size:"L",b=hBox("🚭 Курени
     for(let i=6;i>=0;i--){const dd=addDays(day,-i),c=el("div","sm-wd"+(i?"":" today"));c.append(smRing(smStates(p,dd),15),el("small",null,String(+dd.slice(8))));c.title=dm(dd)+" · "+smN(p,dd);wk.appendChild(c)}
     b.appendChild(wk)}
   b.appendChild(bar);return b}
-HW.smoke={t:"Курение · программа",size:"L",make:(w)=>hSmoke(w)};
+HW.smoke={t:"Курение · программа",size:"L",make:(w)=>hwSmoke(w)};
 /* страница программы */
 function smokePage(v,p,w,top){const d=smD(p),s=smNow(p),day=s.day;
   const ti=el("div","pg-ti");ti.append(icoLabel(el("h2"),"🚭 "+p.name,22),el("small",null,"цель — ноль с 01.01.2027"));top.appendChild(ti);w.appendChild(top);
@@ -7393,7 +7400,6 @@ function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const today=da
     if(st&&st.sl)w.push({kind:"sl",label:"перед сном",from:W.sl[0],to:null});if(st&&st.gy&&W.gy)w.push({kind:"gy",label:"перед залом",from:W.gy[0],to:W.gy[1]});
     return{day,stage:st?{k:st.k,name:st.name,cap:st.cap==null?null:st.cap}:null,rules:smRules(p,day),n:smN(p,day),windows:w,
       checks:smChecks(p,day).map((r)=>({k:r.k,label:r.label,state:r.state}))}})}}
-{const bd=botDocs;botDocs=function(){const o=bd(),s=smBotDoc();if(s)o["bot-smoke"]=s;return o}}
 /* события из бота: «Покурил» и тяги с ответом — по id, один раз */
 function smLogApply(doc){const p=smokeOf();if(!p||!doc||!Array.isArray(doc.events))return;const d=smD(p);d.seen=d.seen||{};let ch=false;
   doc.events.filter((e)=>e&&e.id&&+e.at>0&&!d.seen[e.id]).sort((a,b)=>a.at-b.at).forEach((e)=>{const at=+e.at,day=dayOf(at);
@@ -7515,18 +7521,6 @@ function hDial(w){const b=hBox("День","○ тяни: подъём, вече�
   return b}
 HW.dial={t:"День",size:"L",make:(w)=>hDial(w)};
 
-/* подробные привычки (L/XL): отметка сегодня, название и время, 7 дней кружками, серия */
-function hHabitsRich(){const day=dayISO(),list=(S.habits||[]).filter((x)=>habitApplies(x,day)||[...Array(7)].some((_,i)=>habitApplies(x,addDays(day,-i)))),
-    on=list.filter((x)=>habitApplies(x,day)&&habitHit(x,day)).length,ap=list.filter((x)=>habitApplies(x,day)).length;
-  const b=hBox("Привычки",on+" из "+ap,"hhab hhr"),g=el("div","hr-g"),days=[...Array(7)].map((_,i)=>addDays(day,i-6));
-  g.append(el("i"),el("i"),el("i"));days.forEach((d)=>g.appendChild(el("i","hr-wd"+(d===day?" t":""),WD2[fromISO(d).getDay()])));g.appendChild(el("i"));
-  list.forEach((x)=>{const ok=habitApplies(x,day)&&habitHit(x,day),ck=button("hr-ck"+(ok?" on":""),ok?"✓":"");ck.title=ok?"Снять отметку":"Отметить сегодня";
-    ck.disabled=!habitApplies(x,day);ck.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;setHabit(x.id,day,!ok);save();render()};
-    const nm=el("div","hr-nm");nm.appendChild(el("b",null,x.name));g.append(ck,nm,el("span","hr-at",x.at||""));
-    days.forEach((d)=>{const a=habitApplies(x,d),hit=a&&habitHit(x,d);g.appendChild(el("i","hr-d"+(!a?" na":hit?" on":d===day?" wait":" off")+(d===day?" t":"")))});
-    const st=streakOf(x),ss=el("span","hr-st");if(st>1){ss.innerHTML=ico("flame",12);ss.appendChild(document.createTextNode(st));ss.title="Серия: "+st}g.appendChild(ss)});
-  b.appendChild(g);b.onclick=(e)=>{if(!UI.homeEdit&&!e.target.closest(".hr-ck")){UI.view="habits";render()}};return b}
-{const old=HW.hab.make;HW.hab.make=(w)=>w&&(w.size==="L"||w.size==="XL")?hHabitsRich():old(w)}
 
 /* один раз у всех: «Дальше» после «Сейчас», «День» после привычек, привычки — большие */
 function hw47(){if(!S.home||!Array.isArray(S.home.ws)||S.home.v47)return;S.home.v47=true;const ws=S.home.ws,id=(s)=>"w"+Date.now().toString(36)+s;
@@ -7603,8 +7597,6 @@ setInterval(()=>{document.querySelectorAll(".dl-tm[data-dtid]").forEach((x)=>{co
 
 /* перетаскивание ручки: пока тянут, перерисовка страницы ждёт (иначе круг пересоздаётся под курсором и ручка «улетает»).
    Упоры — по кругу, к ближнему краю: подъём 04:00–14:00, отбой 23:00–09:00, вечер — от 21:00 до «за 15 минут до отбоя» */
-const DL_DRAG={on:false,pend:false};
-{const o=render;render=function(){if(DL_DRAG.on){DL_DRAG.pend=true;return}return o.apply(this,arguments)}}
 const dlCirc=(m,lo,hi)=>{m=((m%1440)+1440)%1440;const len=((hi-lo)%1440+1440)%1440,off=((m-lo)%1440+1440)%1440;return off<=len?m:off-len<1440-off?hi:lo};
 const dlLim=(k,m,f)=>k==="wake"?dlCirc(m,240,840):k==="bed"?dlCirc(m,1380,(1260+BED_MAX)%1440):dlCirc(m,1260,(f.bed-15+1440)%1440);
 const dlCd=(a,b)=>{const d=((a-b)%1440+1440)%1440;return Math.min(d,1440-d)};
@@ -7826,7 +7818,7 @@ function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   const p=g.parentNode,s=p&&p.previousElementSibling;if(s&&s.classList.contains("hbsense"))HG_RO.observe(s);else if(p)HG_RO.observe(p);HG_RO.observe(g)}
 
 /* «Изменить» — список включателей: какие виджеты на доске */
-function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return b}
+function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return pencilPair(b)}
 function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop");p.appendChild(el("b",null,"Виджеты на Главной"));
   HB_BANDS.forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
     r.append(el("span",null,HB_NAMES[k]||HW[k].t),el("i","hb-sw"));r.setAttribute("aria-pressed",on?"true":"false");
@@ -7888,9 +7880,9 @@ function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=d
       mg.appendChild(c)}
     mb.appendChild(mg);g.appendChild(mb)}
   b.querySelector(".hb-h").appendChild(el("small",null,"полных дней "+full));b.appendChild(g);b.onclick=()=>{UI.view="habits";render()};return b}
-{HW.hab.make=(w)=>{const v=hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
+function hwHab(w){const v=hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
   if(v==="year")hbTitle(b,"habits","Привычки");
-  hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet("hab"));return b}}
+  hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet("hab"));return b}
 
 /* Календарь: месяц / платежи (из bot-finance) */
 function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"платежи","hcal hpay"),l=el("div","hp-l");
@@ -7898,8 +7890,8 @@ function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"
   ev.forEach((x)=>{const r=el("div","hp-r"+(x.k==="sub"?" hsub":""));r.append(el("span",null,dm(x.day)),el("b",null,x.name||"—"),el("small",null,typeof x.amount==="number"?usd(x.amount):(x.amount||"")));l.appendChild(r)});
   if(!ev.length)l.appendChild(el("small","hn-e",FIN_DOC?"Ближайших платежей нет":"Платежи появятся после замера Finance"));
   b.appendChild(l);b.onclick=()=>{UI.view="stats";render()};return b}
-{const old=HW.cal.make;HW.cal.make=(w)=>{const v=hbV("cal","month"),b=v==="pay"?hPay():old(w);
-  hbVar(b,v,[["month","cal","Месяц"],["pay","list","Платежи"]],hbSet("cal"));return b}}
+function hwCal(){const v=hbV("cal","month"),b=v==="pay"?hPay():hCal();
+  hbVar(b,v,[["month","cal","Месяц"],["pay","list","Платежи"]],hbSet("cal"));return b}
 
 /* Мои дни: неделя / месяц (30 дней полосой: яркость — сколько из трёх) */
 function hDaysMonth(){const sc=weekScore(),b=hBox("Мои дни","30 дней","hmydays hdm");
@@ -7911,16 +7903,14 @@ function hDaysMonth(){const sc=weekScore(),b=hBox("Мои дни","30 дней",
       const c=el("i","n"+k+(i===0?" t":""));c.title=d+": "+(work?"рабочих задач ":"важных ")+n;row.appendChild(c)}
     w.appendChild(row);w.appendChild(el("small","dm-s",sum+" из "+30*PICK_GOAL));b.appendChild(w)});
   b.title="Неделя: "+sc.rows.map((r)=>r[0]+" "+r[1]).join(" · ");return b}
-{const old=HW.days.make;HW.days.make=(w)=>{const v=hbV("days","week"),b=v==="month"?hDaysMonth():old(w);
-  hbVar(b,v,[["week","cal","Неделя"],["month","stats","30 дней"]],hbSet("days"));return b}}
+function hwDays(){const v=hbV("days","week"),b=v==="month"?hDaysMonth():hDays();
+  hbVar(b,v,[["week","cal","Неделя"],["month","stats","30 дней"]],hbSet("days"));return b}
 
 /* Счётчик: кубики / кольцо — это его же настройка «Вид» */
 /* активна кнопка того вида, что нарисован на самом деле (вид «Сам» выбирает сегменты или кольцо по длине срока) */
-{const old=HW.cnt.make;HW.cnt.make=(w)=>{const b=old(w),c=w.cfg||{},rv=(b.className.match(/\bv-(\w+)/)||[])[1],cur=rv==="ring"||rv==="seg"?"ring":rv==="cubes"?"cubes":"";
-  hbVar(b,cur,[["cubes","stats","Кубики"],["ring","dial24","Кольцо"]],(id)=>{if(id==="cubes")c.view="cubes";else{let a="ring";try{a=cntAuto(cntCalc(c))}catch(e){}c.view=a==="seg"?"seg":"ring"}save();render()});return b}}
+function hwCnt(w){const b=hCounter(w),c=w.cfg||{},rv=(b.className.match(/\bv-(\w+)/)||[])[1],cur=rv==="ring"||rv==="seg"?"ring":rv==="cubes"?"cubes":"";
+  hbVar(b,cur,[["cubes","stats","Кубики"],["ring","dial24","Кольцо"]],(id)=>{if(id==="cubes")c.view="cubes";else{let a="ring";try{a=cntAuto(cntCalc(c))}catch(e){}c.view=a==="seg"?"seg":"ring"}save();render()});return b}
 
-/* Работа в «Мои дни»: сколько рабочих задач сделано за день — пишется в историю дня (задачу потом могут удалить) */
-{const old=pickRecord;pickRecord=function(){old();if(!S)return;const day=dayISO(),d=S.days&&S.days[day];if(d){d.wdone=workDoneLive(day)}}}
 
 /* «Сейчас», когда таймер не идёт: следующая задача крупно, сколько до неё и запуск */
 /* «Сейчас», таймер идёт: время и полоса тикают каждую секунду (раньше стояли до следующей перерисовки) */
@@ -7934,35 +7924,26 @@ document.addEventListener("pointerdown",()=>{HM_DOWN=true},true);["pointerup","p
 setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
   if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
   if(document.querySelector(".pop,.npop,#peek.open,#dpop,.prgsheet,.smx,.wmo,#fsf"))return;HM_MIN=m;render()},5000);   /* открытое меню, окно или полноэкранный фокус не закрываются сами */
-/* запуск таймера на Главной перерисовывает её: «Сейчас» и круг сразу показывают идущий таймер (раньше — только для работы) */
-{const o=startT;startT=function(t){const r=o.apply(this,arguments);if(S&&UI.view==="home"&&t&&t.type!=="работа")render();return r}}
-{const old=HW.now.make;HW.now.make=(w)=>{const b=old(w),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
+function hwNow(){const b=hNow(),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
   if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};
   const n=el("b","hn-n hn-big"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{e.stopPropagation();hOpenTask(t)};
   b.querySelectorAll(".hn-e,.hn-x").forEach((x)=>x.remove());const row=el("div","hn-row");
-  row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}}
+  row.append(el("small","hn-x",(t.at?t.at+" · ":"")+"через "+hmTxt(nx.dl/6e4)),pillBtn(t," hn-go","Запустить таймер"));b.classList.add("idle");b.append(n,row);return b}
 
-/* Тройка дня: внизу — что уже сделано сегодня (любые задачи) */
-{const old=HW.pk.make;HW.pk.make=(w)=>{const b=old(w),day=dayISO(),done=S.tasks.filter((t)=>t.done&&!t.tpl&&!t.routine&&t.doneAt&&dayOf(t.doneAt)===day).sort((a,c)=>c.doneAt-a.doneAt);
-  const f=el("div","pk-done");f.appendChild(el("small",null,done.length?"Сделано сегодня · "+done.length:"Сегодня пока ничего не сделано"));
-  done.slice(0,4).forEach((t)=>{const r=el("div","pkd-r"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,clock(t.doneAt)));f.appendChild(r)});
-  b.appendChild(f);return b}}
 
 /* Финансы 6×1: график низкий — подписи «в среднем» и «лимит» не помещаются на линиях, ставим их в строку заголовка графика */
-{const old=HW.fin.make;HW.fin.make=(w)=>{const b=old(w),ch=b.querySelector(".fin-ch"),ls=ch?[...ch.querySelectorAll(".ch-l")]:[];
+function hwFinHome(){const b=finBox(),ch=b.querySelector(".fin-ch"),ls=ch?[...ch.querySelectorAll(".ch-l")]:[];
   if(ls.length&&ch.firstElementChild){const hd=el("div","ch-hd"),t=ch.firstElementChild;ch.insertBefore(hd,t);hd.appendChild(t);ls.forEach((x)=>{x.style.top="";hd.appendChild(x)})}
-  return b}}
+  return b}
 /* ---------- 12.12 (OPEN п. 64) · недостающие виды виджетов: переключатель в шапке, размер плитки не меняется ----------
    Тройка: все / дела / работа. Курение: сегодня / неделя. Финансы: обзор / траты / график. Выбор помнится в S.home.vw. */
 
-/* Тройка: дела или работа — своя тройка и сделанное сегодня в этом разделе */
-{const prev=HW.pk.make;HW.pk.make=(w)=>{const v=hbV("pk","all");let b;
-  if(v==="all")b=prev(w);
-  else{b=hPicks(v);const day=dayISO(),done=S.tasks.filter((t)=>t.type===v&&t.done&&!t.tpl&&!t.routine&&t.doneAt&&dayOf(t.doneAt)===day).sort((a,c)=>c.doneAt-a.doneAt);
-    const f=el("div","pk-done");f.appendChild(el("small",null,done.length?"Сделано сегодня · "+done.length:"Сегодня пока ничего не сделано"));
-    done.slice(0,4).forEach((t)=>{const r=el("div","pkd-r"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,clock(t.doneAt)));f.appendChild(r)});
-    b.appendChild(f)}
-  b.dataset.v=v;hbVar(b,v,[["all","star","Тройка: всё"],["дела","dela","Тройка: дела"],["работа","work","Тройка: работа"]],hbSet("pk"));return b}}
+/* Тройка: всё, дела или работа — своя тройка, внизу — что уже сделано сегодня (любые задачи этого раздела) */
+function pkDone(v){const day=dayISO(),done=S.tasks.filter((t)=>(v==="all"||t.type===v)&&t.done&&!t.tpl&&!t.routine&&t.doneAt&&dayOf(t.doneAt)===day).sort((a,c)=>c.doneAt-a.doneAt);
+  const f=el("div","pk-done");f.appendChild(el("small",null,done.length?"Сделано сегодня · "+done.length:"Сегодня пока ничего не сделано"));
+  done.slice(0,4).forEach((t)=>{const r=el("div","pkd-r"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,clock(t.doneAt)));f.appendChild(r)});return f}
+function hwPk(){const v=hbV("pk","all"),b=hPicks(v);b.appendChild(pkDone(v));
+  b.dataset.v=v;hbVar(b,v,[["all","star","Тройка: всё"],["дела","dela","Тройка: дела"],["работа","work","Тройка: работа"]],hbSet("pk"));return b}
 
 /* Курение: «сегодня» — кольцо и отметки; «неделя» — 7 дней крупно: кольцо дня, число сигарет, серия чистых дней */
 function hSmokeWeek(p){const day=dayISO(),b=hBox("🚭 Курение","неделя","hsmoke sm-week"),g=el("div","smw-g");
@@ -7970,8 +7951,8 @@ function hSmokeWeek(p){const day=dayISO(),b=hBox("🚭 Курение","неде
     c.append(el("small",null,WD2[fromISO(dd).getDay()]),smRing(smStates(p,dd),22),el("b",null,String(n)));c.title=dm(dd)+" · "+n;g.appendChild(c)}
   b.appendChild(g);const ft=el("div","smw-ft");ft.insertAdjacentHTML("beforeend",ico("flame",14));ft.appendChild(el("span",null,"чистых дней подряд: "+smStreak(p)));b.appendChild(ft);
   b.onclick=()=>{if(!UI.homeEdit)progOpen(p)};return b}
-{const prev=HW.smoke.make;HW.smoke.make=(w)=>{const v=hbV("smoke","today"),p=smokeOf(),b=v==="week"&&p?hSmokeWeek(p):prev(w);
-  if(p)hbVar(b,v,[["today","cig","Сегодня"],["week","cal","Неделя"]],hbSet("smoke"));return b}}
+function hwSmoke(w){const v=hbV("smoke","today"),p=smokeOf(),b=v==="week"&&p?hSmokeWeek(p):hSmoke(w);
+  if(p)hbVar(b,v,[["today","cig","Сегодня"],["week","cal","Неделя"]],hbSet("smoke"));return b}
 
 /* Финансы: «траты» — ближайшие траты, подписки и доходы на 2 недели; «график» — только карманные траты, крупно */
 function hFinSpend(d){const b=hBox("Финансы","2 недели","hfin hfin-sp"),eye=finEye(b),body=el("div","fin fsp"),ev=finEvents(d,14);
@@ -7981,8 +7962,8 @@ function hFinSpend(d){const b=hBox("Финансы","2 недели","hfin hfin-
   finVeil(b,body,eye);b.onclick=()=>{if(!UI.homeEdit){UI.view="stats";render()}};return b}
 function hFinChart(d){const b=hBox("Финансы",d.day?"замер "+dm(d.day):"","hfin hfin-ch"),eye=finEye(b),body=el("div","fin fch");
   body.appendChild(finPocket(d,30,120));finVeil(b,body,eye);return b}
-{const prev=HW.fin.make;HW.fin.make=(w)=>{const v=hbV("fin","home"),d=FIN_DOC,b=!d||v==="home"?prev(w):v==="spend"?hFinSpend(d):hFinChart(d);
-  if(d)hbVar(b,v,[["home","wallet","Обзор"],["spend","list","Траты"],["chart","stats","График"]],hbSet("fin"));return b}}
+function hwFin(){const v=hbV("fin","home"),d=FIN_DOC,b=!d||v==="home"?hwFinHome():v==="spend"?hFinSpend(d):hFinChart(d);
+  if(d)hbVar(b,v,[["home","wallet","Обзор"],["spend","list","Траты"],["chart","stats","График"]],hbSet("fin"));return b}
 /* ---------- 11.12 (OPEN п. 51): вечер «Закрыть день» и утро «План готов» (макет mockups/evening-v2-1…4.png, решения — NOW.md) ----------
    Один экран, шаги: Завтра (5 мин) → Отметить (2) → Агент (без времени) → Финансы (5, только без замера за день) → Итог.
    «Закрыть день» — сценарий с таймерами: таймер шага стартует сразу, его можно остановить, после конца — перерасход.
@@ -8244,7 +8225,6 @@ function nowPaint(){
   w.classList.toggle("over",over);
   w.querySelector(".nb-bar i").style.width=(sw?0:Math.min(100,spent/tot*100)).toFixed(1)+"%"}
 setInterval(()=>{try{nowPaint()}catch{}},1000);
-const _startTNow=startT;startT=function(t){_startTNow(t);try{nowPaint()}catch{}};
 /* ---------- три дела дня (PLAN-4.0.md §3): ★ главное и ◆ важные, у Дел и у Работы своя тройка ----------
    Данные: у задачи pick:{day,star}. История: S.days[день][система]={picked,done,star,aw}. Отлично — 3 сделанных важных, «не зря» — 1. */
 const PICK_GOAL=3;
@@ -8287,7 +8267,8 @@ function setPick(t,mode,quiet,on){   /* on — день (11.12, п. 51: трой
 
 /* история дня: пишется вживую при каждом сохранении, вчерашние дни уже закрыты */
 function pickRecord(){if(!S)return;const day=dayISO();S.days=S.days||{};const d=S.days[day]||(S.days[day]={});
-  Object.entries(PK_SYS).forEach(([type,k])=>{const s=pickStats(type,day),o=d[k]||{};d[k]=Object.assign(o,s)})}
+  Object.entries(PK_SYS).forEach(([type,k])=>{const s=pickStats(type,day),o=d[k]||{};d[k]=Object.assign(o,s)});
+  d.wdone=workDoneLive(day)}   /* работа в «Мои дни»: сколько рабочих задач сделано за день — в историю (задачу потом могут удалить) */
 const isWeekend=(day)=>{const w=fromISO(day).getDay();return w===0||w===6};
 /* серия «не зря»: дней подряд с хотя бы одним сделанным важным; сегодня, пока не сделано, серию не рвёт.
    У работы суббота/воскресенье без выбранных и сделанных — отдых */
@@ -9035,11 +9016,10 @@ function tagPop(g,x,y){const ts=S.tasks.filter((t)=>(t.tags||[]).includes(g.id)&
   items.push("-",["Переименовать…",()=>{const v=prompt("Тег:",g.name);if(v&&v.trim()){pushUndo();g.name=v.trim().replace(/^#/,"").slice(0,30);save();render()}}],
     ["Тег закончен — убрать плашки",()=>{pushUndo();g.done=true;logA("тег закончен #"+g.name);save();render();note("#"+g.name+" закончен · Cmd+Z вернёт")}]);
   popup(x,y,items)}
-{const o=cardBase;cardBase=function(t,opt){const li=o.apply(this,arguments),gs=tagsOf(t);if(!gs.length||!li)return li;
-  let meta=li.querySelector(".meta");if(!meta){meta=el("div","meta");const tx=li.querySelector(".txt");if(!tx)return li;tx.appendChild(meta)}
+function tagChips(li,t){const gs=tagsOf(t);if(!gs.length||!li)return;
+  let meta=li.querySelector(".meta");if(!meta){meta=el("div","meta");const tx=li.querySelector(".txt");if(!tx)return;tx.appendChild(meta)}
   gs.forEach((g)=>{const c=button("chip tagc","#"+g.name);c.dataset.tag=g.id;c.title="Задачи с тегом";
-    c.onclick=(e)=>{e.stopPropagation();const r=c.getBoundingClientRect();tagPop(g,r.left,r.bottom+4)};meta.appendChild(c)});
-  return li}}
+    c.onclick=(e)=>{e.stopPropagation();const r=c.getBoundingClientRect();tagPop(g,r.left,r.bottom+4)};meta.appendChild(c)})}
 /* ---------- 13.12 (задание планировщика, п. 6) · «Карандаш»: мысль, которая не задача ----------
    «надо бы в банк», «может, купить…» — записано, чтобы не забыть, но в планы и счётчики не идёт.
    S.pencil [{id,text,at,src}]. На Главной в шапке — кнопка-карандаш с числом: список, «В задачи», «Убрать», поле «Записать». */
@@ -9061,8 +9041,8 @@ function pencilPop(btn){closePop();const p=el("div","pop pnpop");p.appendChild(i
   const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,r.right-320)+"px";setTimeout(()=>inp.focus(),0);
   const out=(e)=>{if(!p.isConnected||!p.contains(e.target)&&!e.target.closest(".pn-btn")){p.remove();document.removeEventListener("pointerdown",out,true)}};
   setTimeout(()=>document.addEventListener("pointerdown",out,true),0)}
-{const o=hwEditBtn;hwEditBtn=function(){const b=o(),w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
-  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}}
+function pencilPair(b){const w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
+  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}
@@ -9087,8 +9067,6 @@ function renderStats4(v){ensureExtras();
   const row=el("div","st4-row");row.append(ch,hWeek());w.appendChild(row);
   w.appendChild(finStatsBox());
   v.appendChild(w)}
-const _renderStatsOld=renderStats;
-renderStats=function(v){renderStats4(v);_renderStatsOld(v)};
 const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage};
 function boot(){
   const v1=read(V1);
