@@ -46,6 +46,9 @@ with sync_playwright() as p:
     # отмена в LifeOS: Cmd+Z
     ev("""()=>planApply({proposals:[{id:'d',src:'planner',at:4,items:[],ops:[{id:'d-1',op:'delete',task:'a-2'}]}]})""")
     assert ev("()=>!byId('a-2')"); ev("()=>undoNow()"); assert ev("()=>!!byId('a-2')")
+    # через 30 дней память об операции не стирается, пока она в документе: правка не повторяется
+    ev("()=>{S.planSeen['b-1']=Date.now()-31*864e5;planApply({proposals:[{id:'b',src:'planner',at:2,items:[],ops:[{id:'b-1',op:'edit',task:'a-1',name:'Снова'}]}]})}")
+    assert ev("()=>byId('a-1').name") != 'Снова'
     # история рутин при смене дня
     ev("()=>pvRoutineRecord('2026-12-11')"); assert ev("()=>!!S.days['2026-12-11'].rt")
     assert errs == [], errs

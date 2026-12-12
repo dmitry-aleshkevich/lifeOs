@@ -56,7 +56,7 @@ function planApply(d){
     /* 4.0: всё из «Плана дня» — важное на сегодня, главное — ★ */
     add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
   /* память чистим, только когда пункта уже нет в документе: иначе удалённая задача вернулась бы через 30 дней (08.12) */
-  const live=new Set();d.proposals.forEach((p)=>["items","projects"].forEach((k)=>(p&&Array.isArray(p[k])?p[k]:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)})));
+  const live=new Set();d.proposals.forEach((p)=>["items","projects","ops"].forEach((k)=>(p&&Array.isArray(p[k])?p[k]:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)})));
   const old=NOW()-30*864e5;let ch=add.length>0||made>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k)){delete seen[k];ch=true}});
   if(add.length){/* свежий план — сверху, главное дело первым */
     const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
