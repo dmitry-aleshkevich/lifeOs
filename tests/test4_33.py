@@ -17,7 +17,7 @@ with sync_playwright() as p:
     # кубики: 7 в строке — колонки не шире 14px
     pg.evaluate("()=>{const w=S.home.ws.find(x=>x.kind==='cnt');w.cfg.view='cubes';w.cfg.per=7;w.cfg.from='2026-11-01';render()}")
     wd = pg.evaluate("()=>document.querySelector('.cnt-cells.cubes').getBoundingClientRect().width")
-    z = float(pg.evaluate("()=>document.querySelector('.hboard').style.zoom"))
+    z = 1   # доска без zoom
     assert wd <= (7*14+6*4+1)*z, (wd, z)
     # все виды
     for v in ["ring", "seg", "year", "dots", "bar", "num"]:

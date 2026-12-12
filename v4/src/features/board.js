@@ -30,7 +30,9 @@ function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!fi
 let HG_RO=null,HG_EL=null;
 function hgFit(g){const p=g.parentNode;if(!p)return;const cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(W<=0)return;
   /* шире 1080: растут клетки (круг и графики крупнее), текст остаётся своего размера; уже — доска уменьшается целиком */
-  const z=Math.min(1,W/HB_W),u=z<1?HB_U:Math.min(230,(W-5*HB_G)/6);g.style.zoom=z.toFixed(4);g.dataset.z=z.toFixed(2);
+  /* без CSS zoom: в Safari и Chrome он по-разному сдвигает координаты мыши — ручки круга отставали от курсора.
+     Клетка сама меняет размер (до 230 px), текст всегда своего размера */
+  const u=Math.min(230,(W-5*HB_G)/6);g.style.zoom="";g.dataset.z="1";
   g.style.setProperty("--hu",u.toFixed(1)+"px");g.style.width=(6*u+5*HB_G).toFixed(1)+"px"}
 function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   if(!HG_RO)HG_RO=new ResizeObserver(()=>{if(HG_EL&&HG_EL.isConnected)hgFit(HG_EL)});
