@@ -14,6 +14,8 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install playwright && playwright install --with-deps chromium
       - run: python3 build_v4.py
+      - name: Повторы имён и синтаксис
+        run: python3 tests/lint_names.py
       - name: Тесты в Chrome на сборке 4.0
         run: cd tests && RETRY=1 ./run_v4.sh
 
