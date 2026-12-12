@@ -24,7 +24,8 @@ with sync_playwright() as p:
         pg.clock.run_for(800)
         pg.evaluate(SEED); pg.clock.run_for(300)
         z = float(pg.evaluate("()=>document.querySelector('.hboard').style.zoom"))
-        assert 0.5 < z <= 1.4, (W, z); zs.append(z)
+        assert 0.5 < z <= 1, (W, z)
+        u = float(pg.evaluate("()=>parseFloat(document.querySelector('.hboard').style.getPropertyValue('--hu'))")); zs.append(u * z)   # шире окна растут клетки, текст — нет
         # доска занимает ширину и не вылезает
         bw = pg.evaluate("()=>document.querySelector('.hboard').getBoundingClientRect().width")
         vw = pg.evaluate("()=>{const v=document.querySelector('#view'),cs=getComputedStyle(v);return v.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)}")
@@ -34,7 +35,7 @@ with sync_playwright() as p:
         for k, (cw, ch) in CELLS.items():
             b = got[k]
             assert (b['cw'], b['ch']) == (cw, ch), (W, k, b)
-            ew, eh = (cw * U + (cw - 1) * G) * z, (ch * U + (ch - 1) * G) * z
+            ew, eh = (cw * u + (cw - 1) * G) * z, (ch * u + (ch - 1) * G) * z
             assert abs(b['w'] - ew) <= 2 and abs(b['h'] - eh) <= 2, (W, k, b, (ew, eh))
         # «Привычки» по умолчанию «сегодня»: все 8 строк
         assert pg.locator('.hht .ht-r').count() == 8

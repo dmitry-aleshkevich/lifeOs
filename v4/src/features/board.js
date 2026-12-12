@@ -17,7 +17,7 @@ function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!fi
   grid.classList.add("hboard");
   HB_BANDS.forEach(([h,slots])=>{const on=slots.filter(([k])=>first[k]&&HW[k]);if(!on.length)return;
     const tot=on.reduce((a,[,x])=>a+x,0),band=el("div","hband");band.dataset.h=h;
-    band.style.height=(h*HB_U+(h-1)*HB_G)+"px";band.style.gridTemplateColumns=on.map(([,x])=>{const c=x*6/tot;return (c*HB_U+(c-1)*HB_G).toFixed(1)+"fr"}).join(" ");   /* fr от ширины в пикселях — клетки ровно 170 */
+    band.style.height="calc(var(--hu,170px)*"+h+" + "+((h-1)*HB_G)+"px)";band.style.gridTemplateColumns=on.map(([,x])=>{const c=x*6/tot;return (c*HB_U+(c-1)*HB_G).toFixed(1)+"fr"}).join(" ");   /* fr от ширины в пикселях — клетки ровно 170 */
     on.forEach(([k,x])=>{const w=first[k],cw=Math.round(x*6/tot);
       if(k==="cnt"&&!w.cfg)w.cfg={name:"Счётчик",date:addDays(dayISO(),30)};
       const vw=Object.assign({},w,{size:hbSize(cw,h),cw,ch:h});   /* копия: размер — от места на доске, настройки (cfg) — общие */
@@ -29,7 +29,9 @@ function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!fi
 /* масштаб: доска шириной 1080 растягивается на всё место (до 140%), в узком окне — уменьшается */
 let HG_RO=null,HG_EL=null;
 function hgFit(g){const p=g.parentNode;if(!p)return;const cs=getComputedStyle(p),W=p.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0);if(W<=0)return;
-  const z=Math.min(1.4,W/HB_W);g.style.zoom=z.toFixed(4);g.dataset.z=z.toFixed(2)}
+  /* шире 1080: растут клетки (круг и графики крупнее), текст остаётся своего размера; уже — доска уменьшается целиком */
+  const z=Math.min(1,W/HB_W),u=z<1?HB_U:Math.min(230,(W-5*HB_G)/6);g.style.zoom=z.toFixed(4);g.dataset.z=z.toFixed(2);
+  g.style.setProperty("--hu",u.toFixed(1)+"px");g.style.width=(6*u+5*HB_G).toFixed(1)+"px"}
 function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
   if(!HG_RO)HG_RO=new ResizeObserver(()=>{if(HG_EL&&HG_EL.isConnected)hgFit(HG_EL)});
   const p=g.parentNode;if(HG_EL&&HG_EL.parentNode&&HG_EL.parentNode!==p)HG_RO.unobserve(HG_EL.parentNode);HG_EL=g;if(p)HG_RO.observe(p)}
@@ -84,8 +86,10 @@ function hHabWeek(){const day=dayISO(),days=[...Array(7)].map((_,i)=>addDays(day
 /* год: 12 месяцев мини-календарями (последний — текущий), раскладка и размер кружка — под плитку, чтобы год занимал её целиком */
 function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=dayISO(),hs=S.habits||[],t0=fromISO(today);let full=0;
   const W=cw*HB_U+(cw-1)*HB_G-32,H=ch*HB_U+(ch-1)*HB_G-28-26-8;let best=null;
-  [[12,1],[6,2],[4,3],[3,4],[2,6]].forEach(([c,r])=>{const p=Math.min(W/(7*c+(c-1)*1.2),(H-r*15)/(r*6+(r-1)*.6));if(!best||p>best.p)best={c,p}});
-  const g=el("div","yc");g.style.gridTemplateColumns="repeat("+best.c+",auto)";g.style.setProperty("--p",Math.floor(best.p*10)/10+"px");
+  [[12,1],[6,2],[4,3],[3,4],[2,6]].forEach(([c,r])=>{const a=7*c+(c-1)*1.2,bb=r*6+(r-1)*.6,p=Math.min(W/a,(H-r*15)/bb);if(!best||p>best.p)best={c,r,a,bb,p}});
+  /* клетка доски растёт с окном (--hu), кружок считается от неё же */
+  const wx="(var(--hu,170px)*"+cw+" + "+((cw-1)*HB_G-32)+"px)",hx="(var(--hu,170px)*"+ch+" + "+((ch-1)*HB_G-62-best.r*15)+"px)";
+  const g=el("div","yc");g.style.gridTemplateColumns="repeat("+best.c+",auto)";g.style.setProperty("--p","calc(min("+wx+" / "+best.a.toFixed(1)+", "+hx+" / "+best.bb.toFixed(1)+") - .5px)");
   for(let m=11;m>=0;m--){const d0=new Date(t0.getFullYear(),t0.getMonth()-m,1),y=d0.getFullYear(),mo=d0.getMonth(),pre=y+"-"+pad2(mo+1)+"-",n=new Date(y,mo+1,0).getDate();
     const mb=el("div","yc-m"+(m===0?" cur":""));mb.appendChild(el("small",null,MONTHS_RU[mo].slice(0,3).toLowerCase()));const mg=el("div","yc-g");
     const off=(d0.getDay()+6)%7;for(let i=0;i<off;i++)mg.appendChild(el("i","e"));
