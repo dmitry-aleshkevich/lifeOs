@@ -169,17 +169,20 @@ function wireColDrag(h,col,kb,board,move){board=board||"project";move=move||proj
   h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button,input")||(e.pointerType==="mouse"&&e.button!==0))return;
     if(e.pointerType==="mouse")e.preventDefault();
     st={x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=="mouse",tm:null,ok:e.pointerType==="mouse"};
-    if(st.touch)st.tm=setTimeout(()=>{if(st){st.ok=true;col.classList.add("pdrop")}},350)});
+    if(st.touch)st.tm=setTimeout(()=>{if(st){st.ok=true;col.classList.add("pdrop")}},350);
+    listen(true)});
   const cols=()=>[...kb.querySelectorAll(".col[data-board="+board+"]")].filter((c)=>c.dataset.key);
   const over=(x)=>{let t=null;cols().forEach((c)=>{const r=c.getBoundingClientRect();if(x>=r.left&&x<=r.right)t=c});return t};
-  window.addEventListener("pointermove",(e)=>{if(!st)return;
-    if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;if(!st.ok){clearTimeout(st.tm);st=null;return}st.on=true;col.classList.add("pdrop","pmove");document.body.classList.add("drag");try{getSelection().removeAllRanges()}catch{}}
+  const move_=(e)=>{if(!st)return;
+    if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;if(!st.ok){clearTimeout(st.tm);st=null;listen(false);return}st.on=true;col.classList.add("pdrop","pmove");document.body.classList.add("drag");try{getSelection().removeAllRanges()}catch{}}
     e.preventDefault();cols().forEach((c)=>c.classList.toggle("pdrop",c===over(e.clientX)||c===col));
-    const t=over(e.clientX);cols().forEach((c)=>c.style.outline=c===t&&c!==col?"2px dashed var(--accent)":"")});
-  const end=(e)=>{if(!st)return;clearTimeout(st.tm);const on=st.on;st=null;document.body.classList.remove("drag");cols().forEach((c)=>{c.classList.remove("pdrop","pmove");c.style.outline=""});
+    const t=over(e.clientX);cols().forEach((c)=>c.style.outline=c===t&&c!==col?"2px dashed var(--accent)":"")};
+  const end=(e)=>{listen(false);if(!st)return;clearTimeout(st.tm);const on=st.on;st=null;document.body.classList.remove("drag");cols().forEach((c)=>{c.classList.remove("pdrop","pmove");c.style.outline=""});
     if(!on)return;swallow=true;setTimeout(()=>{swallow=false},50);
     const t=over(e.clientX);if(!t||t===col)return;move(col.dataset.key,t.dataset.key)};
-  window.addEventListener("pointerup",end);window.addEventListener("pointercancel",()=>{if(st){clearTimeout(st.tm);st=null;document.body.classList.remove("drag");cols().forEach((c)=>c.classList.remove("pdrop","pmove"))}})}
+  const cancel=()=>{listen(false);if(st){clearTimeout(st.tm);st=null;document.body.classList.remove("drag");cols().forEach((c)=>c.classList.remove("pdrop","pmove"))}};
+  /* 14.12 (аудит Б4): на window подписываемся только на время перетаскивания — иначе каждая перерисовка копила обработчики */
+  const listen=(on)=>{const m=on?"addEventListener":"removeEventListener";window[m]("pointermove",move_);window[m]("pointerup",end);window[m]("pointercancel",cancel)}}
 function clearColumn(k){pushUndo();
   const work=UI.sys==="работа";
   S.tasks.forEach((t)=>{if(t.type!==UI.sys||t.link||t.archived)return;

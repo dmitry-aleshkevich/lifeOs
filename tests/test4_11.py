@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport=dict(width=1440, height=900)).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.route("**/@supabase/supabase-js@2", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
+    pg.route("**/@supabase/supabase-js@*", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
     pg.clock.install(time="2026-12-02T14:00:00")
     pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));"
                        "localStorage.setItem('__fakedb',%s);localStorage.setItem('__fakesess',%s)}"

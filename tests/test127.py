@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg=b.new_context(viewport=dict(width=1300,height=900)).new_page();errs=[]
     pg.clock.install()
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.route("**/@supabase/supabase-js@2",lambda r:r.fulfill(body=FAKE,content_type="application/javascript"))
+    pg.route("**/@supabase/supabase-js@*",lambda r:r.fulfill(body=FAKE,content_type="application/javascript"))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b')&&!localStorage.getItem('lifeos.v1'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('__fakesess',JSON.stringify({user:{id:'u'}}))")
     pg.goto(URL+"/v4/index.html");pg.wait_for_selector('#viewSeg button');pg.clock.run_for(2000)
     ids=pg.evaluate("""()=>{['Кухня','Сумка'].forEach((n)=>S.tasks.push(Object.assign(task({name:n,min:5}),{type:'дела',where:'today'})));save();render();

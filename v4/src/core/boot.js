@@ -16,9 +16,29 @@ function seedMorning(){
 function start(){
   initFocusBtn();
   backupState();   /* копия данных ДО любых разовых переделок этой загрузки */
-  const v2=read(V2);
-  if(v2&&v2.v===2&&Array.isArray(v2.tasks)){S=v2;S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});ensureExtras();seedMorning();if(S.morningOnly===undefined){S.morningOnly=true;save()}render();return}
+  const raw=localStorage.getItem(V2),v2=raw==null?null:parseState(raw);
+  if(raw!=null&&!v2){brokenStart(raw);return}   /* 14.12 (аудит Б3): есть, но не читается — старьём из Beta 2 / v1 не затираем */
+  if(v2){S=v2;S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});ensureExtras();seedMorning();if(S.morningOnly===undefined){S.morningOnly=true;save()}render();return}
   if(fromBeta()){ensureExtras();seedMorning();if(S.morningOnly===undefined)S.morningOnly=true;save();render();return}
   boot();
 }
+/* порядок: сырую строку откладываем → облако (оно свежее копий) → свежая копия → спрашиваем. Без связи с облаком ничего не трогаем */
+async function brokenStart(raw){
+  try{localStorage.setItem(BROKEN_KEY,raw)}catch{}
+  const v=document.getElementById("view");v.innerHTML='<div class="empty">Данные не читаются — восстанавливаю…</div>';
+  if(window.lifeosRecover){try{if(await window.lifeosRecover()){location.reload();return}}catch{brokenAsk(raw,"Нет связи с облаком.");return}}
+  const c=backupList().find((x)=>x.k!==PRE_KEY);
+  if(c){try{localStorage.setItem(V2,localStorage.getItem(c.k));try{localStorage.setItem("lifeos.v2b.restored",c.name)}catch{}location.reload();return}catch{}}
+  brokenAsk(raw,"Копий нет.")}
+function brokenAsk(raw,why){
+  const v=document.getElementById("view");v.innerHTML="";const w=el("div","empty");
+  w.appendChild(el("p",null,"Данные LifeOS в этом браузере не читаются. "+why+" Ничего не перезаписано."));
+  const add=(t,f)=>{const b=button("chipb",t);b.style.margin="4px";b.onclick=f;w.appendChild(b)};
+  add("Попробовать снова",()=>location.reload());
+  add("Скачать испорченный файл",()=>downloadState(raw,"lifeos-broken-"+dayISO()+".txt"));
+  backupList().forEach((c)=>add("Копия "+c.name+" · задач: "+c.n,()=>restoreBackup(c.k)));
+  add("Начать с пустого дня",()=>{if(!confirm("Начать с пустого дня? Нечитаемые данные будут заменены."))return;
+    localStorage.setItem(V2,JSON.stringify(migrate({})));location.reload()});
+  v.appendChild(w)}
 start();
+{const r=localStorage.getItem("lifeos.v2b.restored");if(r){localStorage.removeItem("lifeos.v2b.restored");note("Данные не читались — взята копия от "+r)}}

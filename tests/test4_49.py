@@ -16,7 +16,7 @@ with sync_playwright() as p:
     def mk(ver):
         pg = b.new_context(viewport=dict(width=1300, height=900)).new_page(); errs = []
         pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.route("**/@supabase/supabase-js@2", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
+        pg.route("**/@supabase/supabase-js@*", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
         st = {"ver": ver, "hits": 0}
         def v(r):
             st["hits"] += 1; r.fulfill(body=json.dumps({"build": st["ver"]}), content_type="application/json")

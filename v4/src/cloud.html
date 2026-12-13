@@ -1,4 +1,4 @@
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
 #sbGate .sb{background:#fff;border-radius:18px;padding:28px;width:340px;box-shadow:0 18px 48px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px}
@@ -62,10 +62,16 @@
   var dirty = function () { return localStorage.getItem(DK) === "1"; };
   var baseAt = function () { return Number(localStorage.getItem(BAK)) || 0; };
   function getBase() { try { return JSON.parse(localStorage.getItem(BK) || "null"); } catch (x) { return null; } }
-  function setBase(st, at) { try { rawSet.call(localStorage, BK, JSON.stringify(st)); rawSet.call(localStorage, BAK, String(at)); } catch (x) { try { localStorage.removeItem(BK); } catch (y) {} } }
+  function setBase(st, at) { try { rawSet.call(localStorage, BK, JSON.stringify(st)); rawSet.call(localStorage, BAK, String(at)); } catch (x) { try { localStorage.removeItem(BK); rawSet.call(localStorage, BAK, String(at)); } catch (y) {} } }
   /* в облаке чужая запись поверх нашей базы — сливаем по задачам, а не затираем */
+  /* 14.12: не влезло в браузер — отправляем то, что в памяти (LIFEOS_UNSAVED), а базу держим тоже в памяти:
+     сохранённая на диске должна остаться парой к тому, что лежит на диске */
+  var mem = null;
+  var curRaw = function () { return window.LIFEOS_UNSAVED || localStorage.getItem(LK); };
+  var curBase = function () { return mem ? mem.s : getBase(); };
+  var curAt = function () { return mem ? mem.at : baseAt(); };
   function mergeIn(remote, base) {
-    var local = JSON.parse(localStorage.getItem(LK) || "null"), m = window.osMerge ? window.osMerge(base, local, remote) : local;
+    var local = JSON.parse(curRaw() || "null"), m = window.osMerge ? window.osMerge(base, local, remote) : local;
     if (window.osReplace) window.osReplace(m); else rawSet.call(localStorage, LK, JSON.stringify(m));
     return m;
   }
@@ -73,25 +79,51 @@
   Storage.prototype.setItem = function (k, v) {
     if (this === localStorage && k === LK) {
       if (frozen) return;
-      if (armed) { rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); seq++; schedule(); }
+      if (armed) { try { rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); } catch (x) {} seq++; schedule(); }
     }
     return rawSet.call(this, k, v);
   };
   function schedule() { clearTimeout(timer); timer = setTimeout(push, 900); }
+  window.lifeosPushSoon = function () { if (armed && !frozen) { seq++; schedule(); } };
+  /* аудит Р3: сначала спрашиваем только время записи; весь документ качаем, лишь если писали не мы */
   async function push() {
     if (!uid || frozen) return;
     if (await verCheck(false)) return;
-    try { var s = JSON.parse(localStorage.getItem(LK) || "null"); if (!s) return;
-      var cur = (await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data, at = Date.now();
-      if (cur && cur.data && cur.data.s && cur.data.at !== baseAt()) {   /* другое устройство писало после нашей базы — сливаем */
-        s = mergeIn(cur.data.s, getBase()); clearTimeout(timer);
+    try { var s = JSON.parse(curRaw() || "null"); if (!s) return;
+      var head = await sb.from(T).select("at:data->at").eq("id", DOC).maybeSingle(); if (head.error) throw head.error;
+      var rat = head.data ? Number(head.data.at) || 0 : 0, at = Date.now();
+      if (rat && rat !== curAt()) {   /* другое устройство писало после нашей базы — сливаем */
+        var full = await sb.from(T).select("id,data").eq("id", DOC).maybeSingle(); if (full.error) throw full.error;
+        var cur = full.data;
+        if (cur && cur.data && cur.data.s) { rat = cur.data.at; s = mergeIn(cur.data.s, curBase()); clearTimeout(timer); }
       }
-      if (cur && cur.data && at <= cur.data.at) at = cur.data.at + 1;
+      if (at <= rat) at = rat + 1;
       var my = seq;
       var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: at, s: s }, updated_at: new Date().toISOString() });
-      if (r.error) throw r.error; setBase(s, at); rawSet.call(localStorage, AK, String(at));
+      if (r.error) throw r.error;
+      if (window.LIFEOS_UNSAVED) { mem = { s: s, at: at }; return; }
+      mem = null; setBase(s, at); rawSet.call(localStorage, AK, String(at));
       if (my === seq) { clearTimeout(timer); localStorage.removeItem(DK); } } catch (x) { setTimeout(push, 8000); }
   }
+  /* «Восстановить из копии»: копия становится и облачной, другие устройства берут её обычным путём */
+  window.lifeosRestore = async function (s) {
+    await ready;
+    var head = await sb.from(T).select("at:data->at").eq("id", DOC).maybeSingle(); if (head.error) throw head.error;
+    var at = Math.max(Date.now(), (head.data ? Number(head.data.at) || 0 : 0) + 1);
+    var was = frozen; frozen = true; clearTimeout(timer);
+    try {
+      rawSet.call(localStorage, LK, JSON.stringify(s));
+      var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: at, s: s }, updated_at: new Date().toISOString() }); if (r.error) throw r.error;
+    } catch (x) { frozen = was; throw x; }
+    mem = null; setBase(s, at); rawSet.call(localStorage, AK, String(at)); localStorage.removeItem(DK);
+  };
+  /* здешние данные не читаются: берём облачные. true — взяли, false — в облаке пусто; нет связи — ошибка */
+  window.lifeosRecover = async function () {
+    await ready;
+    var c = await sb.from(T).select("id,data").eq("id", DOC).maybeSingle(); if (c.error) throw c.error;
+    if (!(c.data && c.data.data && c.data.data.s)) return false;
+    applyRemote(c.data.data); localStorage.removeItem(DK); return true;
+  };
   function applyRemote(d) { frozen = true; rawSet.call(localStorage, LK, JSON.stringify(d.s)); rawSet.call(localStorage, AK, String(d.at)); setBase(d.s, d.at); }
   function reloadSoon() { if (document.hidden || Date.now() - lastInput > 8000) location.reload(); else setTimeout(reloadSoon, 4000); }
   ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, function () { lastInput = Date.now(); }, true); });
@@ -105,9 +137,9 @@
   /* свежая запись os2 из облака: применяем и перезагружаемся */
   function takeRemote(row) {
     if (!(row && row.data && row.data.s)) return false;
-    if (getBase() ? row.data.at === baseAt() : row.data.at <= localAt()) return false;   /* своё эхо или уже известное */
-    if (!dirty() || !getBase()) { applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
-    mergeIn(row.data.s, getBase()); setBase(row.data.s, row.data.at);   /* новая база — облако; слитое уйдёт следующей записью */
+    if (curBase() ? row.data.at === curAt() : row.data.at <= localAt()) return false;   /* своё эхо или уже известное */
+    if (!window.LIFEOS_UNSAVED && (!dirty() || !getBase())) { applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
+    mergeIn(row.data.s, curBase()); if (window.LIFEOS_UNSAVED) mem = { s: row.data.s, at: row.data.at }; else setBase(row.data.s, row.data.at);   /* новая база — облако; слитое уйдёт следующей записью */
     return false;
   }
   /* вернулись в приложение: пока телефон спал, сигналы realtime могли пропасть — перечитываем состояние и отметки бота */

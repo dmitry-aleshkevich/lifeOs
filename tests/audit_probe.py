@@ -91,7 +91,7 @@ with sync_playwright() as p:
           save();render()}""")
         OUT['D_year'] = pg.evaluate("""()=>{const j=JSON.stringify(S);const t=[];for(let i=0;i<5;i++){const a=performance.now();save();t.push(performance.now()-a)}t.sort((a,b)=>a-b);
           const base=JSON.parse(j),loc=JSON.parse(j),rem=JSON.parse(j);loc.tasks[5].name='x';rem.tasks[9].name='y';const a=performance.now();osMerge(base,loc,rem);const mt=performance.now()-a;
-          return {stateChars:j.length,tasks:S.tasks.length,saveMs:Math.round(t[2]),mergeMs:Math.round(mt),backupLimit:BAK_MAX}}""")
+          return {stateChars:j.length,tasks:S.tasks.length,saveMs:Math.round(t[2]),mergeMs:Math.round(mt)}}""")
         sp = {}
         for name, js in SCREENS:
             if name == 'evening': continue

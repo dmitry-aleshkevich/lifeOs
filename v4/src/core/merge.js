@@ -31,3 +31,6 @@ function osMerge(base,local,remote){if(!remote)return local;if(!local)return rem
 /* подменить состояние на слитое без перезагрузки страницы */
 function osReplace(s){if(!s||!Array.isArray(s.tasks))return;S=s;save();render()}
 window.osMerge=osMerge;window.osReplace=osReplace;
+/* 14.12 (аудит Б1): другая вкладка этого браузера записала задачи — берём их сразу, иначе следующее сохранение здесь затёрло бы её правки.
+   Отмена (Cmd+Z) сбрасывается: старые снимки вернули бы состояние без чужой правки */
+addEventListener("storage",(e)=>{if(e.key!==V2||!e.newValue||!S||SAVE_OFF)return;const s=parseState(e.newValue);if(!s)return;S=s;undo.length=0;render()});

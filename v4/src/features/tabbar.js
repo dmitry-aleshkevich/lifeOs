@@ -10,7 +10,7 @@ function tabMore(onT){
   b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();
     const go=(k)=>()=>{UI.view=k;render()},fb=(k)=>()=>{const x=document.querySelector('#fab [data-kind='+k+']');if(x)x.click()};
     const wide=innerWidth>600,ks=wide?["scen","map"]:TAB_MORE;
-    popup(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230),[...ks.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),...(wide?[]:["-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])])};
+    popup(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230),[...ks.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),"-",["Восстановить из копии",()=>restoreOpen(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230))],...(wide?[]:["-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])])};
   vs.appendChild(b);
   let f=document.getElementById("addfab");
   if(!f){f=button("addfab","＋");f.id="addfab";f.title="Новая задача";f.setAttribute("aria-label","Новая задача");f.onclick=addFab;document.body.appendChild(f)}

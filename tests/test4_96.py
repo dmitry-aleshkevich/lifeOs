@@ -27,10 +27,10 @@ with sync_playwright() as p:
     pg.wait_for_selector('#viewSeg button')
     if pg.evaluate("(k)=>localStorage.getItem(k)", keys[-1]) != before:
         errs.append('копия переписана при повторной загрузке')
-    # нет места: копии удаляются, живые данные записываются
-    ok = pg.evaluate("""()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='t-full'&&backupKeys().length)throw new Error('quota');return o.call(this,k,v)};
+    # нет места: старые копии уступают живым данным, свежая остаётся (14.12, аудит Б2)
+    ok = pg.evaluate("""()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='t-full'&&backupKeys().length>1)throw new Error('quota');return o.call(this,k,v)};
       write('t-full',{a:1});Storage.prototype.setItem=o;return [backupKeys().length,localStorage.getItem('t-full')]}""")
-    if ok != [0, '{"a":1}']:
+    if ok != [1, '{"a":1}']:
         errs.append('переполнение: ' + str(ok))
     br.close()
 print(errs)

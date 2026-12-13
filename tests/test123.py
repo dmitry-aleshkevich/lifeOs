@@ -7,7 +7,7 @@ URL=URL+"/v4/index.html"
 def mk(b):
     c=b.new_context(viewport=dict(width=1300,height=900));pg=c.new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.route("**/@supabase/supabase-js@2",lambda r:r.fulfill(body=FAKE,content_type="application/javascript"))
+    pg.route("**/@supabase/supabase-js@*",lambda r:r.fulfill(body=FAKE,content_type="application/javascript"))
     return pg,errs
 with sync_playwright() as p:
     b=p.chromium.launch()

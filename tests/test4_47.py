@@ -42,7 +42,7 @@ with sync_playwright() as p:
     vis = pd.evaluate("()=>[...document.querySelectorAll('#viewSeg button')].filter(b=>b.getBoundingClientRect().width>0).map(b=>b.dataset.k)")
     assert vis == ['home', 'дела', 'работа', 'habits', 'stats', 'more'], vis
     pd.click('#viewSeg .tbmore'); pd.wait_for_timeout(100)
-    assert pd.locator('.pop button').all_inner_texts() == ['Сценарии', 'Карта'], pd.locator('.pop button').all_inner_texts()
+    assert pd.locator('.pop button').all_inner_texts() == ['Сценарии', 'Карта', 'Восстановить из копии'], pd.locator('.pop button').all_inner_texts()
     pd.locator('.pop button', has_text='Карта').click(); pd.wait_for_timeout(200)
     assert pd.evaluate("()=>UI.view") == 'map'
     print("ERRORS:", errs)

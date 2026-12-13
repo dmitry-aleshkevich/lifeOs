@@ -11,7 +11,7 @@ with sync_playwright() as p:
     errs = []
     pg.clock.install()
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.route("**/@supabase/supabase-js@2", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
+    pg.route("**/@supabase/supabase-js@*", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b')&&!localStorage.getItem('lifeos.v1'))localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('__fakesess',JSON.stringify({user:{id:'u'}}))")
     pg.goto(URL + "/v4/index.html")
     pg.wait_for_selector('#viewSeg button')

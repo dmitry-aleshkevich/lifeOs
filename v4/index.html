@@ -1901,8 +1901,8 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .card .ftog:has(.fcnt){display:inline-flex;flex-direction:row;align-items:center;width:auto;height:20px;padding:0 7px 0 4px;border-radius:999px}
 .kstage .part{align-items:center}
 </style>
-<script>window.LIFEOS_BUILD="abf43c34ab"</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.LIFEOS_BUILD="0e16eccbd3"</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
 #sbGate .sb{background:#fff;border-radius:18px;padding:28px;width:340px;box-shadow:0 18px 48px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:10px}
@@ -1966,10 +1966,16 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
   var dirty = function () { return localStorage.getItem(DK) === "1"; };
   var baseAt = function () { return Number(localStorage.getItem(BAK)) || 0; };
   function getBase() { try { return JSON.parse(localStorage.getItem(BK) || "null"); } catch (x) { return null; } }
-  function setBase(st, at) { try { rawSet.call(localStorage, BK, JSON.stringify(st)); rawSet.call(localStorage, BAK, String(at)); } catch (x) { try { localStorage.removeItem(BK); } catch (y) {} } }
+  function setBase(st, at) { try { rawSet.call(localStorage, BK, JSON.stringify(st)); rawSet.call(localStorage, BAK, String(at)); } catch (x) { try { localStorage.removeItem(BK); rawSet.call(localStorage, BAK, String(at)); } catch (y) {} } }
   /* в облаке чужая запись поверх нашей базы — сливаем по задачам, а не затираем */
+  /* 14.12: не влезло в браузер — отправляем то, что в памяти (LIFEOS_UNSAVED), а базу держим тоже в памяти:
+     сохранённая на диске должна остаться парой к тому, что лежит на диске */
+  var mem = null;
+  var curRaw = function () { return window.LIFEOS_UNSAVED || localStorage.getItem(LK); };
+  var curBase = function () { return mem ? mem.s : getBase(); };
+  var curAt = function () { return mem ? mem.at : baseAt(); };
   function mergeIn(remote, base) {
-    var local = JSON.parse(localStorage.getItem(LK) || "null"), m = window.osMerge ? window.osMerge(base, local, remote) : local;
+    var local = JSON.parse(curRaw() || "null"), m = window.osMerge ? window.osMerge(base, local, remote) : local;
     if (window.osReplace) window.osReplace(m); else rawSet.call(localStorage, LK, JSON.stringify(m));
     return m;
   }
@@ -1977,25 +1983,51 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
   Storage.prototype.setItem = function (k, v) {
     if (this === localStorage && k === LK) {
       if (frozen) return;
-      if (armed) { rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); seq++; schedule(); }
+      if (armed) { try { rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); } catch (x) {} seq++; schedule(); }
     }
     return rawSet.call(this, k, v);
   };
   function schedule() { clearTimeout(timer); timer = setTimeout(push, 900); }
+  window.lifeosPushSoon = function () { if (armed && !frozen) { seq++; schedule(); } };
+  /* аудит Р3: сначала спрашиваем только время записи; весь документ качаем, лишь если писали не мы */
   async function push() {
     if (!uid || frozen) return;
     if (await verCheck(false)) return;
-    try { var s = JSON.parse(localStorage.getItem(LK) || "null"); if (!s) return;
-      var cur = (await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data, at = Date.now();
-      if (cur && cur.data && cur.data.s && cur.data.at !== baseAt()) {   /* другое устройство писало после нашей базы — сливаем */
-        s = mergeIn(cur.data.s, getBase()); clearTimeout(timer);
+    try { var s = JSON.parse(curRaw() || "null"); if (!s) return;
+      var head = await sb.from(T).select("at:data->at").eq("id", DOC).maybeSingle(); if (head.error) throw head.error;
+      var rat = head.data ? Number(head.data.at) || 0 : 0, at = Date.now();
+      if (rat && rat !== curAt()) {   /* другое устройство писало после нашей базы — сливаем */
+        var full = await sb.from(T).select("id,data").eq("id", DOC).maybeSingle(); if (full.error) throw full.error;
+        var cur = full.data;
+        if (cur && cur.data && cur.data.s) { rat = cur.data.at; s = mergeIn(cur.data.s, curBase()); clearTimeout(timer); }
       }
-      if (cur && cur.data && at <= cur.data.at) at = cur.data.at + 1;
+      if (at <= rat) at = rat + 1;
       var my = seq;
       var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: at, s: s }, updated_at: new Date().toISOString() });
-      if (r.error) throw r.error; setBase(s, at); rawSet.call(localStorage, AK, String(at));
+      if (r.error) throw r.error;
+      if (window.LIFEOS_UNSAVED) { mem = { s: s, at: at }; return; }
+      mem = null; setBase(s, at); rawSet.call(localStorage, AK, String(at));
       if (my === seq) { clearTimeout(timer); localStorage.removeItem(DK); } } catch (x) { setTimeout(push, 8000); }
   }
+  /* «Восстановить из копии»: копия становится и облачной, другие устройства берут её обычным путём */
+  window.lifeosRestore = async function (s) {
+    await ready;
+    var head = await sb.from(T).select("at:data->at").eq("id", DOC).maybeSingle(); if (head.error) throw head.error;
+    var at = Math.max(Date.now(), (head.data ? Number(head.data.at) || 0 : 0) + 1);
+    var was = frozen; frozen = true; clearTimeout(timer);
+    try {
+      rawSet.call(localStorage, LK, JSON.stringify(s));
+      var r = await sb.from(T).upsert({ user_id: uid, id: DOC, data: { at: at, s: s }, updated_at: new Date().toISOString() }); if (r.error) throw r.error;
+    } catch (x) { frozen = was; throw x; }
+    mem = null; setBase(s, at); rawSet.call(localStorage, AK, String(at)); localStorage.removeItem(DK);
+  };
+  /* здешние данные не читаются: берём облачные. true — взяли, false — в облаке пусто; нет связи — ошибка */
+  window.lifeosRecover = async function () {
+    await ready;
+    var c = await sb.from(T).select("id,data").eq("id", DOC).maybeSingle(); if (c.error) throw c.error;
+    if (!(c.data && c.data.data && c.data.data.s)) return false;
+    applyRemote(c.data.data); localStorage.removeItem(DK); return true;
+  };
   function applyRemote(d) { frozen = true; rawSet.call(localStorage, LK, JSON.stringify(d.s)); rawSet.call(localStorage, AK, String(d.at)); setBase(d.s, d.at); }
   function reloadSoon() { if (document.hidden || Date.now() - lastInput > 8000) location.reload(); else setTimeout(reloadSoon, 4000); }
   ["pointerdown", "keydown"].forEach(function (n) { addEventListener(n, function () { lastInput = Date.now(); }, true); });
@@ -2009,9 +2041,9 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
   /* свежая запись os2 из облака: применяем и перезагружаемся */
   function takeRemote(row) {
     if (!(row && row.data && row.data.s)) return false;
-    if (getBase() ? row.data.at === baseAt() : row.data.at <= localAt()) return false;   /* своё эхо или уже известное */
-    if (!dirty() || !getBase()) { applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
-    mergeIn(row.data.s, getBase()); setBase(row.data.s, row.data.at);   /* новая база — облако; слитое уйдёт следующей записью */
+    if (curBase() ? row.data.at === curAt() : row.data.at <= localAt()) return false;   /* своё эхо или уже известное */
+    if (!window.LIFEOS_UNSAVED && (!dirty() || !getBase())) { applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
+    mergeIn(row.data.s, curBase()); if (window.LIFEOS_UNSAVED) mem = { s: row.data.s, at: row.data.at }; else setBase(row.data.s, row.data.at);   /* новая база — облако; слитое уйдёт следующей записью */
     return false;
   }
   /* вернулись в приложение: пока телефон спал, сигналы realtime могли пропасть — перечитываем состояние и отметки бота */
@@ -3740,8 +3772,12 @@ var qrcode = function() {
 "use strict";
 const V1="lifeos.v1", V2="lifeos.v2b";
 const read=(k)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch{return null}};
-/* запись в localStorage: write — значение как JSON, writeRaw — строка как есть (переполнение и приватный режим молча пропускаются) */
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{try{dropBackups(0);localStorage.setItem(k,JSON.stringify(v))}catch{}}};   /* не хватило места — копии уступают живым данным */
+/* запись в localStorage: write — значение как JSON, writeRaw — строка как есть (переполнение и приватный режим молча пропускаются).
+   14.12 (аудит Б2): задачи (V2) молча не теряем. Не влезло — старые копии уступают место (свежая остаётся), не влезло и так — плашка «не сохранено»,
+   а несохранённое лежит в window.LIFEOS_UNSAVED: оттуда его берут облако и кнопка «Скачать копию» */
+let SAVE_OFF=false;   /* восстанавливаем копию: старое состояние больше не пишется */
+const write=(k,v)=>{if(SAVE_OFF)return;let j;try{j=JSON.stringify(v);if(k===V2)window.LIFEOS_UNSAVED=null;localStorage.setItem(k,j);if(k===V2)saveWarn(false)}
+  catch{try{dropBackups(1);localStorage.setItem(k,j);if(k===V2)saveWarn(false)}catch{if(k===V2&&j){window.LIFEOS_UNSAVED=j;saveWarn(true);if(window.lifeosPushSoon)window.lifeosPushSoon()}}}};
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 /* даты: «день» LifeOS — строка ГГГГ-ММ-ДД, новый день начинается в 04:00 */
 const pad2=(n)=>String(n).padStart(2,"0");
@@ -4332,6 +4368,9 @@ function osMerge(base,local,remote){if(!remote)return local;if(!local)return rem
 /* подменить состояние на слитое без перезагрузки страницы */
 function osReplace(s){if(!s||!Array.isArray(s.tasks))return;S=s;save();render()}
 window.osMerge=osMerge;window.osReplace=osReplace;
+/* 14.12 (аудит Б1): другая вкладка этого браузера записала задачи — берём их сразу, иначе следующее сохранение здесь затёрло бы её правки.
+   Отмена (Cmd+Z) сбрасывается: старые снимки вернули бы состояние без чужой правки */
+addEventListener("storage",(e)=>{if(e.key!==V2||!e.newValue||!S||SAVE_OFF)return;const s=parseState(e.newValue);if(!s)return;S=s;undo.length=0;render()});
 /* ---------- «В календарь»: запись события в Google Calendar (OAuth через Google Identity Services, без сервера) ---------- */
 const GC={scope:"https://www.googleapis.com/auth/calendar.events",tok:"",exp:0};
 const GC_DEFAULT="413636813504-9fsstjtt3eqimbvjjvkh97sev6i0jm93.apps.googleusercontent.com";
@@ -4607,17 +4646,20 @@ function wireColDrag(h,col,kb,board,move){board=board||"project";move=move||proj
   h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button,input")||(e.pointerType==="mouse"&&e.button!==0))return;
     if(e.pointerType==="mouse")e.preventDefault();
     st={x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=="mouse",tm:null,ok:e.pointerType==="mouse"};
-    if(st.touch)st.tm=setTimeout(()=>{if(st){st.ok=true;col.classList.add("pdrop")}},350)});
+    if(st.touch)st.tm=setTimeout(()=>{if(st){st.ok=true;col.classList.add("pdrop")}},350);
+    listen(true)});
   const cols=()=>[...kb.querySelectorAll(".col[data-board="+board+"]")].filter((c)=>c.dataset.key);
   const over=(x)=>{let t=null;cols().forEach((c)=>{const r=c.getBoundingClientRect();if(x>=r.left&&x<=r.right)t=c});return t};
-  window.addEventListener("pointermove",(e)=>{if(!st)return;
-    if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;if(!st.ok){clearTimeout(st.tm);st=null;return}st.on=true;col.classList.add("pdrop","pmove");document.body.classList.add("drag");try{getSelection().removeAllRanges()}catch{}}
+  const move_=(e)=>{if(!st)return;
+    if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;if(!st.ok){clearTimeout(st.tm);st=null;listen(false);return}st.on=true;col.classList.add("pdrop","pmove");document.body.classList.add("drag");try{getSelection().removeAllRanges()}catch{}}
     e.preventDefault();cols().forEach((c)=>c.classList.toggle("pdrop",c===over(e.clientX)||c===col));
-    const t=over(e.clientX);cols().forEach((c)=>c.style.outline=c===t&&c!==col?"2px dashed var(--accent)":"")});
-  const end=(e)=>{if(!st)return;clearTimeout(st.tm);const on=st.on;st=null;document.body.classList.remove("drag");cols().forEach((c)=>{c.classList.remove("pdrop","pmove");c.style.outline=""});
+    const t=over(e.clientX);cols().forEach((c)=>c.style.outline=c===t&&c!==col?"2px dashed var(--accent)":"")};
+  const end=(e)=>{listen(false);if(!st)return;clearTimeout(st.tm);const on=st.on;st=null;document.body.classList.remove("drag");cols().forEach((c)=>{c.classList.remove("pdrop","pmove");c.style.outline=""});
     if(!on)return;swallow=true;setTimeout(()=>{swallow=false},50);
     const t=over(e.clientX);if(!t||t===col)return;move(col.dataset.key,t.dataset.key)};
-  window.addEventListener("pointerup",end);window.addEventListener("pointercancel",()=>{if(st){clearTimeout(st.tm);st=null;document.body.classList.remove("drag");cols().forEach((c)=>c.classList.remove("pdrop","pmove"))}})}
+  const cancel=()=>{listen(false);if(st){clearTimeout(st.tm);st=null;document.body.classList.remove("drag");cols().forEach((c)=>c.classList.remove("pdrop","pmove"))}};
+  /* 14.12 (аудит Б4): на window подписываемся только на время перетаскивания — иначе каждая перерисовка копила обработчики */
+  const listen=(on)=>{const m=on?"addEventListener":"removeEventListener";window[m]("pointermove",move_);window[m]("pointerup",end);window[m]("pointercancel",cancel)}}
 function clearColumn(k){pushUndo();
   const work=UI.sys==="работа";
   S.tasks.forEach((t)=>{if(t.type!==UI.sys||t.link||t.archived)return;
@@ -5306,7 +5348,7 @@ function evData(ph,items){
     if(lm<=30||slack<0)tone="hot";else if(lm<=90||slack<=30)tone="warm";else if(lm<=180)tone="note";else tone="calm";
     head=tone==="hot"?(slack<0&&lm>30?"Всего не успеть — выбери главное":"Закрывай начатое"):tone==="warm"?"Пора собираться, закрывай главное":tone==="note"?"Вечер приближается":"Можно спокойно работать"}
   const gap=!left||over||tone==="go"?"":(slack>=0?" · запас "+evDur(slack):" · не хватает "+evDur(-slack));
-  const nLeft=items.filter((t)=>!t.done).length,sub=inEv?(nLeft?"осталось пунктов: "+nLeft:"все пункты сделаны")   /* 13.12: заголовок уже «Вечерняя рутина» — не повторяем */
+  const nLeft=items.filter((t)=>!t.done).length,sub=inEv?(nLeft?"осталось пунктов: "+nLeft:items.length?"все пункты сделаны":"в рутине нет пунктов")   /* 13.12: заголовок уже «Вечерняя рутина» — не повторяем */
     :(left?"Дел ещё на "+evDur(rest)+gap:"Дела закрыты — можно на вечернюю рутину")+" · важных "+pickStats("дела").done+" из 3";
   return {ms,lbl,over,late:tone==="hot",go:ph==="day",sub,tone,p,head,rest,slack,rel,routMs,bedMs}}
 function evScale(e){
@@ -7264,7 +7306,7 @@ function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.
   const w=el("div","pgw"),top=el("div","pg-top"),back=button("prg-b",p?"‹ Программы":"‹ Главная");
   back.onclick=()=>{if(p)UI.progId=null;else UI.view="home";render()};top.appendChild(back);
   if(!p){top.appendChild(el("h2",null,"Программы"));const add=button("prggo","＋ Программа");add.onclick=progAdd;top.appendChild(add);w.appendChild(top);
-    if(!S.programs.length)w.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
+    if(!S.programs.length)w.appendChild(el("div","fin-empty","Программ пока нет. Добавь готовую через «＋» — задачи будут приходить по дням с инструкцией."));
     if(!smokeOf()){const sc=el("div","pgc smk"),tx=el("div","pgc-t");tx.append(icoLabel(el("b"),"🚭 Бросить курить"),el("small",null,"лесенка до нуля к 01.01 · кнопка, окна, виджет"));const go=button("prggo","Запустить");go.onclick=()=>{const q=smokeAdd();progOpen(q)};sc.append(tx,go);w.appendChild(sc)}
     S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=q.kind?0:Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
       const tx=el("div","pgc-t");tx.append(el("b",null,(q.icon||"◎")+" "+q.name),el("small",null,progStatus(q)+(td&&!q.paused?(td.done?" · сегодня ✓":" · сегодня: "+td.name):"")));
@@ -7311,7 +7353,7 @@ function progImport(txt){const o=typeof txt==="string"?JSON.parse(txt.slice(txt.
 function hProg(){const list=progEnsure().filter((p)=>!p.done&&!p.kind),b=hBox("Программы",list.length?"активных "+list.length:"","hprog");
   b.querySelector(".hb-h h3").style.cursor="pointer";b.querySelector(".hb-h h3").title="Все программы";b.querySelector(".hb-h h3").onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(null)};
   const add=button("cnt-gear","＋");add.title="Добавить программу";add.onclick=(e)=>{e.stopPropagation();progAdd()};b.querySelector(".hb-h").appendChild(add);
-  if(!list.length)b.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
+  if(!list.length)b.appendChild(el("div","fin-empty","Программ пока нет. Добавь готовую через «＋» — задачи будут приходить по дням с инструкцией."));
   list.forEach((p)=>{const r=el("div","hpr"),f=Math.min(1,p.pos/p.steps.length),s=progStep(p),today=S.tasks.find((t)=>t.prog===p.id&&t.pday===dayISO());
     const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);
     const tx=el("div","hpr-t");tx.append(el("b",null,(p.icon||"◎")+" "+p.name),el("small",null,(p.paused?"пауза · ":"")+"день "+Math.min(p.pos+1,p.steps.length)+"/"+p.steps.length+(today?today.done?" · сегодня ✓":" · сегодня: "+s.t:"")));
@@ -7641,7 +7683,7 @@ function smWannaApply(p,rows){const d=smD(p);d.ses=d.ses||[];let days=0,ses=0;
     else if(id.startsWith("ses")&&(x.outcome==="passed"||x.outcome==="smoked")&&+x.at>0&&!d.ses.some((s)=>s.id===id)){
       d.ses.push({id,at:+x.at,day:dayOf(+x.at),strength:+x.strength||0,why:String(x.why||""),plan:String(x.plan||""),out:x.outcome,dur:0,by:"ws"});ses++}});
   d.ses.sort((a,b)=>a.at-b.at);d.ws={at:NOW(),days,ses};return d.ws}
-async function smWanna(){const p=smokeOf();if(!p||smD(p).ws||typeof window.lifeosWanna!=="function")return;
+async function smWanna(){if(!S)return;const p=smokeOf();if(!p||smD(p).ws||typeof window.lifeosWanna!=="function")return;
   try{const rows=await window.lifeosWanna();const r=smWannaApply(p,rows);save();render();if(r.days||r.ses)note("Перенесено из Wanna smoke: дней "+r.days+", тяг "+r.ses)}catch(e){console.error(e)}}
 if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");
   db.collection().doc("bot-smoke-log").onSnapshot((snap)=>{if(snap&&snap.exists)try{smLogApply(snap.data())}catch(e){console.error(e)}});smWanna()}catch{}},0);
@@ -9004,7 +9046,7 @@ function tabMore(onT){
   b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect();
     const go=(k)=>()=>{UI.view=k;render()},fb=(k)=>()=>{const x=document.querySelector('#fab [data-kind='+k+']');if(x)x.click()};
     const wide=innerWidth>600,ks=wide?["scen","map"]:TAB_MORE;
-    popup(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230),[...ks.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),...(wide?[]:["-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])])};
+    popup(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230),[...ks.map((k)=>[VIEWS_NAV.find((x)=>x[0]===k)[1],go(k)]),"-",["Восстановить из копии",()=>restoreOpen(Math.max(8,r.right-210),wide?r.bottom+6:Math.max(8,r.top-230))],...(wide?[]:["-",["Баг",fb("bug")],["Заметка",fb("note")],["Экспорт в буфер",fb("exp")]])])};
   vs.appendChild(b);
   let f=document.getElementById("addfab");
   if(!f){f=button("addfab","＋");f.id="addfab";f.title="Новая задача";f.setAttribute("aria-label","Новая задача");f.onclick=addFab;document.body.appendChild(f)}
@@ -9341,15 +9383,41 @@ function renderStats4(v){ensureExtras();
   const row=el("div","st4-row");row.append(ch,hWeek());w.appendChild(row);
   w.appendChild(finStatsBox());
   v.appendChild(w)}
-/* ---------- 13.12 · копия данных на этом компьютере ----------
+/* ---------- 13.12 · копии данных на этом компьютере ----------
    Раз в день, при первой загрузке, состояние как есть (до разовых переделок при старте) кладётся в
-   localStorage «lifeos.v4.bak.ГГГГ-ММ-ДД»; хранятся 3 последние. Переделки данных (флажки вида S.rtHab) остаются
-   там, где были. Вернуть копию — в консоли браузера: localStorage.setItem("lifeos.v2b",localStorage.getItem("lifeos.v4.bak.<дата>")) и перезагрузить. */
-const BAK_PREFIX="lifeos.v4.bak.",BAK_KEEP=3,BAK_MAX=1200000;
+   localStorage «lifeos.v4.bak.ГГГГ-ММ-ДД»; хранятся 3 последние. Переделки данных (флажки вида S.rtHab) остаются там, где были.
+   14.12 (аудит Б5): копия любого размера (не влезает — уступают старые), вернуть — «Ещё» → «Восстановить из копии». */
+const BAK_PREFIX="lifeos.v4.bak.",BAK_KEEP=3,PRE_KEY="lifeos.v2b.prerestore",BROKEN_KEY="lifeos.v2b.broken";
 function backupKeys(){const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(BAK_PREFIX))a.push(k)}return a.sort()}
 function dropBackups(keep){try{const a=backupKeys();a.slice(0,Math.max(0,a.length-keep)).forEach((k)=>localStorage.removeItem(k))}catch{}}
-function backupState(){try{const raw=localStorage.getItem(V2);if(!raw||raw.length>BAK_MAX)return;const d=new Date(),k=BAK_PREFIX+d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
-  if(localStorage.getItem(k)!=null)return;dropBackups(BAK_KEEP-1);localStorage.setItem(k,raw)}catch{}}
+/* строка → состояние или null, если это не наши данные */
+function parseState(raw){try{const s=JSON.parse(raw);return s&&s.v===2&&Array.isArray(s.tasks)?s:null}catch{return null}}
+function backupState(){try{const raw=localStorage.getItem(V2);if(!raw||!parseState(raw))return;const d=new Date(),k=BAK_PREFIX+d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+  if(localStorage.getItem(k)!=null)return;
+  for(let keep=BAK_KEEP-1;keep>=0;keep--){dropBackups(keep);try{localStorage.setItem(k,raw);return}catch{}}
+  setTimeout(()=>note("Мало места: сегодняшняя копия данных не сделана"),1500)}catch{}}
+/* копии, которые можно прочитать: новые сверху */
+function backupList(){const keys=backupKeys().reverse();if(localStorage.getItem(PRE_KEY))keys.unshift(PRE_KEY);
+  return keys.map((k)=>{const s=parseState(localStorage.getItem(k));if(!s)return null;
+    const name=k===PRE_KEY?"До восстановления":k.slice(BAK_PREFIX.length).split("-").reverse().join(".");return {k,name,n:s.tasks.length}}).filter(Boolean)}
+/* скачать файлом: текущее (в том числе несохранённое) или переданную строку */
+function downloadState(raw,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([raw||window.LIFEOS_UNSAVED||localStorage.getItem(V2)||""],{type:"application/json"}));
+  a.download=name||"lifeos-"+dayISO()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function saveWarn(on){const o=document.getElementById("saveWarn");if(!on){if(o)o.remove();return}if(o||!document.body)return;
+  const n=el("div");n.id="saveWarn";n.setAttribute("role","alert");
+  n.style.cssText="position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:600;display:flex;gap:12px;align-items:center;background:#c0392b;color:#fff;font:600 14px system-ui;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4)";
+  const b=button(null,"Скачать копию");b.style.cssText="border:0;border-radius:8px;padding:6px 12px;background:#fff;color:#c0392b;font:700 13px system-ui;cursor:pointer";b.onclick=()=>downloadState();
+  n.append(el("span",null,"Не сохранено — в браузере нет места"),b);document.body.appendChild(n)}
+/* вернуть копию: текущее откладывается в «До восстановления»; с облаком — копия сразу уходит и туда (иначе облако вернуло бы новое) */
+async function restoreBackup(k){const raw=localStorage.getItem(k),s=parseState(raw);if(!s)return false;
+  const cur=window.LIFEOS_UNSAVED||localStorage.getItem(V2);
+  if(parseState(cur)){try{dropBackups(1);localStorage.setItem(PRE_KEY,cur)}catch{}}
+  SAVE_OFF=true;
+  try{if(window.lifeosRestore)await window.lifeosRestore(s);else localStorage.setItem(V2,raw)}
+  catch{SAVE_OFF=false;note("Не получилось восстановить: нет связи с облаком или нет места");return false}
+  location.reload();return true}
+function restoreOpen(x,y){const list=backupList();if(!list.length){note("Копий пока нет");return}
+  popup(x,y,list.map((c)=>[c.name+" · задач: "+c.n,()=>{if(confirm("Восстановить копию «"+c.name+"» (задач: "+c.n+")? Текущее состояние отложится в «До восстановления»."))restoreBackup(c.k)}]))}
 const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage};
 function boot(){
   const v1=read(V1);
@@ -9368,12 +9436,32 @@ function seedMorning(){
 function start(){
   initFocusBtn();
   backupState();   /* копия данных ДО любых разовых переделок этой загрузки */
-  const v2=read(V2);
-  if(v2&&v2.v===2&&Array.isArray(v2.tasks)){S=v2;S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});ensureExtras();seedMorning();if(S.morningOnly===undefined){S.morningOnly=true;save()}render();return}
+  const raw=localStorage.getItem(V2),v2=raw==null?null:parseState(raw);
+  if(raw!=null&&!v2){brokenStart(raw);return}   /* 14.12 (аудит Б3): есть, но не читается — старьём из Beta 2 / v1 не затираем */
+  if(v2){S=v2;S.tasks.forEach((t)=>{if(t.tm===undefined)t.tm=null});ensureExtras();seedMorning();if(S.morningOnly===undefined){S.morningOnly=true;save()}render();return}
   if(fromBeta()){ensureExtras();seedMorning();if(S.morningOnly===undefined)S.morningOnly=true;save();render();return}
   boot();
 }
+/* порядок: сырую строку откладываем → облако (оно свежее копий) → свежая копия → спрашиваем. Без связи с облаком ничего не трогаем */
+async function brokenStart(raw){
+  try{localStorage.setItem(BROKEN_KEY,raw)}catch{}
+  const v=document.getElementById("view");v.innerHTML='<div class="empty">Данные не читаются — восстанавливаю…</div>';
+  if(window.lifeosRecover){try{if(await window.lifeosRecover()){location.reload();return}}catch{brokenAsk(raw,"Нет связи с облаком.");return}}
+  const c=backupList().find((x)=>x.k!==PRE_KEY);
+  if(c){try{localStorage.setItem(V2,localStorage.getItem(c.k));try{localStorage.setItem("lifeos.v2b.restored",c.name)}catch{}location.reload();return}catch{}}
+  brokenAsk(raw,"Копий нет.")}
+function brokenAsk(raw,why){
+  const v=document.getElementById("view");v.innerHTML="";const w=el("div","empty");
+  w.appendChild(el("p",null,"Данные LifeOS в этом браузере не читаются. "+why+" Ничего не перезаписано."));
+  const add=(t,f)=>{const b=button("chipb",t);b.style.margin="4px";b.onclick=f;w.appendChild(b)};
+  add("Попробовать снова",()=>location.reload());
+  add("Скачать испорченный файл",()=>downloadState(raw,"lifeos-broken-"+dayISO()+".txt"));
+  backupList().forEach((c)=>add("Копия "+c.name+" · задач: "+c.n,()=>restoreBackup(c.k)));
+  add("Начать с пустого дня",()=>{if(!confirm("Начать с пустого дня? Нечитаемые данные будут заменены."))return;
+    localStorage.setItem(V2,JSON.stringify(migrate({})));location.reload()});
+  v.appendChild(w)}
 start();
+{const r=localStorage.getItem("lifeos.v2b.restored");if(r){localStorage.removeItem("lifeos.v2b.restored");note("Данные не читались — взята копия от "+r)}}
 </script>
 </body>
 </html>

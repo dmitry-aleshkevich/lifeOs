@@ -1,8 +1,12 @@
 "use strict";
 const V1="lifeos.v1", V2="lifeos.v2b";
 const read=(k)=>{try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch{return null}};
-/* запись в localStorage: write — значение как JSON, writeRaw — строка как есть (переполнение и приватный режим молча пропускаются) */
-const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{try{dropBackups(0);localStorage.setItem(k,JSON.stringify(v))}catch{}}};   /* не хватило места — копии уступают живым данным */
+/* запись в localStorage: write — значение как JSON, writeRaw — строка как есть (переполнение и приватный режим молча пропускаются).
+   14.12 (аудит Б2): задачи (V2) молча не теряем. Не влезло — старые копии уступают место (свежая остаётся), не влезло и так — плашка «не сохранено»,
+   а несохранённое лежит в window.LIFEOS_UNSAVED: оттуда его берут облако и кнопка «Скачать копию» */
+let SAVE_OFF=false;   /* восстанавливаем копию: старое состояние больше не пишется */
+const write=(k,v)=>{if(SAVE_OFF)return;let j;try{j=JSON.stringify(v);if(k===V2)window.LIFEOS_UNSAVED=null;localStorage.setItem(k,j);if(k===V2)saveWarn(false)}
+  catch{try{dropBackups(1);localStorage.setItem(k,j);if(k===V2)saveWarn(false)}catch{if(k===V2&&j){window.LIFEOS_UNSAVED=j;saveWarn(true);if(window.lifeosPushSoon)window.lifeosPushSoon()}}}};
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 /* даты: «день» LifeOS — строка ГГГГ-ММ-ДД, новый день начинается в 04:00 */
 const pad2=(n)=>String(n).padStart(2,"0");

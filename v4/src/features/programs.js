@@ -63,7 +63,7 @@ function renderProgPage(v){progEnsure();let p=UI.progId&&S.programs.find((x)=>x.
   const w=el("div","pgw"),top=el("div","pg-top"),back=button("prg-b",p?"‹ Программы":"‹ Главная");
   back.onclick=()=>{if(p)UI.progId=null;else UI.view="home";render()};top.appendChild(back);
   if(!p){top.appendChild(el("h2",null,"Программы"));const add=button("prggo","＋ Программа");add.onclick=progAdd;top.appendChild(add);w.appendChild(top);
-    if(!S.programs.length)w.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
+    if(!S.programs.length)w.appendChild(el("div","fin-empty","Программ пока нет. Добавь готовую через «＋» — задачи будут приходить по дням с инструкцией."));
     if(!smokeOf()){const sc=el("div","pgc smk"),tx=el("div","pgc-t");tx.append(icoLabel(el("b"),"🚭 Бросить курить"),el("small",null,"лесенка до нуля к 01.01 · кнопка, окна, виджет"));const go=button("prggo","Запустить");go.onclick=()=>{const q=smokeAdd();progOpen(q)};sc.append(tx,go);w.appendChild(sc)}
     S.programs.slice().sort((a,b)=>(a.done?1:0)-(b.done?1:0)).forEach((q)=>{const c=el("div","pgc"+(q.done?" fin":"")),f=q.kind?0:Math.min(1,q.pos/q.steps.length),td=progTodayTask(q);
       const tx=el("div","pgc-t");tx.append(el("b",null,(q.icon||"◎")+" "+q.name),el("small",null,progStatus(q)+(td&&!q.paused?(td.done?" · сегодня ✓":" · сегодня: "+td.name):"")));
@@ -110,7 +110,7 @@ function progImport(txt){const o=typeof txt==="string"?JSON.parse(txt.slice(txt.
 function hProg(){const list=progEnsure().filter((p)=>!p.done&&!p.kind),b=hBox("Программы",list.length?"активных "+list.length:"","hprog");
   b.querySelector(".hb-h h3").style.cursor="pointer";b.querySelector(".hb-h h3").title="Все программы";b.querySelector(".hb-h h3").onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(null)};
   const add=button("cnt-gear","＋");add.title="Добавить программу";add.onclick=(e)=>{e.stopPropagation();progAdd()};b.querySelector(".hb-h").appendChild(add);
-  if(!list.length)b.appendChild(el("div","fin-empty","Напиши в чате, чему хочешь научиться — Claude составит план, а сюда будут приходить задачи по дням с инструкцией."));
+  if(!list.length)b.appendChild(el("div","fin-empty","Программ пока нет. Добавь готовую через «＋» — задачи будут приходить по дням с инструкцией."));
   list.forEach((p)=>{const r=el("div","hpr"),f=Math.min(1,p.pos/p.steps.length),s=progStep(p),today=S.tasks.find((t)=>t.prog===p.id&&t.pday===dayISO());
     const bar=el("div","cnt-bar"),i=el("i");i.style.width=(f*100)+"%";bar.appendChild(i);
     const tx=el("div","hpr-t");tx.append(el("b",null,(p.icon||"◎")+" "+p.name),el("small",null,(p.paused?"пауза · ":"")+"день "+Math.min(p.pos+1,p.steps.length)+"/"+p.steps.length+(today?today.done?" · сегодня ✓":" · сегодня: "+s.t:"")));
