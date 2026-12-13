@@ -1859,7 +1859,7 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 /* 13.12 (полный дебаг): плавающая плашка курения внизу не закрывает конец страницы — под неё можно долистать */
 body:has(#smq:not([hidden])){padding-bottom:120px}
 </style>
-<script>window.LIFEOS_BUILD="3b9eb75ada"</script>
+<script>window.LIFEOS_BUILD="6f3886bcd9"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -2012,7 +2012,10 @@ body:has(#smq:not([hidden])){padding-bottom:120px}
   /* перенос из Wanna smoke (тот же проект и аккаунт): его таблица entries, только чтение */
   window.lifeosWanna = async function () { await ready; var r = await sb.from("entries").select("id,data"); if (r.error) throw r.error; return r.data || []; };
   /* ИИ-планировщик: облачная функция ai-plan (ключ модели только на сервере). Возвращает {ok, summary, ops} или {ok:false, error} */
-  window.lifeosAiPlan = async function (payload) {
+  /* 13.12: ассистент в приложении временно выключен (решение Дмитрия: неделя чатов, потом протоколы для ботов).
+     Вернуть — AI_PLAN_ON = true: без window.lifeosAiPlan сами прячутся кнопка ✦, микрофон и отправка из поля задачи */
+  var AI_PLAN_ON = false;
+  if (AI_PLAN_ON) window.lifeosAiPlan = async function (payload) {
     await ready;
     var r = await sb.functions.invoke("ai-plan", { body: payload });
     if (r.error) { var j = null; try { j = await r.error.context.json(); } catch (x) {} return { ok: false, error: (j && j.error) || "server" }; }
