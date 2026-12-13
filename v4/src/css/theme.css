@@ -1183,7 +1183,14 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .ecl-c .tx,.ecl-slot .tx,.ecl-q .tx,.ecl-aq .tx,.ecl-sm .tx,.ecl-fst .tx{flex:1;min-width:0}
 .ecl-c b,.ecl-slot b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ecl-c small,.ecl-slot small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.ecl-c small .hot{color:var(--accent)}
-.ecl-cb{display:flex;gap:4px}.ecl-cand .ecl-cb{display:none}.ecl-cand .ecl-c:hover .ecl-cb,.ecl-cand .ecl-c:focus-within .ecl-cb{display:flex}
+.ecl .card{margin:0;cursor:grab}.ecl .card>.at{font-weight:800;font-size:13px}
+.ecl-tom{border:1px solid var(--line);background:none;color:var(--ink);border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;flex:none}.ecl-tom:hover{background:#ffffff14}
+.ecl-fold{display:flex;justify-content:space-between;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:none;color:#c9cfcd;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer}.ecl-fold small{color:var(--muted);font-weight:600}
+button.ecl-slot{width:100%;font:inherit;text-align:left;cursor:pointer}button.ecl-slot.empty:hover,button.ecl-slot.empty.on{border-color:var(--accent);color:var(--ink)}
+.ecl-slot.over,.ecl-mid.over .ecl-inw{outline:2px dashed var(--accent)}
+.ecl-pick{background:var(--surface-3);border:1px solid var(--line);border-radius:14px;padding:8px 10px}.ecl-pick .ecl-in{width:100%;box-sizing:border-box;padding:8px 6px;border-bottom:1px solid var(--line)}
+.ecl-opts{max-height:300px;overflow:auto}.ecl-sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:8px 6px 2px}
+.ecl-opt{display:flex;gap:10px;justify-content:space-between;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:8px 6px;border-radius:8px;cursor:pointer}.ecl-opt:hover{background:#ffffff14}.ecl-opt small{color:var(--muted);flex:none}
 body.eclon{--rail-w:0px}body.eclon #rail{display:none}
 .ecl-ib{width:32px;height:32px;border-radius:10px;border:0;background:var(--surface-3);color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
 .ecl-ib:hover{background:#ffffff1f}.ecl-ib[data-a=star]:hover,.ecl-ib[data-a=imp]:hover{color:var(--accent)}.ecl-ib.on{background:var(--done);color:#0e1f16}

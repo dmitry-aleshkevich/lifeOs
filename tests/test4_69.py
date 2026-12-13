@@ -45,9 +45,13 @@ with sync_playwright() as p:
     pg.click('#ecltm'); pg.clock.run_for(3000); t1 = ev("()=>eclEl('tom')"); pg.clock.run_for(5000)
     assert ev("()=>eclEl('tom')") == t1 and pg.locator('#ecltm.off').count() == 1   # таймер шага остановлен
     # кандидаты: «не успел сегодня» — три задачи; ★ и ◆ на завтра — то же поле pick с датой завтра
-    assert pg.locator('.ecl-g[data-g=miss] + .ecl-c, .ecl-cand .ecl-c[data-cid]').count() == 3
-    pg.hover('.ecl-cand .ecl-c[data-cid=a]'); pg.click('.ecl-cand .ecl-c[data-cid=a] [data-a=star]'); pg.clock.run_for(100)
-    pg.hover('.ecl-cand .ecl-c[data-cid=c]'); pg.click('.ecl-cand .ecl-c[data-cid=c] [data-a=imp]'); pg.clock.run_for(100)
+    # 14.12 (п. 102): несделанное свёрнуто; раскрыл — обычные карточки; пустое окошко тройки открывает выбор
+    assert pg.locator('.ecl-fold').inner_text().startswith('▸ Не сделано: 3') and pg.locator('.ecl-cand .card').count() == 0
+    pg.click('.ecl-fold'); pg.clock.run_for(100)
+    assert pg.locator('.ecl-cand .card[data-cid]').count() == 3 and pg.locator('.ecl-cand .card .ecl-tom').count() == 3
+    assert pg.locator('.dl[data-day=tomorrow] .dl-now').count() == 1   # «сейчас» на круге
+    pg.click('.ecl-slot[data-slot="0"]'); pg.clock.run_for(100); pg.click('.ecl-opt[data-id=a]'); pg.clock.run_for(100)
+    pg.click('.ecl-slot[data-slot="1"]'); pg.clock.run_for(100); pg.click('.ecl-opt[data-id=c]'); pg.clock.run_for(100)
     assert ev("()=>byId('a').pick.day") == '2026-12-15' and ev("()=>byId('a').pick.star") and ev("()=>byId('a').due") == '2026-12-15'
     assert pg.locator('.ecl-slot.star').inner_text().startswith('Сценарий ролика')
     assert pg.locator('.dl[data-day=tomorrow] .dl-n2').inner_text() == 'Сценарий ролика'

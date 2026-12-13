@@ -93,42 +93,63 @@ function closeDayScreen(v){const view=eclView(),cur=eclCur(),st=eclSteps(),idx=s
 const eclNextBtn=(label,id)=>{const b=icoTxt(button("ecl-next"),"next",label,15);b.id=id||"eclnext";b.onclick=eclNext;return b};
 const eclFoot=(host,note,...btns)=>{const f=el("div","ecl-foot");f.appendChild(el("small",null,note||""));const r=el("div","ecl-fb");btns.forEach((b)=>r.appendChild(b));f.appendChild(r);host.appendChild(f)};
 
-/* шаг 1 «Завтра»: собранные кандидаты · тройка и остальное на завтра · круг завтра */
+/* шаг 1 «Завтра» (14.12, OPEN п. 102, макет mockups/evening-tom-v3.png): несделанное свёрнуто · тройка выбирается из окошек ·
+   задачи — обычные карточки (галочка, меню, перетаскивание) · на круге — «сейчас» */
+const ECL_OPEN="lifeos.v4.eclmiss";
+function eclCard(t,toTom){const li=card(t,{noAt:true});li.querySelectorAll(":scope>.x,:scope>.mins,:scope>.mzz").forEach((n)=>n.remove());
+  if(t.at)li.appendChild(el("span","at",t.at));
+  if(toTom){const b=button("ecl-tom","→ завтра");b.title="Перенести на завтра";b.onclick=(e)=>{e.stopPropagation();eclToTom(t)};li.insertBefore(b,li.querySelector(":scope>.more"))}
+  li.draggable=true;li.addEventListener("dragstart",(e)=>{e.dataTransfer.setData("text/ecl",t.id);e.dataTransfer.effectAllowed="move"});return li}
+function eclDropZone(n,fn){n.addEventListener("dragover",(e)=>{if(!e.dataTransfer.types.includes("text/ecl"))return;e.preventDefault();e.stopPropagation();n.classList.add("over")});
+  n.addEventListener("dragleave",()=>n.classList.remove("over"));
+  n.addEventListener("drop",(e)=>{const t=byId(e.dataTransfer.getData("text/ecl"));n.classList.remove("over");if(!t)return;e.preventDefault();e.stopPropagation();fn(t)})}
+/* выбор в окошко тройки: всё живое из Работы и Дел (сначала сегодняшнее и завтрашнее), поиск, Enter — новая задача */
+function eclPicker(mode,tom){const w=el("div","ecl-pick"),inp=el("input","ecl-in"),list=el("div","ecl-opts");inp.placeholder="Найти задачу или вписать новую…";inp.value=UI.eclQ||"";
+  const day=dayISO(),all=S.tasks.filter((t)=>(t.type==="дела"||t.type==="работа")&&!t.done&&!t.archived&&!t.tpl&&!t.tplVer&&!t.routine&&!t.link&&!t.habit&&!isPick(t,tom));
+  const near=(t)=>dlOnDay(t,day)||dlOnDay(t,tom)?0:1,close=()=>{UI.eclPick=null;UI.eclQ=""};
+  const take=(t)=>{close();if(!setPick(t,mode,false,tom))render()};
+  const paint=()=>{list.innerHTML="";const q=inp.value.trim().toLowerCase();let n=0;
+    [["работа","Работа"],["дела","Дела"]].forEach(([type,lab])=>{const l=all.filter((t)=>t.type===type&&(!q||String(t.name).toLowerCase().includes(q))).sort((x,y)=>near(x)-near(y)).slice(0,30);if(!l.length)return;n+=l.length;
+      list.appendChild(el("div","ecl-sec",lab));l.forEach((t)=>{const o=button("ecl-opt");o.dataset.id=t.id;o.append(el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));o.onclick=(e)=>{e.stopPropagation();take(t)};list.appendChild(o)})});
+    if(!n)list.appendChild(el("div","ecl-empty",q?"Enter — добавить новую задачу":"Задач нет — впиши новую"))};
+  inp.oninput=()=>{UI.eclQ=inp.value;paint()};
+  inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Escape"){close();render();return}if(e.key!=="Enter")return;e.preventDefault();
+    const v=inp.value.trim();if(!v)return;const exact=all.find((t)=>String(t.name).toLowerCase()===v.toLowerCase());if(exact){take(exact);return}
+    const t=makeTask({name:v},{type:"дела",where:"tomorrow"});if(t)take(t)};
+  w.onclick=(e)=>e.stopPropagation();w.append(inp,list);paint();setTimeout(()=>inp.focus(),0);return w}
+document.addEventListener("click",(e)=>{if(UI.eclPick==null||!document.contains(e.target)||e.target.closest(".ecl-pick,.ecl-slot,.pop"))return;UI.eclPick=null;UI.eclQ="";render()});
 function eclTom(b,view){const tom=dlTom(),cols=el("div","ecl-cols");b.appendChild(cols);
-  const L=el("div","ecl-col ecl-cand");L.appendChild(el("div","ecl-lab","Собрано за тебя"));
-  eclCands().forEach(([k,n,list])=>{if(!list.length)return;const g=el("div","ecl-g");g.dataset.g=k;g.append(el("span",null,n),el("span",null,String(list.length)));L.appendChild(g);
-    list.forEach((x)=>{const r=el("div","ecl-c"+(x.t&&x.t.type==="работа"?" w":""));const tx=el("div","tx");tx.appendChild(el("b",null,x.t?x.t.name:x.h.name));
-      const m=el("small");x.meta.filter(Boolean).forEach((s,i)=>{if(i)m.appendChild(document.createTextNode(" · "));m.appendChild(el("span",x.hot&&/переносишь/.test(s)?"hot":null,s))});tx.appendChild(m);r.appendChild(tx);
-      const bt=el("div","ecl-cb");
-      if(x.t){r.dataset.cid=x.t.id;
-        const s=icoBtn("ecl-ib","star","Главное завтра",15);s.dataset.a="star";s.onclick=()=>setPick(x.t,"star",false,tom);
-        const i=icoBtn("ecl-ib","imp","Важное завтра",15);i.dataset.a="imp";i.onclick=()=>setPick(x.t,"imp",false,tom);
-        const n2=icoBtn("ecl-ib","next","На завтра",15);n2.dataset.a="tom";n2.onclick=()=>eclToTom(x.t);
-        const xx=icoBtn("ecl-ib","close","Убрать из планов",15);xx.dataset.a="drop";xx.onclick=()=>eclDrop(x.t,false);bt.append(s,i,n2,xx)}
-      else{const a=icoBtn("ecl-ib","plus","Добавить на завтра",15);a.onclick=()=>{const t=makeTask({name:x.h.name,min:0},{type:"дела",where:"tomorrow"});if(t){save();render()}};bt.appendChild(a)}
-      r.appendChild(bt);L.appendChild(r)})});
+  const L=el("div","ecl-col ecl-cand");L.appendChild(el("div","ecl-lab","С сегодня"));
+  eclCands().forEach(([k,n,list])=>{if(!list.length)return;
+    if(k==="miss"){const open=localStorage.getItem(ECL_OPEN)==="1",h=button("ecl-fold");h.dataset.g=k;h.setAttribute("aria-expanded",open);
+      h.append(el("span",null,(open?"▾":"▸")+" Не сделано: "+list.length),el("small",null,open?"скрыть":"показать"));h.onclick=()=>{writeRaw(ECL_OPEN,open?"0":"1");render()};L.appendChild(h);if(!open)return}
+    else{const g=el("div","ecl-g");g.dataset.g=k;g.append(el("span",null,n),el("span",null,String(list.length)));L.appendChild(g)}
+    list.forEach((x)=>{if(x.t){const c=eclCard(x.t,true);if(x.hot)c.title="Переносишь "+((+x.t.carry)+1)+"-й день";L.appendChild(c);return}
+      const r=el("div","ecl-c"),tx=el("div","tx");tx.append(el("b",null,x.h.name),el("small",null,x.meta.filter(Boolean).join(" · ")));
+      const a=icoBtn("ecl-ib","plus","Добавить на завтра",15);a.onclick=()=>{const t=makeTask({name:x.h.name,min:0},{type:"дела",where:"tomorrow"});if(t){save();render()}};r.append(tx,a);L.appendChild(r)})});
   if(L.children.length===1)L.appendChild(el("div","ecl-empty","Хвостов нет: всё сегодняшнее сделано или уже на завтра"));
   const pk=icoTxt(button("ecl-more"),"list","Все дела — найти и взять на завтра",14);pk.onclick=()=>{UI.peek=S.day.phase==="evening"?"evening":"";if(!UI.peek)UI.eveView=false;UI.view="tasks";render()};L.appendChild(pk);
   /* середина: ввод, тройка, остальное */
   const M=el("div","ecl-col ecl-mid"),d=fromISO(tom);M.appendChild(el("div","ecl-lab","Завтра · "+WDF[d.getDay()]+", "+d.getDate()+" "+MONN[d.getMonth()]));
+  eclDropZone(M,(t)=>{if(!dlOnDay(t,tom))eclToTom(t)});
   const inp=el("input","ecl-in");inp.placeholder="Что ещё завтра? Enter — добавить";inp.id="eclin";
   inp.onkeydown=(e)=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();const v=inp.value.trim();if(!v)return;const p=parseWhen(v);
     const t=makeTask({name:(p.rest||v).trim()||v,at:p.at||""},{type:"дела",where:"tomorrow"});if(t){if(p.due&&p.due!==tom)dueSync(t,p.due);save();render();const q=document.getElementById("eclin");if(q)q.focus()}};
   const iw=el("div","ecl-inw");iw.appendChild(icoEl("plus",16));iw.appendChild(inp);M.appendChild(iw);
-  const tri=el("div","ecl-tri");tri.appendChild(el("h4",null,"Тройка завтра"));const picks=pickList("all",tom);
-  for(let i=0;i<3;i++){const t=picks[i];if(!t){const e=el("div","ecl-slot empty");e.appendChild(icoEl(i===0&&!picks.some((x)=>x.pick.star)?"star":"imp",15));
-      e.appendChild(el("span",null,i===0&&!picks.some((x)=>x.pick.star)?"главное — нажми ☆ у задачи слева":"важное — нажми ◇ у задачи слева"));tri.appendChild(e);continue}
+  const tri=el("div","ecl-tri");tri.appendChild(el("h4",null,"Тройка завтра"));const picks=pickList("all",tom),imps=picks.filter((t)=>!t.pick.star);
+  [picks.find((t)=>t.pick.star),imps[0],imps[1]].forEach((t,i)=>{const mode=i?"imp":"star";
+    if(!t){const e=button("ecl-slot empty"+(UI.eclPick===i?" on":""));e.dataset.slot=i;e.appendChild(icoEl(mode,15));e.appendChild(el("span",null,(i?"Важное":"Главное")+" — нажми, чтобы выбрать"));
+      e.onclick=()=>{UI.eclPick=UI.eclPick===i?null:i;UI.eclQ="";render()};eclDropZone(e,(x)=>setPick(x,mode,false,tom));tri.appendChild(e);if(UI.eclPick===i)tri.appendChild(eclPicker(mode,tom));return}
     const r=el("div","ecl-slot"+(t.pick.star?" star":"")+(t.type==="работа"?" w":""));r.dataset.cid=t.id;r.appendChild(icoEl(t.pick.star?"starF":"imp",15,"pi"));
     const tx=el("div","tx");tx.append(el("b",null,t.name),el("small",null,[eclTyp(t),t.min?hmTxt(t.min):""].filter(Boolean).join(" · ")));r.appendChild(tx);
-    r.appendChild(el("span","at",t.at||""));const x=icoBtn("ecl-ib","close","Убрать из тройки",14);x.onclick=()=>setPick(t,null,false,tom);r.appendChild(x);tri.appendChild(r)}
+    r.appendChild(el("span","at",t.at||""));const x=icoBtn("ecl-ib","close","Убрать из тройки",14);x.onclick=()=>setPick(t,null,false,tom);r.appendChild(x);
+    r.oncontextmenu=(e)=>{e.preventDefault();e.stopPropagation();taskMenu(t,e.clientX,e.clientY)};eclDropZone(r,(y)=>{if(y!==t)setPick(y,mode,false,tom)});tri.appendChild(r)});
   M.appendChild(tri);
   const rest=dlTasks(tom).filter((t)=>!isPick(t,tom)&&!t.done);
-  if(rest.length){const g=el("div","ecl-g");g.append(el("span",null,"Остальное"),el("span",null,String(rest.length)));M.appendChild(g);
-    rest.forEach((t)=>{const r=el("div","ecl-c"+(t.type==="работа"?" w":""));r.dataset.cid=t.id;const tx=el("div","tx");tx.append(el("b",null,t.name),el("small",null,[eclTyp(t),t.min?hmTxt(t.min):"",dlFixed(t)&&t.at?"время стоит":""].filter(Boolean).join(" · ")));
-      r.append(tx,el("span","at"+(t.at?"":" no"),t.at||"без времени"));const x=icoBtn("ecl-ib","close","Убрать с завтра",14);x.onclick=()=>eclDrop(t,true);r.appendChild(x);M.appendChild(r)})}
+  if(rest.length){const g=el("div","ecl-g");g.append(el("span",null,"Остальное"),el("span",null,String(rest.length)));M.appendChild(g);rest.forEach((t)=>M.appendChild(eclCard(t,false)))}
   const f=dlFrame(tom),s=dlStats(f),fit=el("div","ecl-fit"+(s.slack<0?" bad":""));
   const ft=el("span");ft.innerHTML="Без времени <b>"+hmTxt(s.nt)+"</b> · запас <b>"+(s.slack<0?"−":"")+hmTxt(Math.abs(s.slack))+"</b>";fit.appendChild(ft);fit.appendChild(icoTxt(el("span","ok"),s.slack<0?"close":"check",s.slack<0?"не влезает":"влезает",14));M.appendChild(fit);
-  const R=el("div","ecl-col ecl-dial");R.appendChild(dialView({day:tom,fixed:true,v:true}));
+  const R=el("div","ecl-col ecl-dial");R.appendChild(dialView({day:tom,fixed:true,v:true,nowMark:true}));
   cols.append(L,M,R);
   eclFoot(b,view?"":"Пауза — вечер сохранится, плашка вернёт сюда",eclNextBtn("Дальше: отметить день"))}
 

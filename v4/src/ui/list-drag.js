@@ -172,7 +172,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   window.addEventListener("pointerup",()=>rsEnd(true));window.addEventListener("pointercancel",()=>rsEnd(false));
   hosts.forEach((view)=>view.addEventListener("pointerdown",(e)=>{
     if((view.id!=="rail"&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"&&UI.env!=="calendar"&&UI.env!=="timeline"&&UI.env!=="week")||(e.pointerType==="mouse"&&e.button!==0))return;
-    const li=e.target.closest(".card[data-cid]");if(!li)return;
+    const li=e.target.closest(".card[data-cid]");if(!li||li.closest(".ecl"))return;
     if(e.target.closest("button,input,textarea,select,.panel,.rs,.stuck"))return;
     const t=byId(li.dataset.cid);if(!t)return;
     const group=SEL.has(t.id)?S.tasks.filter((x)=>SEL.has(x.id)&&!(x.link&&SEL.has(x.link))):[t];
@@ -197,7 +197,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   document.addEventListener("pointerdown",(e)=>{
     const rail=e.target.closest&&e.target.closest("#rail .rl-b");
     if(e.pointerType!=="mouse"||e.button!==0||(!rail&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
-    if(e.target.closest(".card,button,input,textarea,select,.ghead,h3,.qa,.rhead,.evb,.panel,.radd,#fbdock,#ppop,#fab,#selbar,.seg,.pop,details,label"))return;
+    if(e.target.closest(".card,button,input,textarea,select,.ghead,h3,.qa,.rhead,.evb,.panel,.radd,#fbdock,#ppop,#fab,#selbar,.seg,.pop,details,label,.ecl"))return;
     L={x:e.clientX,y:e.clientY,rail:!!rail,on:false,base:(e.shiftKey||e.metaKey||e.ctrlKey)?new Set(SEL):new Set(),box:null}});
   document.addEventListener("pointermove",(e)=>{
     if(!L)return;

@@ -105,13 +105,13 @@ function dlSvg(f,o){
   /* часы */
   const lab=(m,txt,col)=>{const [x,y]=P(R+SW/2+14,g.a(m));h+=`<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${col||"var(--muted)"}">${txt}</text>`};
   const tick=(m)=>{const [x0,y0]=P(R+SW/2+2,g.a(m)),[x1,y1]=P(R+SW/2+5,g.a(m));h+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--muted)" stroke-width="1" opacity=".5"/>`};
-  const near=(m)=>f.today&&dlCd(m,f.now)<50;   /* у стрелки «сейчас» своя подпись времени — час рядом с ней не пишем */
+  const nowAt=f.today?f.now:o.nowMark?planNow():null,near=(m)=>nowAt!=null&&dlCd(m,nowAt)<50;   /* у стрелки «сейчас» своя подпись времени — час рядом с ней не пишем */
   if(!g.awake)for(let k=0;k<24;k++){if(k%3===0&&!near(k*60))lab(k*60,pad2(k));else tick(k*60)}
   else{for(let m=Math.ceil(f.wake/60)*60+60;g.rel(m)<g.span-50;m+=60){const hh=(m/60)%24;if(hh%2===0&&g.rel(m)>40&&!near(m))lab(m%1440,pad2(hh));else tick(m%1440)}
     if(!near(f.wake))lab(f.wake,hm2(f.wake),"#E8C547");if(!near(f.bed))lab(f.bed,hm2(f.bed),"#E8C547");
     const [sx,sy]=P(R-2,90);h+=`<text x="${sx.toFixed(1)}" y="${(sy+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--muted)">${hmTxt(((f.wake-f.bed)+1440)%1440)}</text>`}
   /* стрелка «сейчас» */
-  if(f.today){const nm=f.now%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),ca=Math.cos(g.a(nm)*Math.PI/180),anc="middle",[lx,ly]=P(R+SW/2+16+5*Math.abs(ca),g.a(nm));   /* сбоку круга подпись чуть дальше — не наезжает на дугу */
+  if(nowAt!=null){const nm=nowAt%1440,vis=!g.awake||g.rel(nm)<g.span;if(vis){const [x0,y0]=P(R-SW/2-5,g.a(nm)),[x1,y1]=P(R+SW/2+5,g.a(nm)),ca=Math.cos(g.a(nm)*Math.PI/180),anc="middle",[lx,ly]=P(R+SW/2+16+5*Math.abs(ca),g.a(nm));   /* сбоку круга подпись чуть дальше — не наезжает на дугу */
     h+=`<line class="dl-now" x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.5" fill="var(--accent)"/>`;
     h+=`<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="11.5" font-weight="800" fill="var(--accent)" paint-order="stroke" stroke="var(--surface-2)" stroke-width="4">${hm2(nm)}</text>`}}
   const svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+W);svg.setAttribute("class","hd-svg dl-svg");svg.innerHTML="<defs>"+defs+"</defs>"+h+`<circle class="dl-ref" cx="${C}" cy="${C}" r="${R}" fill="none" stroke="none" pointer-events="none"/>`;
@@ -222,7 +222,7 @@ function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():day
   if(!o.fixed){const dd=el("div","dl-seg dl-dd");[["today","Сегодня"],["tomorrow","Завтра"]].forEach(([k,l])=>{const b=button("dl-sb"+(w.dataset.day===k?" on":""),l);b.dataset.day=k;
     b.onclick=(e)=>{e.stopPropagation();DIAL.day=k;DIAL.open="";DIAL.edit=false;render()};dd.appendChild(b)});top.appendChild(dd)}
   const ring=el("div","dl-ring"),tip=el("div","hd-tip");tip.hidden=true;
-  ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip}),dlCenter(f),tip);
+  ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip,nowMark:o.nowMark}),dlCenter(f),tip);
   const L=el("div","dl-l");L.append(top,ring);w.append(L,dlSide(f,o));return w}
 /* 11.12: круг — большой виджет (во всю ширину); один раз переводит у всех, дальше размер меняется как обычно */
 function hDial2(w){if(w&&S.home&&!S.home.dXL){S.home.dXL=1;w.size="XL";save();setTimeout(render,0)}const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());requestAnimationFrame(()=>dlFit(b));return b}
