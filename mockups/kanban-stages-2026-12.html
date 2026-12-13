@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Канбан · этапы и перетаскивание</title>
+<style>
+:root{--bg:#101212;--s2:#181b1b;--s:#1f2323;--s3:#262b2b;--ink:#f1f4f3;--mu:#8f9896;--line:#ffffff14;--ac:#F0703C;--work:#4C8DF0;--done:#6FD49B;--or:#E8823A;--gr:#4FB37A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+section{width:1240px;padding:26px 30px 30px}
+h1{font-size:20px;margin:0 0 4px}h1 em{font-style:normal;color:var(--ac)}
+p.n{color:var(--mu);margin:0 0 18px;max-width:1100px;line-height:1.45}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.col{background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:200px}
+.ch{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;color:var(--mu);font-size:13px}.ch b{color:var(--ink);font-weight:600}.ch .dot{width:7px;height:7px;border-radius:50%;background:var(--or)}.ch .sp{flex:1}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:9px;margin-bottom:7px;border-left:3px solid var(--or)}
+.card .ck{width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55;flex:none}
+.card .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .m{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.card.done .nm{color:var(--mu);text-decoration:line-through}.card.done .ck{background:var(--gr);border-color:var(--gr)}
+/* группа: задача со шагами — один блок */
+.grp{background:var(--s);border:1px solid var(--line);border-left:3px solid var(--or);border-radius:12px;margin-bottom:7px;padding:9px 10px 6px}
+.grp .top{display:flex;align-items:center;gap:9px}.grp .top .nm{flex:1;font-weight:600}
+.prog{font-size:11px;color:var(--mu);background:var(--s3);border-radius:8px;padding:1px 7px}
+.st{display:flex;align-items:center;gap:8px;padding:5px 0 5px 4px;margin-left:7px;border-left:1.5px solid #ffffff22;padding-left:12px;font-size:13px}
+.st .ck{width:13px;height:13px;border-radius:50%;border:1.5px solid #ffffff55;flex:none}.st .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st .m{font-size:11px;color:var(--mu)}
+.st.done .nm{color:var(--mu);text-decoration:line-through}.st.done .ck{background:var(--gr);border-color:var(--gr)}
+.st.next .nm{color:var(--ink);font-weight:500}.st.next .ck{border-color:var(--ac)}
+/* этап-панель */
+.stage{border-radius:13px;background:#ffffff06;border:1px solid var(--line);padding:8px;margin-bottom:10px}
+.sh{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mu);padding:0 2px 7px}.sh b{color:var(--ink);font-size:13px}.sh .num{width:18px;height:18px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:11px;color:var(--ink)}
+.sh .bar{flex:1;height:3px;border-radius:2px;background:var(--s3);overflow:hidden}.sh .bar i{display:block;height:100%;background:var(--gr)}
+.stage.shut{padding-bottom:0}.stage.shut .sh{padding-bottom:8px}
+.stage.ok .num{background:var(--gr);color:#0b1}
+.empty{border:1.5px dashed #ffffff22;border-radius:10px;padding:10px;text-align:center;color:var(--mu);font-size:12px}
+/* состояния перетаскивания */
+.ghost{position:relative;transform:rotate(-1.5deg);box-shadow:0 14px 30px #0009;opacity:.95;border-color:var(--ac);width:88%;margin:0 0 6px 18px}
+.line{height:3px;background:var(--ac);border-radius:2px;margin:-2px 0 5px;box-shadow:0 0 8px var(--ac)}
+.zone{outline:2px solid var(--ac);outline-offset:-1px;background:#F0703C10}
+.tip{display:inline-block;background:var(--ac);color:#1a0d05;font-weight:600;font-size:12px;border-radius:8px;padding:3px 8px;margin:0 0 7px}
+.tip.blue{background:var(--work);color:#fff}
+.nest{outline:2px dashed var(--work);outline-offset:2px}
+.slot{height:30px;border:1.5px dashed var(--work);border-radius:8px;margin:3px 0 3px 19px;display:flex;align-items:center;padding-left:10px;font-size:12px;color:var(--work)}
+.lbl{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.note{color:var(--mu);font-size:12.5px;line-height:1.45;margin-top:10px}
+.note b{color:var(--ink)}
+.pl{display:grid;gap:10px}.pl>div{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+.sub{background:#ffffff06;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:120px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left;line-height:1.4}
+.tbl th{color:var(--mu);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.tbl td:first-child{width:250px;font-weight:600}
+.tbl .was{color:#e86a6a}.tbl .now{color:var(--done)}
+kbd{background:var(--s3);border:1px solid #ffffff22;border-radius:5px;padding:0 5px;font:12px -apple-system}
+</style></head><body>
+
+<!-- ======== 0. Почему сейчас ломается ======== -->
+<section id="s0">
+<h1>Канбан: почему карточки «прилипают» шагами</h1>
+<p class="n">Сейчас при перетаскивании задача становится подзадачей в трёх местах, и все три легко задеть случайно. Плюс шаги выглядят как обычные карточки — непонятно, где кончается одна задача и начинается другая.</p>
+<div class="row3">
+ <div class="col"><div class="lbl">1 · середина чужой карточки</div>
+  <div class="card"><span class="ck"></span><span class="nm">Посуда</span><span class="m">10</span></div>
+  <div class="card nest"><span class="ck"></span><span class="nm">Основное</span><span class="m">30</span></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Дело номер 5</span><span class="m">5</span></div>
+  <div class="card"><span class="ck"></span><span class="nm">Ужин</span><span class="m">60</span></div>
+  <p class="note">Средние 40% высоты любой карточки — уже «сделать шагом». Карточки низкие, поэтому почти куда ни отпусти — попадёшь.</p></div>
+ <div class="col"><div class="lbl">2 · стрелка между шагами</div>
+  <div class="card"><span class="ck"></span><span class="nm">Покрасить байк</span><span class="m">60</span></div>
+  <div style="text-align:center;color:var(--ac);margin:-3px 0 4px">↓ ＋</div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Дело номер 8</span><span class="m">60</span></div>
+  <div class="card"><span class="ck"></span><span class="nm">Купить краску</span><span class="m">20</span></div>
+  <p class="note">Стрелка ↓ между шагами — тоже цель броска, на всю ширину колонки. Проносишь карточку через чужую цепочку — она в неё вклеивается.</p></div>
+ <div class="col"><div class="lbl">3 · шаг не отличить от задачи</div>
+  <div class="card"><span class="ck"></span><span class="nm">Ужин</span><span class="m">60</span></div>
+  <div style="text-align:center;color:var(--mu);margin:-3px 0 4px">↓</div>
+  <div class="card"><span class="ck"></span><span class="nm">Готовка</span><span class="m">20</span></div>
+  <div style="text-align:center;color:var(--mu);margin:-3px 0 4px">↓</div>
+  <div class="card"><span class="ck"></span><span class="nm">Посуда</span><span class="m">10</span></div>
+  <div class="card"><span class="ck"></span><span class="nm">Дело номер 1</span><span class="m">15</span></div>
+  <p class="note">«Посуда» — шаг «Ужина», «Дело номер 1» — отдельная задача. Видно только по маленькой стрелке. Линия вставки ставится между любыми карточками — в том числе внутрь чужой цепочки.</p></div>
+</div>
+</section>
+
+<!-- ======== Общие правила ======== -->
+<section id="s1">
+<h1>Новые правила перетаскивания <em>(одни для всех трёх вариантов)</em></h1>
+<p class="n">Главное: <b>обычный бросок никогда не делает шагом.</b> Шагом задача становится только когда ты этого явно хочешь.</p>
+<table class="tbl">
+<tr><th>Что делаю</th><th>Сейчас</th><th>Будет</th></tr>
+<tr><td>Отпустил над карточкой</td><td class="was">Середина — шаг, край — рядом</td><td class="now">Всегда рядом: линия встаёт до или после неё</td></tr>
+<tr><td>Пронёс через чужую цепочку шагов</td><td class="was">Вклеивается шагом на стрелке</td><td class="now">Цепочка — один блок, линия встаёт только до или после всего блока</td></tr>
+<tr><td>Хочу сделать шагом</td><td class="was">Попасть в середину карточки</td><td class="now">Держать <kbd>⌥ Option</kbd> при броске — синяя рамка и подпись «↳ шагом в …». Или меню задачи «Сделать шагом ›»</td></tr>
+<tr><td>Тащу задачу со шагами</td><td>Едет вся цепочка</td><td class="now">Так же — едет весь блок</td></tr>
+<tr><td>Тащу один шаг</td><td>Выпадает из цепочки</td><td class="now">Внутри своего блока — меняет порядок шагов. Вытащил наружу — становится отдельной задачей там, где отпустил</td></tr>
+<tr><td>Бросил в проект с этапами</td><td class="was">Этап угадывается по ближайшей линии сверху</td><td class="now">Подсвечивается весь этап, над которым курсор, с подписью «в этап „Город“». Пустой этап — пунктирное место «Сюда»</td></tr>
+<tr><td>Бросил на «Готово»</td><td>Задача и шаги выполнены</td><td class="now">Так же</td></tr>
+<tr><td>Ошибся</td><td>Cmd+Z</td><td class="now">Cmd+Z и плашка «Отменить» на 5 секунд после броска в другую колонку или шагом</td></tr>
+</table>
+</section>
+
+<!-- ======== Вариант А ======== -->
+<section id="sA">
+<h1>Вариант А · <em>Этапы — панели внутри колонки</em></h1>
+<p class="n">Проект остаётся одной колонкой. Каждый этап — своя панель с номером, полоской прогресса и счётчиком. Задача со шагами — один блок, шаги внутри с отступом. Готовый этап сворачивается в строку. Самый близкий к тому, что есть.</p>
+<div class="row3">
+ <div class="col"><div class="ch"><span class="dot"></span><b>Покупки</b><span>4</span><span class="sp"></span><span>⏱ 2:10</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Город</b><span>3/3</span><span class="bar"><i style="width:100%"></i></span><span>▸</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Shopee и Lazada</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span><span>▾</span></div>
+   <div class="grp"><div class="top"><span class="ck" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span><span class="m" style="font-size:12px;color:var(--mu)">60</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span><span class="m">20</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями с сушкой</span><span class="m">20</span></div></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">3</span><b>Вернуть ненужное</b><span>0</span><span class="bar"><i style="width:0"></i></span><span>▾</span></div>
+   <div class="empty">Перетащи сюда задачу</div></div>
+  <div class="note">Тихое состояние.</div></div>
+
+ <div class="col"><div class="ch"><span class="dot"></span><b>Покупки</b><span>4</span><span class="sp"></span><span>⏱ 2:10</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Город</b><span>3/3</span><span class="bar"><i style="width:100%"></i></span><span>▸</span></div></div>
+  <div class="stage zone"><div class="tip">в этап «Shopee и Lazada»</div><div class="sh"><span class="num">2</span><b>Shopee и Lazada</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="grp"><div class="top"><span class="ck" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span></div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями с сушкой</span></div></div>
+   <div class="line"></div>
+   <div class="card ghost"><span class="ck"></span><span class="nm">Дело номер 8</span><span class="m">60</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="note"><b>Обычный бросок.</b> Курсор прямо над шагами «Покрасить байк», но линия встаёт только после всего блока. Этап подсвечен целиком.</div></div>
+
+ <div class="col"><div class="ch"><span class="dot"></span><b>Покупки</b><span>4</span><span class="sp"></span></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Shopee и Lazada</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="grp nest"><div class="tip blue">↳ шагом в «Покрасить байк»</div><div class="top"><span class="ck" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span></div>
+    <div class="slot">сюда</div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями с сушкой</span></div></div>
+   <div class="card ghost"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div></div>
+  <div class="note"><b>С зажатым <kbd>⌥</kbd>.</b> Только теперь блок обводится синим, а между шагами открывается место «сюда». Отпустил <kbd>⌥</kbd> — снова обычный бросок.</div></div>
+</div>
+</section>
+
+<!-- ======== Вариант Б ======== -->
+<section id="sB">
+<h1>Вариант Б · <em>Проект разворачивается в мини-доску этапов</em></h1>
+<p class="n">У проекта с этапами колонка становится широкой, а этапы стоят рядом слева направо — как маленький канбан внутри проекта. Задача движется по этапам вправо. Наглядно для проектов-процессов (подготовка → покупка → сборка), но занимает много ширины; на 1280 px помещается один такой проект.</p>
+<div class="col" style="--n:3">
+ <div class="ch"><span class="dot"></span><b>Покупки</b><span>4</span><span class="sp"></span><span>⏱ 2:10</span><span>⋯</span></div>
+ <div class="pl"><div style="--n:3">
+  <div class="sub"><div class="sh"><span class="num" style="background:var(--gr);color:#0b1">✓</span><b>Город</b><span>3/3</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Шлем</span><span class="m">30</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Перчатки</span><span class="m">15</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Аптечка</span><span class="m">15</span></div></div>
+  <div class="sub zone"><div class="tip">в этап «Shopee и Lazada»</div><div class="sh"><span class="num">2</span><b>Shopee и Lazada</b><span>1/4</span></div>
+   <div class="grp"><div class="top"><span class="ck" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span><span class="m">20</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span><span class="m">20</span></div></div>
+   <div class="line"></div><div class="card ghost"><span class="ck"></span><span class="nm">Дело номер 8</span><span class="m">60</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="sub"><div class="sh"><span class="num">3</span><b>Вернуть ненужное</b><span>0</span></div><div class="empty">Сюда</div></div>
+ </div></div>
+ <div class="note">Этапы переставляются за шапку, как колонки. Готовый этап можно свернуть в узкую полоску ✓. Проект без этапов выглядит как сейчас — обычная колонка.</div>
+</div>
+</section>
+
+<!-- ======== Вариант В ======== -->
+<section id="sC">
+<h1>Вариант В · <em>Этапы по очереди: виден текущий, остальные строкой</em></h1>
+<p class="n">Колонка проекта показывает только текущий этап целиком — первый незакрытый. Прошлые — строкой «✓ Город 3/3», будущие — строкой с числом задач. Чтобы бросить в другой этап — наведи на его строку на полсекунды, он раскроется. Самый компактный: длинные проекты не растягивают доску вниз.</p>
+<div class="row2">
+ <div class="col"><div class="ch"><span class="dot"></span><b>Покупки</b><span>4</span><span class="sp"></span><span>этап 2 из 3</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Город</b><span>3/3</span><span class="sp" style="flex:1"></span><span>▸</span></div></div>
+  <div class="stage" style="border-color:#F0703C55"><div class="sh"><span class="num" style="background:var(--ac);color:#1a0d05">2</span><b>Shopee и Lazada</b><span>сейчас · 1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="grp"><div class="top"><span class="ck" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span><span class="m">20</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями с сушкой</span><span class="m">20</span></div></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage shut"><div class="sh"><span class="num">3</span><b>Вернуть ненужное</b><span>2 задачи</span><span style="flex:1"></span><span>▸</span></div></div>
+  <div class="note">Тихое состояние. Закрыл последнюю задачу этапа — он сворачивается в «✓», раскрывается следующий.</div></div>
+ <div class="col"><div class="ch"><span class="dot"></span><b>Покупки</b><span>4</span><span class="sp"></span><span>этап 2 из 3</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Город</b><span>3/3</span><span style="flex:1"></span><span>▸</span></div></div>
+  <div class="stage shut"><div class="sh"><span class="num">2</span><b>Shopee и Lazada</b><span>4</span><span style="flex:1"></span><span>▸</span></div></div>
+  <div class="stage zone"><div class="tip">в этап «Вернуть ненужное»</div><div class="sh"><span class="num">3</span><b>Вернуть ненужное</b><span>2</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Вернуть куртку</span><span class="m">20</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Сдать коробки</span><span class="m">10</span></div>
+   <div class="line"></div><div class="card ghost"><span class="ck"></span><span class="nm">Дело номер 8</span><span class="m">60</span></div></div>
+  <div class="note"><b>Перетаскивание.</b> Подержал карточку над строкой «Вернуть ненужное» — этап раскрылся, текущий временно свернулся. После броска всё возвращается как было.</div></div>
+</div>
+</section>
+</body></html>
