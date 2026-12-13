@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Канбан · вариант А подробно</title>
+<style>
+:root{--bg:#101212;--s2:#181b1b;--s:#1f2323;--s3:#262b2b;--ink:#f1f4f3;--mu:#8f9896;--line:#ffffff14;--ac:#F0703C;--work:#4C8DF0;--done:#6FD49B;--or:#E8823A;--gr:#4FB37A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+section{width:1240px;padding:26px 30px 30px}
+h1{font-size:20px;margin:0 0 4px}h1 em{font-style:normal;color:var(--ac)}
+p.n{color:var(--mu);margin:0 0 18px;max-width:1100px;line-height:1.45}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.col{background:var(--s2);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:200px}
+.ch{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;color:var(--mu);font-size:13px}.ch b{color:var(--ink);font-weight:600}.ch .dot{width:7px;height:7px;border-radius:50%;background:var(--or)}.ch .sp{flex:1}
+.card{background:var(--s);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;align-items:center;gap:9px;margin-bottom:7px;border-left:3px solid var(--or)}
+.card .ck{width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55;flex:none}
+.card .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .m{font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums}
+.card.done .nm{color:var(--mu);text-decoration:line-through}.card.done .ck{background:var(--gr);border-color:var(--gr)}
+/* группа: задача со шагами — один блок */
+.grp{background:var(--s);border:1px solid var(--line);border-left:3px solid var(--or);border-radius:12px;margin-bottom:7px;padding:9px 10px 6px}
+.grp .top{display:flex;align-items:center;gap:9px}.grp .top .nm{flex:1;font-weight:600}
+.prog{font-size:11px;color:var(--mu);background:var(--s3);border-radius:8px;padding:1px 7px}
+.st{display:flex;align-items:center;gap:8px;padding:5px 0 5px 4px;margin-left:7px;border-left:1.5px solid #ffffff22;padding-left:12px;font-size:13px}
+.st .ck{width:13px;height:13px;border-radius:50%;border:1.5px solid #ffffff55;flex:none}.st .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st .m{font-size:11px;color:var(--mu)}
+.st.done .nm{color:var(--mu);text-decoration:line-through}.st.done .ck{background:var(--gr);border-color:var(--gr)}
+.st.next .nm{color:var(--ink);font-weight:500}.st.next .ck{border-color:var(--ac)}
+/* этап-панель */
+.stage{border-radius:13px;background:#ffffff06;border:1px solid var(--line);padding:8px;margin-bottom:10px}
+.sh{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mu);padding:0 2px 7px}.sh b{color:var(--ink);font-size:13px}.sh .num{width:18px;height:18px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:11px;color:var(--ink)}
+.sh .bar{flex:1;height:3px;border-radius:2px;background:var(--s3);overflow:hidden}.sh .bar i{display:block;height:100%;background:var(--gr)}
+.stage.shut{padding-bottom:0}.stage.shut .sh{padding-bottom:8px}
+.stage.ok .num{background:var(--gr);color:#0b1}
+.empty{border:1.5px dashed #ffffff22;border-radius:10px;padding:10px;text-align:center;color:var(--mu);font-size:12px}
+/* состояния перетаскивания */
+.ghost{position:relative;transform:rotate(-1.5deg);box-shadow:0 14px 30px #0009;opacity:.95;border-color:var(--ac);width:88%;margin:0 0 6px 18px}
+.line{height:3px;background:var(--ac);border-radius:2px;margin:-2px 0 5px;box-shadow:0 0 8px var(--ac)}
+.zone{outline:2px solid var(--ac);outline-offset:-1px;background:#F0703C10}
+.tip{display:inline-block;background:var(--ac);color:#1a0d05;font-weight:600;font-size:12px;border-radius:8px;padding:3px 8px;margin:0 0 7px}
+.tip.blue{background:var(--work);color:#fff}
+.nest{outline:2px dashed var(--work);outline-offset:2px}
+.slot{height:30px;border:1.5px dashed var(--work);border-radius:8px;margin:3px 0 3px 19px;display:flex;align-items:center;padding-left:10px;font-size:12px;color:var(--work)}
+.lbl{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.note{color:var(--mu);font-size:12.5px;line-height:1.45;margin-top:10px}
+.note b{color:var(--ink)}
+.pl{display:grid;gap:10px}.pl>div{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px}
+.sub{background:#ffffff06;border:1px solid var(--line);border-radius:12px;padding:8px;min-height:120px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}.tbl td,.tbl th{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;text-align:left;line-height:1.4}
+.tbl th{color:var(--mu);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.tbl td:first-child{width:250px;font-weight:600}
+.tbl .was{color:#e86a6a}.tbl .now{color:var(--done)}
+kbd{background:var(--s3);border:1px solid #ffffff22;border-radius:5px;padding:0 5px;font:12px -apple-system}
+</style>
+<style>
+.ck16{width:16px;height:16px;border-radius:50%;border:1.5px solid #ffffff55;flex:none;display:inline-block}
+.hbtn{font-size:12px;color:var(--mu);background:var(--s3);border-radius:7px;padding:2px 7px}
+.zones{position:relative;margin:6px 0 12px}
+.zones .card{height:58px;margin:0}
+.zl{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:11px;font-weight:600;border-radius:4px}
+.z1{top:0;height:30%;background:#F0703C26;color:var(--ac);border-radius:12px 12px 0 0}
+.z2{top:30%;height:40%;background:#4C8DF026;color:#8db6ff}
+.z3{bottom:0;height:30%;background:#F0703C26;color:var(--ac);border-radius:0 0 12px 12px}
+.cur{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid #fff;transform:rotate(-30deg);position:absolute;filter:drop-shadow(0 1px 2px #000)}
+.ring{display:inline-block;width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--work) 0 70%,#ffffff22 70% 100%);vertical-align:-3px;margin-right:4px}
+.nested{outline:2px solid var(--work);outline-offset:1px;background:#4C8DF014}
+.toast{display:flex;align-items:center;gap:12px;background:var(--s3);border:1px solid #ffffff22;border-radius:12px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px #0008;width:max-content}
+.toast b{color:var(--ac);font-weight:600;cursor:pointer}
+.stage.flash{outline:2px solid var(--ac)}
+.badge{background:var(--ac);color:#1a0d05;border-radius:8px;font-size:11px;font-weight:700;padding:0 6px}
+.qa{display:grid;grid-template-columns:330px 1fr 210px;gap:0;font-size:13.5px}
+.qa>div{border-bottom:1px solid var(--line);padding:9px 10px;line-height:1.4}
+.qa .h{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.qa .d{color:var(--done)}
+.menu{background:var(--s3);border:1px solid #ffffff22;border-radius:10px;padding:5px;font-size:13px;width:230px;box-shadow:0 10px 30px #0008}
+.menu div{padding:6px 10px;border-radius:6px}.menu div.on{background:#ffffff10}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.stp{font-size:12px;color:var(--mu);margin:0 0 6px}
+</style></head><body>
+
+<!-- 1. Колонка проекта: открыть / закрыть -->
+<section id="a1">
+<h1>1 · Колонка проекта с тремя этапами</h1>
+<p class="n">Этап — отдельная панель внутри колонки: номер, название, сколько сделано, полоска. Клик по шапке этапа — свернуть или развернуть, состояние запоминается. В шапке проекта — «Свернуть всё / Развернуть всё». Задача со шагами — один блок, шаги внутри с отступом, у блока счётчик «1/3».</p>
+<div class="row3">
+ <div class="col"><div class="stp">Всё открыто</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>6</span><span class="sp"></span><span class="hbtn">⌃ свернуть всё</span><span>⋯</span></div>
+  <div class="stage"><div class="sh"><span class="num">1</span><b>Подготовка</b><span>2/2</span><span class="bar"><i style="width:100%"></i></span><span>▾</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Выбрать цвет</span><span class="m">10</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Найти мастерскую</span><span class="m">20</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span><span>▾</span></div>
+   <div class="grp"><div class="top"><span class="ck16"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span><span class="m">20</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span><span class="m">20</span></div></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">3</span><b>Сборка</b><span>0</span><span class="bar"><i style="width:0"></i></span><span>▾</span></div>
+   <div class="empty">Пока пусто — перетащи сюда</div></div>
+  <div class="note">Готовый этап получает зелёную галочку вместо номера, но сам <b>не</b> сворачивается — только когда ты закроешь.</div></div>
+
+ <div class="col"><div class="stp">Свёрнуты 1 и 3</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>6</span><span class="sp"></span><span class="hbtn">⌄ развернуть всё</span><span>⋯</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Подготовка</b><span>2/2</span><span class="bar"><i style="width:100%"></i></span><span>▸</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span><span>▾</span></div>
+   <div class="grp"><div class="top"><span class="ck16"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+    <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span><span class="m">20</span></div>
+    <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div>
+    <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span><span class="m">20</span></div></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage shut"><div class="sh"><span class="num">3</span><b>Сборка</b><span>0</span><span class="bar"><i style="width:0"></i></span><span>▸</span></div></div>
+  <div class="note">Свёрнутый этап — одна строка. Блок со шагами тоже сворачивается: клик по «1/3» прячет шаги.</div></div>
+
+ <div class="col"><div class="stp">Меню ⋯ проекта и шапки этапа</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>6</span><span class="sp"></span><span>⋯</span></div>
+  <div class="menu" style="margin:0 0 12px auto">
+   <div>＋ Добавить этап</div><div>⌃ Свернуть всё</div><div>⌄ Развернуть всё</div><hr><div>Убрать этапы</div></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="sp" style="flex:1"></span><span>⋯</span></div>
+   <div class="menu" style="margin:0 0 4px auto"><div>Переименовать</div><div>↑ Выше · ↓ Ниже</div><div>＋ Задача в этот этап</div><hr><div>Удалить этап (задачи — в соседний)</div></div></div>
+  <div class="note">Двойной клик по названию этапа — переименовать, как сейчас. Этапов от 2 до 5.</div></div>
+</div>
+</section>
+
+<!-- 2. Зоны карточки -->
+<section id="a2">
+<h1>2 · Порядок или вложить: где отпустить</h1>
+<p class="n">Каждая карточка делится на три полосы. <b>Верх и низ — порядок:</b> оранжевая линия над или под ней. <b>Середина — вложить:</b> но не сразу, а если задержаться там на полсекунды (синий кружок заполняется). Пронёс карточку мимо, не задерживаясь, — ничего не вложится. Так случайных подзадач не будет, а намеренное вложение — просто «положил и подержал».</p>
+<div class="row3" style="grid-template-columns:1fr 1fr 1fr 1fr">
+ <div class="col"><div class="stp">Как делится карточка</div>
+  <div class="zones"><div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div>
+   <div class="zl z1">выше</div><div class="zl z2">вложить</div><div class="zl z3">ниже</div></div>
+  <div class="note">Середина — 40% высоты. Полосы не видны, это только схема.</div></div>
+ <div class="col"><div class="stp">Курсор у верхнего края</div>
+  <div class="card"><span class="ck"></span><span class="nm">Найти мастерскую</span><span class="m">20</span></div>
+  <div class="line"></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div>
+  <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div>
+  <div class="note"><b>Порядок.</b> Линия над «Заказать чехол» — встанет перед ней.</div></div>
+ <div class="col"><div class="stp">Курсор в середине, 0,2 с</div>
+  <div class="card"><span class="ck"></span><span class="nm">Найти мастерскую</span><span class="m">20</span></div>
+  <div class="card" style="border-color:#4C8DF066"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="ring"></span></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div>
+  <div class="note"><b>Ждём.</b> Линии нет, кружок заполняется. Отпустил сейчас — останется на старом месте.</div></div>
+ <div class="col"><div class="stp">Через 0,5 с</div>
+  <div class="card"><span class="ck"></span><span class="nm">Найти мастерскую</span><span class="m">20</span></div>
+  <div class="tip blue">↳ подзадачей в «Заказать чехол»</div>
+  <div class="card nested"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div>
+  <div class="note"><b>Вложить.</b> Синяя рамка и подпись. Отпустил — станет её последним шагом. Увёл к краю — снова линия порядка.</div></div>
+</div>
+</section>
+
+<!-- 3. Блок со шагами -->
+<section id="a3">
+<h1>3 · Задача со шагами — один блок</h1>
+<p class="n">Блок ведёт себя как одна большая карточка: верхний край — встать перед блоком, нижний — после. Вложить можно в любой шаг тем же «положил и подержал» — новая задача встанет шагом сразу после него. Свои шаги внутри блока переставляются за край; вытащил шаг из блока — он становится отдельной задачей.</p>
+<div class="row3" style="grid-template-columns:1fr 1fr 1fr 1fr">
+ <div class="col"><div class="stp">Чужая карточка у края блока</div>
+  <div class="grp"><div class="top"><span class="ck16"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+   <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span></div>
+   <div class="st next"><span class="ck"></span><span class="nm">Зачистить раму</span></div>
+   <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span></div></div>
+  <div class="line"></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Дело номер 8</span><span class="m">60</span></div>
+  <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div>
+  <div class="note"><b>Порядок.</b> Линия после всего блока. Между шагами чужая карточка линию не ставит.</div></div>
+ <div class="col"><div class="stp">Подержал на шаге</div>
+  <div class="grp"><div class="top"><span class="ck16"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+   <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span></div>
+   <div class="st next nested" style="border-radius:6px"><span class="ck"></span><span class="nm">Зачистить раму</span></div>
+   <div class="slot">↳ встанет сюда</div>
+   <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span></div></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div>
+  <div class="note"><b>Вложить.</b> Станет шагом после «Зачистить раму». На шапке блока — в конец шагов.</div></div>
+ <div class="col"><div class="stp">Тащу свой шаг внутри блока</div>
+  <div class="grp"><div class="top"><span class="ck16"></span><span class="nm">Покрасить байк</span><span class="prog">1/3</span></div>
+   <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span></div>
+   <div class="line" style="margin-left:20px"></div>
+   <div class="st next" style="opacity:.35"><span class="ck"></span><span class="nm">Зачистить раму</span></div>
+   <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span></div></div>
+  <div class="card ghost" style="margin-top:-60px;margin-left:50px;width:75%"><span class="ck"></span><span class="nm">Покрасить слоями</span><span class="m">20</span></div>
+  <div style="height:34px"></div>
+  <div class="note"><b>Перестановка шагов.</b> «Покрасить слоями» встанет перед «Зачистить раму».</div></div>
+ <div class="col"><div class="stp">Вытащил шаг из блока</div>
+  <div class="grp"><div class="top"><span class="ck16"></span><span class="nm">Покрасить байк</span><span class="prog">1/2</span></div>
+   <div class="st done"><span class="ck"></span><span class="nm">Купить краску</span></div>
+   <div class="st"><span class="ck"></span><span class="nm">Покрасить слоями</span></div></div>
+  <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div>
+  <div class="line"></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div>
+  <div class="note"><b>Наружу.</b> Шаг стал обычной задачей после «Заказать чехол». Тащишь шапку блока — едет весь блок.</div></div>
+</div>
+</section>
+
+<!-- 4. Между этапами и колонками -->
+<section id="a4">
+<h1>4 · Между этапами и колонками</h1>
+<p class="n">Пока тащишь, этап под курсором подсвечивается целиком, с подписью куда. В свёрнутый этап тоже можно бросить — на его строку, задача встанет в конец, этап останется свёрнутым и мигнёт «+1». В другую колонку (другой проект, «Сегодня», «Готово») — как сейчас, но правила «край / середина» те же везде.</p>
+<div class="row3">
+ <div class="col"><div class="stp">В открытый этап</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>6</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Подготовка</b><span>2/2</span><span style="flex:1"></span><span>▸</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage zone"><div class="tip">в этап «Сборка»</div><div class="sh"><span class="num">3</span><b>Сборка</b><span>0</span></div>
+   <div class="empty" style="border-color:var(--ac);color:var(--ac)">Сюда</div>
+   <div class="card ghost"><span class="ck"></span><span class="nm">Зачистить раму</span><span class="m">20</span></div></div></div>
+ <div class="col"><div class="stp">На строку свёрнутого этапа</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>6</span></div>
+  <div class="stage ok shut zone"><div class="sh"><span class="num">✓</span><b>Подготовка</b><span>2/2</span><span style="flex:1"></span><span class="badge">в конец</span><span>▸</span></div></div>
+  <div class="card ghost"><span class="ck"></span><span class="nm">Найти краскопульт</span><span class="m">15</span></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage shut flash"><div class="sh"><span class="num">1</span><b>Подготовка</b><span>2/3</span><span style="flex:1"></span><span class="badge">+1</span><span>▸</span></div></div>
+  <div class="note">Внизу — как это выглядит сразу после броска: строка мигнула «+1», галочка снялась (этап снова не закрыт).</div></div>
+ <div class="col"><div class="stp">После броска — плашка</div>
+  <div class="toast">↳ «Купить наждачку» — шагом в «Покрасить байк»<b>Отменить</b></div>
+  <div style="height:12px"></div>
+  <div class="toast">«Зачистить раму» → этап «Сборка»<b>Отменить</b></div>
+  <div class="note" style="margin-top:14px">Плашка внизу экрана 5 секунд, только когда задача сменила этап, колонку или стала шагом. Простая перестановка в той же колонке — без плашки. Cmd+Z работает всегда.</div>
+  <div class="note"><b>Колонки статусов</b> («Сегодня», «В работу», «Жду») — те же блоки и те же правила, только без этапов.</div></div>
+</div>
+</section>
+
+<!-- 5. Сводка -->
+<section id="a5">
+<h1>5 · Все правила одной таблицей</h1>
+<div class="qa">
+ <div class="h">Что делаю</div><div class="h">Что будет</div><div class="h">Сейчас</div>
+ <div>Отпустил у верхнего или нижнего края карточки</div><div class="d">Встаёт перед или после неё</div><div>так же</div>
+ <div>Отпустил в середине, не задерживаясь</div><div class="d">Ничего не меняется, карточка остаётся где была</div><div style="color:#e86a6a">сразу подзадача</div>
+ <div>Подержал в середине полсекунды и отпустил</div><div class="d">Становится последним шагом этой задачи</div><div>—</div>
+ <div>Подержал на шаге чужого блока</div><div class="d">Становится шагом сразу после него</div><div>—</div>
+ <div>Пронёс через блок со шагами</div><div class="d">Линия только до или после всего блока</div><div style="color:#e86a6a">вклеивалась на стрелках</div>
+ <div>Тащу шапку блока</div><div class="d">Едет весь блок со шагами</div><div>так же</div>
+ <div>Тащу шаг внутри своего блока</div><div class="d">Меняется порядок шагов</div><div>так же</div>
+ <div>Вытащил шаг за пределы блока</div><div class="d">Становится отдельной задачей там, где отпустил</div><div>так же</div>
+ <div>Отпустил на открытый этап</div><div class="d">В этот этап, на место линии</div><div style="color:#e86a6a">этап угадывался</div>
+ <div>Отпустил на строку свёрнутого этапа</div><div class="d">В конец этапа, он остаётся свёрнутым</div><div>—</div>
+ <div>Отпустил на «Готово»</div><div class="d">Задача и её шаги выполнены</div><div>так же</div>
+ <div>Стрелки ↓ и «＋» между шагами</div><div class="d">Только кнопки добавить шаг, бросок их не задевает</div><div style="color:#e86a6a">ловили бросок</div>
+ <div>Ошибся</div><div class="d">Плашка «Отменить» 5 с или Cmd+Z</div><div>только Cmd+Z</div>
+</div>
+</section>
+</body></html>
