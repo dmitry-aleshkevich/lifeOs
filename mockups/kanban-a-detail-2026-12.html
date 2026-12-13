@@ -110,8 +110,8 @@ kbd{background:var(--s3);border:1px solid #ffffff22;border-radius:5px;padding:0 
   <div class="menu" style="margin:0 0 12px auto">
    <div>＋ Добавить этап</div><div>⌃ Свернуть всё</div><div>⌄ Развернуть всё</div><hr><div>Убрать этапы</div></div>
   <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="sp" style="flex:1"></span><span>⋯</span></div>
-   <div class="menu" style="margin:0 0 4px auto"><div>Переименовать</div><div>↑ Выше · ↓ Ниже</div><div>＋ Задача в этот этап</div><hr><div>Удалить этап (задачи — в соседний)</div></div></div>
-  <div class="note">Двойной клик по названию этапа — переименовать, как сейчас. Этапов от 2 до 5.</div></div>
+   <div class="menu" style="margin:0 0 4px auto"><div>Переименовать</div><div>＋ Задача в этот этап</div><hr><div>Удалить этап (задачи — в соседний)</div></div></div>
+  <div class="note">Двойной клик по названию этапа — переименовать, как сейчас. Порядок этапов — перетаскиванием за шапку (п. 6). Этапов от 2 до 5.</div></div>
 </div>
 </section>
 
@@ -216,6 +216,68 @@ kbd{background:var(--s3);border:1px solid #ffffff22;border-radius:5px;padding:0 
 </div>
 </section>
 
+<!-- 6. Этап перетаскивается как задача -->
+<section id="a6">
+<h1>6 · Этап двигается так же, как задача</h1>
+<p class="n">Стрелок «выше / ниже» нет. Взял этап за шапку и тащишь вверх или вниз — пока тащишь, все этапы складываются в строки, чтобы было легко попасть. Оранжевая линия показывает, куда встанет. Отпустил — этапы раскрываются как были. Задачи едут вместе со своим этапом.</p>
+<div class="row3">
+ <div class="col"><div class="stp">До: взял «Сборку» за шапку</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>7</span></div>
+  <div class="stage ok"><div class="sh"><span class="num">✓</span><b>Подготовка</b><span>2/2</span><span class="bar"><i style="width:100%"></i></span><span>▾</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Выбрать цвет</span></div><div class="card done"><span class="ck"></span><span class="nm">Найти мастерскую</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span><span>▾</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="stage" style="outline:2px solid #ffffff33"><div class="sh"><span style="color:var(--mu)">⋮⋮</span><span class="num">3</span><b>Сборка</b><span>0/1</span><span class="bar"><i style="width:0"></i></span><span>▾</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Поставить зеркала</span><span class="m">30</span></div></div>
+  <div class="note">При наведении на шапку появляется ⋮⋮ — за неё (и за всю шапку) можно тянуть.</div></div>
+ <div class="col"><div class="stp">Тащу вверх</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>7</span></div>
+  <div class="stage ok shut"><div class="sh"><span class="num">✓</span><b>Подготовка</b><span>2/2</span><span style="flex:1"></span></div></div>
+  <div class="line"></div>
+  <div class="stage shut ghost" style="width:92%;margin-left:14px;background:var(--s3)"><div class="sh"><span>⋮⋮</span><span class="num">3</span><b>Сборка</b><span>1 задача</span></div></div>
+  <div class="stage shut"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span style="flex:1"></span></div></div>
+  <div class="stage shut" style="opacity:.3;border-style:dashed"><div class="sh"><span class="num">3</span><b>Сборка</b></div></div>
+  <div class="note">Все этапы на время сложились в строки. Линия между «Подготовкой» и «Покупками».</div></div>
+ <div class="col"><div class="stp">После</div>
+  <div class="ch"><span class="dot"></span><b>Байк</b><span>7</span></div>
+  <div class="stage ok"><div class="sh"><span class="num">✓</span><b>Подготовка</b><span>2/2</span><span class="bar"><i style="width:100%"></i></span><span>▾</span></div>
+   <div class="card done"><span class="ck"></span><span class="nm">Выбрать цвет</span></div><div class="card done"><span class="ck"></span><span class="nm">Найти мастерскую</span></div></div>
+  <div class="stage flash"><div class="sh"><span class="num">2</span><b>Сборка</b><span>0/1</span><span class="bar"><i style="width:0"></i></span><span>▾</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Поставить зеркала</span><span class="m">30</span></div></div>
+  <div class="stage"><div class="sh"><span class="num">3</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span><span>▾</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div></div>
+  <div class="note">Номера пересчитались сами. Свёрнутое осталось свёрнутым, раскрытое — раскрытым. Cmd+Z вернёт.</div></div>
+</div>
+</section>
+
+<!-- 7. Как выглядит свёрнутый этап -->
+<section id="a7">
+<h1>7 · Свёрнутый и раскрытый этап: три вида</h1>
+<p class="n">Все три открываются и закрываются кликом по шапке; отличаются тем, как выглядит закрытый этап и чем он отличается от открытого.</p>
+<div class="row3">
+ <div class="col"><div class="stp"><b style="color:var(--ink)">Х · Шеврон и превью</b></div>
+  <div class="stage"><div class="sh"><span style="color:var(--ink)">⌄</span><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div><div class="card"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div></div>
+  <div class="stage shut"><div class="sh"><span style="color:var(--ink)">›</span><span class="num">3</span><b>Сборка</b><span>0/3</span><span class="bar"><i style="width:0"></i></span></div>
+   <div style="font-size:12px;color:var(--mu);padding:0 4px 8px 26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Поставить зеркала · Тормоза · +1</div></div>
+  <div class="note">Стрелка слева поворачивается. Закрытый этап показывает серым первые названия задач — видно, что внутри, не открывая.</div></div>
+ <div class="col"><div class="stp"><b style="color:var(--ink)">Y · Корешок с точками</b></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span><span>⌃</span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div><div class="card"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div></div>
+  <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#ffffff08;border:1px solid var(--line);margin-bottom:10px;font-size:12.5px"><span class="num" style="width:18px;height:18px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-size:11px">3</span><b>Сборка</b><span style="letter-spacing:2px;color:var(--mu)">○○○</span><span style="flex:1"></span><span style="color:var(--mu)">⌄</span></div>
+  <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#ffffff08;border:1px solid var(--line);font-size:12.5px"><span style="width:18px;height:18px;border-radius:50%;background:var(--gr);display:grid;place-items:center;font-size:11px;color:#0b1">✓</span><b style="color:var(--mu)">Подготовка</b><span style="letter-spacing:2px;color:var(--gr)">●●</span><span style="flex:1"></span><span style="color:var(--mu)">⌄</span></div>
+  <div class="note">Закрытый этап — тонкая «таблетка», совсем не похожая на панель. Каждая задача — точка: ● сделана, ○ нет.</div></div>
+ <div class="col"><div class="stp"><b style="color:var(--ink)">Z · Стопка карточек</b></div>
+  <div class="stage"><div class="sh"><span class="num">2</span><b>Покупки</b><span>1/4</span><span class="bar"><i style="width:25%"></i></span></div>
+   <div class="card"><span class="ck"></span><span class="nm">Заказать чехол</span><span class="m">15</span></div><div class="card"><span class="ck"></span><span class="nm">Купить наждачку</span><span class="m">10</span></div></div>
+  <div style="position:relative;margin-bottom:16px">
+   <div style="position:absolute;left:12px;right:12px;bottom:-8px;height:12px;border-radius:0 0 12px 12px;background:#ffffff08;border:1px solid var(--line)"></div>
+   <div style="position:absolute;left:6px;right:6px;bottom:-4px;height:12px;border-radius:0 0 12px 12px;background:#ffffff0d;border:1px solid var(--line)"></div>
+   <div class="stage shut" style="position:relative;background:var(--s3);margin:0"><div class="sh"><span class="num">3</span><b>Сборка</b><span>3 задачи</span><span class="bar"><i style="width:0"></i></span></div></div></div>
+  <div class="note" style="margin-top:20px">Закрытый этап — шапка с «тенью» сложенных карточек под ней: сразу видно, что там лежат задачи. Пустой этап — без стопки.</div></div>
+</div>
+</section>
+
 <!-- 5. Сводка -->
 <section id="a5">
 <h1>5 · Все правила одной таблицей</h1>
@@ -232,6 +294,7 @@ kbd{background:var(--s3);border:1px solid #ffffff22;border-radius:5px;padding:0 
  <div>Отпустил на открытый этап</div><div class="d">В этот этап, на место линии</div><div style="color:#e86a6a">этап угадывался</div>
  <div>Отпустил на строку свёрнутого этапа</div><div class="d">В конец этапа, он остаётся свёрнутым</div><div>—</div>
  <div>Отпустил на «Готово»</div><div class="d">Задача и её шаги выполнены</div><div>так же</div>
+ <div>Тащу этап за шапку</div><div class="d">Этап с задачами встаёт выше или ниже, номера пересчитываются</div><div style="color:#e86a6a">нельзя</div>
  <div>Стрелки ↓ и «＋» между шагами</div><div class="d">Только кнопки добавить шаг, бросок их не задевает</div><div style="color:#e86a6a">ловили бросок</div>
  <div>Ошибся</div><div class="d">Плашка «Отменить» 5 с или Cmd+Z</div><div>только Cmd+Z</div>
 </div>
