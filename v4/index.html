@@ -739,7 +739,7 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .ck.pkc{border-color:var(--pkc);color:var(--pkc);font-size:11px;font-weight:900;line-height:1}
 .pk-imp .ck.pkc{border-color:color-mix(in srgb,var(--pkc) 60%,transparent)}
 .card.pk-star,.hrw.pk-star{background:linear-gradient(135deg,color-mix(in srgb,var(--pkc) 16%,transparent),var(--surface) 60%);border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
-.card.pk-imp::after,.hrw.pk-imp::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:16px solid var(--pkc);border-left:16px solid transparent;border-top-right-radius:var(--r-card);pointer-events:none}
+.hrw.pk-imp::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:16px solid var(--pkc);border-left:16px solid transparent;border-top-right-radius:var(--r-card);pointer-events:none}
 .hrw{position:relative}
 .card.picked{border-color:var(--line)}.card.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
 .card.done.pk-star{background:var(--surface)}
@@ -1258,11 +1258,28 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .mztz{opacity:.35;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
 .mzmore,.mzempty{display:block;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 0 0;text-align:center;cursor:pointer}
 @media (max-width:600px){.mzw{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px}.mzw.open{width:calc(100vw - 24px);max-height:60vh;overflow:auto}}
-/* 09.12: части проекта — тонкая линия с названием */
-.col .part{display:flex;align-items:center;gap:6px;margin:10px 2px 6px;font-size:12px;font-weight:700;color:var(--ink-2,var(--ink));cursor:pointer;user-select:none}
-.col .part::after{content:"";flex:1;height:1px;background:var(--line)}
-.col .part .ar,.col .part .c{color:var(--muted);font-weight:600}.col .part .ar{width:10px}
-.col .part.shut{opacity:.6}
+/* 13.12 (OPEN п. 88): этапы проекта — панели; свёрнутый — шапка и серым первые задачи */
+.kstage{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 3%,transparent);padding:6px 6px 2px;margin:0 0 10px;transition:outline-color .15s}
+.kstage.shut{padding-bottom:6px}
+.kstage .part{display:flex;align-items:center;gap:7px;padding:2px 4px 6px;font-size:12px;color:var(--muted);cursor:grab;user-select:none;touch-action:none}
+.kstage.shut .part{padding-bottom:0}
+.kstage .part .ar{width:12px;color:var(--ink);font-weight:700;text-align:center}
+.kstage .part .num{width:18px;height:18px;border-radius:50%;background:var(--surface-3,var(--soft));color:var(--ink);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.kstage.ok .part .num{background:var(--pc-green,#4FB37A);color:#fff}
+.kstage .part .pn{color:var(--ink);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.kstage .part .c{font-weight:600;font-variant-numeric:tabular-nums}
+.kstage .part .kbar{flex:1;min-width:16px;height:3px;border-radius:2px;background:var(--soft);overflow:hidden}.kstage .part .kbar i{display:block;height:100%;background:var(--pc-green,#4FB37A)}
+.kstage .part .kstm{opacity:0}.kstage .part:hover .kstm{opacity:.7}
+.kstage .kprev{font-size:12px;color:var(--muted);padding:3px 4px 0 49px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kstage .kempty{border:1.5px dashed var(--line);border-radius:10px;padding:10px;margin:0 0 4px;text-align:center;color:var(--muted);font-size:12px}
+.kstage.dropstage,.kstage .kempty.dropstage{outline:2px solid var(--accent);outline-offset:-1px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.kstage .kempty.dropstage{color:var(--accent)}
+.kstage.flash{outline:2px solid var(--accent);outline-offset:-1px}
+.kbadge{background:var(--accent);color:#fff;border-radius:8px;font-size:11px;font-weight:800;padding:0 6px}
+.col.kstdrag .kstage>:not(.part){display:none}.col.kstdrag .kstage{padding-bottom:6px}.col.kstdrag .kstage .part{padding-bottom:0}
+.kstage.kstmove{opacity:.3;border-style:dashed}
+.kstghost{position:fixed;z-index:92;pointer-events:none;display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--accent);box-shadow:0 12px 28px #0008;font-size:12px;transform:rotate(-1.5deg)}
+.kstghost .kstm,.kstghost .kbar{display:none}
 .col .part .pnin{font:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink);width:140px}
 .col h3 .kpm{opacity:.55}.col h3 .kpm:hover{opacity:1}
 /* программа «Бросить курить» */
@@ -1800,10 +1817,17 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 /* пустая плитка «Программы» — подсказка по центру, а не в углу над пустотой */
 .hband>.hbox>.fin-empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);line-height:1.45}
 .hbsense{height:0;margin:0;padding:0;pointer-events:none}
-/* 12.12 (OPEN п. 77): важность задачи — высокая в красной рамке, низкая приглушена */
-.card.prio-hi:not(.done){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc-red) 70%,transparent)}
-.card.prio-lo:not(.done){opacity:.62}
-.card.prio-lo:not(.done) .nm{color:var(--muted,inherit)}
+/* 13.12 (OPEN п. 89, вариант 2): важность — значок перед названием: «!» на красном — высокая, «↓» серым — низкая; карточка обычная */
+.card.prio-hi:not(.done) .nm::before,.card.prio-lo:not(.done) .nm::before{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-right:6px;border-radius:5px;font-size:11px;font-weight:900;line-height:1;vertical-align:1px}
+.card.prio-hi:not(.done) .nm::before{content:"!";background:var(--pc-red);color:#fff}
+.card.prio-lo:not(.done) .nm::before{content:"↓";color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
+/* просрочено — красный отлив слева и строка над названием; опоздание — то же янтарным */
+.card.ov:not(.done){background:linear-gradient(90deg,color-mix(in srgb,var(--pc-red) 24%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,var(--pc-red) 40%,var(--line))}
+.card.lt:not(.done){background:linear-gradient(90deg,color-mix(in srgb,#E9B44C 18%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,#E9B44C 35%,var(--line))}
+.card .ovl{flex:0 0 100%;order:-1;display:block;align-self:flex-start;border:0;background:none;padding:0 0 4px;margin:0;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer;color:color-mix(in srgb,var(--pc-red) 70%,#fff)}
+.card.lt .ovl{color:#F0B86B}
+.card .ovl:hover{text-decoration:underline}
+.card.v .ovl{padding-left:calc(var(--ck,18px) + 8px)}
 /* 12.12 (OPEN п. 79): важность на Главной — высокая: красная метка слева, низкая — бледная */
 .hnx-r.prio-hi b,.hrw.prio-hi b,.dl-pr.prio-hi span,.hn-n.prio-hi,.dl-n.prio-hi,.dl-n2.prio-hi{text-decoration:none;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 80%,transparent);padding-left:7px}
 .hnx-r.prio-lo,.hrw.prio-lo,.dl-pr.prio-lo{opacity:.55}
@@ -1858,8 +1882,26 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .dl-imp .dl-pr.prio-hi span{box-shadow:none;padding-left:0}
 /* 13.12 (полный дебаг): плавающая плашка курения внизу не закрывает конец страницы — под неё можно долистать */
 body:has(#smq:not([hidden])){padding-bottom:120px}
+
+/* 13.12 (OPEN п. 88): в канбане задача со шагами — один блок: шаги внутри с отступом и линией слева */
+.kb .kblk{border:1px solid var(--line);border-radius:var(--r-card,12px);background:var(--surface);margin:0 0 var(--s2,8px);padding:0 0 4px;position:relative}
+.kb .kblk[style*="--pjc"]{box-shadow:inset 3px 0 0 var(--pjc)}
+.kb .kblk>.card{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
+.kb .kblk>.card.kid2{margin:0 6px 0 22px!important;padding-top:5px;padding-bottom:5px;border-left:1.5px solid var(--line)!important;border-radius:0!important}
+.kb .kblk>.card.kid2 .nm{font-size:13px}
+.kb .kblk>.sgap{height:6px;margin:0;opacity:0}.kb .kblk>.sgap:hover{height:22px;opacity:1}
+body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
+.kb .kblk .sgend{margin-left:30px}
+.kb .kblk.dragging{opacity:.35}
+.kb .ftog .fcnt{font-variant-numeric:tabular-nums;margin-left:2px}
+/* вложение: середина карточки — ждём полсекунды (пунктир), потом синяя рамка с подписью */
+.kb .card.dropwait{outline:2px dashed color-mix(in srgb,#4C8DF0 70%,transparent);outline-offset:1px}
+.kb .card.dropnest{outline:2px solid #4C8DF0;outline-offset:1px;background:color-mix(in srgb,#4C8DF0 10%,var(--surface))!important;position:relative;overflow:visible}
+.kb .card.dropnest[data-tip]::after{content:attr(data-tip);position:absolute;left:8px;top:-12px;z-index:5;background:#4C8DF0;color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;white-space:nowrap;pointer-events:none}
+.card .ftog:has(.fcnt){display:inline-flex;flex-direction:row;align-items:center;width:auto;height:20px;padding:0 7px 0 4px;border-radius:999px}
+.kstage .part{align-items:center}
 </style>
-<script>window.LIFEOS_BUILD="6f3886bcd9"</script>
+<script>window.LIFEOS_BUILD="abf43c34ab"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -3893,13 +3935,33 @@ function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
   if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.classList.toggle("soon",!!u.soon);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
+/* 13.12: опоздание наступает само — раз в 20 с сверяем пометки на карточках и перерисовываем, если что-то изменилось (не во время перетаскивания и правки) */
+setInterval(()=>{if(typeof DR!=="undefined"&&DR||document.querySelector("#view input:focus,#view textarea:focus"))return;
+  for(const c of document.querySelectorAll("#view .card[data-ovc]")){const o=overInfo(byId(c.dataset.cid));if((o?o.kind:"")!==(c.dataset.ov||"")){render();return}}},20000);
 /* после отметки список сдвигается: второй быстрый клик (до 0,8 с) попал бы в соседнюю задачу — его пропускаем */
 let CKG={id:"",at:0,x:0,y:0};
 function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
+/* 13.12 (OPEN п. 89, вариант 2): просрочено и опоздание — строка над названием и отлив карточки.
+   Просрочено — прошла дата задачи (t.due) или Дело переносится в «Сегодня» со вчера (t.carry — какой день); опоздание — время начала
+   сегодня прошло (до 3 часов), таймер не запущен. Важность — значок перед названием (CSS: ! / ↓), рамки больше нет. */
+function overInfo(t){
+  if(!t||t.done||t.archived||t.routine||t.tpl||t.habit||(t.type!=="дела"&&t.type!=="работа"))return null;
+  const day=dayISO();let n=0;
+  if(t.due&&t.due<day)n=daysSince(t.due,day);else if(t.carry&&t.where==="today")n=+t.carry||1;
+  if(n>0)return {kind:"over",n,txt:"Просрочено · "+(n===1?"вчера":n+" дн")};
+  if(t.nolate)return null;
+  const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1||m>180)return null;
+  return {kind:"late",m,txt:"Опоздание · "+(m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":""))}}
+function overLine(t,li){const o=overInfo(t);if(!o)return;li.classList.add(o.kind==="over"?"ov":"lt");li.dataset.ov=o.kind;
+  const b=button("ovl",o.txt);b.title=o.kind==="over"?"Перенести или убрать метку":"Опоздание: перенести или убрать метку";
+  b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect(),today=dayISO();
+    popup(r.left,r.bottom+4,o.kind==="over"?[["На сегодня",()=>{pushUndo();delete t.carry;if(t.due&&t.due<today)dueSync(t,today);save();render()}],["На завтра",()=>toTomorrow(t)]]
+      :[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
+  li.prepend(b)}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
-function cardBase(t,opt={}){const li=cardCore(t,opt);progChip(li,t,opt);tagChips(li,t);return li}
+function cardBase(t,opt={}){const li=cardCore(t,opt);if(!opt.rail&&!opt.noAt){li.dataset.ovc="1";overLine(t,li)}progChip(li,t,opt);tagChips(li,t);return li}
 function cardCore(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
@@ -3913,9 +3975,6 @@ function cardCore(t,opt={}){
   if(t.prio==="hi"||t.prio==="lo")li.classList.add("prio-"+t.prio);   /* 12.12 (OPEN п. 77): важность задачи — высокая / обычная / низкая */
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
-  /* 08.12: «со вчера» — спокойная серая метка, по нажатию убирается навсегда для этой задачи */
-  if(t.carry&&!t.done&&t.where==="today"){const cg=button("carrytag","со вчера ✕");cg.title="Убрать метку";cg.setAttribute("aria-label","Убрать метку «со вчера»");
-    cg.onclick=(e)=>{e.stopPropagation();delete t.carry;save();render()};meta.appendChild(cg)}
   if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
   {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
     og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
@@ -3928,6 +3987,7 @@ function cardCore(t,opt={}){
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
     const f=button("ftog");
     f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg>';f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
+    if(opt.v){const ks=kidsOf(t);f.appendChild(el("span","fcnt",ks.filter((k)=>k.done).length+"/"+ks.length))}
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
   /* канбан: превью описания в две строки (целиком — в раскрытой карточке); отдельного значка «описание» нет */
   if(quiet&&t.desc){const d=el("span","desc kdesc",t.desc);d.title=t.desc;meta.appendChild(d)}
@@ -4172,9 +4232,11 @@ addEventListener("unhandledrejection",(e)=>{ERRS.push("promise: "+((e.reason&&e.
 const nmq=(t)=>"«"+String(t&&t.name||"").slice(0,40)+"»";
 let BATCH=false;
 const undo=[];
-const snap=()=>JSON.stringify(S.tasks);
+/* 13.12: в снимке и порядок этапов проектов (p.parts) — перестановку этапов тоже отменяет Cmd+Z */
+const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null])});
 function pushUndo(){if(BATCH)return;const j=snap();if(undo[undo.length-1]!==j){undo.push(j);if(undo.length>20)undo.shift()}}
-function undoNow(){const j=undo.pop();if(!j)return;logA("отмена");S.tasks=JSON.parse(j);save();render()}
+function undoNow(){const j=undo.pop();if(!j)return;logA("отмена");const o=JSON.parse(j);
+  if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts})}save();render()}
 document.addEventListener("keydown",(e)=>{
   const tg=e.target,typing=tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable);
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undoNow()}
@@ -4513,12 +4575,12 @@ function kbBoard(host,o){
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
       fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.prepend(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
-    if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Части проекта";mb.setAttribute("aria-label",mb.title);
+    if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Этапы проекта";mb.setAttribute("aria-label",mb.title);
       mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
     if(folded){if(o.colFoot)o.colFoot(c,k);kb.appendChild(c);return}
-    if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true});
-    else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen"}));
+    if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true,blk:true});
+    else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen",blk:id!=="scen"}));   /* 13.12 (п. 88): задача со шагами — один блок */
     if(!(id==="status"&&k==="done")){
       const add=icoTxt(button("add"),"plus","Новая задача",14);add.dataset.a="addtask";
       const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
@@ -4574,7 +4636,7 @@ function dropKanban(d,t,o,after){
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2);delete t.focus}else if(key==="focus"){t.where="today";t.focus=true;delete t.col}else{t.where=key;delete t.col;delete t.focus}}}
-  else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=partAt(col,d.y);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else{t.where="";delete t.focus}}
+  else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=d.tgt.part||(col.querySelectorAll?partAt(col,d.y):null);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else{t.where="";delete t.focus}}
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){
@@ -4595,7 +4657,7 @@ function dropList(d,t,o,after,head,w){
 let DR=null,swallow=false;
 document.addEventListener("click",(e)=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
 document.addEventListener("selectstart",(e)=>{if(DR)e.preventDefault()});
-function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");if(d.group.length>1)document.querySelectorAll(".card.sel").forEach((c)=>c.classList.add("dragging"));document.body.classList.add("drag");
+function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");{const b=d.li.closest(".kblk");if(b&&b.dataset.bid===d.t.id)b.classList.add("dragging")}if(d.group.length>1)document.querySelectorAll(".card.sel").forEach((c)=>c.classList.add("dragging"));document.body.classList.add("drag");
   const r=d.li.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.dy0=d.sy-r.top;
   const g=d.li.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";d.gw=g.style.width;g.querySelectorAll(".panel,.plus,.x,.more,.tline").forEach((n)=>n.remove());if(d.group.length>1){const bd=el("span","gcount",String(d.group.length));g.appendChild(bd)}document.body.appendChild(g);d.ghost=g;
   const ln=el("div","dropline");ln.hidden=true;document.body.appendChild(ln);d.line=ln;
@@ -4624,12 +4686,62 @@ function adopt(t,card,rel,batch){
   if(t.done)t.done=false;
   if(o.link)S.tasks.splice(S.tasks.indexOf(o)+(rel==="post"?1:0),0,t);else S.tasks.push(t);
   FOLD.delete(rel+":"+par.id);saveFold();if(!batch){save();render()}return true}
+/* ---------- 13.12 (OPEN п. 88): куда бросить в канбане Дел и Работы ----------
+   Верх и низ карточки (по 30%) — порядок: линия до или после. Середина — вложить, но только если подержать там полсекунды
+   (кружок ожидания → синяя рамка «↳ подзадачей в …»); пронёс мимо — ничего не вкладывается. Задача со шагами — один блок:
+   чужая карточка встаёт только до или после всего блока, вложить можно в любой шаг (встанет после него). Свой шаг внутри
+   своего блока — порядок шагов, вытащенный наружу — отдельная задача. В колонке с этапами подсвечивается этап под курсором,
+   в свёрнутый — в конец этапа. Стрелки и «+» между шагами бросок не ловят. */
+const KB_HOLD=500;
+function kbClear(){document.querySelectorAll("#view .dropwait,#view .dropstage,#view .dropnest").forEach((n)=>n.classList.remove("dropwait","dropstage","dropnest"))}
+function kbTarget(d,col){kbClear();
+  const now=performance.now(),x=d.x,y=d.y,hide=()=>{d.line.hidden=true};
+  const lineAt=(r,after)=>{d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(after?r.bottom+1:r.top-3)+"px"};
+  const mine=(o)=>!o||d.group.some((g)=>g===o||o.link===g.id);
+  /* 1. свой шаг внутри своего блока — порядок шагов */
+  if(d.t.link&&d.group.length===1){const blk=d.li.closest(".kblk");
+    if(blk){const r=blk.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){d.nest=null;
+      const ks=[...blk.querySelectorAll(".card.kid2[data-cid]")].filter((n)=>!n.classList.contains("dragging"));
+      let best=null,after=false;for(const n of ks){const q=n.getBoundingClientRect();if(y<q.top+q.height/2){best=n;after=false;break}best=n;after=true}
+      if(!best){hide();d.tgt=null;return}
+      d.tgt={stepMove:true,o:byId(best.dataset.cid),after};lineAt(best.getBoundingClientRect(),after);return}}}
+  /* 2. этап под курсором */
+  const stage=col.classList.contains("kstcol")?stageAt(col,y):null,part=stage?stage.dataset.part:undefined,area=stage||col;
+  if(stage)stage.classList.add("dropstage");
+  if(stage&&stage.classList.contains("shut")){d.nest=null;hide();d.tgt={col,n:null,after:true,kanban:true,part,shut:true};return}
+  /* 3. блоки и карточки верхнего уровня */
+  const units=[...area.querySelectorAll(".kblk,.card[data-cid]")].filter((n)=>(n.classList.contains("kblk")||!n.closest(".kblk"))&&!n.classList.contains("dragging"));
+  const headOf=(u)=>u.classList.contains("kblk")?u.querySelector('.card[data-cid="'+u.dataset.bid+'"]'):u;
+  let hit=null;for(const u of units){const r=u.getBoundingClientRect();if(y>=r.top&&y<=r.bottom){hit=u;break}}
+  if(hit){
+    const cards=hit.classList.contains("kblk")?[...hit.querySelectorAll(".card[data-cid]")]:[hit];
+    const c=cards.find((n)=>{const r=n.getBoundingClientRect();return y>=r.top&&y<=r.bottom}),o=c&&byId(c.dataset.cid);
+    if(o&&!mine(o)&&!(o.link&&mine(byId(o.link)))){const r=c.getBoundingClientRect(),m=r.height*.3;
+      if(y>r.top+m&&y<r.bottom-m){
+        if(!d.nest||d.nest.id!==o.id)d.nest={id:o.id,at:now};hide();
+        if(now-d.nest.at>=KB_HOLD){const par=o.link&&byId(o.link)||o;c.classList.add("dropnest");c.dataset.tip="↳ подзадачей в «"+String(par.name||"").slice(0,30)+"»";d.tgt={plus:{c,rel:"post"}}}
+        else{c.classList.add("dropwait");d.tgt=null}
+        return}}
+    d.nest=null;const r=hit.getBoundingClientRect(),after=y>r.top+r.height/2;
+    d.tgt={col,n:headOf(hit),after,kanban:true,part};lineAt(r,after);return}
+  d.nest=null;
+  /* 4. мимо карточек — ближайшее место в этой зоне */
+  let best=null,after=false;for(const u of units){const r=u.getBoundingClientRect();if(y<r.top+r.height/2){best=u;after=false;break}best=u;after=true}
+  d.tgt={col,n:best?headOf(best):null,after,kanban:true,part};
+  if(best){lineAt(best.getBoundingClientRect(),after);return}
+  const em=stage&&stage.querySelector(".kempty");if(em){hide();em.classList.add("dropstage");return}
+  const h=(stage?stage.querySelector(".part"):col.querySelector("h3")).getBoundingClientRect(),cr=area.getBoundingClientRect();
+  d.line.hidden=false;d.line.style.left=(cr.left+10)+"px";d.line.style.width=(cr.width-20)+"px";d.line.style.top=(h.bottom+4)+"px"}
+/* плашка после броска в другую колонку, этап или шагом: 5 секунд, «Отменить» = Cmd+Z */
+function kbNote(text){const o=document.getElementById("note2");if(o)o.remove();
+  const n=el("div","toast",text);n.id="note2";const b=el("button","chipb","Отменить");b.type="button";b.style.marginLeft="10px";
+  b.onclick=()=>{n.remove();undoNow()};n.appendChild(b);document.body.appendChild(n);setTimeout(()=>n.remove(),5000)}
 function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
   if(railTarget(d))return;
   if((UI.view!=="scen"&&UI.env==="week")||(UI.view==="scen"&&UI.scenTab==="plan")){weekTarget(d);return}
-  {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
+  if(!(UI.view!=="scen"&&UI.env==="kanban")){const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");
     if(tw)tw.classList.remove("tldrop");
@@ -4649,10 +4761,8 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
     for(const c of cols){const r=c.getBoundingClientRect();if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom){col=c;break}}
     cols.forEach((c)=>c.classList.toggle("dropcol",c===col));
     document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
-    if(!col){d.tgt=null;d.line.hidden=true;return}
-    /* канбан Дел и Работы: бросок на середину карточки — задача становится её подзадачей (в конец; на шаг — сразу после него), даже если подзадачи свёрнуты */
-    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;{const o=byId(n.dataset.cid);if(!o||d.group.some((g)=>g===o||o.link===g.id))continue}const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
-      if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top+m&&d.y<=r.bottom-m){n.classList.add("dropnest");d.tgt={plus:{c:n,rel:"post"}};d.line.hidden=true;return}}
+    if(!col){kbClear();d.nest=null;d.tgt=null;d.line.hidden=true;return}
+    if(UI.view!=="scen"){kbTarget(d,col);return}
     let best=null,after=false;
     for(const n of [...col.querySelectorAll(".card[data-cid]")].filter((n)=>!n.classList.contains("dragging"))){
       const r=n.getBoundingClientRect();if(d.y<r.top+r.height/2){best=n;after=false;break}best=n;after=true}
@@ -4672,15 +4782,17 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
   d.tgt={n:best,after,head:isHead};
   d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(after?r.bottom+1:r.top-3)+"px"}
 function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTimeout(d.timer);DR=null;if(!d.active)return;
-  document.querySelectorAll(".card.dragging").forEach((c)=>c.classList.remove("dragging"));document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
+  document.querySelectorAll(".card.dragging,.kblk.dragging").forEach((c)=>c.classList.remove("dragging"));kbClear();document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
   railDragDone();
   if(cancel||!d.tgt){railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
+  const kbx=UI.view!=="scen"&&UI.env==="kanban",sig=(t)=>[t.project,t.part,t.status,t.where,t.link,t.done,t.min===1].join("|"),b4=kbx?G.map(sig):null;
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
+    else if(d.tgt.stepMove){const o=d.tgt.o,t=G[0];if(o&&t!==o&&o.link===t.link){S.tasks=S.tasks.filter((x)=>x!==t);t.rel=o.rel;S.tasks.splice(S.tasks.indexOf(o)+(d.tgt.after?1:0),0,t);logA("шаг "+nmq(t)+" — новый порядок")}}
     else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa;if(d.tgt.rail)railToday(t)})}
     else if(d.tgt.wk){const m=d.tgt.wk.m,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+d.tgt.wk.date+" "+hm);t.at=hm;delete t.aa;weekPlace(t,d.tgt.wk.date)})}
     else if(d.tgt.tlOff){G.forEach((t)=>{logA("снято время "+nmq(t));t.at="";delete t.aa})}
@@ -4694,7 +4806,12 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
         if(after||head){o=nx;after=true;head=false}})}
   }finally{BATCH=false}
   if(F.on&&F.ids[UI.sys]){F.ids[UI.sys].sort((a,b)=>S.tasks.indexOf(byId(a))-S.tasks.indexOf(byId(b)));saveF()}
-  save();render()}
+  if(kbx&&d.tgt.shut&&d.tgt.part){KSTF={part:d.tgt.part,at:Date.now()};setTimeout(()=>{if(!DR)render()},1700)}
+  save();render();
+  if(kbx&&G.some((t,i)=>sig(t)!==b4[i])){const t=G[0],who=G.length>1?G.length+" задачи":nmq(t);
+    if(d.tgt.plus){const par=t.link&&byId(t.link);kbNote("↳ "+who+" — шагом в "+(par?nmq(par):"задачу"))}
+    else if(d.tgt.kanban){const pp=d.tgt.part&&projParts(d.tgt.col.dataset.key),pt=pp&&pp.find((x)=>x.id===d.tgt.part),tag=d.tgt.col.querySelector("h3 .tag");
+      kbNote(who+" → "+(pt?"этап «"+pt.name+"»":tag?"«"+tag.textContent+"»":"другая колонка"))}}}
 (function(){
   const view=document.getElementById("view");let RS=null;
   const hosts=[view,document.getElementById("rail")].filter(Boolean);
@@ -4755,7 +4872,7 @@ const gToggle=(k)=>{GF[k]=!gOpen(k);write("lifeos.v2b.gopen",GF);render()};
 const saveFold=()=>{write("lifeos.v2b.fold",[...FOLD])};
 function rowWithKids(host,t,o={}){
   /* o.hideDone (12.12): «Выполненные скрыты» прячет и готовые шаги цепочки, не только верхние задачи */
-  const {hideDone,...co}=o;o=co;
+  const {hideDone,blk,...co}=o;o=co;
   const kids=kidsOf(t),vis=(k2)=>!(hideDone&&k2.done),allPost=kids.filter((k2)=>k2.rel!=="pre");
   const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"&&vis(k2)),post=FOLD.has("post:"+t.id)?[]:allPost.filter(vis);
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre")c.classList.add("kpre");host.appendChild(c)};
@@ -4765,6 +4882,8 @@ function rowWithKids(host,t,o={}){
     g.append(el("span","sg-a","↓"),el("span","sg-p","+"));
     g.onclick=(e)=>{e.stopPropagation();UI.sub={id:a.id,rel,dur:0,txt:""};render()};host.appendChild(g)};
   const seq=[...pre,t,...post];
+  /* 13.12 (OPEN п. 88): в канбане задача со шагами — один блок: шаги внутри с отступом, чужая карточка между ними не встаёт */
+  if(blk&&kids.length){const b=el("div","kblk");b.dataset.bid=t.id;{const pj=t.project&&S.projects.find((x)=>x.id===t.project);if(pj)b.style.setProperty("--pjc","var(--pc-"+(pj.color||"gray")+")")}host.appendChild(b);host=b}
   seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}{if(waitOn(t))c.appendChild(waitBox(t))}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
@@ -9072,32 +9191,83 @@ function aiPaint(){let b=document.getElementById("aifab");
   b.hidden=typeof window.lifeosAiPlan!=="function"}
 const aiVoiceOff=()=>{AI.autoMic=false};
 document.addEventListener("pointerdown",(e)=>{if(document.getElementById("aipop")&&!e.target.closest("#aipop,.qmic,#aifab"))aiClose()});
-/* ---------- 09.12: части проекта — колонка проекта делится на 2–5 частей (p.parts [{id,name}], у задачи t.part) ----------
-   Без частей разделителей нет. Часть — тонкая линия с названием: ▾/▸ сворачивает (помнит устройство), двойной клик — переименовать.
-   Меню ⋯ в шапке проекта: разделить, добавить часть, удалить часть (задачи — в соседнюю), убрать разделение */
+/* ---------- этапы проекта (09.12 «части», 13.12 — панели, OPEN п. 88): колонка проекта делится на 2–5 этапов (p.parts [{id,name}], у задачи t.part) ----------
+   Этап — панель: номер (✓ — всё сделано), название, «сделано/всего», полоска. Клик по шапке — свернуть / развернуть (помнит устройство),
+   у свёрнутого под шапкой серым первые задачи. Двойной клик по названию — переименовать. Шапку можно тащить вверх-вниз — этап переезжает с задачами.
+   Меню ⋯ в шапке проекта: разделить, добавить этап, свернуть / развернуть всё, убрать этапы; ⋯ этапа: переименовать, задача в этап, удалить */
 const projParts=(pid)=>{const p=S.projects.find((x)=>x.id===pid);return p&&Array.isArray(p.parts)&&p.parts.length?p.parts:null};
 const partOf=(t,parts)=>parts.some((x)=>x.id===t.part)?t.part:parts[0].id;
-function partsRender(c,pid,items,opt){const parts=projParts(pid);
-  parts.forEach((pt)=>{const its=items.filter((t)=>partOf(t,parts)===pt.id),fk="part:"+pid+":"+pt.id,shut=kbFolded(fk);
-    const h=el("div","part"+(shut?" shut":""));h.dataset.part=pt.id;
-    const ar=el("span","ar",shut?"▸":"▾"),nm=el("span","pn",pt.name);nm.title="Двойной клик — переименовать";
-    h.append(ar,nm,el("span","c",String(its.length)));
+const partFk=(pid,id)=>"part:"+pid+":"+id;
+let KSTF=null;   /* этап, в который только что бросили: мигает «+1» */
+/* все задачи этапа (и сделанные — для «сделано/всего») */
+const partAll=(pid,parts,id)=>S.tasks.filter((t)=>t.project===pid&&!t.link&&!t.archived&&!t.routine&&!t.tpl&&(t.type==="дела"||t.type==="работа")&&partOf(t,parts)===id);
+function partRename(nm,pt){const i=el("input","pnin");i.type="text";i.value=pt.name;i.maxLength=40;nm.replaceWith(i);i.focus();i.select();
+  let fin=false;const done=(ok)=>{if(fin)return;fin=true;const v=i.value.trim();if(ok&&v&&v!==pt.name){pushUndo();pt.name=v;logA("этап переименован: "+v);save()}render()};
+  i.onpointerdown=(ev)=>ev.stopPropagation();i.onkeydown=(ev)=>{ev.stopPropagation();if(ev.key==="Enter")done(true);else if(ev.key==="Escape")done(false)};i.onblur=()=>done(true)}
+function partsRender(c,pid,items,opt){const parts=projParts(pid);c.classList.add("kstcol");
+  parts.forEach((pt,ix)=>{const its=items.filter((t)=>partOf(t,parts)===pt.id),fk=partFk(pid,pt.id),shut=kbFolded(fk);
+    const all=partAll(pid,parts,pt.id),dn=all.filter((t)=>t.done).length,ok=all.length>0&&dn===all.length;
+    const st=el("div","kstage"+(shut?" shut":"")+(ok?" ok":""));st.dataset.part=pt.id;
+    if(KSTF&&KSTF.part===pt.id&&Date.now()-KSTF.at<1600)st.classList.add("flash");
+    const h=el("div","part");h.dataset.part=pt.id;
+    const ar=el("span","ar",shut?"›":"⌄"),num=el("span","num",ok?"✓":String(ix+1)),nm=el("span","pn",pt.name);nm.title="Двойной клик — переименовать";
+    const bar=el("span","kbar"),bi=el("i");bi.style.width=(all.length?Math.round(dn/all.length*100):0)+"%";bar.appendChild(bi);
+    h.append(ar,num,nm,el("span","c",dn+"/"+all.length),bar);
+    if(st.classList.contains("flash"))h.appendChild(el("span","kbadge","+1"));
+    const mb=button("kft kstm","⋯");mb.title="Этап";mb.setAttribute("aria-label","Меню этапа");
+    mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();popup(r.left,r.bottom+4,[
+      ["Переименовать",()=>{const n=c.querySelector('.kstage[data-part="'+pt.id+'"] .pn');if(n)partRename(n,pt)}],
+      ["＋ Задача в этот этап",()=>{const t=makeTask({name:"Новая задача",min:0},{project:pid,status:"",where:""});t.part=pt.id;if(shut)kbFold(fk,false);else render();
+        const n2=document.querySelector('#view [data-cid="'+t.id+'"] .nm');if(n2)editName(n2,t,true)}],
+      ...(parts.length>1?["-",["Удалить этап (задачи — в соседний)",()=>partDel(pid,pt)]]:[])])};
+    h.appendChild(mb);
     let tm=null;   /* одиночный клик сворачивает с паузой — двойной успевает переименовать */
-    h.onclick=(e)=>{if(swallow||e.target.closest("input"))return;e.stopPropagation();clearTimeout(tm);if(e.detail>1)return;tm=setTimeout(()=>kbFold(fk,!shut),260)};
-    nm.ondblclick=(e)=>{e.stopPropagation();clearTimeout(tm);const i=el("input","pnin");i.type="text";i.value=pt.name;i.maxLength=40;nm.replaceWith(i);i.focus();i.select();
-      let fin=false;const done=(ok)=>{if(fin)return;fin=true;const v=i.value.trim();if(ok&&v&&v!==pt.name){pushUndo();pt.name=v;logA("часть переименована: "+v);save()}render()};
-      i.onkeydown=(ev)=>{ev.stopPropagation();if(ev.key==="Enter")done(true);else if(ev.key==="Escape")done(false)};i.onblur=()=>done(true)};
-    c.appendChild(h);if(!shut)its.forEach((t)=>rowWithKids(c,t,opt))})}
+    h.onclick=(e)=>{if(swallow||e.target.closest("input,button"))return;e.stopPropagation();clearTimeout(tm);if(e.detail>1)return;tm=setTimeout(()=>kbFold(fk,!shut),260)};
+    nm.ondblclick=(e)=>{e.stopPropagation();clearTimeout(tm);partRename(nm,pt)};
+    wirePartDrag(h,st,c,pid);
+    st.appendChild(h);
+    if(shut){const open=all.filter((t)=>!t.done),src=open.length?open:all;
+      if(src.length)st.appendChild(el("div","kprev",src.slice(0,2).map((t)=>t.name).join(" · ")+(src.length>2?" · +"+(src.length-2):"")))}
+    else if(its.length)its.forEach((t)=>rowWithKids(st,t,opt));
+    else st.appendChild(el("div","kempty","Пусто — перетащи сюда задачу"));
+    c.appendChild(st)})}
+function partDel(pid,pt){const p=S.projects.find((q)=>q.id===pid),parts=projParts(pid);if(!p||!parts||parts.length<2)return;pushUndo();
+  const i=parts.indexOf(pt),to=parts[i?i-1:1].id;S.tasks.forEach((t)=>{if(t.project===pid&&partOf(t,parts)===pt.id)t.part=to});
+  p.parts=parts.filter((q)=>q!==pt);logA("этап удалён: "+pt.name);save();render()}
+function partsFoldAll(pid,v){const parts=projParts(pid);if(!parts)return;parts.forEach((pt)=>{KBF[partFk(pid,pt.id)]=v});write("lifeos.v4.kbfold",KBF);render()}
 function partsMenu(pid,x,y){const p=S.projects.find((q)=>q.id===pid);if(!p)return;const parts=projParts(pid),items=[];
-  const mk=(n)=>({id:"pt-"+uid(),name:"Часть "+n});
-  if(!parts){[2,3,4,5].forEach((n)=>items.push(["⫶ Разделить на "+n,()=>{pushUndo();p.parts=Array.from({length:n},(_,i)=>mk(i+1));logA("проект «"+p.name+"» разделён на "+n);save();render()}]))}
-  else{if(parts.length<5)items.push(["＋ Добавить часть",()=>{pushUndo();parts.push(mk(parts.length+1));save();render()}]);
-    if(parts.length>1)parts.forEach((pt,i)=>items.push(["Удалить «"+pt.name+"»",()=>{pushUndo();const to=parts[i?i-1:1].id;
-      S.tasks.forEach((t)=>{if(t.project===pid&&partOf(t,parts)===pt.id)t.part=to});p.parts=parts.filter((q)=>q!==pt);save();render()}]));
-    items.push("-",["Убрать разделение",()=>{pushUndo();delete p.parts;S.tasks.forEach((t)=>{if(t.project===pid)delete t.part});logA("проект «"+p.name+"»: без частей");save();render()}])}
+  const mk=(n)=>({id:"pt-"+uid(),name:"Этап "+n});
+  if(!parts){[2,3,4,5].forEach((n)=>items.push(["⫶ Разделить на "+n+(n<5?" этапа":" этапов"),()=>{pushUndo();p.parts=Array.from({length:n},(_,i)=>mk(i+1));logA("проект «"+p.name+"» разделён на "+n);save();render()}]))}
+  else{if(parts.length<5)items.push(["＋ Добавить этап",()=>{pushUndo();parts.push(mk(parts.length+1));save();render()}]);
+    items.push(["Свернуть всё",()=>partsFoldAll(pid,true)],["Развернуть всё",()=>partsFoldAll(pid,false)]);
+    items.push("-",["Убрать этапы",()=>{pushUndo();delete p.parts;S.tasks.forEach((t)=>{if(t.project===pid)delete t.part});logA("проект «"+p.name+"»: без этапов");save();render()}])}
   popup(x,y,items)}
-/* куда бросили в колонке проекта с частями: последняя линия части выше курсора */
-function partAt(col,y){let id=null;col.querySelectorAll(".part").forEach((h)=>{if(h.getBoundingClientRect().top<y)id=h.dataset.part});return id||(col.querySelector(".part")||{}).dataset?.part||null}
+/* куда бросили в колонке с этапами: этап под курсором (между этапами — тот, что выше) */
+function stageAt(col,y){let s=null;col.querySelectorAll(".kstage").forEach((x)=>{if(x.getBoundingClientRect().top<=y)s=x});return s||col.querySelector(".kstage")}
+function partAt(col,y){const s=stageAt(col,y);return s?s.dataset.part:null}
+/* шапку этапа тащим вверх-вниз: на время все этапы складываются в строки, линия — куда встанет */
+function wirePartDrag(h,st,col,pid){let P=null;
+  h.addEventListener("pointerdown",(e)=>{if(e.target.closest("button,input")||(e.pointerType==="mouse"&&e.button!==0))return;e.stopPropagation();
+    P={x:e.clientX,y:e.clientY,on:false};addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",cancel)});
+  const others=()=>[...col.querySelectorAll(".kstage")].filter((x)=>x!==st);
+  const move=(e)=>{if(!P)return;
+    if(!P.on){if(Math.hypot(e.clientX-P.x,e.clientY-P.y)<6)return;P.on=true;col.classList.add("kstdrag");st.classList.add("kstmove");document.body.classList.add("drag");
+      try{getSelection().removeAllRanges()}catch{}
+      const g=h.cloneNode(true);g.classList.add("kstghost");g.style.width=h.getBoundingClientRect().width+"px";document.body.appendChild(g);P.g=g;
+      const ln=el("div","dropline");document.body.appendChild(ln);P.ln=ln}
+    e.preventDefault();P.g.style.left=(e.clientX-20)+"px";P.g.style.top=(e.clientY-14)+"px";
+    const os=others();let idx=os.length;for(let i=0;i<os.length;i++){const r=os[i].getBoundingClientRect();if(e.clientY<r.top+r.height/2){idx=i;break}}P.idx=idx;
+    const ref=os[idx]||os[os.length-1];if(!ref){P.ln.hidden=true;return}const r=ref.getBoundingClientRect();
+    P.ln.hidden=false;P.ln.style.left=r.left+"px";P.ln.style.width=r.width+"px";P.ln.style.top=(os[idx]?r.top-4:r.bottom+3)+"px"};
+  const up=()=>end(true),cancel=()=>end(false);
+  const end=(ok)=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",cancel);
+    if(!P)return;const p=P;P=null;if(!p.on)return;
+    col.classList.remove("kstdrag");st.classList.remove("kstmove");document.body.classList.remove("drag");p.g.remove();p.ln.remove();swallow=true;setTimeout(()=>{swallow=false},60);
+    if(!ok||p.idx===undefined)return;const pr=S.projects.find((q)=>q.id===pid),parts=projParts(pid);if(!pr||!parts)return;
+    const me=parts.find((x)=>x.id===st.dataset.part),rest=parts.filter((x)=>x!==me),ord=rest.slice(0,p.idx).concat([me],rest.slice(p.idx));
+    if(ord.every((x,i)=>x===parts[i])){render();return}
+    pushUndo();pr.parts=ord;logA("этап «"+me.name+"» → место "+(p.idx+1));save();render()};
+}
 /* ---------- 12.12 (OPEN п. 78) · временные теги: «Байк», «Переезд» — тема на время, поперёк проектов и разделов ----------
    S.tags [{id,name,done?}], у задачи t.tags [id]. Тег виден плашкой «#Байк» на карточке; нажал — все задачи с тегом.
    Тема закончилась — «Тег закончен»: плашки пропадают, задачи остаются, тег можно вернуть. Секторы внутри проекта — это части проекта (features/parts.js). */

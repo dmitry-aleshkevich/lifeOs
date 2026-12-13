@@ -286,7 +286,7 @@ h5{margin:0 0 var(--s2);font-size:var(--fs-2)}
 .ck.pkc{border-color:var(--pkc);color:var(--pkc);font-size:11px;font-weight:900;line-height:1}
 .pk-imp .ck.pkc{border-color:color-mix(in srgb,var(--pkc) 60%,transparent)}
 .card.pk-star,.hrw.pk-star{background:linear-gradient(135deg,color-mix(in srgb,var(--pkc) 16%,transparent),var(--surface) 60%);border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
-.card.pk-imp::after,.hrw.pk-imp::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:16px solid var(--pkc);border-left:16px solid transparent;border-top-right-radius:var(--r-card);pointer-events:none}
+.hrw.pk-imp::after{content:"";position:absolute;right:0;top:0;width:0;height:0;border-top:16px solid var(--pkc);border-left:16px solid transparent;border-top-right-radius:var(--r-card);pointer-events:none}
 .hrw{position:relative}
 .card.picked{border-color:var(--line)}.card.pk-star{border-color:color-mix(in srgb,var(--pkc) 45%,var(--line))}
 .card.done.pk-star{background:var(--surface)}
@@ -805,11 +805,28 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 .mztz{opacity:.35;-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);pointer-events:none}
 .mzmore,.mzempty{display:block;width:100%;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;padding:6px 0 0;text-align:center;cursor:pointer}
 @media (max-width:600px){.mzw{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));right:12px}.mzw.open{width:calc(100vw - 24px);max-height:60vh;overflow:auto}}
-/* 09.12: части проекта — тонкая линия с названием */
-.col .part{display:flex;align-items:center;gap:6px;margin:10px 2px 6px;font-size:12px;font-weight:700;color:var(--ink-2,var(--ink));cursor:pointer;user-select:none}
-.col .part::after{content:"";flex:1;height:1px;background:var(--line)}
-.col .part .ar,.col .part .c{color:var(--muted);font-weight:600}.col .part .ar{width:10px}
-.col .part.shut{opacity:.6}
+/* 13.12 (OPEN п. 88): этапы проекта — панели; свёрнутый — шапка и серым первые задачи */
+.kstage{border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--ink) 3%,transparent);padding:6px 6px 2px;margin:0 0 10px;transition:outline-color .15s}
+.kstage.shut{padding-bottom:6px}
+.kstage .part{display:flex;align-items:center;gap:7px;padding:2px 4px 6px;font-size:12px;color:var(--muted);cursor:grab;user-select:none;touch-action:none}
+.kstage.shut .part{padding-bottom:0}
+.kstage .part .ar{width:12px;color:var(--ink);font-weight:700;text-align:center}
+.kstage .part .num{width:18px;height:18px;border-radius:50%;background:var(--surface-3,var(--soft));color:var(--ink);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
+.kstage.ok .part .num{background:var(--pc-green,#4FB37A);color:#fff}
+.kstage .part .pn{color:var(--ink);font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.kstage .part .c{font-weight:600;font-variant-numeric:tabular-nums}
+.kstage .part .kbar{flex:1;min-width:16px;height:3px;border-radius:2px;background:var(--soft);overflow:hidden}.kstage .part .kbar i{display:block;height:100%;background:var(--pc-green,#4FB37A)}
+.kstage .part .kstm{opacity:0}.kstage .part:hover .kstm{opacity:.7}
+.kstage .kprev{font-size:12px;color:var(--muted);padding:3px 4px 0 49px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kstage .kempty{border:1.5px dashed var(--line);border-radius:10px;padding:10px;margin:0 0 4px;text-align:center;color:var(--muted);font-size:12px}
+.kstage.dropstage,.kstage .kempty.dropstage{outline:2px solid var(--accent);outline-offset:-1px;background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.kstage .kempty.dropstage{color:var(--accent)}
+.kstage.flash{outline:2px solid var(--accent);outline-offset:-1px}
+.kbadge{background:var(--accent);color:#fff;border-radius:8px;font-size:11px;font-weight:800;padding:0 6px}
+.col.kstdrag .kstage>:not(.part){display:none}.col.kstdrag .kstage{padding-bottom:6px}.col.kstdrag .kstage .part{padding-bottom:0}
+.kstage.kstmove{opacity:.3;border-style:dashed}
+.kstghost{position:fixed;z-index:92;pointer-events:none;display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--accent);box-shadow:0 12px 28px #0008;font-size:12px;transform:rotate(-1.5deg)}
+.kstghost .kstm,.kstghost .kbar{display:none}
 .col .part .pnin{font:inherit;font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--ink);width:140px}
 .col h3 .kpm{opacity:.55}.col h3 .kpm:hover{opacity:1}
 /* программа «Бросить курить» */
@@ -1347,10 +1364,17 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 /* пустая плитка «Программы» — подсказка по центру, а не в углу над пустотой */
 .hband>.hbox>.fin-empty{margin:auto;max-width:460px;text-align:center;color:var(--muted);line-height:1.45}
 .hbsense{height:0;margin:0;padding:0;pointer-events:none}
-/* 12.12 (OPEN п. 77): важность задачи — высокая в красной рамке, низкая приглушена */
-.card.prio-hi:not(.done){box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc-red) 70%,transparent)}
-.card.prio-lo:not(.done){opacity:.62}
-.card.prio-lo:not(.done) .nm{color:var(--muted,inherit)}
+/* 13.12 (OPEN п. 89, вариант 2): важность — значок перед названием: «!» на красном — высокая, «↓» серым — низкая; карточка обычная */
+.card.prio-hi:not(.done) .nm::before,.card.prio-lo:not(.done) .nm::before{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-right:6px;border-radius:5px;font-size:11px;font-weight:900;line-height:1;vertical-align:1px}
+.card.prio-hi:not(.done) .nm::before{content:"!";background:var(--pc-red);color:#fff}
+.card.prio-lo:not(.done) .nm::before{content:"↓";color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
+/* просрочено — красный отлив слева и строка над названием; опоздание — то же янтарным */
+.card.ov:not(.done){background:linear-gradient(90deg,color-mix(in srgb,var(--pc-red) 24%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,var(--pc-red) 40%,var(--line))}
+.card.lt:not(.done){background:linear-gradient(90deg,color-mix(in srgb,#E9B44C 18%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,#E9B44C 35%,var(--line))}
+.card .ovl{flex:0 0 100%;order:-1;display:block;align-self:flex-start;border:0;background:none;padding:0 0 4px;margin:0;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer;color:color-mix(in srgb,var(--pc-red) 70%,#fff)}
+.card.lt .ovl{color:#F0B86B}
+.card .ovl:hover{text-decoration:underline}
+.card.v .ovl{padding-left:calc(var(--ck,18px) + 8px)}
 /* 12.12 (OPEN п. 79): важность на Главной — высокая: красная метка слева, низкая — бледная */
 .hnx-r.prio-hi b,.hrw.prio-hi b,.dl-pr.prio-hi span,.hn-n.prio-hi,.dl-n.prio-hi,.dl-n2.prio-hi{text-decoration:none;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 80%,transparent);padding-left:7px}
 .hnx-r.prio-lo,.hrw.prio-lo,.dl-pr.prio-lo{opacity:.55}
@@ -1405,3 +1429,21 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .dl-imp .dl-pr.prio-hi span{box-shadow:none;padding-left:0}
 /* 13.12 (полный дебаг): плавающая плашка курения внизу не закрывает конец страницы — под неё можно долистать */
 body:has(#smq:not([hidden])){padding-bottom:120px}
+
+/* 13.12 (OPEN п. 88): в канбане задача со шагами — один блок: шаги внутри с отступом и линией слева */
+.kb .kblk{border:1px solid var(--line);border-radius:var(--r-card,12px);background:var(--surface);margin:0 0 var(--s2,8px);padding:0 0 4px;position:relative}
+.kb .kblk[style*="--pjc"]{box-shadow:inset 3px 0 0 var(--pjc)}
+.kb .kblk>.card{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important}
+.kb .kblk>.card.kid2{margin:0 6px 0 22px!important;padding-top:5px;padding-bottom:5px;border-left:1.5px solid var(--line)!important;border-radius:0!important}
+.kb .kblk>.card.kid2 .nm{font-size:13px}
+.kb .kblk>.sgap{height:6px;margin:0;opacity:0}.kb .kblk>.sgap:hover{height:22px;opacity:1}
+body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
+.kb .kblk .sgend{margin-left:30px}
+.kb .kblk.dragging{opacity:.35}
+.kb .ftog .fcnt{font-variant-numeric:tabular-nums;margin-left:2px}
+/* вложение: середина карточки — ждём полсекунды (пунктир), потом синяя рамка с подписью */
+.kb .card.dropwait{outline:2px dashed color-mix(in srgb,#4C8DF0 70%,transparent);outline-offset:1px}
+.kb .card.dropnest{outline:2px solid #4C8DF0;outline-offset:1px;background:color-mix(in srgb,#4C8DF0 10%,var(--surface))!important;position:relative;overflow:visible}
+.kb .card.dropnest[data-tip]::after{content:attr(data-tip);position:absolute;left:8px;top:-12px;z-index:5;background:#4C8DF0;color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;white-space:nowrap;pointer-events:none}
+.card .ftog:has(.fcnt){display:inline-flex;flex-direction:row;align-items:center;width:auto;height:20px;padding:0 7px 0 4px;border-radius:999px}
+.kstage .part{align-items:center}

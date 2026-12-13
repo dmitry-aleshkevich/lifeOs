@@ -26,7 +26,7 @@ with sync_playwright() as p:
     assert min(c['width'] for c in [pg.locator('.col[data-board=status]:not(.kfold)').nth(i).bounding_box() for i in range(3)]) >= 299
     # кнопка свернуть с подписью, работает в канбане
     tg = pg.locator('.col .card[data-cid=voice] .ftog')
-    assert tg.get_attribute('aria-label').startswith('Скрыть') and tg.inner_text().strip() == ''
+    assert tg.get_attribute('aria-label').startswith('Скрыть') and __import__('re').fullmatch(r'\d+/\d+', tg.inner_text().strip())   # 13.12: на канбане рядом со стрелкой — «сделано/всего» шагов
     tg.click()
     assert pg.locator('#view .card[data-cid=fix]').count() == 0 and pg.locator('#view .card[data-cid=voice] .ftog').get_attribute('aria-label').startswith('Показать')
     pg.locator('#view .card[data-cid=voice] .ftog').click()

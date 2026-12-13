@@ -42,13 +42,33 @@ function refreshCdn(){document.querySelectorAll(".cdn[data-cd]").forEach((n)=>{
   const u=untilInfo(byId(n.dataset.cd));if(!u){n.remove();return}
   if(n.textContent!==u.txt)n.textContent=u.txt;n.classList.toggle("late",u.late);n.classList.toggle("soon",!!u.soon);n.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала"})}
 setInterval(refreshCdn,20000);
+/* 13.12: опоздание наступает само — раз в 20 с сверяем пометки на карточках и перерисовываем, если что-то изменилось (не во время перетаскивания и правки) */
+setInterval(()=>{if(typeof DR!=="undefined"&&DR||document.querySelector("#view input:focus,#view textarea:focus"))return;
+  for(const c of document.querySelectorAll("#view .card[data-ovc]")){const o=overInfo(byId(c.dataset.cid));if((o?o.kind:"")!==(c.dataset.ov||"")){render();return}}},20000);
 /* после отметки список сдвигается: второй быстрый клик (до 0,8 с) попал бы в соседнюю задачу — его пропускаем */
 let CKG={id:"",at:0,x:0,y:0};
 function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
+/* 13.12 (OPEN п. 89, вариант 2): просрочено и опоздание — строка над названием и отлив карточки.
+   Просрочено — прошла дата задачи (t.due) или Дело переносится в «Сегодня» со вчера (t.carry — какой день); опоздание — время начала
+   сегодня прошло (до 3 часов), таймер не запущен. Важность — значок перед названием (CSS: ! / ↓), рамки больше нет. */
+function overInfo(t){
+  if(!t||t.done||t.archived||t.routine||t.tpl||t.habit||(t.type!=="дела"&&t.type!=="работа"))return null;
+  const day=dayISO();let n=0;
+  if(t.due&&t.due<day)n=daysSince(t.due,day);else if(t.carry&&t.where==="today")n=+t.carry||1;
+  if(n>0)return {kind:"over",n,txt:"Просрочено · "+(n===1?"вчера":n+" дн")};
+  if(t.nolate)return null;
+  const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1||m>180)return null;
+  return {kind:"late",m,txt:"Опоздание · "+(m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":""))}}
+function overLine(t,li){const o=overInfo(t);if(!o)return;li.classList.add(o.kind==="over"?"ov":"lt");li.dataset.ov=o.kind;
+  const b=button("ovl",o.txt);b.title=o.kind==="over"?"Перенести или убрать метку":"Опоздание: перенести или убрать метку";
+  b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect(),today=dayISO();
+    popup(r.left,r.bottom+4,o.kind==="over"?[["На сегодня",()=>{pushUndo();delete t.carry;if(t.due&&t.due<today)dueSync(t,today);save();render()}],["На завтра",()=>toTomorrow(t)]]
+      :[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
+  li.prepend(b)}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
-function cardBase(t,opt={}){const li=cardCore(t,opt);progChip(li,t,opt);tagChips(li,t);return li}
+function cardBase(t,opt={}){const li=cardCore(t,opt);if(!opt.rail&&!opt.noAt){li.dataset.ovc="1";overLine(t,li)}progChip(li,t,opt);tagChips(li,t);return li}
 function cardCore(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
@@ -62,9 +82,6 @@ function cardCore(t,opt={}){
   if(t.prio==="hi"||t.prio==="lo")li.classList.add("prio-"+t.prio);   /* 12.12 (OPEN п. 77): важность задачи — высокая / обычная / низкая */
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
-  /* 08.12: «со вчера» — спокойная серая метка, по нажатию убирается навсегда для этой задачи */
-  if(t.carry&&!t.done&&t.where==="today"){const cg=button("carrytag","со вчера ✕");cg.title="Убрать метку";cg.setAttribute("aria-label","Убрать метку «со вчера»");
-    cg.onclick=(e)=>{e.stopPropagation();delete t.carry;save();render()};meta.appendChild(cg)}
   if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
   {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
     og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
@@ -77,6 +94,7 @@ function cardCore(t,opt={}){
   if(kids&&!t.link){const shut=["pre","post"].some((r)=>FOLD.has(r+":"+t.id)&&S.tasks.some((k)=>k.link===t.id&&(k.rel==="pre")===(r==="pre")));
     const f=button("ftog");
     f.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(shut?"M6 9l6 6 6-6":"M6 15l6-6 6 6")+'"/></svg>';f.title=shut?"Показать пред- и подзадачи":"Скрыть пред- и подзадачи";f.setAttribute("aria-label",f.title);
+    if(opt.v){const ks=kidsOf(t);f.appendChild(el("span","fcnt",ks.filter((k)=>k.done).length+"/"+ks.length))}
     f.onclick=(e)=>{e.stopPropagation();["pre","post"].forEach((r)=>{const k=r+":"+t.id;if(shut)FOLD.delete(k);else FOLD.add(k)});saveFold();render()};meta.appendChild(f)}
   /* канбан: превью описания в две строки (целиком — в раскрытой карточке); отдельного значка «описание» нет */
   if(quiet&&t.desc){const d=el("span","desc kdesc",t.desc);d.title=t.desc;meta.appendChild(d)}

@@ -2,7 +2,7 @@
 let DR=null,swallow=false;
 document.addEventListener("click",(e)=>{if(swallow){e.stopPropagation();e.preventDefault();swallow=false}},true);
 document.addEventListener("selectstart",(e)=>{if(DR)e.preventDefault()});
-function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");if(d.group.length>1)document.querySelectorAll(".card.sel").forEach((c)=>c.classList.add("dragging"));document.body.classList.add("drag");
+function dragStart(){const d=DR;d.active=true;d.li.classList.add("dragging");{const b=d.li.closest(".kblk");if(b&&b.dataset.bid===d.t.id)b.classList.add("dragging")}if(d.group.length>1)document.querySelectorAll(".card.sel").forEach((c)=>c.classList.add("dragging"));document.body.classList.add("drag");
   const r=d.li.getBoundingClientRect();d.dx=d.x-r.left;d.dy=d.y-r.top;d.dy0=d.sy-r.top;
   const g=d.li.cloneNode(true);g.classList.add("ghost");g.style.width=r.width+"px";d.gw=g.style.width;g.querySelectorAll(".panel,.plus,.x,.more,.tline").forEach((n)=>n.remove());if(d.group.length>1){const bd=el("span","gcount",String(d.group.length));g.appendChild(bd)}document.body.appendChild(g);d.ghost=g;
   const ln=el("div","dropline");ln.hidden=true;document.body.appendChild(ln);d.line=ln;
@@ -31,12 +31,62 @@ function adopt(t,card,rel,batch){
   if(t.done)t.done=false;
   if(o.link)S.tasks.splice(S.tasks.indexOf(o)+(rel==="post"?1:0),0,t);else S.tasks.push(t);
   FOLD.delete(rel+":"+par.id);saveFold();if(!batch){save();render()}return true}
+/* ---------- 13.12 (OPEN п. 88): куда бросить в канбане Дел и Работы ----------
+   Верх и низ карточки (по 30%) — порядок: линия до или после. Середина — вложить, но только если подержать там полсекунды
+   (кружок ожидания → синяя рамка «↳ подзадачей в …»); пронёс мимо — ничего не вкладывается. Задача со шагами — один блок:
+   чужая карточка встаёт только до или после всего блока, вложить можно в любой шаг (встанет после него). Свой шаг внутри
+   своего блока — порядок шагов, вытащенный наружу — отдельная задача. В колонке с этапами подсвечивается этап под курсором,
+   в свёрнутый — в конец этапа. Стрелки и «+» между шагами бросок не ловят. */
+const KB_HOLD=500;
+function kbClear(){document.querySelectorAll("#view .dropwait,#view .dropstage,#view .dropnest").forEach((n)=>n.classList.remove("dropwait","dropstage","dropnest"))}
+function kbTarget(d,col){kbClear();
+  const now=performance.now(),x=d.x,y=d.y,hide=()=>{d.line.hidden=true};
+  const lineAt=(r,after)=>{d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(after?r.bottom+1:r.top-3)+"px"};
+  const mine=(o)=>!o||d.group.some((g)=>g===o||o.link===g.id);
+  /* 1. свой шаг внутри своего блока — порядок шагов */
+  if(d.t.link&&d.group.length===1){const blk=d.li.closest(".kblk");
+    if(blk){const r=blk.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){d.nest=null;
+      const ks=[...blk.querySelectorAll(".card.kid2[data-cid]")].filter((n)=>!n.classList.contains("dragging"));
+      let best=null,after=false;for(const n of ks){const q=n.getBoundingClientRect();if(y<q.top+q.height/2){best=n;after=false;break}best=n;after=true}
+      if(!best){hide();d.tgt=null;return}
+      d.tgt={stepMove:true,o:byId(best.dataset.cid),after};lineAt(best.getBoundingClientRect(),after);return}}}
+  /* 2. этап под курсором */
+  const stage=col.classList.contains("kstcol")?stageAt(col,y):null,part=stage?stage.dataset.part:undefined,area=stage||col;
+  if(stage)stage.classList.add("dropstage");
+  if(stage&&stage.classList.contains("shut")){d.nest=null;hide();d.tgt={col,n:null,after:true,kanban:true,part,shut:true};return}
+  /* 3. блоки и карточки верхнего уровня */
+  const units=[...area.querySelectorAll(".kblk,.card[data-cid]")].filter((n)=>(n.classList.contains("kblk")||!n.closest(".kblk"))&&!n.classList.contains("dragging"));
+  const headOf=(u)=>u.classList.contains("kblk")?u.querySelector('.card[data-cid="'+u.dataset.bid+'"]'):u;
+  let hit=null;for(const u of units){const r=u.getBoundingClientRect();if(y>=r.top&&y<=r.bottom){hit=u;break}}
+  if(hit){
+    const cards=hit.classList.contains("kblk")?[...hit.querySelectorAll(".card[data-cid]")]:[hit];
+    const c=cards.find((n)=>{const r=n.getBoundingClientRect();return y>=r.top&&y<=r.bottom}),o=c&&byId(c.dataset.cid);
+    if(o&&!mine(o)&&!(o.link&&mine(byId(o.link)))){const r=c.getBoundingClientRect(),m=r.height*.3;
+      if(y>r.top+m&&y<r.bottom-m){
+        if(!d.nest||d.nest.id!==o.id)d.nest={id:o.id,at:now};hide();
+        if(now-d.nest.at>=KB_HOLD){const par=o.link&&byId(o.link)||o;c.classList.add("dropnest");c.dataset.tip="↳ подзадачей в «"+String(par.name||"").slice(0,30)+"»";d.tgt={plus:{c,rel:"post"}}}
+        else{c.classList.add("dropwait");d.tgt=null}
+        return}}
+    d.nest=null;const r=hit.getBoundingClientRect(),after=y>r.top+r.height/2;
+    d.tgt={col,n:headOf(hit),after,kanban:true,part};lineAt(r,after);return}
+  d.nest=null;
+  /* 4. мимо карточек — ближайшее место в этой зоне */
+  let best=null,after=false;for(const u of units){const r=u.getBoundingClientRect();if(y<r.top+r.height/2){best=u;after=false;break}best=u;after=true}
+  d.tgt={col,n:best?headOf(best):null,after,kanban:true,part};
+  if(best){lineAt(best.getBoundingClientRect(),after);return}
+  const em=stage&&stage.querySelector(".kempty");if(em){hide();em.classList.add("dropstage");return}
+  const h=(stage?stage.querySelector(".part"):col.querySelector("h3")).getBoundingClientRect(),cr=area.getBoundingClientRect();
+  d.line.hidden=false;d.line.style.left=(cr.left+10)+"px";d.line.style.width=(cr.width-20)+"px";d.line.style.top=(h.bottom+4)+"px"}
+/* плашка после броска в другую колонку, этап или шагом: 5 секунд, «Отменить» = Cmd+Z */
+function kbNote(text){const o=document.getElementById("note2");if(o)o.remove();
+  const n=el("div","toast",text);n.id="note2";const b=el("button","chipb","Отменить");b.type="button";b.style.marginLeft="10px";
+  b.onclick=()=>{n.remove();undoNow()};n.appendChild(b);document.body.appendChild(n);setTimeout(()=>n.remove(),5000)}
 function dragMove(){const d=DR;if(!d||!d.active)return;
   d.ghost.style.left=(d.x-d.dx)+"px";d.ghost.style.top=(d.y-d.dy)+"px";
   const view=document.getElementById("view");
   if(railTarget(d))return;
   if((UI.view!=="scen"&&UI.env==="week")||(UI.view==="scen"&&UI.scenTab==="plan")){weekTarget(d);return}
-  {const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
+  if(!(UI.view!=="scen"&&UI.env==="kanban")){const pl=plusAt(d);if(pl){d.tgt={plus:pl};d.line.hidden=true;document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));return}}
   if(UI.view!=="scen"&&UI.env==="timeline"){
     const wr=view.querySelector(".tl"),side=view.querySelector(".tls"),tw=view.querySelector(".tlw");
     if(tw)tw.classList.remove("tldrop");
@@ -56,10 +106,8 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
     for(const c of cols){const r=c.getBoundingClientRect();if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top&&d.y<=r.bottom){col=c;break}}
     cols.forEach((c)=>c.classList.toggle("dropcol",c===col));
     document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
-    if(!col){d.tgt=null;d.line.hidden=true;return}
-    /* канбан Дел и Работы: бросок на середину карточки — задача становится её подзадачей (в конец; на шаг — сразу после него), даже если подзадачи свёрнуты */
-    if(UI.view!=="scen")for(const n of col.querySelectorAll(".card[data-cid]")){if(n.classList.contains("dragging"))continue;{const o=byId(n.dataset.cid);if(!o||d.group.some((g)=>g===o||o.link===g.id))continue}const r=n.getBoundingClientRect(),m=Math.min(r.height*.3,24);
-      if(d.x>=r.left&&d.x<=r.right&&d.y>=r.top+m&&d.y<=r.bottom-m){n.classList.add("dropnest");d.tgt={plus:{c:n,rel:"post"}};d.line.hidden=true;return}}
+    if(!col){kbClear();d.nest=null;d.tgt=null;d.line.hidden=true;return}
+    if(UI.view!=="scen"){kbTarget(d,col);return}
     let best=null,after=false;
     for(const n of [...col.querySelectorAll(".card[data-cid]")].filter((n)=>!n.classList.contains("dragging"))){
       const r=n.getBoundingClientRect();if(d.y<r.top+r.height/2){best=n;after=false;break}best=n;after=true}
@@ -79,15 +127,17 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
   d.tgt={n:best,after,head:isHead};
   d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(after?r.bottom+1:r.top-3)+"px"}
 function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTimeout(d.timer);DR=null;if(!d.active)return;
-  document.querySelectorAll(".card.dragging").forEach((c)=>c.classList.remove("dragging"));document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
+  document.querySelectorAll(".card.dragging,.kblk.dragging").forEach((c)=>c.classList.remove("dragging"));kbClear();document.body.classList.remove("drag");d.ghost.remove();d.line.remove();
   swallow=true;setTimeout(()=>{swallow=false},60);
   document.querySelectorAll(".dropcol").forEach((c)=>c.classList.remove("dropcol"));document.querySelectorAll(".tldrop").forEach((c)=>c.classList.remove("tldrop"));
   document.querySelectorAll(".plus.dropplus,.sgap.dropplus").forEach((b)=>b.classList.remove("dropplus"));document.querySelectorAll(".card.dropnest").forEach((c)=>c.classList.remove("dropnest"));
   railDragDone();
   if(cancel||!d.tgt){railPaint();return}
   const G=d.group;BATCH=false;pushUndo();BATCH=true;
+  const kbx=UI.view!=="scen"&&UI.env==="kanban",sig=(t)=>[t.project,t.part,t.status,t.where,t.link,t.done,t.min===1].join("|"),b4=kbx?G.map(sig):null;
   try{
     if(d.tgt.plus)G.forEach((t)=>adopt(t,d.tgt.plus.c,d.tgt.plus.rel,true));
+    else if(d.tgt.stepMove){const o=d.tgt.o,t=G[0];if(o&&t!==o&&o.link===t.link){S.tasks=S.tasks.filter((x)=>x!==t);t.rel=o.rel;S.tasks.splice(S.tasks.indexOf(o)+(d.tgt.after?1:0),0,t);logA("шаг "+nmq(t)+" — новый порядок")}}
     else if(d.tgt.tl!==undefined){const m=d.tgt.tl,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+hm);t.at=hm;delete t.aa;if(d.tgt.rail)railToday(t)})}
     else if(d.tgt.wk){const m=d.tgt.wk.m,hm=String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");G.forEach((t)=>{logA("время "+nmq(t)+" → "+d.tgt.wk.date+" "+hm);t.at=hm;delete t.aa;weekPlace(t,d.tgt.wk.date)})}
     else if(d.tgt.tlOff){G.forEach((t)=>{logA("снято время "+nmq(t));t.at="";delete t.aa})}
@@ -101,7 +151,12 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
         if(after||head){o=nx;after=true;head=false}})}
   }finally{BATCH=false}
   if(F.on&&F.ids[UI.sys]){F.ids[UI.sys].sort((a,b)=>S.tasks.indexOf(byId(a))-S.tasks.indexOf(byId(b)));saveF()}
-  save();render()}
+  if(kbx&&d.tgt.shut&&d.tgt.part){KSTF={part:d.tgt.part,at:Date.now()};setTimeout(()=>{if(!DR)render()},1700)}
+  save();render();
+  if(kbx&&G.some((t,i)=>sig(t)!==b4[i])){const t=G[0],who=G.length>1?G.length+" задачи":nmq(t);
+    if(d.tgt.plus){const par=t.link&&byId(t.link);kbNote("↳ "+who+" — шагом в "+(par?nmq(par):"задачу"))}
+    else if(d.tgt.kanban){const pp=d.tgt.part&&projParts(d.tgt.col.dataset.key),pt=pp&&pp.find((x)=>x.id===d.tgt.part),tag=d.tgt.col.querySelector("h3 .tag");
+      kbNote(who+" → "+(pt?"этап «"+pt.name+"»":tag?"«"+tag.textContent+"»":"другая колонка"))}}}
 (function(){
   const view=document.getElementById("view");let RS=null;
   const hosts=[view,document.getElementById("rail")].filter(Boolean);
@@ -162,7 +217,7 @@ const gToggle=(k)=>{GF[k]=!gOpen(k);write("lifeos.v2b.gopen",GF);render()};
 const saveFold=()=>{write("lifeos.v2b.fold",[...FOLD])};
 function rowWithKids(host,t,o={}){
   /* o.hideDone (12.12): «Выполненные скрыты» прячет и готовые шаги цепочки, не только верхние задачи */
-  const {hideDone,...co}=o;o=co;
+  const {hideDone,blk,...co}=o;o=co;
   const kids=kidsOf(t),vis=(k2)=>!(hideDone&&k2.done),allPost=kids.filter((k2)=>k2.rel!=="pre");
   const pre=FOLD.has("pre:"+t.id)?[]:kids.filter((k2)=>k2.rel==="pre"&&vis(k2)),post=FOLD.has("post:"+t.id)?[]:allPost.filter(vis);
   const sub=(k2)=>{const c=card(k2,o);c.classList.add("kid2");if(k2.rel==="pre")c.classList.add("kpre");host.appendChild(c)};
@@ -172,6 +227,8 @@ function rowWithKids(host,t,o={}){
     g.append(el("span","sg-a","↓"),el("span","sg-p","+"));
     g.onclick=(e)=>{e.stopPropagation();UI.sub={id:a.id,rel,dur:0,txt:""};render()};host.appendChild(g)};
   const seq=[...pre,t,...post];
+  /* 13.12 (OPEN п. 88): в канбане задача со шагами — один блок: шаги внутри с отступом, чужая карточка между ними не встаёт */
+  if(blk&&kids.length){const b=el("div","kblk");b.dataset.bid=t.id;{const pj=t.project&&S.projects.find((x)=>x.id===t.project);if(pj)b.style.setProperty("--pjc","var(--pc-"+(pj.color||"gray")+")")}host.appendChild(b);host=b}
   seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}{if(waitOn(t))c.appendChild(waitBox(t))}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");

@@ -23,10 +23,10 @@ with sync_playwright() as p:
     w=lambda i:pg.evaluate(f"()=>byId('{i}').where")
     assert w('y')=='today' and w('tm')=='today' and w('dt')=='today' and w('bk')=='backlog'
     assert pg.evaluate("()=>[!!byId('y').carry,!!byId('tm').carry,!!byId('yd').carry]")==[True,False,False]
-    assert pg.locator('.card[data-cid=y].carry').count()==1 and pg.locator('.card[data-cid=y] .carrytag').count()==1 and pg.locator('.card[data-cid=tm].carry').count()==0
-    # 08.12: метку «со вчера» можно убрать нажатием — пропадает и не возвращается
-    pg.locator('.card[data-cid=y] .carrytag').click();pg.wait_for_timeout(150)
-    assert pg.locator('.card[data-cid=y] .carrytag').count()==0 and not pg.evaluate("()=>!!byId('y').carry")
+    assert pg.locator('.card[data-cid=y].carry').count()==1 and pg.locator('.card[data-cid=y] .ovl').inner_text().lower().startswith('просрочено') and pg.locator('.card[data-cid=tm].carry').count()==0
+    # 13.12 (п. 89): «Просрочено» над названием; меню → «На сегодня» убирает метку
+    pg.locator('.card[data-cid=y] .ovl').click();pg.wait_for_timeout(150);pg.get_by_text('На сегодня',exact=True).click();pg.wait_for_timeout(150)
+    assert pg.locator('.card[data-cid=y] .ovl').count()==0 and not pg.evaluate("()=>!!byId('y').carry")
     pg.evaluate("()=>{byId('y').carry=1;render()}")
     pg.evaluate("()=>complete(byId('y'))");assert pg.locator('.card[data-cid=y].carry').count()==0
     # сумма в колонке канбана

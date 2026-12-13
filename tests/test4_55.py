@@ -19,13 +19,13 @@ with sync_playwright() as p:
     col = '#view .col[data-board=project][data-key=pr]'
     assert pg.locator(col + ' .part').count() == 0
     pg.locator(col + ' h3 .kpm').click(); pg.clock.run_for(200)
-    pg.get_by_text('⫶ Разделить на 3').click(); pg.clock.run_for(300)
-    assert pg.locator(col + ' .part').count() == 3 and pg.locator(col + ' .part').first.inner_text().count('3') == 1
+    pg.get_by_text('⫶ Разделить на 3 этапа').click(); pg.clock.run_for(300)
+    assert pg.locator(col + ' .part').count() == 3 and pg.locator(col + ' .part .pn').first.inner_text() == 'Этап 1'
     pids = ev("()=>S.projects.find(p=>p.id==='pr').parts.map(x=>x.id)")
     # свернуть первую часть
-    pg.locator(col + ' .part').first.click(); pg.clock.run_for(400)
+    pg.locator(col + ' .part .pn').first.click(); pg.clock.run_for(400)
     assert pg.locator(col + ' .card').count() == 0
-    pg.locator(col + ' .part').first.click(); pg.clock.run_for(400)
+    pg.locator(col + ' .part .pn').first.click(); pg.clock.run_for(400)
     assert pg.locator(col + ' .card').count() == 3
     # переименовать
     pg.locator(col + ' .part .pn').nth(1).dblclick(); pg.keyboard.press('ControlOrMeta+a'); pg.keyboard.type('Съёмка'); pg.keyboard.press('Enter'); pg.clock.run_for(200)
@@ -36,11 +36,11 @@ with sync_playwright() as p:
     pg.clock.run_for(200)
     assert ev("()=>byId('s0').part") == pids[2]
     # удалить третью часть — задача в соседнюю
-    pg.locator(col + ' h3 .kpm').click(); pg.clock.run_for(200)
-    pg.get_by_text('Удалить «Часть 3»').click(); pg.clock.run_for(300)
+    pg.locator(col + ' .kstage').nth(2).locator('.kstm').click(); pg.clock.run_for(200)
+    pg.get_by_text('Удалить этап (задачи — в соседний)').click(); pg.clock.run_for(300)
     assert ev("()=>byId('s0').part") == pids[1] and pg.locator(col + ' .part').count() == 2
     pg.locator(col + ' h3 .kpm').click(); pg.clock.run_for(200)
-    pg.get_by_text('Убрать разделение').click(); pg.clock.run_for(300)
+    pg.get_by_text('Убрать этапы').click(); pg.clock.run_for(300)
     assert pg.locator(col + ' .part').count() == 0 and ev("()=>byId('s0').part") is None
     assert errs == [], errs
     print("ERRORS:", errs)

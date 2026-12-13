@@ -1,4 +1,4 @@
-# 4.0 · канбан: превью описания на карточке; бросок на середину карточки делает задачу подзадачей (и при свёрнутых подзадачах)
+# 4.0 · канбан: превью описания на карточке; середина карточки и подержать — задача становится подзадачей (и при свёрнутых подзадачах)
 from playwright.sync_api import sync_playwright
 from paths import URL
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();
@@ -29,7 +29,7 @@ with sync_playwright() as p:
         pg.mouse.move(s['x'] + 5, s['y'] + 6); pg.mouse.down()
         pg.mouse.move(s['x'] + 30, s['y'] + 30, steps=4)
         pg.mouse.move(t['x'] + t['width'] / 2, t['y'] + t['height'] * fy, steps=10)
-        pg.wait_for_timeout(100)
+        pg.wait_for_timeout(800)   # 13.12: вложить — подержать в середине полсекунды
         hl = ev("()=>[...document.querySelectorAll('.card.dropnest')].map((c)=>c.dataset.cid)")
         pg.mouse.up(); pg.wait_for_timeout(200)
         return hl
