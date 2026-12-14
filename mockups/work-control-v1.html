@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8"><title>Работа — контрольный пункт, макет v1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1011;color:#eef0ef;font:14px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;display:flex;min-height:100vh}
+.rail{width:64px;margin:20px 8px 20px 20px;background:#17191a;border:1px solid #26292a;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0}
+.rail i{width:36px;height:36px;border-radius:11px;background:#1f2223;display:block}.rail i.on{background:#22344f;outline:1px solid #3b6cc4}
+main{flex:1;padding:26px 18px 30px 16px;min-width:0}
+h1{font-size:30px;margin:0 0 16px}
+.lab{color:#8b918f;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin:0 0 9px 4px}
+.now{background:#17191a;border:1px solid #26292a;border-radius:22px;padding:16px 18px;margin-bottom:22px}
+.nrow{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid #222526;font-size:14px}.nrow:last-child{border:0}
+.nrow i{width:18px;height:18px;border:2px solid #666;border-radius:50%;flex:none}.nrow b{font-weight:600;flex:1}
+.pj{font-size:12px;color:#8b918f;display:flex;align-items:center;gap:6px;width:170px}.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.due{font-size:12.5px;font-weight:800;width:90px;text-align:right;color:#c5c9c7}.due.late{color:#ff8a7a}.due.today{color:#F0A27C}
+.sig{display:flex;gap:8px;margin-top:12px}.sg{border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700;background:#1f2223;color:#c5c9c7}
+.sg.cl{color:#c9b8ff}.sg.old{color:#F0A27C}
+.kb{display:flex;gap:10px;align-items:flex-start}
+.col{flex:1;min-width:0;background:#17191a;border:1px solid #26292a;border-radius:22px;padding:14px 12px 12px}
+.col.me{border-color:#F0703C88}.col.sel{outline:2px solid #4f8df7;outline-offset:-1px}.col.stale{opacity:.6}
+.h{display:flex;align-items:center;gap:7px;margin-bottom:6px;padding:0 4px}.h b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turn{margin-left:auto;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.turn.me{background:#F0703C;color:#1a0f08}.turn.cl{background:#b9a2ff26;color:#c9b8ff}.turn.ai{background:#ffffff12;color:#c5c9c7}
+.where{color:#c5c9c7;font-size:12.5px;padding:0 4px;min-height:34px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:8px;padding:8px 4px 10px;color:#8b918f;font-size:11.5px;border-bottom:1px solid #26292a;margin-bottom:10px}
+.bar{flex:1;height:5px;border-radius:3px;background:#26292a;overflow:hidden}.bar u{display:block;height:100%;background:#6fd39b}
+.meta .old{color:#F0A27C}
+.card{display:flex;align-items:center;gap:9px;background:#1f2223;border-radius:13px;padding:10px 10px;margin-bottom:7px;font-weight:600;font-size:13px;border-left:3px solid var(--c)}
+.card i{width:16px;height:16px;border:2px solid #666;border-radius:50%;flex:none}.card span{flex:1}.card em{font-style:normal;color:#F0A27C;font-size:11.5px;font-weight:800;white-space:nowrap}
+.wait{border:1px dashed #5a4d86;border-radius:13px;padding:8px 10px;color:#c9b8ff;font-size:12.5px;margin-bottom:7px}
+.wait small{display:block;color:#8b918f;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+.none{color:#6d7371;font-size:12.5px;padding:6px 4px}
+aside{width:520px;margin:20px 20px 20px 0;background:#1a1d1e;border:1px solid #2a2d2e;border-radius:22px;padding:18px 24px 24px;box-shadow:-18px 0 50px rgba(0,0,0,.35);align-self:flex-start}
+.bar2{display:flex;color:#8b918f;font-size:13px;margin-bottom:10px}.bar2 span:first-child{margin-right:auto}.bar2 span+span{margin-left:16px;font-weight:700}
+aside h2{font-size:26px;margin:0 0 8px;display:flex;align-items:center;gap:12px}aside h2 .turn{font-size:13px;padding:4px 12px;margin-left:0}
+.st{font-size:15px;color:#e3e6e4;margin-bottom:4px}.by{color:#8b918f;font-size:12.5px}
+.sec{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;margin:20px 0 8px;color:#8b918f}.sec.me{color:#F0A27C}.sec.cl{color:#c9b8ff}
+.box{background:#141617;border-radius:14px;padding:4px 14px}.box.me{border:1px solid #F0703C55}.box.cl{border:1px solid #5a4d8688}
+.it{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #222526;font-size:14px}.it:last-child{border:0}
+.it i{width:18px;height:18px;border:2px solid #666;border-radius:6px;flex:none}.it b{font-weight:600;flex:1}.it small{color:#8b918f;font-size:12px}.it .q{color:#F0A27C;font-weight:800;width:18px;text-align:center}
+.it .w{color:#c9b8ff;font-weight:800;width:18px;text-align:center}
+.copy{margin-top:8px;border-radius:999px;background:#b9a2ff;color:#14101f;font-weight:800;font-size:13px;padding:8px 14px;display:inline-block}
+.prog{display:flex;align-items:center;gap:10px;color:#8b918f;font-size:12.5px;margin-bottom:8px}
+.stg{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13.5px}.stg b{font-weight:600;flex:1}.stg.done b{color:#8b918f;text-decoration:line-through}
+.chip{border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.c-done{background:#6fd39b22;color:#6fd39b}.c-rev{background:#4f8df722;color:#7fb0ff}.c-wait{background:#F0703C22;color:#F0A27C}.c-work{background:#ffffff14;color:#ddd}.c-todo{color:#8b918f;border:1px dashed #555}
+.more{color:#8b918f;font-size:12.5px;padding:6px 0}
+.log{font-size:12.5px;color:#8b918f;padding:4px 0}.log b{color:#c5c9c7;font-weight:600}
+</style>
+<div class="rail"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+<main>
+<h1>Работа</h1>
+<div class="now">
+  <div class="lab">Нужно от тебя</div>
+  <div class="nrow"><i></i><b>Посмотреть ролик 1</b><span class="pj"><span class="dot" style="background:#4f8df7"></span>Модный код</span><span class="due late">вчера</span></div>
+  <div class="nrow"><i></i><b>Записать озвучку выпуска 15</b><span class="pj"><span class="dot" style="background:#F0703C"></span>MyShorts</span><span class="due today">сегодня</span></div>
+  <div class="nrow"><i></i><b>Запросить исходники с дрона</b><span class="pj"><span class="dot" style="background:#4f8df7"></span>Модный код</span><span class="due">чт, 17.12</span></div>
+  <div class="sig"><span class="sg cl">ждём клиента · 1 проект</span><span class="sg old">подвис · 1 проект, 9 дней</span><span class="sg">сдача ближайшая · Модный код, 22.12</span></div>
+</div>
+<div class="lab">Проекты</div>
+<div class="kb">
+  <div class="col me sel" style="--c:#4f8df7">
+    <div class="h"><span class="dot" style="background:#4f8df7"></span><b>Модный код</b><span class="turn me">твой ход</span></div>
+    <div class="where">Смонтированы 4 ролика из 12. Ролик 1 ждёт твоего просмотра.</div>
+    <div class="meta"><span>4 / 12</span><div class="bar"><u style="width:33%"></u></div><span>сдача 22.12</span></div>
+    <div class="card"><i></i><span>Посмотреть ролик 1</span><em>вчера</em></div>
+    <div class="card"><i></i><span>Запросить исходники с дрона</span><em style="color:#8b918f">чт</em></div>
+  </div>
+  <div class="col" style="--c:#b9a2ff">
+    <div class="h"><span class="dot" style="background:#b9a2ff"></span><b>Карандаш мультикам</b><span class="turn cl">ждём клиента</span></div>
+    <div class="where">Сценарий написан. Стоим без логотипа и брендбука.</div>
+    <div class="meta"><span>1 / 5</span><div class="bar"><u style="width:20%"></u></div><span>вчера</span></div>
+    <div class="wait"><small>ждём 3 дня</small>Логотип, брендбук</div>
+    <div class="none">Задач для тебя нет</div>
+  </div>
+  <div class="col" style="--c:#F0703C">
+    <div class="h"><span class="dot" style="background:#F0703C"></span><b>MyShorts</b><span class="turn ai">в работе</span></div>
+    <div class="where">Собирается выпуск 14: идёт монтаж.</div>
+    <div class="meta"><span>13 / 20</span><div class="bar"><u style="width:65%"></u></div><span>сегодня</span></div>
+    <div class="card"><i></i><span>Записать озвучку выпуска 15</span><em>сегодня</em></div>
+  </div>
+  <div class="col stale" style="--c:#8b918f">
+    <div class="h"><span class="dot" style="background:#8b918f"></span><b>Сайт-портфолио</b><span class="turn ai">в работе</span></div>
+    <div class="where">Свёрстана главная.</div>
+    <div class="meta"><span>1 / 4</span><div class="bar"><u style="width:25%"></u></div><span class="old">9 дней назад</span></div>
+    <div class="none">Задач для тебя нет</div>
+  </div>
+</div>
+</main>
+<aside>
+  <div class="bar2"><span>Работа › проект</span><span>Таблица</span><span>✕</span></div>
+  <h2>Модный код <span class="turn me">твой ход</span></h2>
+  <div class="st">Смонтированы 4 ролика из 12. Ролик 1 ждёт твоего просмотра, ролики 2 и 6 стоят без исходников с дрона.</div>
+  <div class="by">сдача 22.12 · через 7 дней · обновил Claude сегодня, 21:13</div>
+
+  <div class="sec me">Нужно от тебя · 3</div>
+  <div class="box me">
+    <div class="it"><i></i><b>Посмотреть ролик 1</b><small style="color:#ff8a7a;font-weight:800">вчера</small></div>
+    <div class="it"><i></i><b>Запросить исходники с дрона</b><small>чт, 17.12</small></div>
+    <div class="it"><span class="q">?</span><b>Логотип в конце ролика 3 нужен?</b><small>вопрос Claude</small></div>
+  </div>
+
+  <div class="sec cl">Ждём от клиента · 2</div>
+  <div class="box cl">
+    <div class="it"><span class="w">⚠</span><b>Исходники с дрона</b><small>ролики 2, 6 · 4 дня</small></div>
+    <div class="it"><span class="w">⚠</span><b>Брендбук</b><small>ролик 6 · 4 дня</small></div>
+  </div>
+  <span class="copy">Скопировать запрос клиенту</span>
+
+  <div class="sec">Ход работы</div>
+  <div class="prog"><span>сдано 4 из 12</span><div class="bar"><u style="width:33%"></u></div></div>
+  <div class="stg"><b>Ролик 1 · 9:16</b><span class="chip c-rev">на согласовании</span></div>
+  <div class="stg"><b>Ролик 2 · 9:16</b><span class="chip c-wait">стоит</span></div>
+  <div class="stg"><b>Ролик 3 · 16:9</b><span class="chip c-work">в работе</span></div>
+  <div class="stg"><b>Ролик 5 · 1:1</b><span class="chip c-todo">не начат</span></div>
+  <div class="stg"><b>Ролик 6 · 9:16</b><span class="chip c-wait">стоит</span></div>
+  <div class="more">▸ ещё 3 не начаты · ▸ сдано 4</div>
+
+  <div class="sec">Последнее</div>
+  <div class="log"><b>сегодня</b> · Ролик 1 отправлен тебе на просмотр</div>
+  <div class="log"><b>вчера</b> · Ролик 4 сдан</div>
+  <div class="log"><b>11.12</b> · Запрошены исходники с дрона</div>
+</aside>
