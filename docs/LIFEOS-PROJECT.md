@@ -56,8 +56,11 @@
 Все команды — из папки бота (проект Supabase там уже привязан):
 
 ```
-supabase db query --linked --workdir /Users/dmitry/dev/morning-bot "<SQL>"
+supabase db query --linked --read-only --workdir /Users/dmitry/dev/morning-bot "<SQL>"   # читать
+supabase db query --linked --yes --workdir /Users/dmitry/dev/morning-bot "<SQL>"         # писать
 ```
+
+`--yes` — только для записи в `bot-plan-proposals` и только когда запись разрешена правилами выше (без спроса или после «да» Дмитрия). Без этих ключей команда откажется работать.
 
 Страница проекта и его задачи (подставь название):
 
