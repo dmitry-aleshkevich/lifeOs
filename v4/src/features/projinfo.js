@@ -81,12 +81,13 @@ function piColHead(c,h,k,folded){const p=piProj(k),s=p&&piState(p);if(!s)return;
     w.appendChild(el("div",null,[...new Set(s.needs.map((n)=>n.t))].slice(0,3).join(", ")));b.appendChild(w)}
   c.appendChild(b)}
 /* Работа, канбан: сверху «Нужно от тебя» — задачи со сроком или взятые в работу по всем проектам; под ними сигналы по проектам.
-   Ряд статусов по умолчанию скрыт (кнопка «Статусы», помнит устройство): все открытые задачи лежат в колонках проектов */
-const wkStatOn=()=>read("lifeos.v4.wkstat")===1;
+   Ряд статусов показан; кнопка «Статусы» его прячет (помнит устройство) — тогда все открытые задачи лежат в колонках проектов,
+   а в блок попадают и взятые в работу. Пока ряд показан, взятое в работу видно в нём, в блоке — только задачи со сроком */
+const wkStatOn=()=>read("lifeos.v4.wkstat")!==0;   /* 15.12, вечер: Дмитрий вернул ряд статусов — он показан по умолчанию, кнопка «Статусы» его прячет */
 function wkTop(host){const td=dayISO(),b=el("div","wk-now");
   const hd=el("div","wk-h");hd.appendChild(el("span",null,"Нужно от тебя"));
   const tg=button("wk-tg"+(wkStatOn()?" on":""),"Статусы");tg.title=wkStatOn()?"Скрыть ряд статусов":"Показать ряд статусов: В работу, В процессе, Жду, Готово";tg.onclick=()=>{write("lifeos.v4.wkstat",wkStatOn()?0:1);render()};hd.appendChild(tg);b.appendChild(hd);
-  const key=(t)=>t.due||td,ts=S.tasks.filter((t)=>t.type==="работа"&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer&&(t.due||t.status==="todo"||t.status==="doing"))
+  const key=(t)=>t.due||td,ts=S.tasks.filter((t)=>t.type==="работа"&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer&&(t.due||(!wkStatOn()&&(t.status==="todo"||t.status==="doing"))))
     .sort((x,y)=>key(x)<key(y)?-1:key(x)>key(y)?1:(y.status==="doing")-(x.status==="doing"));
   const all=UI.wkAll;ts.slice(0,all?99:6).forEach((t)=>{const r=el("div","wk-r"),ck=button("ck");ck.setAttribute("aria-label","Отметить сделанной");ck.onclick=(e)=>{e.stopPropagation();complete(t)};r.dataset.wk=t.id;
     const n=el("b",null,t.name);r.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};

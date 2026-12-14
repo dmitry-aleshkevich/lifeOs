@@ -6,7 +6,7 @@ with sync_playwright() as p:
     pg = br.new_page(viewport=dict(width=1500, height=1000))
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));window.speechSynthesis&&(window.speechSynthesis.speak=()=>{})")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homelay',JSON.stringify('old'));/* прежняя Главная: с 15.12 по умолчанию новая */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));window.speechSynthesis&&(window.speechSynthesis.speak=()=>{})")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.evaluate("()=>{S.programs=S.programs.filter(q=>q.kind!=='smoke');S.home.ws=hwList().filter(x=>x.kind!=='smoke');save();render()}")   # без автозапуска «Бросить курить» (10.12)

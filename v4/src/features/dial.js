@@ -90,10 +90,10 @@ function dlSvg(f,o){
     return s};
   defs+=`<pattern id="dlz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff08"/><rect width="2" height="6" fill="#ffffff26"/></pattern>`;
   /* дорожка и сон */
-  if(g.awake)h+=arc(f.wake,g.span,"var(--surface-3)");else{h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="${SW}"/>`;h+=arc(f.bed,((f.wake-f.bed)+1440)%1440,"url(#dlz)")}
+  if(g.awake)h+=arc(f.wake,g.span,"var(--surface-3)");else{h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="${SW}"/>`;h+=arc(f.bed,((f.wake-f.bed)+1440)%1440,o.hero?"#34304a":"url(#dlz)")}   /* 15.12: в новом блоке сон — спокойная дуга без штриховки */
   /* утро и вечер — золотые; дела зелёные, работа синяя; пунктир — предложение «Собрать день» / «Опаздываю» */
   h+=arc(f.wake,f.morn,"#E8C547",{op:.55,label:"Утро"});
-  h+=arc(f.eve,((f.bed-f.eve)+1440)%1440,"#E8C547",{label:"Вечер"});
+  h+=arc(f.eve,((f.bed-f.eve)+1440)%1440,o.hero?"#b9a2ff":"#E8C547",{label:"Вечер"});
   const late=o.preview==="late"?dlLate(f):null,moved=new Set(late?late.move.map((t)=>t.id):[]);
   dlTasks(f.day).forEach((t)=>{const a=hmOf(t.at);if(a==null)return;const col=t.type==="работа"?"var(--work)":"var(--done)",d=Math.max(8,t.min||30);
     if(moved.has(t.id)){h+=arc(a,d,col,{w:SW-4,op:.25});h+=arc((a+DIAL.late)%1440,d,col,{w:SW-6,dash:"4 3",op:.9});return}
@@ -201,6 +201,7 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
       const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Сдвинуть",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dllok";ok.disabled=!l.move.length;
       ok.onclick=stop(()=>dlLateApply(f,DIAL.late));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);lb.appendChild(ft)}
     s.appendChild(lb)}
+  if(o&&o.hero){if(!DIAL.open)dlAgenda(s,f,stop);dlLoad(s,f);return s}
   if(!DIAL.open)dlImp(s,f,stop);
   {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)).sort((a,b)=>prioW(b)-prioW(a)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
     nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":"")+prioCls(t));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
@@ -215,14 +216,14 @@ function dlImp(s,f,stop){const l=dlTasks(f.day).filter((t)=>!t.done&&t.prio==="h
   l.slice(0,3).forEach((t)=>{const r=el("div","dl-pr prio-hi"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.at||"без времени"));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
   if(l.length>3)b.appendChild(el("small","dl-miss","ещё "+(l.length-3)));s.appendChild(b)}
 /* сам круг: o.day — день (иначе выбор «Сегодня/Завтра»), o.fixed — без выбора дня, o.v — колонкой (в вечере) */
-function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():dayISO()),f=dlFrame(day),w=el("div","dl"+(o.v?" dl-v":""));w.dataset.day=f.today?"today":"tomorrow";
+function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():dayISO()),f=dlFrame(day),w=el("div","dl"+(o.v?" dl-v":"")+(o.hero?" dl-hero":""));w.dataset.day=f.today?"today":"tomorrow";
   const top=el("div","dl-top"),md=el("div","dl-seg dl-md");
   [["24","dial24","24 часа"],["awake","dialAwake","Бодрствование: сон сжат в щель"]].forEach(([k,ic,l])=>{const b=icoBtn("dl-sb"+(DIAL.mode===k?" on":""),ic,l,16);b.dataset.mode=k;
     b.onclick=(e)=>{e.stopPropagation();DIAL.mode=k;dlSave();render()};md.appendChild(b)});top.appendChild(md);
   if(!o.fixed){const dd=el("div","dl-seg dl-dd");[["today","Сегодня"],["tomorrow","Завтра"]].forEach(([k,l])=>{const b=button("dl-sb"+(w.dataset.day===k?" on":""),l);b.dataset.day=k;
     b.onclick=(e)=>{e.stopPropagation();DIAL.day=k;DIAL.open="";DIAL.edit=false;render()};dd.appendChild(b)});top.appendChild(dd)}
   const ring=el("div","dl-ring"),tip=el("div","hd-tip");tip.hidden=true;
-  ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip,nowMark:o.nowMark}),dlCenter(f),tip);
+  ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip,nowMark:o.nowMark,hero:o.hero,sw:o.hero?15:0}),dlCenter(f),tip);
   const L=el("div","dl-l");L.append(top,ring);w.append(L,dlSide(f,o));return w}
 /* 11.12: круг — большой виджет (во всю ширину); один раз переводит у всех, дальше размер меняется как обычно */
 function hDial2(w){if(w&&S.home&&!S.home.dXL){S.home.dXL=1;w.size="XL";save();setTimeout(render,0)}const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());requestAnimationFrame(()=>dlFit(b));return b}

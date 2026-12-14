@@ -15,14 +15,15 @@ const hbSize=(cw,h)=>h>=2?(cw>=4?"XL":"L"):(cw>=2?"M":"S");
 
 function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!first[w.kind])first[w.kind]=w});
   grid.classList.add("hboard");
-  HB_BANDS.forEach(([h,slots])=>{const on=slots.filter(([k])=>first[k]&&HW[k]);if(!on.length)return;
+  const nw=HOME_NEW();grid.classList.toggle("hb-new",nw);
+  hbBands().forEach(([h,slots])=>{const on=slots.filter(([k])=>{if(!first[k]||!HW[k])return false;if(nw&&HB_HIDE_EMPTY[k]){try{if(HW_EMPTY[k]&&HW_EMPTY[k].e())return false}catch(e){}}return true});if(!on.length)return;
     const tot=on.reduce((a,[,x])=>a+x,0),band=el("div","hband");band.dataset.h=h;
     band.style.height="calc(var(--hu,170px)*"+h+" + "+((h-1)*HB_G)+"px)";band.style.gridTemplateColumns=on.map(([,x])=>{const c=x*6/tot;return (c*HB_U+(c-1)*HB_G).toFixed(1)+"fr"}).join(" ");   /* fr от ширины в пикселях — клетки ровно 170 */
     on.forEach(([k,x])=>{const w=first[k],cw=Math.round(x*6/tot);
       if(k==="cnt"&&!w.cfg)w.cfg={name:"Счётчик",date:addDays(dayISO(),30)};
       const vw=Object.assign({},w,{size:hbSize(cw,h),cw,ch:h});   /* копия: размер — от места на доске, настройки (cfg) — общие */
       let b,gh=null;try{gh=HW_EMPTY[k]&&HW_EMPTY[k].e()?HW_EMPTY[k]:null}catch(e){gh=null}
-      try{b=gh?hGhost(gh):HW[k].make(vw)}catch(e){console.error(e);b=hBox(HW[k].t,"")}
+      try{b=gh?hGhost(gh):nw&&k==="dial"?hwHero(vw):HW[k].make(vw)}catch(e){console.error(e);b=hBox(HW[k].t,"")}
       b.classList.add("hw","hs-"+vw.size);b.dataset.wid=w.id;b.dataset.kind=k;b.dataset.cw=cw;b.dataset.ch=h;band.appendChild(b)});
     grid.appendChild(band)})}
 
@@ -48,7 +49,8 @@ function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
 /* «Изменить» — список включателей: какие виджеты на доске */
 function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return pencilPair(b)}
 function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop");p.appendChild(el("b",null,"Виджеты на Главной"));
-  HB_BANDS.forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
+  {const nw=HOME_NEW(),r=button("hb-tg hb-lay"+(nw?"":" on"));r.append(el("span",null,"Прежняя Главная"),el("i","hb-sw"));r.title="Вернуть раскладку с отдельными «Сейчас», «Дальше» и кругом";r.onclick=(e)=>{e.stopPropagation();write("lifeos.v4.homelay",nw?"old":"new");render();hbPanel()};p.appendChild(r)}
+  hbBands().forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
     r.append(el("span",null,HB_NAMES[k]||HW[k].t),el("i","hb-sw"));r.setAttribute("aria-pressed",on?"true":"false");
     r.onclick=(e)=>{e.stopPropagation();if(on)S.home.ws=hwList().filter((w)=>w.kind!==k);
       else hwList().push({id:"w"+Date.now().toString(36),kind:k,size:HW[k].size,cfg:k==="cnt"?{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}:null});

@@ -29,7 +29,7 @@ function dailyQs(){const day=dayISO(),w=el("div","qd");
 function dailyBanners(){
   const day=dayISO(),w=el("div","qd");
   Object.keys(DQ).forEach((k)=>{const x=dailyOf(day,k)||{};if(x.text&&!x.hide)w.appendChild(qdCard(day,k))});
-  habitBanners().forEach((c)=>w.appendChild(c));
+  habitAskLine(habitBanners()).forEach((c)=>w.appendChild(c));
   return w.children.length?w:null}
 /* привычки на Главной (INTEGRATION.md п. 0.12): вчера без ответа — один пропуск «в норме», второй подряд — жёстче;
    круглая серия из бота — поздравление, пока его не закроют */

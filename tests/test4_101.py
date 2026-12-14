@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
     ev = pg.evaluate; w = lambda: pg.wait_for_timeout(150)
-    ev(SEED); w()
+    ev("()=>write('lifeos.v4.wkstat',0)"); ev(SEED); w()   # ряд статусов по умолчанию показан — прячем кнопкой
     # ряд статусов скрыт; все открытые задачи — в колонках проектов (и взятая в работу тоже)
     assert pg.locator('#view .col[data-board=status]').count() == 0
     assert pg.locator('#view .col[data-key=mk] .card').count() == 3
@@ -58,6 +58,7 @@ with sync_playwright() as p:
     pg.click('#view .wk-tg'); w()
     assert pg.locator('#view .col[data-board=status]').count() >= 4 and pg.locator('#view .col[data-key=km] .card').count() == 0
     assert pg.locator('#view .col[data-board=status][data-key=todo] .card').count() == 1
+    assert [r.split('\n')[0] for r in pg.locator('#view .wk-now .wk-r').all_inner_texts()] == ['Послезавтра']   # при ряде статусов в блоке — только со сроком
     pg.click('#view .wk-tg'); w(); assert pg.locator('#view .col[data-board=status]').count() == 0
     br.close()
 print("ERRORS:", errs)

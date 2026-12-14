@@ -1994,8 +1994,36 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 
 /* 15.12 (аудит Д4, OPEN п. 103): вопрос «Сколько сегодня?» не лежит поверх содержимого — прижат к левому нижнему углу, рядом с кнопкой чата */
 @media (min-width:1100px){.smq{left:96px;bottom:26px;transform:none}body:has(#smq:not([hidden])){padding-bottom:0}}
+
+/* ---------- 15.12 (OPEN п. 112) · новая Главная: блок «Сейчас / Круг» ---------- */
+.hero-seg .dl-sb{padding:5px 14px}
+.hboard .hbox.hero-now{background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),var(--surface-2);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:20px 24px;gap:0;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.hero-left{margin-left:auto;color:var(--muted);font-size:12.5px}
+.hero-n{display:block;font-size:30px;line-height:1.15;font-weight:800;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hero-n:hover{text-decoration:underline}
+.hero-sub{display:flex;align-items:center;gap:7px;color:#c5c9c7;font-size:13.5px;margin-top:6px}.hero-sub i{width:8px;height:8px;border-radius:50%;flex:none}
+.hero-tm{display:flex;align-items:center;gap:16px;margin-top:22px}
+.hero-play{width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;flex:none}.hero-play:hover{transform:scale(1.04)}.hero-now.run .hero-play{background:var(--accent)}
+.hero-tx .hn-t{display:block;font-size:44px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}.hero-tx small{display:block;color:var(--muted);font-size:13px;margin-top:6px}.hero-tx small.late,.hero-r.late .hero-at,.hero-r.late small{color:#ff8a7a}
+.hero-acts{margin-left:auto;display:flex;gap:8px}.hero-b{border:1px solid #3a3d3e;background:transparent;color:#c5c9c7;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hero-b:hover{color:var(--ink);border-color:var(--ink)}.hero-b.ok:hover{background:#6fd39b;border-color:#6fd39b;color:#0e1a13}
+.hero-nx{margin-top:26px;border-top:1px solid #ffffff14;padding-top:10px}
+.hero-r{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:14px;cursor:pointer}.hero-r b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero-r:hover b{text-decoration:underline}
+.hero-at{width:48px;color:var(--muted);font-variant-numeric:tabular-nums}.hero-r small,.hero-more{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.hero-now.idle .hero-sub{max-width:420px;line-height:1.5}
+.dl-hero .dl-now{stroke:#fff}
+.dl-hero .dl-rows{display:grid;grid-template-columns:1fr;gap:4px}
+.dl-ag{display:flex;flex-direction:column;min-height:0}.dl-agh{display:flex;align-items:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:6px 0 4px}.dl-agh span{margin-right:auto}
+.dl-agt{border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer;padding:0}.dl-agt:hover{color:var(--ink)}
+.dl-ar{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);cursor:pointer}.dl-ar i{width:4px;height:16px;border-radius:2px;background:var(--done);flex:none}.dl-ar.work i{background:var(--work)}
+.dl-aa{width:38px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}.dl-ar b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dl-ar small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.dl-ar.done b{color:#6d7371;text-decoration:line-through;font-weight:500}.dl-ar.done i{opacity:.4}.dl-ar.late i{background:#ff8a7a}.dl-ar.late .dl-aa,.dl-ar.late small{color:#ff8a7a}.dl-ar.run b{color:#F0A27C}.dl-ar.run i{background:var(--accent)}
+.dl-load{margin-top:auto;padding-top:10px}.dl-lb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}.dl-lb u{background:#6fd39b}.dl-lb s{background:#ff8a7a}
+.dl-ln{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11.5px;margin-top:6px;flex-wrap:wrap}.dl-ln b{color:var(--ink)}.dl-ln .neg b{color:#ff8a7a}.dl-ln .pos b{color:#6fd39b}
+.dl.dl-hero{grid-template-columns:minmax(0,1fr) minmax(230px,300px)}
+.yb-all .qd-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yb-yes,.yb-one{border:0;border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}.yb-yes{background:#6fd39b;color:#0e1a13}.yb-one{background:var(--surface-3);color:#c5c9c7}
+.hb-lay{border-bottom:1px solid var(--line);margin-bottom:4px}
 </style>
-<script>window.LIFEOS_BUILD="8dd8bb13e2"</script>
+<script>window.LIFEOS_BUILD="a9596cd1cc"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -7221,7 +7249,7 @@ function dailyQs(){const day=dayISO(),w=el("div","qd");
 function dailyBanners(){
   const day=dayISO(),w=el("div","qd");
   Object.keys(DQ).forEach((k)=>{const x=dailyOf(day,k)||{};if(x.text&&!x.hide)w.appendChild(qdCard(day,k))});
-  habitBanners().forEach((c)=>w.appendChild(c));
+  habitAskLine(habitBanners()).forEach((c)=>w.appendChild(c));
   return w.children.length?w:null}
 /* привычки на Главной (INTEGRATION.md п. 0.12): вчера без ответа — один пропуск «в норме», второй подряд — жёстче;
    круглая серия из бота — поздравление, пока его не закроют */
@@ -7993,10 +8021,10 @@ function dlSvg(f,o){
     return s};
   defs+=`<pattern id="dlz" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffffff08"/><rect width="2" height="6" fill="#ffffff26"/></pattern>`;
   /* дорожка и сон */
-  if(g.awake)h+=arc(f.wake,g.span,"var(--surface-3)");else{h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="${SW}"/>`;h+=arc(f.bed,((f.wake-f.bed)+1440)%1440,"url(#dlz)")}
+  if(g.awake)h+=arc(f.wake,g.span,"var(--surface-3)");else{h+=`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--surface-3)" stroke-width="${SW}"/>`;h+=arc(f.bed,((f.wake-f.bed)+1440)%1440,o.hero?"#34304a":"url(#dlz)")}   /* 15.12: в новом блоке сон — спокойная дуга без штриховки */
   /* утро и вечер — золотые; дела зелёные, работа синяя; пунктир — предложение «Собрать день» / «Опаздываю» */
   h+=arc(f.wake,f.morn,"#E8C547",{op:.55,label:"Утро"});
-  h+=arc(f.eve,((f.bed-f.eve)+1440)%1440,"#E8C547",{label:"Вечер"});
+  h+=arc(f.eve,((f.bed-f.eve)+1440)%1440,o.hero?"#b9a2ff":"#E8C547",{label:"Вечер"});
   const late=o.preview==="late"?dlLate(f):null,moved=new Set(late?late.move.map((t)=>t.id):[]);
   dlTasks(f.day).forEach((t)=>{const a=hmOf(t.at);if(a==null)return;const col=t.type==="работа"?"var(--work)":"var(--done)",d=Math.max(8,t.min||30);
     if(moved.has(t.id)){h+=arc(a,d,col,{w:SW-4,op:.25});h+=arc((a+DIAL.late)%1440,d,col,{w:SW-6,dash:"4 3",op:.9});return}
@@ -8104,6 +8132,7 @@ function dlSide(f,o){const s=el("div","dl-side"),stop=(fn)=>(e)=>{e.stopPropagat
       const ft=el("div","dl-ft"),ok=icoTxt(button("dl-ok"),"check","Сдвинуть",14),no=icoBtn("dl-x","close","Отмена",14);ok.id="dllok";ok.disabled=!l.move.length;
       ok.onclick=stop(()=>dlLateApply(f,DIAL.late));no.onclick=stop(()=>{DIAL.open="";render()});ft.append(ok,no);lb.appendChild(ft)}
     s.appendChild(lb)}
+  if(o&&o.hero){if(!DIAL.open)dlAgenda(s,f,stop);dlLoad(s,f);return s}
   if(!DIAL.open)dlImp(s,f,stop);
   {const nt=dlTasks(f.day).filter((t)=>!t.done&&!t.at&&!(t.tm&&t.tm.run)).sort((a,b)=>prioW(b)-prioW(a)),max=f.today?4:5;if(nt.length&&!(f.today&&DIAL.open)){const b=el("div","dl-nt");b.appendChild(icoTxt(el("div","dl-nth"),"clock","Без времени",15));
     nt.slice(0,max).forEach((t)=>{const r=el("div","dl-pr"+(t.type==="работа"?" work":"")+prioCls(t));r.append(el("i"),el("span",null,t.name),el("small",null,t.min?hmTxt(t.min):""));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
@@ -8118,14 +8147,14 @@ function dlImp(s,f,stop){const l=dlTasks(f.day).filter((t)=>!t.done&&t.prio==="h
   l.slice(0,3).forEach((t)=>{const r=el("div","dl-pr prio-hi"+(t.type==="работа"?" work":""));r.append(el("i"),el("span",null,t.name),el("small",null,t.at||"без времени"));r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
   if(l.length>3)b.appendChild(el("small","dl-miss","ещё "+(l.length-3)));s.appendChild(b)}
 /* сам круг: o.day — день (иначе выбор «Сегодня/Завтра»), o.fixed — без выбора дня, o.v — колонкой (в вечере) */
-function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():dayISO()),f=dlFrame(day),w=el("div","dl"+(o.v?" dl-v":""));w.dataset.day=f.today?"today":"tomorrow";
+function dialView(o){o=o||{};const day=o.day||(DIAL.day==="tomorrow"?dlTom():dayISO()),f=dlFrame(day),w=el("div","dl"+(o.v?" dl-v":"")+(o.hero?" dl-hero":""));w.dataset.day=f.today?"today":"tomorrow";
   const top=el("div","dl-top"),md=el("div","dl-seg dl-md");
   [["24","dial24","24 часа"],["awake","dialAwake","Бодрствование: сон сжат в щель"]].forEach(([k,ic,l])=>{const b=icoBtn("dl-sb"+(DIAL.mode===k?" on":""),ic,l,16);b.dataset.mode=k;
     b.onclick=(e)=>{e.stopPropagation();DIAL.mode=k;dlSave();render()};md.appendChild(b)});top.appendChild(md);
   if(!o.fixed){const dd=el("div","dl-seg dl-dd");[["today","Сегодня"],["tomorrow","Завтра"]].forEach(([k,l])=>{const b=button("dl-sb"+(w.dataset.day===k?" on":""),l);b.dataset.day=k;
     b.onclick=(e)=>{e.stopPropagation();DIAL.day=k;DIAL.open="";DIAL.edit=false;render()};dd.appendChild(b)});top.appendChild(dd)}
   const ring=el("div","dl-ring"),tip=el("div","hd-tip");tip.hidden=true;
-  ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip,nowMark:o.nowMark}),dlCenter(f),tip);
+  ring.append(dlSvg(f,{mode:DIAL.mode,preview:DIAL.open,tip,nowMark:o.nowMark,hero:o.hero,sw:o.hero?15:0}),dlCenter(f),tip);
   const L=el("div","dl-l");L.append(top,ring);w.append(L,dlSide(f,o));return w}
 /* 11.12: круг — большой виджет (во всю ширину); один раз переводит у всех, дальше размер меняется как обычно */
 function hDial2(w){if(w&&S.home&&!S.home.dXL){S.home.dXL=1;w.size="XL";save();setTimeout(render,0)}const b=hBox("День","","hdial dl-w");b.querySelector(".hb-h").remove();b.appendChild(dialView());requestAnimationFrame(()=>dlFit(b));return b}
@@ -8160,14 +8189,15 @@ const hbSize=(cw,h)=>h>=2?(cw>=4?"XL":"L"):(cw>=2?"M":"S");
 
 function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!first[w.kind])first[w.kind]=w});
   grid.classList.add("hboard");
-  HB_BANDS.forEach(([h,slots])=>{const on=slots.filter(([k])=>first[k]&&HW[k]);if(!on.length)return;
+  const nw=HOME_NEW();grid.classList.toggle("hb-new",nw);
+  hbBands().forEach(([h,slots])=>{const on=slots.filter(([k])=>{if(!first[k]||!HW[k])return false;if(nw&&HB_HIDE_EMPTY[k]){try{if(HW_EMPTY[k]&&HW_EMPTY[k].e())return false}catch(e){}}return true});if(!on.length)return;
     const tot=on.reduce((a,[,x])=>a+x,0),band=el("div","hband");band.dataset.h=h;
     band.style.height="calc(var(--hu,170px)*"+h+" + "+((h-1)*HB_G)+"px)";band.style.gridTemplateColumns=on.map(([,x])=>{const c=x*6/tot;return (c*HB_U+(c-1)*HB_G).toFixed(1)+"fr"}).join(" ");   /* fr от ширины в пикселях — клетки ровно 170 */
     on.forEach(([k,x])=>{const w=first[k],cw=Math.round(x*6/tot);
       if(k==="cnt"&&!w.cfg)w.cfg={name:"Счётчик",date:addDays(dayISO(),30)};
       const vw=Object.assign({},w,{size:hbSize(cw,h),cw,ch:h});   /* копия: размер — от места на доске, настройки (cfg) — общие */
       let b,gh=null;try{gh=HW_EMPTY[k]&&HW_EMPTY[k].e()?HW_EMPTY[k]:null}catch(e){gh=null}
-      try{b=gh?hGhost(gh):HW[k].make(vw)}catch(e){console.error(e);b=hBox(HW[k].t,"")}
+      try{b=gh?hGhost(gh):nw&&k==="dial"?hwHero(vw):HW[k].make(vw)}catch(e){console.error(e);b=hBox(HW[k].t,"")}
       b.classList.add("hw","hs-"+vw.size);b.dataset.wid=w.id;b.dataset.kind=k;b.dataset.cw=cw;b.dataset.ch=h;band.appendChild(b)});
     grid.appendChild(band)})}
 
@@ -8193,7 +8223,8 @@ function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
 /* «Изменить» — список включателей: какие виджеты на доске */
 function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return pencilPair(b)}
 function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop");p.appendChild(el("b",null,"Виджеты на Главной"));
-  HB_BANDS.forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
+  {const nw=HOME_NEW(),r=button("hb-tg hb-lay"+(nw?"":" on"));r.append(el("span",null,"Прежняя Главная"),el("i","hb-sw"));r.title="Вернуть раскладку с отдельными «Сейчас», «Дальше» и кругом";r.onclick=(e)=>{e.stopPropagation();write("lifeos.v4.homelay",nw?"old":"new");render();hbPanel()};p.appendChild(r)}
+  hbBands().forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
     r.append(el("span",null,HB_NAMES[k]||HW[k].t),el("i","hb-sw"));r.setAttribute("aria-pressed",on?"true":"false");
     r.onclick=(e)=>{e.stopPropagation();if(on)S.home.ws=hwList().filter((w)=>w.kind!==k);
       else hwList().push({id:"w"+Date.now().toString(36),kind:k,size:HW[k].size,cfg:k==="cnt"?{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}:null});
@@ -8308,6 +8339,89 @@ function hwNow(){const b=hNow(),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),t
 function hwFinHome(){const b=finBox(),ch=b.querySelector(".fin-ch"),ls=ch?[...ch.querySelectorAll(".ch-l")]:[];
   if(ls.length&&ch.firstElementChild){const hd=el("div","ch-hd"),t=ch.firstElementChild;ch.insertBefore(hd,t);hd.appendChild(t);ls.forEach((x)=>{x.style.top="";hd.appendChild(x)})}
   return b}
+/* ---------- 15.12 (OPEN п. 112, макеты mockups/home-v5.png и home-v6.png) · новая Главная ----------
+   Верхний большой блок (место круга) — с переключателем «Сейчас / Круг»:
+     «Сейчас» — задача, большой таймер, «Сделано» / «Позже», что дальше; «Круг» — круг дня (features/dial.js) с днём по порядку и полоской загрузки.
+   Отдельные плитки «Сейчас» и «Дальше» в новой раскладке не нужны; пустые «Программы» и «Финансы» не показываются.
+   Прежняя раскладка — в «Виджеты на Главной» → «Прежняя Главная» (помнит устройство, lifeos.v4.homelay). */
+const HOME_NEW=()=>read("lifeos.v4.homelay")!=="old";
+const HB_BANDS_NEW=[
+  [3,[["dial",4],["pk",2]]],
+  [2,[["hab",2],["smoke",2],["cal",2]]],
+  [1,[["cnt",2],["days",2],["prog",2]]],
+  [1,[["fin",6]]]];
+const hbBands=()=>HOME_NEW()?HB_BANDS_NEW:HB_BANDS;
+const HB_HIDE_EMPTY={prog:1,fin:1};
+/* какой вид открыт: выбор руками помнится до конца дня; иначе до полудня, пока ничего не сделано и таймер не шёл, — «Круг», потом «Сейчас» */
+function heroMode(){const v=read("lifeos.v4.hero")||{},day=dayISO();if(v.day===day&&(v.mode==="now"||v.mode==="dial"))return v.mode;
+  const fresh=!S.tasks.some((t)=>(t.tm&&t.tm.run)||(t.done&&t.doneAt&&dayOf(t.doneAt)===day));
+  return fresh&&new Date(NOW()).getHours()<12&&new Date(NOW()).getHours()>=4?"dial":"now"}
+function heroSet(m){write("lifeos.v4.hero",{day:dayISO(),mode:m});render()}
+function heroSeg(mode){const s=el("div","dl-seg hero-seg");[["now","Сейчас"],["dial","Круг"]].forEach(([k,l])=>{const b=button("dl-sb"+(mode===k?" on":""),l);b.dataset.hero=k;
+  b.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit&&mode!==k)heroSet(k)};s.appendChild(b)});return s}
+/* data-tid не ставим: по нему приложение каждую секунду вписывает в элемент время таймера */
+/* сегодняшнее по порядку: сначала со временем (опоздавшее — первым), потом без времени по важности */
+function heroList(){const day=dayISO(),all=dlTasks(day).filter((t)=>!t.done&&!t.tpl&&!t.link&&!t.archived),
+    tm=all.filter((t)=>hmOf(t.at)!=null).sort((a,b)=>dlM(hmOf(a.at))-dlM(hmOf(b.at))),nt=all.filter((t)=>hmOf(t.at)==null).sort((a,b)=>(isPick(b,day)-isPick(a,day))||prioW(b)-prioW(a));
+  return {tm,nt,all:[...tm,...nt]}}
+function heroCur(L){const live=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done)||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0];
+  return live||L.all[0]||null}
+const heroHM=(m)=>pad2(Math.floor(((m%1440)+1440)%1440/60))+":"+pad2(((m%1440)+1440)%1440%60);
+/* «Позже»: задача встаёт после следующей по времени; если следующей нет — на полчаса позже */
+function heroLater(t){const L=heroList(),f=dlFrame(dayISO()),cur=hmOf(t.at),n=L.tm.find((x)=>x!==t&&(cur==null||dlM(hmOf(x.at))>=dlM(cur))&&dlM(hmOf(x.at))+(x.min||15)>f.now);
+  pushUndo();if(t.tm&&t.tm.run)pauseT(t);t.at=heroHM(n?hmOf(n.at)+(n.min||15):Math.max(cur==null?0:dlM(cur),f.now)+30);if(t.aa)delete t.aa;
+  logA("позже: "+nmq(t)+" → "+t.at);save();render();note("«"+t.name+"» — на "+t.at)}
+function hwHero(w){const mode=heroMode();
+  if(mode==="dial"){const b=hBox("День","","hdial dl-w hero hero-dial");b.querySelector(".hb-h").remove();const dv=dialView({hero:true});dv.querySelector(".dl-top").prepend(heroSeg(mode));
+    b.appendChild(dv);requestAnimationFrame(()=>dlFit(b));return b}
+  const b=hBox("Сейчас","","hero hero-now"),day=dayISO(),L=heroList(),t=heroCur(L),f=dlFrame(day);b.querySelector(".hb-h").remove();
+  const top=el("div","hero-top");top.appendChild(heroSeg(mode));
+  {const left=L.all.filter((x)=>x!==t||!(t&&t.done)),mn=left.reduce((a,x)=>a+(x.min||0),0);top.appendChild(el("span","hero-left",left.length?"осталось "+left.length+" "+plRu(left.length,["задача","задачи","задач"])+(mn?" · "+hmTxt(mn):""):""))}
+  b.appendChild(top);
+  if(!t){b.classList.add("idle");b.appendChild(el("b","hero-n","На сегодня всё"));b.appendChild(el("div","hero-sub","Задач на сегодня нет. Собери день в «Круге» или добавь задачу в Делах."));return b}
+  const run=!!(t.tm&&t.tm.run),at=hmOf(t.at),late=at!=null&&!t.tm&&dlM(at)<f.now;b.classList.toggle("run",run);b.dataset.hid=t.id;
+  const n=el("b","hero-n"+prioCls(t),t.name);n.title="Открыть задачу";n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};b.appendChild(n);
+  {const p=t.project&&(S.projects||[]).find((x)=>x.id===t.project),pk=isPick(t,day),bits=[];if(p)bits.push(p.name);if(pk)bits.push(t.pick.star?"главное на сегодня ★":"важное на сегодня ◆");
+    const sb=el("div","hero-sub");if(p){const d=el("i");d.style.background="var(--pc-"+(p.color||"gray")+")";sb.appendChild(d)}sb.appendChild(document.createTextNode(bits.join(" · ")||(t.type==="работа"?"Работа":"Дела")));b.appendChild(sb)}
+  const row=el("div","hero-tm"),pl=button("hero-play");pl.innerHTML=ico(run?"pause":"play",26);pl.title=run?"Пауза":"Запустить таймер";pl.setAttribute("aria-label",pl.title);
+  pl.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;toggleT(t);render()};
+  const tx=el("div","hero-tx"),big=el("b","hn-t",t.tm?dlTimerTxt(t):t.min?(t.min>=60?Math.floor(t.min/60)+":"+pad2(t.min%60)+":00":t.min+":00"):"—");if(run)big.dataset.ntid=t.id;
+  tx.append(big,el("small",late?"late":"",at!=null?(late?"опоздание "+hmTxt(f.now-dlM(at))+" · ":"по плану ")+t.at+(t.min?"–"+heroHM(at+t.min):""):"без времени"));
+  const acts=el("div","hero-acts"),ok=icoTxt(button("hero-b ok"),"check","Сделано",15),lt=button("hero-b later","→ Позже");
+  ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};lt.title="Поставить после следующей задачи";lt.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)heroLater(t)};
+  acts.append(ok,lt);row.append(pl,tx,acts);b.appendChild(row);
+  const rest=L.all.filter((x)=>x!==t),nx=el("div","hero-nx");
+  rest.slice(0,6).forEach((x)=>{const a=hmOf(x.at),lx=a!=null&&dlM(a)<f.now,r=el("div","hero-r"+(lx?" late":"")+prioCls(x));r.dataset.hid=x.id;
+    r.append(el("span","hero-at",a!=null?x.at:"—"),el("b",null,(isPick(x,day)?(x.pick.star?"★ ":"◆ "):"")+x.name),el("small",null,lx?"опоздание "+hmTxt(f.now-dlM(a)):(x.min?hmTxt(x.min):"")+(a==null?" · без времени":"")));
+    r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(x)};nx.appendChild(r)});
+  if(rest.length>6)nx.appendChild(el("small","hero-more","ещё "+(rest.length-6)));
+  if(rest.length)b.appendChild(nx);return b}
+/* «Круг» в новом блоке: вместо «Важного», «Без времени» и трёх цифр — день по порядку и полоска загрузки */
+function dlAgenda(s,f,stop){const day=f.day,all=dlTasks(day).filter((t)=>!t.tpl&&!t.link&&!t.archived),tm=all.filter((t)=>hmOf(t.at)!=null).sort((a,b)=>dlM(hmOf(a.at))-dlM(hmOf(b.at))),
+    nt=all.filter((t)=>!t.done&&hmOf(t.at)==null).sort((a,b)=>prioW(b)-prioW(a)),un=UI.dlNt&&nt.length,MAX=7;
+  let list=un?nt:tm.slice();while(!un&&list.length>MAX&&list[0].done)list.shift();
+  const b=el("div","dl-ag"),h=el("div","dl-agh");h.appendChild(el("span",null,un?"Без времени":"День по порядку"));
+  if(nt.length||un){const tg=button("dl-agt",un?"по порядку":"без времени · "+nt.length);tg.onclick=stop(()=>{UI.dlNt=!UI.dlNt;render()});h.appendChild(tg)}b.appendChild(h);
+  if(!list.length)b.appendChild(el("div","dl-e","Со временем ничего нет"));
+  list.slice(0,MAX).forEach((t)=>{const a=hmOf(t.at),late=f.today&&!t.done&&a!=null&&!(t.tm&&t.tm.run)&&dlM(a)<f.now,run=!!(t.tm&&t.tm.run),r=el("div","dl-ar"+(t.done?" done":"")+(late?" late":"")+(run?" run":"")+(t.type==="работа"?" work":"")+prioCls(t));r.dataset.aid=t.id;
+    r.append(el("i"),el("span","dl-aa",a!=null?t.at:"—"),el("b",null,(isPick(t,day)?(t.pick.star?"★ ":"◆ "):"")+t.name),el("small",null,late?"опоздание":t.min?hmTxt(t.min):""));
+    r.title="Открыть задачу";r.onclick=stop(()=>hOpenTask(t));b.appendChild(r)});
+  if(list.length>MAX)b.appendChild(el("small","dl-miss","ещё "+(list.length-MAX)));s.appendChild(b)}
+function dlLoad(s,f){const st=dlStats(f),tot=Math.max(st.win,st.nt,1),w=el("div","dl-load"),bar=el("div","dl-lb"),g=el("u"),r=el("s");
+  g.style.width=(100*Math.min(st.win,st.nt)/tot).toFixed(1)+"%";r.style.width=(st.slack<0?100*(st.nt-st.win)/tot:0).toFixed(1)+"%";bar.append(g,r);
+  const ln=el("div","dl-ln"),it=(l,v,c)=>{const x=el("span",c||null);x.append(document.createTextNode(l+" "),el("b",null,v));ln.appendChild(x)};
+  it("свободно",hmTxt(st.win));it("без времени",hmTxt(st.nt));it(st.slack<0?"не влезает":"запас",hmTxt(Math.abs(st.slack)),st.slack<0?"neg":"pos");
+  w.append(bar,ln);s.appendChild(w)}
+/* привычки без ответа за вчера — одной строкой (в новой раскладке), если их две и больше */
+function habitAskLine(cards){const em=cards.filter((c)=>c.classList.contains("empty"));if(!HOME_NEW()||em.length<2)return cards;
+  const y=addDays(dayISO(),-1),hs=(S.habits||[]).filter((h)=>!h.auto&&!h.daily&&habitSince(h.id)&&habitApplies(h,y)&&!habitHit(h,y)&&!habitSkipped(h.id,y)&&!((S.habitAt||{})[y+"|"+h.id]));
+  const c=el("div","qd-c habit empty yb yb-all"),t=el("div","qd-t");c.appendChild(icoEl("habits",18,"yb-i"));
+  t.append(el("b",null,"Вчера: "+hs.map((h)=>h.name.toLowerCase()).join(", ")),el("small",null,"было?"));
+  const btns=el("div","yb-b"),all=button("yb-yes","Все да"),one=button("yb-one","Отметить"),sk=icoBtn("","minusC","Не считать вчера",15);
+  all.onclick=()=>{pushUndo();hs.forEach((h)=>setHabit(h.id,y,true));logA("отмечено за вчера: "+hs.length);save();render()};
+  one.title="Открыть привычки и отметить по одной";one.onclick=()=>{UI.view="habits";render()};
+  sk.onclick=()=>{pushUndo();hs.forEach((h)=>setSkip(h.id,y,true));save();render()};btns.append(all,one,sk);c.append(t,btns);
+  return [c,...cards.filter((x)=>!x.classList.contains("empty"))]}
 /* ---------- 12.12 (OPEN п. 64) · недостающие виды виджетов: переключатель в шапке, размер плитки не меняется ----------
    Тройка: все / дела / работа. Курение: сегодня / неделя. Финансы: обзор / траты / график. Выбор помнится в S.home.vw. */
 
@@ -9572,12 +9686,13 @@ function piColHead(c,h,k,folded){const p=piProj(k),s=p&&piState(p);if(!s)return;
     w.appendChild(el("div",null,[...new Set(s.needs.map((n)=>n.t))].slice(0,3).join(", ")));b.appendChild(w)}
   c.appendChild(b)}
 /* Работа, канбан: сверху «Нужно от тебя» — задачи со сроком или взятые в работу по всем проектам; под ними сигналы по проектам.
-   Ряд статусов по умолчанию скрыт (кнопка «Статусы», помнит устройство): все открытые задачи лежат в колонках проектов */
-const wkStatOn=()=>read("lifeos.v4.wkstat")===1;
+   Ряд статусов показан; кнопка «Статусы» его прячет (помнит устройство) — тогда все открытые задачи лежат в колонках проектов,
+   а в блок попадают и взятые в работу. Пока ряд показан, взятое в работу видно в нём, в блоке — только задачи со сроком */
+const wkStatOn=()=>read("lifeos.v4.wkstat")!==0;   /* 15.12, вечер: Дмитрий вернул ряд статусов — он показан по умолчанию, кнопка «Статусы» его прячет */
 function wkTop(host){const td=dayISO(),b=el("div","wk-now");
   const hd=el("div","wk-h");hd.appendChild(el("span",null,"Нужно от тебя"));
   const tg=button("wk-tg"+(wkStatOn()?" on":""),"Статусы");tg.title=wkStatOn()?"Скрыть ряд статусов":"Показать ряд статусов: В работу, В процессе, Жду, Готово";tg.onclick=()=>{write("lifeos.v4.wkstat",wkStatOn()?0:1);render()};hd.appendChild(tg);b.appendChild(hd);
-  const key=(t)=>t.due||td,ts=S.tasks.filter((t)=>t.type==="работа"&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer&&(t.due||t.status==="todo"||t.status==="doing"))
+  const key=(t)=>t.due||td,ts=S.tasks.filter((t)=>t.type==="работа"&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer&&(t.due||(!wkStatOn()&&(t.status==="todo"||t.status==="doing"))))
     .sort((x,y)=>key(x)<key(y)?-1:key(x)>key(y)?1:(y.status==="doing")-(x.status==="doing"));
   const all=UI.wkAll;ts.slice(0,all?99:6).forEach((t)=>{const r=el("div","wk-r"),ck=button("ck");ck.setAttribute("aria-label","Отметить сделанной");ck.onclick=(e)=>{e.stopPropagation();complete(t)};r.dataset.wk=t.id;
     const n=el("b",null,t.name);r.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};

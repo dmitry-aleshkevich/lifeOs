@@ -1541,3 +1541,31 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 
 /* 15.12 (аудит Д4, OPEN п. 103): вопрос «Сколько сегодня?» не лежит поверх содержимого — прижат к левому нижнему углу, рядом с кнопкой чата */
 @media (min-width:1100px){.smq{left:96px;bottom:26px;transform:none}body:has(#smq:not([hidden])){padding-bottom:0}}
+
+/* ---------- 15.12 (OPEN п. 112) · новая Главная: блок «Сейчас / Круг» ---------- */
+.hero-seg .dl-sb{padding:5px 14px}
+.hboard .hbox.hero-now{background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--accent) 22%,transparent),transparent 62%),var(--surface-2);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);padding:20px 24px;gap:0;overflow:hidden}
+.hero-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.hero-left{margin-left:auto;color:var(--muted);font-size:12.5px}
+.hero-n{display:block;font-size:30px;line-height:1.15;font-weight:800;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hero-n:hover{text-decoration:underline}
+.hero-sub{display:flex;align-items:center;gap:7px;color:#c5c9c7;font-size:13.5px;margin-top:6px}.hero-sub i{width:8px;height:8px;border-radius:50%;flex:none}
+.hero-tm{display:flex;align-items:center;gap:16px;margin-top:22px}
+.hero-play{width:64px;height:64px;border-radius:50%;border:0;background:#fff;color:#111;display:grid;place-items:center;cursor:pointer;flex:none}.hero-play:hover{transform:scale(1.04)}.hero-now.run .hero-play{background:var(--accent)}
+.hero-tx .hn-t{display:block;font-size:44px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}.hero-tx small{display:block;color:var(--muted);font-size:13px;margin-top:6px}.hero-tx small.late,.hero-r.late .hero-at,.hero-r.late small{color:#ff8a7a}
+.hero-acts{margin-left:auto;display:flex;gap:8px}.hero-b{border:1px solid #3a3d3e;background:transparent;color:#c5c9c7;font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.hero-b:hover{color:var(--ink);border-color:var(--ink)}.hero-b.ok:hover{background:#6fd39b;border-color:#6fd39b;color:#0e1a13}
+.hero-nx{margin-top:26px;border-top:1px solid #ffffff14;padding-top:10px}
+.hero-r{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:14px;cursor:pointer}.hero-r b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hero-r:hover b{text-decoration:underline}
+.hero-at{width:48px;color:var(--muted);font-variant-numeric:tabular-nums}.hero-r small,.hero-more{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.hero-now.idle .hero-sub{max-width:420px;line-height:1.5}
+.dl-hero .dl-now{stroke:#fff}
+.dl-hero .dl-rows{display:grid;grid-template-columns:1fr;gap:4px}
+.dl-ag{display:flex;flex-direction:column;min-height:0}.dl-agh{display:flex;align-items:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:6px 0 4px}.dl-agh span{margin-right:auto}
+.dl-agt{border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer;padding:0}.dl-agt:hover{color:var(--ink)}
+.dl-ar{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid var(--line);cursor:pointer}.dl-ar i{width:4px;height:16px;border-radius:2px;background:var(--done);flex:none}.dl-ar.work i{background:var(--work)}
+.dl-aa{width:38px;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px}.dl-ar b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dl-ar small{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.dl-ar.done b{color:#6d7371;text-decoration:line-through;font-weight:500}.dl-ar.done i{opacity:.4}.dl-ar.late i{background:#ff8a7a}.dl-ar.late .dl-aa,.dl-ar.late small{color:#ff8a7a}.dl-ar.run b{color:#F0A27C}.dl-ar.run i{background:var(--accent)}
+.dl-load{margin-top:auto;padding-top:10px}.dl-lb{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}.dl-lb u{background:#6fd39b}.dl-lb s{background:#ff8a7a}
+.dl-ln{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:11.5px;margin-top:6px;flex-wrap:wrap}.dl-ln b{color:var(--ink)}.dl-ln .neg b{color:#ff8a7a}.dl-ln .pos b{color:#6fd39b}
+.dl.dl-hero{grid-template-columns:minmax(0,1fr) minmax(230px,300px)}
+.yb-all .qd-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yb-yes,.yb-one{border:0;border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}.yb-yes{background:#6fd39b;color:#0e1a13}.yb-one{background:var(--surface-3);color:#c5c9c7}
+.hb-lay{border-bottom:1px solid var(--line);margin-bottom:4px}
