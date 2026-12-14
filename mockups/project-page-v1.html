@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><title>Макет: страница проекта</title>
+<style>
+*{box-sizing:border-box;margin:0}body{background:#111312;color:#eee;font:14px Manrope,system-ui;padding:28px;width:1440px}
+.top{display:flex;align-items:center;gap:14px}.back{color:#8d9290;font-weight:700}
+h1{font-size:26px}.dot{width:12px;height:12px;border-radius:50%;background:#4f8df7}
+.tag{border:1px solid #3a3e3d;border-radius:999px;padding:3px 10px;font-size:12px;color:#c5c9c7}
+.by{margin-left:auto;color:#8d9290;font-size:12.5px;text-align:right;line-height:1.5}.by b{color:#b9a2ff}
+.status{margin:14px 0 18px;background:#1a1d1c;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.5}.status small{display:block;color:#8d9290;font-size:12px;margin-bottom:3px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+.kpi{display:flex;gap:12px;margin-bottom:22px}.k{background:#1a1d1c;border-radius:14px;padding:12px 16px;min-width:150px}.k b{font-size:24px;display:block}.k small{color:#8d9290}
+.k.warn b{color:#F0A27C}.k.q b{color:#b9a2ff}
+.grid{display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start}
+.lab{font-size:11px;letter-spacing:.12em;font-weight:800;color:#8d9290;text-transform:uppercase;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.filters{display:flex;gap:6px}.f{border-radius:999px;padding:4px 10px;font-size:12px;background:#1f2221;color:#c5c9c7;text-transform:none;letter-spacing:0;font-weight:700}.f.on{background:#2f3433;color:#fff}
+table{width:100%;border-collapse:separate;border-spacing:0 6px}th{text-align:left;font-size:11px;color:#8d9290;font-weight:800;padding:0 12px;letter-spacing:.06em;text-transform:uppercase}
+td{background:#1f2221;padding:11px 12px;vertical-align:top;line-height:1.35}td:first-child{border-radius:12px 0 0 12px;font-weight:700}td:last-child{border-radius:0 12px 12px 0;color:#8d9290;font-size:12px;white-space:nowrap}
+.st{border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.s-done{background:#6fd39b22;color:#6fd39b}.s-rev{background:#4f8df722;color:#7fb0ff}.s-wait{background:#F0703C22;color:#F0A27C}.s-work{background:#ffffff14;color:#ddd}.s-todo{background:none;color:#8d9290;border:1px dashed #444}
+.need{color:#F0A27C}.qq{color:#c9b8ff}.mute{color:#555}
+tr.done td{opacity:.55}
+.side .card{background:#1f2221;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:center;margin-bottom:8px;border-left:3px solid #4f8df7}
+.ck{width:18px;height:18px;border:2px solid #666;border-radius:6px;flex:none}.card small{display:block;color:#8d9290;font-size:12px;margin-top:2px}
+.btn{display:block;text-align:center;background:#b9a2ff;color:#14101f;font-weight:800;border-radius:999px;padding:11px;margin:4px 0 8px}
+.msg{background:#171a19;border:1px dashed #3a3e3d;border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;color:#c5c9c7;white-space:pre-line}
+.log{margin-top:18px}.log div{font-size:12.5px;color:#8d9290;padding:5px 0;border-bottom:1px solid #222}.log b{color:#ddd;font-weight:600}
+.note{color:#F0A27C;font-size:12.5px;margin-top:6px;line-height:1.45}
+</style>
+<div class="top"><span class="back">‹ Работа</span><span class="dot"></span><h1>Модный код</h1><span class="tag">Работа</span><span class="tag">клиент: пример</span>
+ <div class="by">ведёт <b>Claude из чата проекта</b><br>обновлено сегодня, 22:10</div></div>
+<div class="status"><small>Где мы</small>Смонтированы 4 ролика из 12. Стоим на исходниках с дрона для роликов 2 и 6; по ролику 3 ждём решения про логотип.</div>
+<div class="kpi"><div class="k"><b>4 / 12</b><small>сдано</small></div><div class="k"><b>3</b><small>в работе</small></div><div class="k warn"><b>2</b><small>ждём от клиента</small></div><div class="k q"><b>3</b><small>открытых вопроса</small></div></div>
+<div class="grid"><div>
+ <div class="lab">Таблица проекта<span class="filters"><span class="f on">Все</span><span class="f">Ждём клиента</span><span class="f">Вопросы</span><span class="f">Сдано</span></span></div>
+ <table><tr><th>Что</th><th>Статус</th><th>Нужно от клиента</th><th>Вопрос</th><th>Обновлено</th></tr>
+ <tr><td>Ролик 1 · 9:16</td><td><span class="st s-rev">на согласовании</span></td><td class="mute">—</td><td class="qq">Ок ли финальные титры?</td><td>14.12</td></tr>
+ <tr><td>Ролик 2 · 9:16</td><td><span class="st s-wait">стоит</span></td><td class="need">Исходники с дрона</td><td class="mute">—</td><td>12.12</td></tr>
+ <tr><td>Ролик 3 · 16:9</td><td><span class="st s-work">в работе</span></td><td class="mute">—</td><td class="qq">Логотип в конце нужен?</td><td>14.12</td></tr>
+ <tr><td>Ролик 4 · 16:9</td><td><span class="st s-work">в работе</span></td><td class="mute">—</td><td class="mute">—</td><td>13.12</td></tr>
+ <tr><td>Ролик 5 · 1:1</td><td><span class="st s-todo">не начат</span></td><td class="mute">—</td><td class="qq">Какая музыка — из их библиотеки?</td><td>11.12</td></tr>
+ <tr><td>Ролик 6 · 9:16</td><td><span class="st s-wait">стоит</span></td><td class="need">Исходники с дрона, брендбук</td><td class="mute">—</td><td>12.12</td></tr>
+ <tr class="done"><td>Ролики 7–10</td><td><span class="st s-done">сдано</span></td><td class="mute">—</td><td class="mute">—</td><td>10.12</td></tr>
+ </table>
+ <div class="note">Строки ведёт Claude по ходу работы; ты можешь поправить любую ячейку — он увидит правку в следующей сессии.</div>
+</div>
+<div class="side">
+ <div class="lab">От меня · 2</div>
+ <div class="card"><span class="ck"></span><div>Запросить у клиента исходники с дрона<small>для роликов 2 и 6 · без даты</small></div></div>
+ <div class="card"><span class="ck"></span><div>Посмотреть ролик 1 перед отправкой<small>15 мин · завтра</small></div></div>
+ <div class="lab" style="margin-top:20px">Запрос клиенту</div>
+ <span class="btn">Скопировать сообщение</span>
+ <div class="msg">Привет! По проекту:
+Нужно от вас:
+• исходники с дрона (ролики 2 и 6)
+• брендбук (ролик 6)
+Вопросы:
+• ок ли финальные титры в ролике 1?
+• нужен ли логотип в конце ролика 3?
+• музыка для ролика 5 — из вашей библиотеки?</div>
+ <div class="log"><div class="lab" style="margin:0 0 4px">Последнее</div>
+  <div><b>22:10</b> ролик 1 → на согласовании</div><div><b>19:40</b> вопрос про логотип (ролик 3)</div><div><b>вчера</b> ролик 4 начат</div></div>
+</div></div>
