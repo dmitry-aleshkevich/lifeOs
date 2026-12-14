@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg = br.new_page(viewport=dict(width=1440, height=1000))
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
     ev = pg.evaluate

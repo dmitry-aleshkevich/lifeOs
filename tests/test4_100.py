@@ -32,8 +32,8 @@ with sync_playwright() as p:
     pg.locator('#pinfo .pi-row').nth(1).locator('.pi-rh b').click(); w()
     pg.click('#pinfo [data-fk="c:%s:need"]' % info()['rows'][1]['id']); pg.keyboard.type('исходники с дрона'); pg.click('#pinfo h2'); w()
     assert pg.locator('#pinfo .pi-row .pi-m.need').count() == 1
-    assert 'исходники с дрона (Ролик 2)' in pg.locator('#pinfo .pi-msg').inner_text()
-    assert pg.locator('#view .col[data-key=mk] .kpi-n').inner_text() == '1'
+    assert 'исходники с дрона (Ролик 2)' in ev("()=>piMessage(S.projects.find(p=>p.id==='mk'))")
+    assert 'исходники с дрона' in pg.locator('#pinfo .pi-box.cl').inner_text()
     # Cmd+Z возвращает таблицу
     n = len(info()['rows']); ev("()=>{piAddRow(S.projects.find(p=>p.id==='mk'),'Лишняя')}"); w(); ev("()=>undoNow()"); w()
     assert len(info()['rows']) == n

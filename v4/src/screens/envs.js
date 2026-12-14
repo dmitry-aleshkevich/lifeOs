@@ -97,14 +97,16 @@ const ENVS={
     const STATO=kbOrder(STAT);
     const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
     const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:isMinT(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k==="focus"?(!t.done&&t.where==="today"&&!!t.focus):k==="today"?(!t.done&&t.where==="today"&&!t.focus):(!t.done&&(t.where||"")===k));
-    const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?!t.status:(!t.done&&(!t.where||t.where==="backlog")));
+    const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?(flat?!t.done&&t.status!=="done":!t.status):(!t.done&&(!t.where||t.where==="backlog")));
+    const flat=work&&!wkStatOn();   /* 15.12 (п. 106): ряд статусов скрыт — все открытые задачи в колонках проектов */
     const board=(label,id,cols,pick,addOpts,x)=>kbBoard(host,Object.assign({label,id,cols,pick,addOpts,base},x||{}));
     const colX=(h,k)=>{if(!k.startsWith("c:"))return;const c=S.cols.find((x)=>x.id===k.slice(2));if(!c)return;
       const tag=h.querySelector(".tag");const nm=el("input","hin vn");nm.type="text";nm.value=c.name;nm.maxLength=30;nm.setAttribute("aria-label","Название колонки");
       nm.onchange=()=>{const v=nm.value.trim();if(v){c.name=v;save()}else nm.value=c.name};if(tag)tag.replaceWith(nm);
       const dv=icoBtn("ib danger","trash","Удалить колонку",15);dv.dataset.a="delcol";dv.setAttribute("aria-label","Удалить колонку");dv.title="Удалить колонку: задачи вернутся в «Нужно делать»";
       dv.onclick=()=>{pushUndo();S.cols=S.cols.filter((x)=>x!==c);S.tasks.forEach((t)=>{if(t.col===c.id)delete t.col});save();render()};h.appendChild(dv)};
-    board("","status",STATO,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k==="focus"?{where:"today",focus:true}:{where:k,col:""},work?null:{colHeadX:colX});
+    if(work)wkTop(host);
+    if(!flat)board("","status",STATO,inStat,(k)=>k==="min"?(work?{status:"",min:1}:{where:"",min:1}):work?{status:k}:k==="focus"?{where:"today",focus:true}:{where:k,col:""},work?null:{colHeadX:colX});
     const pcols=S.projects.filter((p)=>p.type===UI.sys&&!p.hidden&&(work||!/^работа$/i.test(p.name))).map((p)=>[p.id,p.name,p.color]);
     pcols.push(["","Без проекта","gray"]);
     board("Проекты","project",pcols,inProj,(k)=>({project:k,where:""}));

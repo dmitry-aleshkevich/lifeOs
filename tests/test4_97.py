@@ -14,10 +14,10 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=d
   UI.view='tasks';UI.sys='работа';UI.env='kanban';save();render()}"""
 with sync_playwright() as p:
     br = p.chromium.launch()
-    pg = br.new_page(viewport=dict(width=1600, height=1100))
+    pg = br.new_page(viewport=dict(width=1600, height=1300))   # 15.12: над доской появился блок «Нужно от тебя»
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
     ev = pg.evaluate
