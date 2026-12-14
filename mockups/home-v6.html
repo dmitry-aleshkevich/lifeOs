@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>Главная: Сейчас / Круг — макет v6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1011;color:#eef0ef;font:14px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;padding:26px 30px;width:1240px}
+.cap{color:#8b918f;font-size:12.5px;margin:0 0 8px 4px}.cap b{color:#eef0ef}
+.card{background:#17191a;border:1px solid #26292a;border-radius:22px;padding:20px 24px;margin-bottom:26px;width:900px}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.seg{display:inline-flex;background:#101213;border-radius:999px;padding:3px}.seg span{padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:700;color:#8b918f}.seg .on{background:#eef0ef;color:#111}
+.seg.s2 .on{background:#2a2d2e;color:#eef0ef}
+.hd .r{margin-left:auto;color:#8b918f;font-size:12.5px}
+.now{background:linear-gradient(135deg,#3a2216 0%,#1b1d1e 55%);border-color:#F0703C66}
+.now h2{font-size:30px;margin:0 0 4px}.pj{color:#c5c9c7;font-size:13.5px}
+.tm{display:flex;align-items:center;gap:16px;margin-top:18px}.play{width:60px;height:60px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:22px}
+.tm b{font-size:42px;font-weight:300}.tm small{color:#8b918f;display:block}.acts{margin-left:auto;display:flex;gap:8px}.acts span{border:1px solid #3a3d3e;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:#c5c9c7}
+.next{margin-top:18px;border-top:1px solid #ffffff14;padding-top:10px}.nr{display:flex;gap:12px;padding:6px 0}.nr t{color:#8b918f;width:48px}.nr b{font-weight:600;flex:1}.nr small{color:#8b918f}.late{color:#ff8a7a!important}
+.dl{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:start}
+.set{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.st{background:#101213;border-radius:12px;padding:8px 10px}.st small{display:block;color:#8b918f;font-size:11px}.st b{font-size:14px}.st.y b{color:#e6c65a}.st.v b{color:#c9b8ff}
+.lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b918f;font-weight:800;margin:0 0 6px;display:flex}.lab span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:600}
+.ag{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px;border-bottom:1px solid #1f2223}.ag i{width:4px;height:18px;border-radius:2px;flex:none}.ag t{width:44px;color:#8b918f;font-variant-numeric:tabular-nums}.ag b{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ag small{color:#8b918f}
+.ag.done b{color:#6d7371;text-decoration:line-through}.ag.now b{color:#F0A27C}
+.load{margin-top:14px}.lb{height:8px;border-radius:4px;background:#26292a;overflow:hidden;display:flex}.lb u{background:#6fd39b}.lb s{background:#ff8a7a}
+.ln{display:flex;justify-content:space-between;color:#8b918f;font-size:12px;margin-top:6px}.ln b{color:#eef0ef}.ln .bad{color:#ff8a7a}
+.btns{display:flex;gap:8px;margin-top:14px}.btns span{border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;background:#26292a}.btns .p{background:#F0703C;color:#1a0f08}
+.note{color:#8b918f;font-size:12.5px;line-height:1.6;width:900px}
+</style>
+<div class="cap">Состояние <b>«Сейчас»</b> — тянет к действию</div>
+<div class="card now">
+  <div class="hd"><div class="seg"><span class="on">Сейчас</span><span>Круг</span></div><span class="r">осталось 5 задач · 3 ч 10</span></div>
+  <h2>Посмотреть ролик 1</h2><div class="pj">Модный код · главное на сегодня ★</div>
+  <div class="tm"><div class="play">▶</div><div><b>45:00</b><small>по плану 15:30–16:15</small></div><div class="acts"><span>✓ Сделано</span><span>→ Позже</span></div></div>
+  <div class="next"><div class="nr"><t class="late">14:00</t><b>Дело номер 5</b><small class="late">опоздание 1 ч</small></div><div class="nr"><t>16:30</t><b>Записать озвучку выпуска 15</b><small>30 м</small></div><div class="nr"><t>17:30</t><b>Рабочая задача 3</b><small>30 м</small></div></div>
+</div>
+<div class="cap">Состояние <b>«Круг»</b> — понять день, выставить утро и вечер</div>
+<div class="card">
+  <div class="hd"><div class="seg"><span>Сейчас</span><span class="on">Круг</span></div><div class="seg s2"><span class="on">Сегодня</span><span>Завтра</span></div><span class="r">тяни ☀ и ☾ по кругу</span></div>
+  <div class="dl"><div><svg viewBox="0 0 340 340" width="340" height="340">
+<g transform="rotate(-90 170 170)"><circle cx="170" cy="170" r="132" fill="none" stroke="#222526" stroke-width="18"/>
+<circle cx="170" cy="170" r="132" fill="none" stroke="#3a3550" stroke-width="18" stroke-opacity="0.8" stroke-dasharray="274.5 829.4" stroke-dashoffset="-69.1" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#e6c65a" stroke-width="18" stroke-opacity="1" stroke-dasharray="32.6 829.4" stroke-dashoffset="-345.6" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#b9a2ff" stroke-width="18" stroke-opacity="1" stroke-dasharray="32.6 829.4" stroke-dashoffset="-34.6" stroke-linecap="butt"/>
+<circle cx="170" cy="170" r="132" fill="none" stroke="#6fd39b" stroke-width="18" stroke-opacity="0.45" stroke-dasharray="15.3 829.4" stroke-dashoffset="-380.1" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#6fd39b" stroke-width="18" stroke-opacity="0.45" stroke-dasharray="32.6 829.4" stroke-dashoffset="-414.7" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#ff8a7a" stroke-width="18" stroke-opacity="1" stroke-dasharray="1.5 829.4" stroke-dashoffset="-483.8" stroke-linecap="butt"/>
+<circle cx="170" cy="170" r="132" fill="none" stroke="#F0703C" stroke-width="18" stroke-opacity="1" stroke-dasharray="23.9 829.4" stroke-dashoffset="-535.6" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#4f8df7" stroke-width="18" stroke-opacity="1" stroke-dasharray="15.3 829.4" stroke-dashoffset="-570.2" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#4f8df7" stroke-width="18" stroke-opacity="1" stroke-dasharray="15.3 829.4" stroke-dashoffset="-604.8" stroke-linecap="butt"/><circle cx="170" cy="170" r="132" fill="none" stroke="#5a5f5e" stroke-width="18" stroke-opacity="1" stroke-dasharray="32.6 829.4" stroke-dashoffset="-743.0" stroke-linecap="butt"/></g>
+<text x="170" y="16" text-anchor="middle" font-size="11" fill="#6d7371">00</text><text x="328" y="174" text-anchor="middle" font-size="11" fill="#6d7371">06</text><text x="170" y="332" text-anchor="middle" font-size="11" fill="#6d7371">12</text><text x="12" y="174" text-anchor="middle" font-size="11" fill="#6d7371">18</text>
+<line x1="92" y1="248" x2="65" y2="275" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<circle cx="236" cy="284" r="11" fill="#17191a" stroke="#e6c65a" stroke-width="2.5"/><text x="236" y="288" text-anchor="middle" font-size="11" fill="#e6c65a">☀</text>
+<circle cx="204" cy="42" r="11" fill="#17191a" stroke="#b9a2ff" stroke-width="2.5"/><text x="204" y="46" text-anchor="middle" font-size="11" fill="#b9a2ff">☾</text>
+<text x="170" y="150" text-anchor="middle" font-size="11" letter-spacing="1.5" fill="#8b918f" font-weight="800">СВОБОДНО ДО 15:30</text>
+<text x="170" y="196" text-anchor="middle" font-size="50" font-weight="300" fill="#eef0ef">15:00</text>
+<text x="170" y="222" text-anchor="middle" font-size="12.5" fill="#c5c9c7">дальше — Посмотреть ролик 1</text></svg></div>
+  <div>
+    <div class="set"><div class="st y"><small>Подъём</small><b>10:00</b></div><div class="st y"><small>Утро</small><b>Стандарт</b></div><div class="st v"><small>Вечер</small><b>с 01:00</b></div><div class="st v"><small>Отбой</small><b>02:00</b></div></div>
+    <div class="lab">День по порядку <span>без времени · 6</span></div>
+    <div class="ag done"><i style="background:#6fd39b"></i><t>11:00</t><b>Дело номер 2</b><small>30 м</small></div>
+    <div class="ag done"><i style="background:#6fd39b"></i><t>12:00</t><b>Разобрать почту</b><small>1 ч</small></div>
+    <div class="ag"><i style="background:#ff8a7a"></i><t class="late">14:00</t><b>Дело номер 5</b><small class="late">опоздание</small></div>
+    <div class="ag now"><i style="background:#F0703C"></i><t>15:30</t><b>★ Посмотреть ролик 1</b><small>45 м</small></div>
+    <div class="ag"><i style="background:#4f8df7"></i><t>16:30</t><b>◆ Записать озвучку выпуска 15</b><small>30 м</small></div>
+    <div class="ag"><i style="background:#4f8df7"></i><t>17:30</t><b>Рабочая задача 3</b><small>30 м</small></div>
+    <div class="ag"><i style="background:#5a5f5e"></i><t>21:30</t><b>Ужин</b><small>1 ч</small></div>
+    <div class="load"><div class="lb"><u style="width:81%"></u><s style="width:19%"></s></div>
+      <div class="ln"><span>свободно <b>8 ч 45</b></span><span>задач на <b>10 ч 45</b></span><span>не влезает <b class="bad">2 ч</b></span></div></div>
+    <div class="btns"><span class="p">Собрать день</span><span>Опаздываю — сдвинуть</span><span>Без времени · 6</span></div>
+  </div></div>
+</div>
+<div class="note">Что изменилось в круге: кольцо тоньше и спокойнее, сон и ритуалы — приглушённые дуги, задачи — цветом проекта, сделанное бледнеет, «сейчас» — белая стрелка. Справа вместо двух списков («Важное» и «Без времени») — один день по порядку. Вместо трёх цифр — полоска загрузки: видно, влезает ли день.</div>
