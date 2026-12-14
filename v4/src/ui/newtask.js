@@ -137,6 +137,9 @@ function kbBoard(host,o){
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
       fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.prepend(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
+    if(id==="project"&&k){const pj=piProj(k),pi=pj&&pj.info,cn=pi?piCount(piOf(pj)):null,ib=icoBtn("kft kpi"+(UI.pinfo===k?" on":"")+(pi?" has":""),"info","Страница проекта: где мы, таблица, запрос клиенту",14);
+      if(cn&&cn.need+cn.q)ib.appendChild(el("span","kpi-n",String(cn.need+cn.q)));ib.onclick=(e)=>{e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)};h.appendChild(ib);
+      const tg=h.querySelector(".tag");if(tg){tg.classList.add("pi-open");tg.title="Страница проекта";tg.onclick=(e)=>{if(swallow)return;e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)}}}   /* 14.12 (п. 104) */
     if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Этапы проекта";mb.setAttribute("aria-label",mb.title);
       mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);

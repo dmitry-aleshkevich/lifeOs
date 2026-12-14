@@ -19,6 +19,6 @@ function render(){if(DL_DRAG.on){DL_DRAG.pend=true;return}   /* пока тян�
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(S&&UI.eveView&&!peekOn())closeDayScreen(v);else if(xv)VIEWS[UI.view](v);else{ENVS[UI.env].render(v)}document.body.classList.toggle("eclon",!!v.querySelector(".ecl"));selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint();smqPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
-  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();
+  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();piPaint();
   if(UI.focusNew){const q=document.querySelector("#peek .cl-new")||v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
 }

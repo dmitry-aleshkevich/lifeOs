@@ -32,7 +32,7 @@ function plannerView(now){
     days[d]={closed:!!x.closed,auto:!!x.auto,best:x.best||"",picked:(x.all||{}).picked||0,pickDone:(x.all||{}).done||0,rt:x.rt||null}});
   return{schema:1,updatedAt:now,day:dayISO(),
     tasks:S.tasks.filter(want).slice(0,800).map(pvTask),
-    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{})})),
+    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{}),...(p.info?{info:piView(p)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
@@ -44,7 +44,7 @@ function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.day
   d.rt={morning:r("morning"),evening:r("evening")}}
 
 /* --- правки из чата --- */
-const PO_OPS=["edit","done","undone","delete","check","revert","pick","order","step","unstep","focus","start","day","pencil"];
+const PO_OPS=["proj","edit","done","undone","delete","check","revert","pick","order","step","unstep","focus","start","day","pencil"];
 /* 13.12 (задание планировщика, п. 0–6): тройка на любую дату, закрыть день и «лучшее», порядок задач, шаги, фокус и таймер, карандаш.
    Всё отменяется так же: Cmd+Z, «Отменить» на плашке или revert из чата (дни и карандаш — тоже, rec.extra) */
 const poDay=(x)=>/^\d{4}-\d\d-\d\d$/.test(String(x||""))?String(x):"";
@@ -99,6 +99,7 @@ function poRevert(ref){const u=(S.plUndo||{})[ref];if(!u||u.back)return 0;let n=
   const x=u.extra||{};
   if(x.days)Object.entries(x.days).forEach(([d,v])=>{S.days=S.days||{};if(v===null)delete S.days[d];else S.days[d]=v;n++});
   if("pencil" in x){S.pencil=x.pencil;n++}
+  if(x.proj)Object.entries(x.proj).forEach(([id,v])=>{const p=piProj(id);if(!p)return;if(v===null)delete p.info;else p.info=v;n++});
   if(x.close){if(x.close.v===null)delete S.day.close;else S.day.close=x.close.v}
   u.back=NOW();logA("отменены правки из чата "+ref);return n}
 function planOpsApply(d){
@@ -118,6 +119,8 @@ function planOpsApply(d){
       if(o.op==="pencil"){if(!("pencil" in extra))extra.pencil=JSON.parse(JSON.stringify(pencilAll()));
         if(o.text)pencilAdd(o.text,"planner");else if(o.pencil&&o.remove)S.pencil=pencilAll().filter((x)=>x.id!==String(o.pencil));
         logA("из чата: карандаш");n++;return}
+      if(o.op==="proj"){const pj=piFind(o);if(!pj)return;extra.proj=extra.proj||{};if(!(pj.id in extra.proj))extra.proj[pj.id]=pj.info?JSON.parse(JSON.stringify(pj.info)):null;
+        piApply(pj,o);logA("из чата: проект "+pj.name);n++;return}   /* 14.12 (п. 104): страница проекта из чата проекта */
       if(o.op==="order"){const ids=(Array.isArray(o.tasks)?o.tasks:[]).map(String).slice(0,60);ids.forEach((id)=>{if(byId(id))poRemember(rec,id)});if(poOrder(ids)){logA("из чата: порядок "+ids.length);n++}return}
       const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
       if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;
@@ -136,7 +139,8 @@ function planOpsApply(d){
     BATCH=true;try{after.forEach((f)=>{try{f()}catch(e){console.error(e)}})}finally{BATCH=false}
     if(Object.keys(rec).length||Object.keys(extra).length){const u=undoMap[p.id]=undoMap[p.id]||{at:NOW(),tasks:{}};Object.entries(rec).forEach(([k,v])=>{if(!(k in u.tasks))u.tasks[k]=v});
       if(Object.keys(extra).length){u.extra=u.extra||{};if(extra.days){u.extra.days=u.extra.days||{};Object.entries(extra.days).forEach(([d,v])=>{if(!(d in u.extra.days))u.extra.days[d]=v})}
-        if("pencil" in extra&&!("pencil" in u.extra))u.extra.pencil=extra.pencil;if(extra.close&&!u.extra.close)u.extra.close=extra.close}
+        if("pencil" in extra&&!("pencil" in u.extra))u.extra.pencil=extra.pencil;if(extra.close&&!u.extra.close)u.extra.close=extra.close;
+        if(extra.proj){u.extra.proj=u.extra.proj||{};Object.entries(extra.proj).forEach(([k,v])=>{if(!(k in u.extra.proj))u.extra.proj[k]=v})}}
       last=p.id}});
   const old=NOW()-7*864e5;Object.keys(undoMap).forEach((k)=>{if((undoMap[k].at||0)<old)delete undoMap[k]});
   if(!n)return;save();render();poNote("Из чата изменено: "+n,last)}

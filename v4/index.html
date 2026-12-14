@@ -1907,8 +1907,50 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .kb .card.dropnest[data-tip]::after{content:attr(data-tip);position:absolute;left:8px;top:-12px;z-index:5;background:#4C8DF0;color:#fff;font-size:11px;font-weight:700;border-radius:7px;padding:2px 7px;white-space:nowrap;pointer-events:none}
 .card .ftog:has(.fcnt){display:inline-flex;flex-direction:row;align-items:center;width:auto;height:20px;padding:0 7px 0 4px;border-radius:999px}
 .kstage .part{align-items:center}
+
+/* ---------- 14.12 (OPEN п. 104) · страница проекта: панель справа и таблица на весь экран ---------- */
+.kft.kpi{position:relative}.kft.kpi.on{color:var(--accent)}.kpi-n{position:absolute;top:-3px;right:-3px;min-width:14px;height:14px;border-radius:7px;background:var(--accent);color:#1a0f08;font-size:9.5px;font-weight:800;display:grid;place-items:center;padding:0 3px}
+#pinfo{display:flex;flex-direction:column;position:fixed;right:var(--s5);top:var(--s5);bottom:var(--s5);width:min(540px,calc(100vw - 24px));z-index:45;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:-18px 0 50px rgba(0,0,0,.35);overflow:hidden}
+@media (min-width:1100px){body.pinfo{padding-right:calc(540px + var(--s6) + var(--s5))}body.pinfo #rail{display:none}}
+#pinfo .pe-bar{display:flex;align-items:center;gap:6px;padding:12px 14px 8px 22px;color:var(--muted);font-size:13px}#pinfo .pe-cr{margin-right:auto}
+#pinfo .pe-ib,#pifull .pe-ib{height:32px;min-width:32px;border-radius:9px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0 8px}
+#pinfo .pe-ib:hover,#pifull .pe-ib:hover{background:var(--soft);color:var(--ink)}
+#pinfo .pe-sc{flex:1;overflow:auto;padding:4px 24px 28px}#pinfo .pe-ti{font-size:26px;line-height:1.2;font-weight:800;margin:4px 0 4px}
+.pi-by{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.pi-lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:18px 0 8px}
+.pi-f{width:100%;box-sizing:border-box;background:transparent;border:0;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.45;resize:none;outline:none;padding:0;overflow:hidden}
+.pi-f:focus{background:#ffffff0a;border-radius:6px}
+.pi-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.pi-k{background:var(--surface);border-radius:12px;padding:9px 11px}.pi-k b{display:block;font-size:20px}.pi-k small{color:var(--muted);font-size:12px}
+.pi-k.warn b{color:#F0A27C}.pi-k.q b{color:var(--ev,#b9a2ff)}
+.pi-row{background:var(--surface);border-radius:12px;margin-bottom:6px}.pi-row.done{opacity:.55}
+.pi-rh{display:flex;align-items:center;gap:8px;padding:9px 10px 9px 12px;cursor:pointer}.pi-rh b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-m{font-weight:800;font-size:13px}.pi-m.need{color:#F0A27C}.pi-m.q{color:var(--ev,#b9a2ff)}
+.pi-st{border:0;border-radius:999px;padding:3px 9px;font:inherit;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.pi-st.s-done{background:#6fd39b22;color:#6fd39b}.pi-st.s-review{background:#4f8df722;color:#7fb0ff}.pi-st.s-wait{background:#F0703C22;color:#F0A27C}.pi-st.s-work{background:#ffffff14;color:#ddd}.pi-st.s-todo{background:none;color:var(--muted);border:1px dashed #555}
+.pi-rd{padding:2px 12px 12px;display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line)}.pi-rd>input{font-weight:700;margin-top:8px}
+.pi-cl{color:var(--muted);font-size:11.5px;font-weight:700;margin-top:6px}.pi-cl.need{color:#F0A27C}.pi-cl.q{color:var(--ev,#b9a2ff)}
+.pi-del{align-self:flex-start;margin-top:8px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:0}.pi-del:hover{color:var(--danger)}
+.pi-add{border:1.5px dashed var(--line)!important;border-radius:12px;padding:10px 12px!important;margin-top:4px;font-size:13.5px}
+.pi-empty{color:var(--muted);font-size:13px;padding:6px 2px 8px;line-height:1.45}
+.pi-task{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:14px}.pi-task span{flex:1;cursor:pointer}.pi-task span:hover{text-decoration:underline}.pi-task small{color:var(--muted)}
+.pi-task .ck{width:18px;height:18px;min-width:18px;border:2px solid #666;border-radius:6px;background:none;cursor:pointer;padding:0}
+.pi-copy{border:0;border-radius:999px;background:var(--ev,#b9a2ff);color:#14101f;font:inherit;font-weight:800;font-size:13.5px;padding:9px 16px;cursor:pointer}.pi-copy:disabled{opacity:.35;cursor:default}
+#pinfo .pi-copy{width:100%}
+.pi-msg{white-space:pre-wrap;font:inherit;font-size:12.5px;line-height:1.55;color:#c5c9c7;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:8px}
+.pi-log{font-size:12.5px;color:var(--muted);padding:5px 0;border-bottom:1px solid var(--line)}.pi-log b{color:var(--ink);font-weight:600}
+#pifull{position:fixed;inset:16px;z-index:60;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:0 30px 80px rgba(0,0,0,.6);display:flex;flex-direction:column;padding:18px 22px;gap:10px}
+.pf-top{display:flex;align-items:center;gap:14px}.pf-top h2{margin:0;font-size:24px;margin-right:auto}
+.pf-filt{display:flex;gap:6px}.pf-f{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;background:var(--surface);color:#c5c9c7;cursor:pointer}.pf-f.on{background:var(--surface-3);color:var(--ink)}
+#pifull>.pi-f{background:var(--surface);border-radius:12px;padding:10px 14px;font-size:15px}
+.pf-sc{flex:1;overflow:auto}.pf-t{width:100%;border-collapse:separate;border-spacing:0 6px}
+.pf-t th{text-align:left;font-size:11px;color:var(--muted);font-weight:800;padding:0 10px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.pf-t th .pi-f{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);min-width:90px}.pf-h.need .pi-f{color:#F0A27C}.pf-h.q .pi-f{color:var(--ev,#b9a2ff)}
+.pf-t td{background:var(--surface);padding:9px 10px;vertical-align:top}.pf-t td:first-child{border-radius:12px 0 0 12px;min-width:180px}.pf-t td:first-child .pi-f{font-weight:700}.pf-t td:last-child{border-radius:0 12px 12px 0}
+.pf-t td.need .pi-f{color:#F0A27C}.pf-t td.q .pi-f{color:#c9b8ff}.pf-up{color:var(--muted);font-size:12px;white-space:nowrap}.pf-t tr.done td{opacity:.55}
+.pf-t td .pi-f{min-width:140px;font-size:13.5px}
+.kb .col h3 .kft.kpi.has,.kb .col h3 .kft.kpi.on{opacity:1}.kb .col h3 .tag.pi-open{cursor:pointer}.kb .col h3 .tag.pi-open:hover{text-decoration:underline}
 </style>
-<script>window.LIFEOS_BUILD="4f11351458"</script>
+<script>window.LIFEOS_BUILD="ecd51c5a08"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -4276,10 +4318,10 @@ const nmq=(t)=>"«"+String(t&&t.name||"").slice(0,40)+"»";
 let BATCH=false;
 const undo=[];
 /* 13.12: в снимке и порядок этапов проектов (p.parts) — перестановку этапов тоже отменяет Cmd+Z */
-const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null])});
+const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null])});   /* 14.12: и страница проекта (p.info) */
 function pushUndo(){if(BATCH)return;const j=snap();if(undo[undo.length-1]!==j){undo.push(j);if(undo.length>20)undo.shift()}}
 function undoNow(){const j=undo.pop();if(!j)return;logA("отмена");const o=JSON.parse(j);
-  if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts})}save();render()}
+  if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa,inf])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts;if(inf!==undefined){if(inf)p.info=inf;else delete p.info}})}save();render()}
 document.addEventListener("keydown",(e)=>{
   const tg=e.target,typing=tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable);
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undoNow()}
@@ -4621,6 +4663,9 @@ function kbBoard(host,o){
       if(o.colHeadX)o.colHeadX(h,k,items,c)}
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
       fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.prepend(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
+    if(id==="project"&&k){const pj=piProj(k),pi=pj&&pj.info,cn=pi?piCount(piOf(pj)):null,ib=icoBtn("kft kpi"+(UI.pinfo===k?" on":"")+(pi?" has":""),"info","Страница проекта: где мы, таблица, запрос клиенту",14);
+      if(cn&&cn.need+cn.q)ib.appendChild(el("span","kpi-n",String(cn.need+cn.q)));ib.onclick=(e)=>{e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)};h.appendChild(ib);
+      const tg=h.querySelector(".tag");if(tg){tg.classList.add("pi-open");tg.title="Страница проекта";tg.onclick=(e)=>{if(swallow)return;e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)}}}   /* 14.12 (п. 104) */
     if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Этапы проекта";mb.setAttribute("aria-label",mb.title);
       mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
@@ -5438,7 +5483,7 @@ function render(){if(DL_DRAG.on){DL_DRAG.pend=true;return}   /* пока тян�
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(S&&UI.eveView&&!peekOn())closeDayScreen(v);else if(xv)VIEWS[UI.view](v);else{ENVS[UI.env].render(v)}document.body.classList.toggle("eclon",!!v.querySelector(".ecl"));selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint();smqPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
-  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();
+  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();piPaint();
   if(UI.focusNew){const q=document.querySelector("#peek .cl-new")||v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
 }
 /* ---------- «Баг» и «Заметка»: справа две кнопки, окошко, экспорт сообщения в буфер ---------- */
@@ -6339,6 +6384,8 @@ function planProjects(d,seen){const cols=["blue","orange","violet","green","yell
     if(x.price!==undefined&&x.price!==null&&x.price!=="")np.price=String(x.price).slice(0,20);
     if(Array.isArray(x.parts)){const ps=x.parts.map((n)=>String(n||"").trim().slice(0,40)).filter(Boolean).slice(0,5);if(ps.length>1)np.parts=ps.map((n)=>({id:"pt-"+uid(),name:n}))}   /* 12.12 (п. 78): части сразу */
     S.projects.push(np);n++;logA("проект из чата: "+name)})});
+  /* 14.12 (п. 104): проект из op proj с create — до задач того же предложения, чтобы они легли в него */
+  d.proposals.forEach((p)=>{if(!p||p.src!=="planner"||!Array.isArray(p.ops))return;p.ops.forEach((o)=>{if(o&&o.op==="proj"&&o.create&&o.id&&!seen[o.id]){const k=(S.projects||[]).length;piFind(o);if((S.projects||[]).length>k)n++}})});
   return n}
 /* чат-планировщик (src:"planner", INTEGRATION.md п. 6.1): свой день (day), Работа или Дела, пуш до начала; важным становится только main */
 function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x.day||"")?x.day:p.day,day=!dd||dd<today?today:dd,work=x.type==="работа";
@@ -6390,7 +6437,7 @@ function plannerView(now){
     days[d]={closed:!!x.closed,auto:!!x.auto,best:x.best||"",picked:(x.all||{}).picked||0,pickDone:(x.all||{}).done||0,rt:x.rt||null}});
   return{schema:1,updatedAt:now,day:dayISO(),
     tasks:S.tasks.filter(want).slice(0,800).map(pvTask),
-    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{})})),
+    projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{}),...(p.info?{info:piView(p)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
@@ -6402,7 +6449,7 @@ function pvRoutineRecord(iso){if(!iso||!S)return;S.days=S.days||{};const d=S.day
   d.rt={morning:r("morning"),evening:r("evening")}}
 
 /* --- правки из чата --- */
-const PO_OPS=["edit","done","undone","delete","check","revert","pick","order","step","unstep","focus","start","day","pencil"];
+const PO_OPS=["proj","edit","done","undone","delete","check","revert","pick","order","step","unstep","focus","start","day","pencil"];
 /* 13.12 (задание планировщика, п. 0–6): тройка на любую дату, закрыть день и «лучшее», порядок задач, шаги, фокус и таймер, карандаш.
    Всё отменяется так же: Cmd+Z, «Отменить» на плашке или revert из чата (дни и карандаш — тоже, rec.extra) */
 const poDay=(x)=>/^\d{4}-\d\d-\d\d$/.test(String(x||""))?String(x):"";
@@ -6457,6 +6504,7 @@ function poRevert(ref){const u=(S.plUndo||{})[ref];if(!u||u.back)return 0;let n=
   const x=u.extra||{};
   if(x.days)Object.entries(x.days).forEach(([d,v])=>{S.days=S.days||{};if(v===null)delete S.days[d];else S.days[d]=v;n++});
   if("pencil" in x){S.pencil=x.pencil;n++}
+  if(x.proj)Object.entries(x.proj).forEach(([id,v])=>{const p=piProj(id);if(!p)return;if(v===null)delete p.info;else p.info=v;n++});
   if(x.close){if(x.close.v===null)delete S.day.close;else S.day.close=x.close.v}
   u.back=NOW();logA("отменены правки из чата "+ref);return n}
 function planOpsApply(d){
@@ -6476,6 +6524,8 @@ function planOpsApply(d){
       if(o.op==="pencil"){if(!("pencil" in extra))extra.pencil=JSON.parse(JSON.stringify(pencilAll()));
         if(o.text)pencilAdd(o.text,"planner");else if(o.pencil&&o.remove)S.pencil=pencilAll().filter((x)=>x.id!==String(o.pencil));
         logA("из чата: карандаш");n++;return}
+      if(o.op==="proj"){const pj=piFind(o);if(!pj)return;extra.proj=extra.proj||{};if(!(pj.id in extra.proj))extra.proj[pj.id]=pj.info?JSON.parse(JSON.stringify(pj.info)):null;
+        piApply(pj,o);logA("из чата: проект "+pj.name);n++;return}   /* 14.12 (п. 104): страница проекта из чата проекта */
       if(o.op==="order"){const ids=(Array.isArray(o.tasks)?o.tasks:[]).map(String).slice(0,60);ids.forEach((id)=>{if(byId(id))poRemember(rec,id)});if(poOrder(ids)){logA("из чата: порядок "+ids.length);n++}return}
       const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
       if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;
@@ -6494,7 +6544,8 @@ function planOpsApply(d){
     BATCH=true;try{after.forEach((f)=>{try{f()}catch(e){console.error(e)}})}finally{BATCH=false}
     if(Object.keys(rec).length||Object.keys(extra).length){const u=undoMap[p.id]=undoMap[p.id]||{at:NOW(),tasks:{}};Object.entries(rec).forEach(([k,v])=>{if(!(k in u.tasks))u.tasks[k]=v});
       if(Object.keys(extra).length){u.extra=u.extra||{};if(extra.days){u.extra.days=u.extra.days||{};Object.entries(extra.days).forEach(([d,v])=>{if(!(d in u.extra.days))u.extra.days[d]=v})}
-        if("pencil" in extra&&!("pencil" in u.extra))u.extra.pencil=extra.pencil;if(extra.close&&!u.extra.close)u.extra.close=extra.close}
+        if("pencil" in extra&&!("pencil" in u.extra))u.extra.pencil=extra.pencil;if(extra.close&&!u.extra.close)u.extra.close=extra.close;
+        if(extra.proj){u.extra.proj=u.extra.proj||{};Object.entries(extra.proj).forEach(([k,v])=>{if(!(k in u.extra.proj))u.extra.proj[k]=v})}}
       last=p.id}});
   const old=NOW()-7*864e5;Object.keys(undoMap).forEach((k)=>{if((undoMap[k].at||0)<old)delete undoMap[k]});
   if(!n)return;save();render();poNote("Из чата изменено: "+n,last)}
@@ -9389,6 +9440,143 @@ function pencilPop(btn){closePop();const p=el("div","pop pnpop");p.appendChild(i
   setTimeout(()=>document.addEventListener("pointerdown",out,true),0)}
 function pencilPair(b){const w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
   if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}
+/* ---------- 14.12 (OPEN п. 104, макет mockups/project-page-v1.png) · страница проекта ----------
+   На канбане проект — по-прежнему колонка с задачами; «ⓘ» в шапке колонки открывает панель справа (как у задачи),
+   «Развернуть» — таблицу на весь экран. Данные — p.info:
+     {st — «где мы», at, by ("claude" | "me"), cols [{id,name,kind:"need"|"q"|"text"}], rows [{id,name,s,c:{колонка:текст},up}], log [{at,t,by}]}
+   Ведёт Claude из чата проекта операцией proj (INTEGRATION.md п. 6.3, шаблон docs/LIFEOS-PROJECT.md); любую ячейку правишь сам. */
+const PI_ST={todo:"не начат",work:"в работе",review:"на согласовании",wait:"стоит",done:"сдано"};
+const PI_DEF=()=>[{id:"need",name:"Нужно от клиента",kind:"need"},{id:"q",name:"Вопрос",kind:"q"}];
+const PI_FILT={all:"Все",need:"Ждём клиента",q:"Вопросы",done:"Сдано"};
+const piProj=(id)=>(S.projects||[]).find((p)=>p.id===id)||null;
+function piOf(p,make){if(!p)return null;if(!p.info&&make)p.info={st:"",cols:PI_DEF(),rows:[],log:[]};const i=p.info;
+  if(i){if(!Array.isArray(i.cols)||!i.cols.length)i.cols=PI_DEF();if(!Array.isArray(i.rows))i.rows=[];if(!Array.isArray(i.log))i.log=[]}return i}
+const piCell=(r,c)=>String((r.c||{})[c.id]||"").trim();
+const piHas=(i,r,k)=>r.s!=="done"&&i.cols.some((c)=>c.kind===k&&piCell(r,c));
+function piCount(i){const R=i.rows;return {all:R.length,done:R.filter((r)=>r.s==="done").length,work:R.filter((r)=>r.s==="work"||r.s==="review").length,
+  need:R.filter((r)=>piHas(i,r,"need")).length,q:R.filter((r)=>piHas(i,r,"q")).length}}
+function piLog(i,t,by){i.log.push({at:NOW(),t:String(t).slice(0,160),by:by||"me"});if(i.log.length>40)i.log.splice(0,i.log.length-40)}
+const piStKey=(v)=>{const s=String(v||"").trim().toLowerCase();if(PI_ST[s])return s;const k=Object.keys(PI_ST).find((x)=>PI_ST[x]===s);return k||""};
+/* сообщение клиенту: всё недостающее и все вопросы по открытым строкам */
+function piMessage(p){const i=piOf(p);if(!i)return "";const need=[],q=[];
+  i.rows.forEach((r)=>{if(r.s==="done")return;i.cols.forEach((c)=>{const v=piCell(r,c);if(!v)return;if(c.kind==="need")need.push(v+" ("+r.name+")");else if(c.kind==="q")q.push(v+" ("+r.name+")")})});
+  if(!need.length&&!q.length)return "";
+  return "Привет! По проекту «"+p.name+"»:"+(need.length?"\nНужно от вас:\n"+need.map((x)=>"• "+x).join("\n"):"")+(q.length?"\nВопросы:\n"+q.map((x)=>"• "+x).join("\n"):"")}
+function piCopy(p,btn){const m=piMessage(p);if(!m)return;const ok=()=>{if(btn){btn.textContent="Скопировано ✓";setTimeout(()=>{btn.textContent="Скопировать сообщение"},1500)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m).then(ok,()=>{});ok()}
+const piWhen=(ts)=>{if(!ts)return "";const d=new Date(ts),day=dayOf(ts),t=pad2(d.getHours())+":"+pad2(d.getMinutes());
+  return day===dayISO()?"сегодня, "+t:day===addDays(dayISO(),-1)?"вчера, "+t:dm(day)+", "+t};
+const piTouch=(i,r)=>{i.at=NOW();i.by="me";if(r)r.up=dayISO()};
+/* правка строки и статуса */
+function piSetSt(p,r,s){const i=piOf(p);if(!PI_ST[s]||r.s===s)return;pushUndo();r.s=s;piTouch(i,r);piLog(i,r.name+" → "+PI_ST[s]);save();render()}
+function piStMenu(p,r,x,y){popup(x,y,Object.keys(PI_ST).map((k)=>[(r.s===k?"✓ ":"    ")+PI_ST[k],()=>piSetSt(p,r,k)]))}
+function piAddRow(p,name){const nm=String(name||"").trim().slice(0,120);if(!nm)return;const i=piOf(p,true);pushUndo();
+  i.rows.push({id:"r-"+uid(),name:nm,s:"todo",c:{},up:dayISO()});piTouch(i);save();render()}
+function piDelRow(p,r){const i=piOf(p);pushUndo();i.rows=i.rows.filter((x)=>x!==r);piTouch(i);save();render()}
+function piRowMenu(p,r,x,y){popup(x,y,[["Статус ›",null,()=>Object.keys(PI_ST).map((k)=>[(r.s===k?"✓ ":"    ")+PI_ST[k],()=>piSetSt(p,r,k)])],"-",["🗑 Удалить строку",()=>piDelRow(p,r)]])}
+const piChip=(p,r)=>{const b=button("pi-st s-"+(r.s||"todo"),PI_ST[r.s]||PI_ST.todo);b.title="Статус — нажми, чтобы сменить";
+  b.onclick=(e)=>{e.stopPropagation();const q=b.getBoundingClientRect();piStMenu(p,r,q.left,q.bottom+4)};return b};
+/* поле, которое переживает перерисовку: фокус и курсор возвращаются по data-fk */
+function piField(tag,fk,val,ph,put){const f=el(tag,"pi-f");f.dataset.fk=fk;if(tag==="textarea")f.rows=1;f.value=val||"";f.placeholder=ph||"";
+  f.addEventListener("focus",pushUndo);f.oninput=()=>{put(f.value);save();if(tag==="textarea"){f.style.height="auto";f.style.height=f.scrollHeight+"px"}};
+  f.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Escape")f.blur();if(e.key==="Enter"&&tag==="input")f.blur()};
+  f.onchange=()=>setTimeout(render,0);return f}   /* после ухода фокуса: новое поле уже в фокусе, piKeep его вернёт */
+function piKeep(host){const a=document.activeElement;if(!a||!host||!host.contains(a)||!a.dataset||!a.dataset.fk)return null;
+  return {fk:a.dataset.fk,s:a.selectionStart,e:a.selectionEnd}}
+function piRestore(host,k){if(!k)return;const f=host.querySelector('[data-fk="'+k.fk+'"]');if(!f)return;f.focus();try{f.setSelectionRange(k.s,k.e)}catch{}}
+function piFit(host){host.querySelectorAll("textarea.pi-f").forEach((t)=>{t.style.height="auto";t.style.height=Math.max(t.scrollHeight,20)+"px"})}
+const piAddInput=(p,fk)=>{const a=el("input","pi-f pi-add");a.dataset.fk=fk;a.placeholder="＋ Строка: что сделать (Enter)";
+  a.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"&&a.value.trim()){piAddRow(p,a.value);const n=document.querySelector('[data-fk="'+fk+'"]');if(n)n.focus()}else if(e.key==="Escape")a.blur()};return a};
+
+/* ---------- панель справа ---------- */
+function piOpen(id){UI.pinfo=id;UI.open=null;UI.pfull=null;UI.prow=null;render()}
+function piClose(){UI.pinfo=null;UI.prow=null;render()}
+function piPaint(){let d=document.getElementById("pinfo");if(UI.open)UI.pinfo=null;
+  const p=UI.pinfo&&UI.view==="tasks"?piProj(UI.pinfo):null;document.body.classList.toggle("pinfo",!!p&&!UI.pfull);
+  if(!p){if(d)d.remove();UI.pinfo=null;piFullPaint();return}
+  const keep=piKeep(d),sc0=d?d.querySelector(".pe-sc").scrollTop:0;
+  if(!d){d=el("aside");d.id="pinfo";d.setAttribute("aria-label","Проект");d.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(d)}
+  d.innerHTML="";const i=piOf(p)||{st:"",cols:PI_DEF(),rows:[],log:[]},c=piCount(i);
+  const bar=el("div","pe-bar");bar.appendChild(el("span","pe-cr",(p.type==="работа"?"Работа":"Дела")+" › проект"));
+  const fu=icoTxt(button("pe-ib pi-wide"),"list","Развернуть",14);fu.title="Таблица на весь экран";fu.onclick=()=>{UI.pfull=p.id;render()};
+  const x=button("pe-ib","✕");x.title="Закрыть (Esc)";x.setAttribute("aria-label","Закрыть");x.onclick=piClose;bar.append(fu,x);
+  const sc=el("div","pe-sc");
+  const h=el("h2","pe-ti",p.name);sc.appendChild(h);
+  if(i.at)sc.appendChild(el("div","pi-by",(i.by==="claude"?"ведёт Claude из чата проекта · ":"")+"обновлено "+piWhen(i.at)));
+  sc.appendChild(el("div","pi-lab","Где мы"));
+  sc.appendChild(piField("textarea","st",i.st,"Одна-две фразы: что сделано и на чём стоим",(v)=>{const j=piOf(p,true);j.st=v;piTouch(j)}));
+  if(c.all){const k=el("div","pi-kpi");[[c.done+" / "+c.all,"сдано",""],[c.work,"в работе",""],[c.need,"ждём клиента","warn"],[c.q,"вопросы","q"]].forEach(([v,l,cl])=>{const b=el("div","pi-k "+cl);b.append(el("b",null,String(v)),el("small",null,l));k.appendChild(b)});sc.appendChild(k)}
+  sc.appendChild(el("div","pi-lab","Таблица"));
+  i.rows.forEach((r)=>{const open=UI.prow===r.id,row=el("div","pi-row"+(r.s==="done"?" done":"")+(open?" open":""));row.dataset.rid=r.id;
+    const hd=el("div","pi-rh");hd.appendChild(el("b",null,r.name));if(piHas(i,r,"need"))hd.appendChild(el("span","pi-m need","⚠"));if(piHas(i,r,"q"))hd.appendChild(el("span","pi-m q","?"));hd.appendChild(piChip(p,r));
+    hd.onclick=()=>{UI.prow=open?null:r.id;render()};hd.oncontextmenu=(e)=>{e.preventDefault();piRowMenu(p,r,e.clientX,e.clientY)};row.appendChild(hd);
+    if(open){const g=el("div","pi-rd");g.appendChild(piField("input","n:"+r.id,r.name,"Название",(v)=>{if(v.trim()){r.name=v.trim();piTouch(i,r)}}));
+      i.cols.forEach((cl)=>{g.appendChild(el("small","pi-cl"+(cl.kind!=="text"?" "+cl.kind:""),cl.name));g.appendChild(piField("textarea","c:"+r.id+":"+cl.id,(r.c||{})[cl.id],"—",(v)=>{r.c=r.c||{};if(v.trim())r.c[cl.id]=v;else delete r.c[cl.id];piTouch(i,r)}))});
+      const del=icoTxt(button("pi-del"),"trash","Удалить строку",13);del.onclick=()=>piDelRow(p,r);g.appendChild(del);row.appendChild(g)}
+    sc.appendChild(row)});
+  if(!i.rows.length)sc.appendChild(el("div","pi-empty","Пока пусто. Добавь строку сам или подключи чат проекта: положи в его папку docs/LIFEOS-PROJECT.md из LifeOS."));
+  sc.appendChild(piAddInput(p,"add"));
+  const ts=S.tasks.filter((t)=>t.project===p.id&&!t.done&&!t.link&&!t.archived&&!t.tpl&&!t.routine);
+  if(ts.length){sc.appendChild(el("div","pi-lab","Задачи · "+ts.length));
+    ts.slice(0,10).forEach((t)=>{const r=el("div","pi-task"),ck=button("ck");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();complete(t)};
+      const n=el("span",null,t.name);n.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};r.append(ck,n,el("small",null,dateLabel(t)));sc.appendChild(r)})}
+  const msg=piMessage(p);if(msg){sc.appendChild(el("div","pi-lab","Запрос клиенту"));const cb=button("pi-copy","Скопировать сообщение");cb.onclick=()=>piCopy(p,cb);sc.append(cb,el("pre","pi-msg",msg))}
+  if(i.log.length){sc.appendChild(el("div","pi-lab","Последнее"));i.log.slice(-6).reverse().forEach((l)=>{const r=el("div","pi-log");r.append(el("b",null,piWhen(l.at)),document.createTextNode(" "+l.t));sc.appendChild(r)})}
+  d.append(bar,sc);piFit(d);sc.scrollTop=sc0;piRestore(d,keep);piFullPaint()}
+
+/* ---------- таблица на весь экран ---------- */
+function piFullPaint(){let w=document.getElementById("pifull");const p=UI.pfull&&UI.view==="tasks"?piProj(UI.pfull):null;
+  if(!p){if(w)w.remove();UI.pfull=null;return}
+  const keep=piKeep(w),sy=w?w.querySelector(".pf-sc").scrollTop:0;
+  if(!w){w=el("div");w.id="pifull";w.setAttribute("role","dialog");w.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(w)}
+  w.innerHTML="";const i=piOf(p,true),c=piCount(i),f=UI.pfilt||"all";
+  const top=el("div","pf-top");top.append(el("h2",null,p.name));
+  const fl=el("div","pf-filt");Object.keys(PI_FILT).forEach((k)=>{const b=button("pf-f"+(f===k?" on":""),PI_FILT[k]+(k==="need"?" · "+c.need:k==="q"?" · "+c.q:k==="done"?" · "+c.done:""));b.dataset.f=k;b.onclick=()=>{UI.pfilt=k;render()};fl.appendChild(b)});
+  const cp=button("pi-copy","Скопировать запрос клиенту");cp.disabled=!piMessage(p);cp.onclick=()=>piCopy(p,cp);
+  const x=button("pe-ib","✕");x.title="Свернуть в панель (Esc)";x.setAttribute("aria-label","Закрыть");x.onclick=()=>{UI.pfull=null;render()};top.append(fl,cp,x);w.appendChild(top);
+  w.appendChild(piField("textarea","fst",i.st,"Где мы: одна-две фразы",(v)=>{i.st=v;piTouch(i)}));
+  const sc=el("div","pf-sc"),tb=el("table","pf-t"),hr=el("tr");
+  hr.append(el("th",null,"Что"),el("th",null,"Статус"));
+  i.cols.forEach((cl)=>{const th=el("th","pf-h "+cl.kind),inp=piField("input","h:"+cl.id,cl.name,"Столбец",(v)=>{if(v.trim())cl.name=v.trim()});th.appendChild(inp);
+    th.oncontextmenu=(e)=>{e.preventDefault();popup(e.clientX,e.clientY,[["Тип: "+({need:"нужно от клиента",q:"вопрос",text:"текст"})[cl.kind]+" ›",null,()=>[["need","Нужно от клиента"],["q","Вопрос"],["text","Текст"]].map(([k,l])=>[(cl.kind===k?"✓ ":"    ")+l,()=>{pushUndo();cl.kind=k;piTouch(i);save();render()}])],"-",["🗑 Удалить столбец",()=>{pushUndo();i.cols=i.cols.filter((y)=>y!==cl);i.rows.forEach((r)=>{if(r.c)delete r.c[cl.id]});piTouch(i);save();render()}]])};hr.appendChild(th)});
+  hr.appendChild(el("th",null,"Обновлено"));
+  {const th=el("th","pf-h"),a=el("input","pi-f");a.dataset.fk="newcol";a.placeholder="＋ столбец";a.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Escape"){a.blur();return}if(e.key!=="Enter"||!a.value.trim())return;pushUndo();i.cols.push({id:"c-"+uid(),name:a.value.trim().slice(0,40),kind:"text"});piTouch(i);save();render()};th.appendChild(a);hr.appendChild(th)}
+  tb.appendChild(hr);
+  i.rows.filter((r)=>f==="all"||(f==="done"?r.s==="done":piHas(i,r,f))).forEach((r)=>{const tr=el("tr",r.s==="done"?"done":"");tr.dataset.rid=r.id;
+    const n=el("td");n.appendChild(piField("input","fn:"+r.id,r.name,"",(v)=>{if(v.trim()){r.name=v.trim();piTouch(i,r)}}));tr.appendChild(n);
+    const s=el("td");s.appendChild(piChip(p,r));tr.appendChild(s);
+    i.cols.forEach((cl)=>{const td=el("td",cl.kind);td.appendChild(piField("textarea","f:"+r.id+":"+cl.id,(r.c||{})[cl.id],"—",(v)=>{r.c=r.c||{};if(v.trim())r.c[cl.id]=v;else delete r.c[cl.id];piTouch(i,r)}));tr.appendChild(td)});
+    tr.appendChild(el("td","pf-up",r.up?dm(r.up):""));tr.appendChild(el("td"));
+    tr.oncontextmenu=(e)=>{if(e.target.closest("textarea,input"))return;e.preventDefault();piRowMenu(p,r,e.clientX,e.clientY)};tb.appendChild(tr)});
+  sc.append(tb,piAddInput(p,"fadd"));w.appendChild(sc);piFit(w);sc.scrollTop=sy;piRestore(w,keep)}
+document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!(UI.pfull||UI.pinfo)||document.querySelector(".pop"))return;
+  const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"))return;e.preventDefault();if(UI.pfull)UI.pfull=null;else UI.pinfo=null;render()});
+
+/* ---------- из чата проекта: op proj (INTEGRATION.md п. 6.3) ---------- */
+function piFind(o){const ref=String(o.project||"").trim();if(!ref)return null;
+  let p=planProjFind(ref,"работа")||planProjFind(ref,"дела");if(p||!o.create)return p;
+  const cols=["blue","orange","violet","green","yellow","gray"];p={id:"p-"+uid(),name:ref.slice(0,40),color:cols[(S.projects||[]).length%cols.length],type:o.type==="дела"?"дела":"работа"};
+  (S.projects=S.projects||[]).push(p);logA("проект из чата проекта: "+p.name);return p}
+function piApply(p,o){const i=piOf(p,true);
+  if(typeof o.status==="string")i.st=o.status.trim().slice(0,600);
+  const colBy=(name)=>i.cols.find((c)=>c.name.toLowerCase()===String(name).trim().toLowerCase());
+  if(Array.isArray(o.cols)){const nc=o.cols.map((x)=>typeof x==="string"?{name:x}:x||{}).filter((x)=>String(x.name||"").trim()).slice(0,12).map((x)=>{const old=colBy(x.name),kind=["need","q","text"].includes(x.kind)?x.kind:old?old.kind:"text";
+      return old?Object.assign(old,{kind}):{id:"c-"+uid(),name:String(x.name).trim().slice(0,40),kind}});if(nc.length)i.cols=nc}
+  (Array.isArray(o.remove)?o.remove:[]).forEach((ref)=>{const s=String(ref).toLowerCase();const r=i.rows.find((x)=>x.id===String(ref)||x.name.toLowerCase()===s);if(r){i.rows=i.rows.filter((x)=>x!==r);piLog(i,"убрано: "+r.name,"claude")}});
+  (Array.isArray(o.rows)?o.rows:[]).slice(0,300).forEach((x)=>{if(!x)return;const nm=String(x.name||"").trim().slice(0,120);
+    let r=i.rows.find((y)=>x.id&&y.id===String(x.id))||(nm&&i.rows.find((y)=>y.name.toLowerCase()===nm.toLowerCase()));
+    if(!r){if(!nm)return;r={id:String(x.id||"r-"+uid()),name:nm,s:"todo",c:{},up:dayISO()};i.rows.push(r)}else if(nm)r.name=nm;
+    const s=piStKey(x.status);if(s&&s!==r.s){if(r.s||x.status)piLog(i,r.name+" → "+PI_ST[s],"claude");r.s=s}
+    if(x.cells&&typeof x.cells==="object")Object.entries(x.cells).forEach(([k,v])=>{let cl=i.cols.find((c)=>c.id===k)||colBy(k);
+      if(!cl){if(i.cols.length>=12)return;cl={id:"c-"+uid(),name:String(k).slice(0,40),kind:"text"};i.cols.push(cl)}
+      r.c=r.c||{};const t=v==null?"":String(v).trim().slice(0,400);if(t)r.c[cl.id]=t;else delete r.c[cl.id]});
+    r.up=dayISO()});
+  if(typeof o.log==="string"&&o.log.trim())piLog(i,o.log.trim(),"claude");
+  i.at=NOW();i.by="claude"}
+/* витрина для чатов: как выглядит таблица сейчас (с правками Дмитрия) */
+function piView(p){const i=p.info;if(!i)return undefined;
+  return {status:i.st||"",updatedAt:i.at||0,cols:i.cols.map((c)=>({name:c.name,kind:c.kind})),
+    rows:i.rows.slice(0,300).map((r)=>{const c={};i.cols.forEach((cl)=>{const v=piCell(r,cl);if(v)c[cl.name]=v});return {id:r.id,name:r.name,status:r.s||"todo",cells:c,up:r.up||""}})}}
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

@@ -77,6 +77,8 @@ function planProjects(d,seen){const cols=["blue","orange","violet","green","yell
     if(x.price!==undefined&&x.price!==null&&x.price!=="")np.price=String(x.price).slice(0,20);
     if(Array.isArray(x.parts)){const ps=x.parts.map((n)=>String(n||"").trim().slice(0,40)).filter(Boolean).slice(0,5);if(ps.length>1)np.parts=ps.map((n)=>({id:"pt-"+uid(),name:n}))}   /* 12.12 (п. 78): части сразу */
     S.projects.push(np);n++;logA("проект из чата: "+name)})});
+  /* 14.12 (п. 104): проект из op proj с create — до задач того же предложения, чтобы они легли в него */
+  d.proposals.forEach((p)=>{if(!p||p.src!=="planner"||!Array.isArray(p.ops))return;p.ops.forEach((o)=>{if(o&&o.op==="proj"&&o.create&&o.id&&!seen[o.id]){const k=(S.projects||[]).length;piFind(o);if((S.projects||[]).length>k)n++}})});
   return n}
 /* чат-планировщик (src:"planner", INTEGRATION.md п. 6.1): свой день (day), Работа или Дела, пуш до начала; важным становится только main */
 function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x.day||"")?x.day:p.day,day=!dd||dd<today?today:dd,work=x.type==="работа";
