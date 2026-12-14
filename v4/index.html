@@ -2022,8 +2022,12 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .dl.dl-hero{grid-template-columns:minmax(0,1fr) minmax(230px,300px)}
 .yb-all .qd-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yb-yes,.yb-one{border:0;border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}.yb-yes{background:#6fd39b;color:#0e1a13}.yb-one{background:var(--surface-3);color:#c5c9c7}
 .hb-lay{border-bottom:1px solid var(--line);margin-bottom:4px}
+
+/* ---------- 15.12 · цвет проекта в редакторе проектов ---------- */
+.prow .pcol{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none;padding:0}.prow .pcol:hover{transform:scale(1.15)}
+.pcols{display:flex;gap:8px;padding:4px 4px 10px 34px}.pcs{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;padding:0}.pcs:hover{transform:scale(1.15)}.pcs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 </style>
-<script>window.LIFEOS_BUILD="a9596cd1cc"</script>
+<script>window.LIFEOS_BUILD="97c3961e97"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -5684,7 +5688,12 @@ function projOpen(){
     e.innerHTML=p.hidden?'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9.5 6a14 14 0 0 1-3 3.4M6.3 7.6C4.3 9 3 11 2.5 12c1 1.5 4.5 6 9.5 6 1.4 0 2.7-.4 3.8-.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
       :'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M2.5 12C3.5 10.5 7 6 12 6s8.5 4.5 9.5 6c-1 1.5-4.5 6-9.5 6S3.5 13.5 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
     e.onclick=()=>{pushUndo();projHide(p,!p.hidden);logA("проект "+(p.hidden?"скрыт":"показан")+": "+p.name);save();draw();render()};
-    r.append(g,n,pr,e,dl);ul.appendChild(r);
+    /* 15.12: цвет проекта — кружок слева от названия, по клику ряд цветов */
+    const cb=button("pcol");cb.title="Цвет проекта";cb.setAttribute("aria-label",cb.title);cb.style.background="var(--pc-"+(p.color||"gray")+")";
+    cb.onclick=(ev)=>{ev.stopPropagation();const old=r.nextElementSibling;if(old&&old.classList.contains("pcols")){old.remove();return}ul.querySelectorAll(".pcols").forEach((x)=>x.remove());
+      const box=el("div","pcols");["orange","red","yellow","green","aqua","blue","violet","gray"].forEach((c)=>{const s=button("pcs"+((p.color||"gray")===c?" on":""));s.dataset.c=c;s.title=c;s.style.background="var(--pc-"+c+")";
+        s.onclick=()=>{pushUndo();p.color=c;logA("цвет проекта: "+p.name+" → "+c);save();draw();render()};box.appendChild(s)});r.after(box)};
+    r.append(g,cb,n,pr,e,dl);ul.appendChild(r);
     rowDrag(g,r,ul,()=>{pushUndo();projReorder([...ul.children].map((c)=>c.dataset.pid));logA("порядок проектов изменён");save();render()})})};
   const all=(on)=>{pushUndo();projList().forEach((p)=>projHide(p,on));save();draw();render()};
   hide.onclick=()=>all(true);show.onclick=()=>all(false);
@@ -8461,7 +8470,9 @@ function hwFin(){const v=hbV("fin","home"),d=FIN_DOC,b=!d||v==="home"?hwFinHome(
 const ECL=[["tom","Завтра",5],["mark","Отметить",2],["agent","Агент",0],["fin","Финансы",5],["sum","Итог",0]];
 const FIN_BOT="https://t.me/Finance_aleshkevich_bot";
 const finMeasured=()=>!!(typeof FIN_DOC!=="undefined"&&FIN_DOC&&FIN_DOC.day===dayISO());
-const eclSteps=()=>ECL.filter(([k])=>k!=="fin"||!finMeasured());
+/* 15.12 (п. 113): вечер в два шага — «Завтра» и «Отметить», потом итог. Шаги «Агент» и «Финансы» убраны
+   (вопросы агента дублировали шаг «Завтра», финансы ведутся в чате); «лучшее за день» переехало в «Отметить» */
+const eclSteps=()=>ECL.filter(([k])=>k!=="fin"&&k!=="agent");
 const eclOpen=()=>!!(S&&S.day&&S.day.close&&!S.day.close.done);
 const eclView=()=>!!UI.eveView&&!(eclOpen()&&S.day.phase==="evening");
 function eclCur(){const st=eclSteps(),k=eclView()?(UI.eveStep||"tom"):(S.day.close&&S.day.close.k)||"tom";
@@ -8626,7 +8637,11 @@ function eclMark(b){const day=dayISO(),card=el("div","ecl-card");b.appendChild(c
         mk("close","Не сделал",nn,()=>{S.day.close=S.day.close||{};const o=S.day.close.hno=S.day.close.hno||{};if(nn)delete o[h.id];else{o[h.id]=1;setHabit(h.id,day,false);setSkip(h.id,day,false)}save();render()}),
         mk("minusC","Не считать сегодня",sk,()=>{setSkip(h.id,day,!sk);if(!sk)setHabit(h.id,day,false);save();render()}));card.appendChild(r)})}
   if(card.children.length===1)card.appendChild(el("div","ecl-empty","Отмечать нечего"));
-  eclFoot(b,"Enter — всё верно",eclNextBtn("Дальше"))}
+  {const r=el("div","ecl-aq"),bx=el("div","tx"),inp=el("input","ecl-in");r.appendChild(icoEl("spark",16,"qi"));bx.appendChild(el("b",null,"Что сегодня было лучшим?"));
+    inp.id="eclbest";inp.placeholder="одной фразой, можно пропустить";inp.value=((S.days||{})[day]||{}).best||"";
+    inp.onchange=()=>{S.days=S.days||{};const d=S.days[day]=S.days[day]||{};const v=inp.value.trim().slice(0,200);if(v)d.best=v;else delete d.best;save()};
+    inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();inp.onchange();eclNext()}};bx.appendChild(inp);r.appendChild(bx);card.appendChild(r)}
+  eclFoot(b,"Enter — всё верно",eclNextBtn("К итогу"))}
 
 /* шаг 3 «Агент»: 2–3 вопроса по поводу — простые правила без ИИ; ответы сразу меняют завтра */
 function eclQs(){const day=dayISO(),tom=dlTom(),q=[];

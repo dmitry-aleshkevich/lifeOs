@@ -8,7 +8,9 @@
 const ECL=[["tom","Завтра",5],["mark","Отметить",2],["agent","Агент",0],["fin","Финансы",5],["sum","Итог",0]];
 const FIN_BOT="https://t.me/Finance_aleshkevich_bot";
 const finMeasured=()=>!!(typeof FIN_DOC!=="undefined"&&FIN_DOC&&FIN_DOC.day===dayISO());
-const eclSteps=()=>ECL.filter(([k])=>k!=="fin"||!finMeasured());
+/* 15.12 (п. 113): вечер в два шага — «Завтра» и «Отметить», потом итог. Шаги «Агент» и «Финансы» убраны
+   (вопросы агента дублировали шаг «Завтра», финансы ведутся в чате); «лучшее за день» переехало в «Отметить» */
+const eclSteps=()=>ECL.filter(([k])=>k!=="fin"&&k!=="agent");
 const eclOpen=()=>!!(S&&S.day&&S.day.close&&!S.day.close.done);
 const eclView=()=>!!UI.eveView&&!(eclOpen()&&S.day.phase==="evening");
 function eclCur(){const st=eclSteps(),k=eclView()?(UI.eveStep||"tom"):(S.day.close&&S.day.close.k)||"tom";
@@ -173,7 +175,11 @@ function eclMark(b){const day=dayISO(),card=el("div","ecl-card");b.appendChild(c
         mk("close","Не сделал",nn,()=>{S.day.close=S.day.close||{};const o=S.day.close.hno=S.day.close.hno||{};if(nn)delete o[h.id];else{o[h.id]=1;setHabit(h.id,day,false);setSkip(h.id,day,false)}save();render()}),
         mk("minusC","Не считать сегодня",sk,()=>{setSkip(h.id,day,!sk);if(!sk)setHabit(h.id,day,false);save();render()}));card.appendChild(r)})}
   if(card.children.length===1)card.appendChild(el("div","ecl-empty","Отмечать нечего"));
-  eclFoot(b,"Enter — всё верно",eclNextBtn("Дальше"))}
+  {const r=el("div","ecl-aq"),bx=el("div","tx"),inp=el("input","ecl-in");r.appendChild(icoEl("spark",16,"qi"));bx.appendChild(el("b",null,"Что сегодня было лучшим?"));
+    inp.id="eclbest";inp.placeholder="одной фразой, можно пропустить";inp.value=((S.days||{})[day]||{}).best||"";
+    inp.onchange=()=>{S.days=S.days||{};const d=S.days[day]=S.days[day]||{};const v=inp.value.trim().slice(0,200);if(v)d.best=v;else delete d.best;save()};
+    inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();inp.onchange();eclNext()}};bx.appendChild(inp);r.appendChild(bx);card.appendChild(r)}
+  eclFoot(b,"Enter — всё верно",eclNextBtn("К итогу"))}
 
 /* шаг 3 «Агент»: 2–3 вопроса по поводу — простые правила без ИИ; ответы сразу меняют завтра */
 function eclQs(){const day=dayISO(),tom=dlTom(),q=[];

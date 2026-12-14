@@ -1569,3 +1569,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .dl.dl-hero{grid-template-columns:minmax(0,1fr) minmax(230px,300px)}
 .yb-all .qd-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yb-yes,.yb-one{border:0;border-radius:999px;font:inherit;font-size:12px;font-weight:800;padding:5px 12px;cursor:pointer}.yb-yes{background:#6fd39b;color:#0e1a13}.yb-one{background:var(--surface-3);color:#c5c9c7}
 .hb-lay{border-bottom:1px solid var(--line);margin-bottom:4px}
+
+/* ---------- 15.12 · цвет проекта в редакторе проектов ---------- */
+.prow .pcol{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none;padding:0}.prow .pcol:hover{transform:scale(1.15)}
+.pcols{display:flex;gap:8px;padding:4px 4px 10px 34px}.pcs{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;padding:0}.pcs:hover{transform:scale(1.15)}.pcs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}

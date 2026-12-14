@@ -32,6 +32,9 @@ with sync_playwright() as p:
             assert r['x'] >= col['x'] - 1 and r['x'] + r['width'] <= col['x'] + col['width'] + 1, (i, sel, r, col)
     # правка в окне «Проекты» сразу видна в шапке
     pg.click('#pbtn')
+    # 15.12: цвет проекта меняется кружком в строке
+    pg.click('.prow[data-pid=c] .pcol'); pg.click('.pcols .pcs[data-c=aqua]'); pg.wait_for_timeout(100)
+    assert pg.evaluate("()=>S.projects.find(p=>p.id==='c').color") == 'aqua' and pg.locator('.pcols').count() == 0
     inp = pg.locator('.prow[data-pid=c] .pprice')
     inp.fill('25000')
     inp.dispatch_event('change')

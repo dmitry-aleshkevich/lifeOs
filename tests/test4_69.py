@@ -69,18 +69,11 @@ with sync_playwright() as p:
     pg.click('#eclpause'); pg.clock.run_for(300)
     assert ev("()=>S.day.phase") == 'day' and 'Продолжить вечер' in pg.locator('#evb').inner_text()
     pg.click('#evb'); pg.clock.run_for(300); assert pg.locator('.ecl[data-step=mark]').count() == 1
-    # шаг 3: агент спрашивает про перенос третий день; ответ сразу меняет завтра
-    pg.keyboard.press('Enter'); pg.clock.run_for(300)
-    assert pg.locator('.ecl[data-step=agent]').count() == 1 and '#ecltm.free' and pg.locator('.ecl-aq[data-q="carry:b"]').count() == 1
-    pg.click('.ecl-aq[data-q="carry:b"] [data-a=imp]'); pg.clock.run_for(100)
-    assert ev("()=>isPick(byId('b'),'2026-12-15')")
+    # 15.12 (п. 113): шагов «Агент» и «Финансы» нет; «лучшее» — в «Отметить», Enter ведёт к итогу
+    assert [x for x in pg.locator('.ecl-st').all_inner_texts()] and pg.locator('.ecl-st[data-k=agent], .ecl-st[data-k=fin]').count() == 0 and pg.locator('.ecl-st').count() == 3
+    ev("()=>{setPick(byId('b'),'imp',true,'2026-12-15');save();render()}"); pg.clock.run_for(100)   # раньше это делал ответ агенту
     pg.fill('#eclbest', 'смонтировал за один заход'); pg.press('#eclbest', 'Enter'); pg.clock.run_for(300)
-    assert ev("()=>S.days[dayISO()].best") == 'смонтировал за один заход'
-    # шаг 4: финансы — замера нет, кнопка замера
-    assert pg.locator('.ecl[data-step=fin]').count() == 1 and pg.locator('#eclfin').count() == 1
-    # с замером за день шага нет
-    ev("()=>{FIN_DOC={day:dayISO(),totalUsd:1};render()}"); pg.clock.run_for(100)
-    assert pg.locator('.ecl-st[data-k=fin]').count() == 0 and pg.locator('.ecl[data-step=sum]').count() == 1
+    assert ev("()=>S.days[dayISO()].best") == 'смонтировал за один заход' and pg.locator('.ecl[data-step=sum]').count() == 1
     # шаг 5: итог; версия рутины кнопками
     assert 'Лучшее: смонтировал' in pg.locator('.ecl-sum').inner_text() and '★ Сценарий ролика' in pg.locator('.ecl-tz').inner_text()
     pg.click('.ecl-vers [data-ver=fast]'); pg.clock.run_for(100)

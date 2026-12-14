@@ -58,7 +58,12 @@ function projOpen(){
     e.innerHTML=p.hidden?'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c5 0 8.5 4.5 9.5 6a14 14 0 0 1-3 3.4M6.3 7.6C4.3 9 3 11 2.5 12c1 1.5 4.5 6 9.5 6 1.4 0 2.7-.4 3.8-.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
       :'<svg viewBox="0 0 24 24" width="20" height="20"><path d="M2.5 12C3.5 10.5 7 6 12 6s8.5 4.5 9.5 6c-1 1.5-4.5 6-9.5 6S3.5 13.5 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>';
     e.onclick=()=>{pushUndo();projHide(p,!p.hidden);logA("проект "+(p.hidden?"скрыт":"показан")+": "+p.name);save();draw();render()};
-    r.append(g,n,pr,e,dl);ul.appendChild(r);
+    /* 15.12: цвет проекта — кружок слева от названия, по клику ряд цветов */
+    const cb=button("pcol");cb.title="Цвет проекта";cb.setAttribute("aria-label",cb.title);cb.style.background="var(--pc-"+(p.color||"gray")+")";
+    cb.onclick=(ev)=>{ev.stopPropagation();const old=r.nextElementSibling;if(old&&old.classList.contains("pcols")){old.remove();return}ul.querySelectorAll(".pcols").forEach((x)=>x.remove());
+      const box=el("div","pcols");["orange","red","yellow","green","aqua","blue","violet","gray"].forEach((c)=>{const s=button("pcs"+((p.color||"gray")===c?" on":""));s.dataset.c=c;s.title=c;s.style.background="var(--pc-"+c+")";
+        s.onclick=()=>{pushUndo();p.color=c;logA("цвет проекта: "+p.name+" → "+c);save();draw();render()};box.appendChild(s)});r.after(box)};
+    r.append(g,cb,n,pr,e,dl);ul.appendChild(r);
     rowDrag(g,r,ul,()=>{pushUndo();projReorder([...ul.children].map((c)=>c.dataset.pid));logA("порядок проектов изменён");save();render()})})};
   const all=(on)=>{pushUndo();projList().forEach((p)=>projHide(p,on));save();draw();render()};
   hide.onclick=()=>all(true);show.onclick=()=>all(false);
