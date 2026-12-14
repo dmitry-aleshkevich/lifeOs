@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><title>Проекты — макет v1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1011;color:#eef0ef;font:14px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;display:flex;min-height:100vh}
+.rail{width:64px;margin:20px;background:#17191a;border:1px solid #26292a;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0}
+.rail i{width:36px;height:36px;border-radius:11px;background:#1f2223;display:block}.rail i.on{background:#22344f;outline:1px solid #3b6cc4}
+main{flex:1;padding:28px 36px 40px 16px;max-width:1500px}
+h1{font-size:30px;margin:0 0 4px}.sub{color:#8b918f;font-size:13.5px;margin-bottom:20px}
+.kpis{display:flex;gap:10px;margin-bottom:26px}
+.kpi{background:#17191a;border:1px solid #26292a;border-radius:16px;padding:12px 18px;min-width:170px}
+.kpi b{font-size:26px;display:block;line-height:1.1}.kpi small{color:#8b918f;font-size:12.5px}
+.kpi.me{border-color:#F0703C66}.kpi.me b{color:#F0A27C}.kpi.cl b{color:#b9a2ff}.kpi.old b{color:#8b918f}
+.grp{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b918f;font-weight:800;margin:22px 0 8px 4px}
+.grp.me{color:#F0A27C}
+.row{display:grid;grid-template-columns:230px 1fr 150px 1fr 120px 130px;gap:18px;align-items:center;background:#17191a;border:1px solid #26292a;border-radius:16px;padding:14px 18px;margin-bottom:8px}
+.row.me{border-left:3px solid #F0703C}
+.row.stale{opacity:.55}
+.nm{font-weight:800;font-size:16px;display:flex;align-items:center;gap:9px}.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.nm small{display:block;font-weight:500;color:#8b918f;font-size:12px;margin-top:2px}
+.where{color:#d3d7d5;font-size:13.5px}
+.turn{justify-self:start;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.turn.me{background:#F0703C26;color:#F0A27C}.turn.cl{background:#b9a2ff22;color:#c9b8ff}.turn.ai{background:#ffffff12;color:#ddd}.turn.ok{background:#6fd39b22;color:#6fd39b}
+.next{font-size:13.5px}.next small{display:block;color:#8b918f;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
+.next .more{color:#8b918f}
+.prog{font-size:12.5px;color:#8b918f}.bar{height:5px;border-radius:3px;background:#26292a;margin-top:5px;overflow:hidden}.bar u{display:block;height:100%;background:#6fd39b;border-radius:3px}
+.upd{font-size:12.5px;color:#8b918f;text-align:right}.upd b{display:block;color:#c5c9c7;font-weight:600}.upd.old b{color:#F0A27C}
+.hint{margin-top:26px;color:#8b918f;font-size:12.5px;max-width:900px;line-height:1.6}
+.hd{display:grid;grid-template-columns:230px 1fr 150px 1fr 120px 130px;gap:18px;padding:0 18px;color:#6d7371;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;margin-bottom:6px}
+.hd span:last-child{text-align:right}
+</style>
+<div class="rail"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+<main>
+<h1>Проекты</h1>
+<div class="sub">Что происходит в каждом проекте — одним взглядом. Клик по строке открывает страницу проекта.</div>
+<div class="kpis">
+  <div class="kpi me"><b>2</b><small>ждут тебя</small></div>
+  <div class="kpi cl"><b>1</b><small>ждём клиента</small></div>
+  <div class="kpi"><b>2</b><small>в работе</small></div>
+  <div class="kpi old"><b>1</b><small>давно не двигался</small></div>
+</div>
+<div class="hd"><span>Проект</span><span>Где мы</span><span>Чей ход</span><span>Что дальше</span><span>Готово</span><span>Обновлено</span></div>
+
+<div class="grp me">Твой ход</div>
+<div class="row me">
+  <div class="nm"><span class="dot" style="background:#4f8df7"></span><div>Модный код<small>ведёт Claude</small></div></div>
+  <div class="where">Смонтированы 4 ролика из 12. Ролик 1 готов, нужен твой просмотр.</div>
+  <span class="turn me">твой ход · 2</span>
+  <div class="next"><small>дальше</small>Посмотреть ролик 1 <span class="more">· и ещё 1 задача</span></div>
+  <div class="prog">4 из 12<div class="bar"><u style="width:33%"></u></div></div>
+  <div class="upd"><b>сегодня, 21:13</b>Claude</div>
+</div>
+<div class="row me">
+  <div class="nm"><span class="dot" style="background:#6fd39b"></span><div>LifeOS<small>ведёт Claude</small></div></div>
+  <div class="where">Страница проекта опубликована. Ждёт проверки вживую.</div>
+  <span class="turn me">твой ход · 1</span>
+  <div class="next"><small>дальше</small>Подключить первый проект и посмотреть панель</div>
+  <div class="prog">—</div>
+  <div class="upd"><b>сегодня, 22:40</b>Claude</div>
+</div>
+
+<div class="grp">Ждём клиента</div>
+<div class="row">
+  <div class="nm"><span class="dot" style="background:#b9a2ff"></span><div>Карандаш мультикам<small>ведёт Claude</small></div></div>
+  <div class="where">Сценарий написан. Стоим без логотипа и брендбука.</div>
+  <span class="turn cl">ход клиента · 2</span>
+  <div class="next"><small>ждём</small>Логотип, брендбук <span class="more">· запрос скопировать →</span></div>
+  <div class="prog">1 из 5<div class="bar"><u style="width:20%"></u></div></div>
+  <div class="upd"><b>вчера</b>Claude</div>
+</div>
+
+<div class="grp">В работе</div>
+<div class="row">
+  <div class="nm"><span class="dot" style="background:#F0703C"></span><div>MyShorts<small>ведёт Claude</small></div></div>
+  <div class="where">Собирается выпуск 14: озвучка есть, идёт монтаж.</div>
+  <span class="turn ai">в работе</span>
+  <div class="next"><small>дальше</small>Субтитры и экспорт</div>
+  <div class="prog">13 из 20<div class="bar"><u style="width:65%"></u></div></div>
+  <div class="upd"><b>сегодня, 16:02</b>Claude</div>
+</div>
+<div class="row">
+  <div class="nm"><span class="dot" style="background:#e6c65a"></span><div>Переезд<small>ведёшь сам</small></div></div>
+  <div class="where">Квартира выбрана, договор на руках.</div>
+  <span class="turn ai">в работе</span>
+  <div class="next"><small>дальше</small>Заказать перевозку</div>
+  <div class="prog">3 из 7<div class="bar"><u style="width:43%"></u></div></div>
+  <div class="upd"><b>2 дня назад</b>ты</div>
+</div>
+
+<div class="grp">Давно не двигался</div>
+<div class="row stale">
+  <div class="nm"><span class="dot" style="background:#8b918f"></span><div>Сайт-портфолио<small>ведёт Claude</small></div></div>
+  <div class="where">Свёрстана главная. Статус мог устареть.</div>
+  <span class="turn ai">в работе</span>
+  <div class="next"><small>дальше</small>Раздел «Работы»</div>
+  <div class="prog">1 из 4<div class="bar"><u style="width:25%"></u></div></div>
+  <div class="upd old"><b>9 дней назад</b>Claude</div>
+</div>
+
+<div class="hint">«Чей ход» считается сам: есть «нужно от клиента» — ход клиента; есть твои открытые задачи или вопросы — твой ход; иначе в работе. «Дальше» — первая задача проекта или первая незакрытая строка таблицы. «Готово» — сданные строки таблицы.</div>
+</main>
