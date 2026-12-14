@@ -47,7 +47,7 @@ with sync_playwright() as p:
         ev("e=>{UI.env=e;render()}", env)
         assert pg.locator('#rail').is_visible(), env
     ev("()=>{UI.view='habits';render()}")
-    assert pg.locator('#rail').is_visible()
+    assert pg.locator('#rail').is_hidden()   # 15.12: лента дня — только на Главной, в Делах и Работе
     # одна кнопка: три спрятаны, при наведении видны; «Заметка» открывает окно внизу
     ev("()=>{UI.view='tasks';UI.env='list';render()}")
     op = lambda k: ev("k=>getComputedStyle(document.querySelector('#fab [data-kind='+k+']')).opacity", k)

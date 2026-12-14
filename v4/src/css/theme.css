@@ -1538,3 +1538,6 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .wk-asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;margin-top:10px}.wk-asks .pi-ask{margin-bottom:0}
 .pi-task.ans{cursor:pointer}.pi-task.ans i{color:#6fd39b}.pi-task.ans b{font-weight:700;color:#6fd39b;max-width:45%;text-align:right}.pi-task.ans span{cursor:pointer}
 #pinfo .pi-anscopy{background:#6fd39b}
+
+/* 15.12 (аудит Д4, OPEN п. 103): вопрос «Сколько сегодня?» не лежит поверх содержимого — прижат к левому нижнему углу, рядом с кнопкой чата */
+@media (min-width:1100px){.smq{left:96px;bottom:26px;transform:none}body:has(#smq:not([hidden])){padding-bottom:0}}

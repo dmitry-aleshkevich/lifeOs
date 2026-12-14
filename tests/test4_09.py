@@ -22,7 +22,8 @@ with sync_playwright() as p:
     ev("()=>{RAIL.kOpen=true}")   # на канбане таймлайн по умолчанию свёрнут — открываем для проверки
     for v, e in VIEWS:
         go(v, e)
-        assert pg.locator('#rail .tl').is_visible() and clear(), (v, e)
+        if v in ('tasks', 'home'): assert pg.locator('#rail .tl').is_visible() and clear(), (v, e)
+        else: assert pg.locator('#rail').is_hidden(), (v, e)   # 15.12: на остальных экранах ленты нет
     ev("()=>{RAIL.kOpen=false}")
     go('tasks', 'list')
     wide = box('#view')['width']
@@ -31,6 +32,7 @@ with sync_playwright() as p:
     assert box('#view')['width'] > wide + 200 and clear()
     for v, e in VIEWS:
         go(v, e)
+        if v not in ('tasks', 'home'): assert pg.locator('#rail').is_hidden(), (v, e); continue
         assert pg.locator('#rail .rl-open').is_visible() and pg.locator('#rail .tl').count() == 0 and clear(), (v, e)
     # перетаскивание над узкой полоской ничего не ломает
     go('tasks', 'list')
