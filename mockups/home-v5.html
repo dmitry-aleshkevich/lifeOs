@@ -1,0 +1,81 @@
+<!doctype html><meta charset="utf-8"><title>Главная — макет v5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1011;color:#eef0ef;font:14px/1.4 -apple-system,"SF Pro Text",Inter,system-ui,sans-serif;display:flex;min-height:100vh}
+.rail{width:64px;margin:20px 8px 20px 20px;background:#17191a;border:1px solid #26292a;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0}
+.rail i{width:36px;height:36px;border-radius:11px;background:#1f2223;display:block}.rail i.on{background:#4a2a1a;outline:1px solid #F0703C}
+main{flex:1;padding:26px 18px 30px 16px;min-width:0}
+.top{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}.top h1{font-size:22px;margin:0}.top span{color:#8b918f;font-size:13px}
+.ask{margin-left:auto;display:flex;align-items:center;gap:8px;background:#17191a;border:1px solid #26292a;border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;color:#c5c9c7}
+.ask b{color:#eef0ef}.ask u{text-decoration:none;border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px}.ask .y{background:#6fd39b;color:#0e1a13}.ask .n{background:#26292a;color:#c5c9c7}
+.card{background:#17191a;border:1px solid #26292a;border-radius:22px;padding:18px 20px}
+.lab{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8b918f;font-weight:800;margin-bottom:10px;display:flex}.lab span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:600}
+.g1{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-bottom:12px}
+.now{background:linear-gradient(135deg,#3a2216 0%,#1b1d1e 55%);border-color:#F0703C66;padding:22px 24px;display:flex;flex-direction:column}
+.now .lab{color:#F0A27C}
+.now h2{font-size:30px;margin:0 0 4px;line-height:1.15}.now .pj{color:#c5c9c7;font-size:13.5px;display:flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.tm{display:flex;align-items:center;gap:16px;margin-top:22px}
+.play{width:64px;height:64px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:24px}
+.tm b{font-size:44px;font-weight:300;letter-spacing:.01em}.tm small{color:#8b918f;font-size:13px;display:block}
+.acts{margin-left:auto;display:flex;gap:8px}.acts span{border:1px solid #3a3d3e;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:#c5c9c7}
+.next{margin-top:22px;border-top:1px solid #ffffff14;padding-top:14px}
+.nr{display:flex;align-items:center;gap:12px;padding:7px 0;font-size:14px}.nr t{color:#8b918f;width:48px;font-variant-numeric:tabular-nums}.nr b{font-weight:600;flex:1}.nr small{color:#8b918f}
+.late{color:#ff8a7a!important}
+.side{display:flex;flex-direction:column;gap:12px}
+.tr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #222526;font-size:14px}.tr:last-child{border:0}.tr i{width:20px;height:20px;border-radius:50%;border:2px solid #F0703C;flex:none;display:grid;place-items:center;font-style:normal;font-size:10px;color:#F0703C}
+.tr.done i{background:#6fd39b;border-color:#6fd39b;color:#0e1a13}.tr.done b{color:#8b918f;text-decoration:line-through}.tr b{font-weight:600;flex:1}.tr small{color:#8b918f}
+.hb{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.h{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:4px 0}.h i{width:20px;height:20px;border-radius:50%;border:2px solid #555;flex:none}.h.ok i{background:#6fd39b;border-color:#6fd39b}.h.ok{color:#8b918f}
+.g2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.dial{display:flex;gap:16px;align-items:center}.ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(#26292a 0 40%,#4f8df7 40% 46%,#26292a 46% 52%,#6fd39b 52% 60%,#26292a 60% 68%,#e6c65a 68% 72%,#26292a 72%);display:grid;place-items:center;flex:none}
+.ring div{width:92px;height:92px;border-radius:50%;background:#17191a;display:grid;place-items:center;font-size:20px;font-weight:300}
+.kv{font-size:13px;color:#c5c9c7;line-height:1.9}.kv b{color:#eef0ef}.kv .bad{color:#ff8a7a}
+.sm{display:flex;align-items:center;gap:16px}.sm .big{width:84px;height:84px;border-radius:50%;border:8px solid #6fd39b;display:grid;place-items:center;font-size:26px;font-weight:700;flex:none}
+.more{margin-top:14px;color:#8b918f;font-size:13px;display:flex;align-items:center;gap:10px}.more span{border:1px dashed #3a3d3e;border-radius:999px;padding:6px 12px}
+aside{width:290px;margin:20px 20px 20px 0;background:#17191a;border:1px solid #26292a;border-radius:22px;padding:18px 16px;align-self:stretch;color:#8b918f;font-size:12px}
+.sl{border-top:1px solid #222526;height:54px;position:relative;padding-top:4px}.ev{position:absolute;left:70px;right:0;top:6px;border-radius:9px;padding:5px 9px;font-size:12px;font-weight:700;color:#eef0ef}
+.nowl{border-top:2px solid #F0703C;position:relative;height:0}.nowl b{position:absolute;left:0;top:-9px;background:#F0703C;color:#1a0f08;font-size:11px;border-radius:5px;padding:0 5px}
+</style>
+<div class="rail"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+<main>
+  <div class="top"><h1>Добрый день</h1><span>вс, 13 декабря</span>
+    <div class="ask">Вчера: <b>без алкоголя, медитация, растяжка</b> — было? <u class="y">Все да</u><u class="n">Отметить</u></div></div>
+  <div class="g1">
+    <div class="card now">
+      <div class="lab">Сейчас</div>
+      <h2>Посмотреть ролик 1</h2>
+      <div class="pj"><span class="dot" style="background:#4f8df7"></span>Модный код · главное на сегодня ★</div>
+      <div class="tm"><div class="play">▶</div><div><b>45:00</b><small>по плану 15:30–16:15</small></div>
+        <div class="acts"><span>✓ Сделано</span><span>→ Позже</span></div></div>
+      <div class="next">
+        <div class="lab">Дальше <span>осталось 5 задач · 3 ч 10 · запас 2 ч</span></div>
+        <div class="nr"><t class="late">14:00</t><b>Дело номер 5</b><small class="late">опоздание 1 ч</small></div>
+        <div class="nr"><t>16:30</t><b>Записать озвучку выпуска 15</b><small>30 м</small></div>
+        <div class="nr"><t>17:30</t><b>Рабочая задача 3</b><small>30 м</small></div>
+        <div class="nr"><t>—</t><b>Купить краску</b><small>20 м · без времени</small></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="card"><div class="lab">Тройка дня <span>1 из 3</span></div>
+        <div class="tr"><i>★</i><b>Посмотреть ролик 1</b><small>15:30</small></div>
+        <div class="tr done"><i>✓</i><b>Дело номер 1</b><small>10:00</small></div>
+        <div class="tr"><i>◆</i><b>Записать озвучку</b><small>16:30</small></div></div>
+      <div class="card" style="flex:1"><div class="lab">Привычки <span>4 из 9</span></div>
+        <div class="hb"><div class="h ok"><i></i>Подъём в 10</div><div class="h ok"><i></i>Зарядка</div><div class="h ok"><i></i>Вода 2 литра</div><div class="h ok"><i></i>Медитация</div>
+          <div class="h"><i></i>Читать 20 страниц</div><div class="h"><i></i>Английский</div><div class="h"><i></i>Растяжка</div><div class="h"><i></i>Без алкоголя</div><div class="h"><i></i>Отбой до 02:00</div></div></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="lab">День</div><div class="dial"><div class="ring"><div>15:00</div></div>
+      <div class="kv">окна <b>8 ч 45</b><br>задачи <b>10 ч 45</b><br>запас <b class="bad">−2 ч</b><br>сон <b>02:00–10:00</b></div></div></div>
+    <div class="card"><div class="lab">Курение <span>этап 1</span></div><div class="sm"><div class="big">0</div><div class="kv">можно сегодня <b>0</b><br>серия <b>4 дня</b><br><span style="color:#6fd39b">＋ записать</span></div></div></div>
+    <div class="card"><div class="lab">Скоро</div><div class="kv">14.12 · Аренда квартиры<br>15.12 · Интернет<br>22.12 · <b>сдача «Модный код»</b><br>Новый год через <b>19 дн.</b></div></div>
+  </div>
+  <div class="more"><span>＋ Виджет</span>Скрыты, потому что пустые: Программы, Финансы, Мои дни. Круг дня целиком — по клику на «День».</div>
+</main>
+<aside>
+  <div class="sl">13:00</div><div class="sl">14:00<div class="ev" style="background:#3a2a16">Дело номер 5</div></div>
+  <div class="nowl"><b>15:00</b></div>
+  <div class="sl">15:00<div class="ev" style="background:#1d3257;top:28px">Посмотреть ролик 1</div></div><div class="sl">16:00<div class="ev" style="background:#1d3257;top:32px">Озвучка</div></div>
+  <div class="sl">17:00<div class="ev" style="background:#1d3257;top:30px">Рабочая задача 3</div></div><div class="sl">18:00</div><div class="sl">19:00</div><div class="sl">20:00</div><div class="sl">21:00<div class="ev" style="background:#222526;top:30px">Ужин</div></div><div class="sl">22:00</div><div class="sl">23:00</div>
+</aside>
