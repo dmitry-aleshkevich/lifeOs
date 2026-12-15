@@ -1535,6 +1535,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pi-ask{background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .pi-ask-p{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer;margin-bottom:4px}.pi-ask-p i{width:8px;height:8px;border-radius:50%}
 .pi-ask-t{font-size:14.5px;font-weight:600;line-height:1.4;margin-bottom:10px}
+.pi-ask-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-3px 0 11px}.pi-ask-l a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}.pi-ask-l a:hover{text-decoration:underline}
 .pi-ask-o{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pi-ask-b{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 14px;cursor:pointer}.pi-ask-b:hover{background:var(--accent);border-color:var(--accent);color:#1a0f08}
 .pi-ask-i{font-size:13px!important;border-bottom:1px solid var(--line)!important;padding:4px 0!important}

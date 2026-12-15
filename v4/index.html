@@ -1988,6 +1988,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pi-ask{background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .pi-ask-p{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer;margin-bottom:4px}.pi-ask-p i{width:8px;height:8px;border-radius:50%}
 .pi-ask-t{font-size:14.5px;font-weight:600;line-height:1.4;margin-bottom:10px}
+.pi-ask-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-3px 0 11px}.pi-ask-l a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}.pi-ask-l a:hover{text-decoration:underline}
 .pi-ask-o{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pi-ask-b{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 14px;cursor:pointer}.pi-ask-b:hover{background:var(--accent);border-color:var(--accent);color:#1a0f08}
 .pi-ask-i{font-size:13px!important;border-bottom:1px solid var(--line)!important;padding:4px 0!important}
@@ -2030,7 +2031,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .prow .pcol{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none;padding:0}.prow .pcol:hover{transform:scale(1.15)}
 .pcols{display:flex;gap:8px;padding:4px 4px 10px 34px}.pcs{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;padding:0}.pcs:hover{transform:scale(1.15)}.pcs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 </style>
-<script>window.LIFEOS_BUILD="e1627ac3fb"</script>
+<script>window.LIFEOS_BUILD="0246cdf4ef"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -3959,6 +3960,7 @@ const ICO={
  stDoing:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" '+ICF+'/>',
  stWait:'<path d="M7 3.5h10M7 20.5h10M8 3.5v2.3a4 4 0 0 0 1.6 3.2L12 11l2.4-2a4 4 0 0 0 1.6-3.2V3.5M8 20.5v-2.3a4 4 0 0 1 1.6-3.2L12 13l2.4 2a4 4 0 0 1 1.6 3.2v2.3"/>',
  stDone:'<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.8 2.8 5.2-5.6"/>',
+ folder:'<path d="M3.5 6.5h5.6l2 2.4h9.4v9.6h-17z"/>',
  focus:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" '+ICF+'/>',
  bolt:'<path d="M13.5 2.5 5 13.5h6.2l-1 8 8.8-11.2h-6.4z"/>',
  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -9671,7 +9673,7 @@ function pencilPair(b){const w=el("span","hw-pair"),n=pencilAll().length,pb=icoB
    На канбане проект — по-прежнему колонка с задачами; «ⓘ» в шапке колонки открывает панель справа (как у задачи),
    «Развернуть» — таблицу на весь экран. Данные — p.info:
      {st — «где мы», at, by ("claude" | "me"), cols [{id,name,kind:"need"|"q"|"text"}], rows [{id,name,s,c:{колонка:текст},up}], log [{at,t,by}]}
-   Ведёт Claude из чата проекта операцией proj (INTEGRATION.md п. 6.3, шаблон docs/LIFEOS-PROJECT.md); любую ячейку правишь сам. */
+   Ведёт Claude из чата проекта операцией proj (INTEGRATION.md п. 6.3, инструкция docs/LIFEOS-MAIN.md); любую ячейку правишь сам. */
 const PI_ST={todo:"не начат",work:"в работе",review:"на согласовании",wait:"стоит",done:"сдано"};
 const PI_DEF=()=>[{id:"need",name:"Нужно от клиента",kind:"need"},{id:"q",name:"Вопрос",kind:"q"}];
 const PI_FILT={all:"Все",need:"Ждём клиента",q:"Вопросы",done:"Сдано"};
@@ -9731,9 +9733,16 @@ const PI_OPTS=["Да","Нет","Обсудить"];
 const piAsks=(i)=>Array.isArray(i&&i.asks)?i.asks:[];
 function piAnswer(p,a,ans,note){const v=String(ans||"").trim().slice(0,200);if(!v)return;pushUndo();a.ans=v;a.note=String(note||"").trim().slice(0,400);a.ansAt=NOW();if(!a.note)delete a.note;
   const i=piOf(p);piLog(i,"ответ: "+a.t.slice(0,60)+" — "+v);i.at=NOW();save();render()}
+/* 15.12 (п. 124) · «где посмотреть»: файлы вопроса — в Finder (помощник tools/finder-helper, ссылка lifeos-finder://), чат — в приложении Claude */
+const piChatUrl=(v)=>{const m=/^(?:claude:\/\/claude\.ai\/epitaxy\/)?(local_[\w-]{8,80})$/.exec(String(v||"").trim());return m?"claude://claude.ai/epitaxy/"+m[1]:""};
+const piFiles=(v)=>(Array.isArray(v)?v:[v]).map((x)=>String(x||"").trim()).filter((x)=>/^(\/|~\/)/.test(x)&&x.length<=600).slice(0,10);
+function piAskLinks(p,a){const fs=a.files||[],ch=a.chat||(p.info&&p.info.chat)||"";if(!fs.length&&!ch)return null;
+  const r=el("div","pi-ask-l"),mk=(href,ic,txt,tip)=>{const l=el("a");l.href=href;l.title=tip;icoTxt(l,ic,txt,14);l.onclick=(e)=>e.stopPropagation();r.appendChild(l)};
+  if(fs.length)mk("lifeos-finder://show?"+fs.map((f)=>"p="+encodeURIComponent(f)).join("&"),"folder","Показать в Finder"+(fs.length>1?" · "+fs.length:""),fs.map((f)=>f.split("/").pop()).join("\n"));
+  if(ch)mk(ch,"chat","Открыть чат","Чат проекта в приложении Claude");return r}
 function piAskCard(p,a,withProj){const c=el("div","pi-ask");c.dataset.ask=a.id;
   if(withProj){const pj=el("small","pi-ask-p");const d=el("i");d.style.background="var(--pc-"+(p.color||"gray")+")";pj.append(d,document.createTextNode(p.name));pj.onclick=()=>piOpen(p.id);c.appendChild(pj)}
-  c.appendChild(el("div","pi-ask-t",a.t));const row=el("div","pi-ask-o"),inp=el("input","pi-f pi-ask-i");inp.dataset.fk="ask:"+a.id;inp.placeholder="Свой ответ или комментарий";inp.maxLength=400;
+  c.appendChild(el("div","pi-ask-t",a.t));{const l=piAskLinks(p,a);if(l)c.appendChild(l)}const row=el("div","pi-ask-o"),inp=el("input","pi-f pi-ask-i");inp.dataset.fk="ask:"+a.id;inp.placeholder="Свой ответ или комментарий";inp.maxLength=400;
   (a.opts&&a.opts.length?a.opts:PI_OPTS).forEach((o)=>{const b=button("pi-ask-b",o);b.onclick=(e)=>{e.stopPropagation();piAnswer(p,a,o,inp.value)};row.appendChild(b)});
   inp.onclick=(e)=>e.stopPropagation();inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"&&inp.value.trim())piAnswer(p,a,inp.value,"");else if(e.key==="Escape")inp.blur()};
   c.append(row,inp);return c}
@@ -9816,7 +9825,7 @@ function piPaint(){let d=document.getElementById("pinfo");if(UI.open)UI.pinfo=nu
     sc.appendChild(row)};
   const dn=i.rows.filter((r)=>r.s==="done"),fold=dn.length>2&&!UI.pdone;
   i.rows.filter((r)=>r.s!=="done").forEach(rowEl);
-  if(!i.rows.length)sc.appendChild(el("div","pi-empty","Пока пусто. Добавь этап сам или подключи чат проекта: положи в его папку docs/LIFEOS-PROJECT.md из LifeOS."));
+  if(!i.rows.length)sc.appendChild(el("div","pi-empty","Пока пусто. Добавь этап сам или напиши в чате проекта: «подключи проект к LifeOS, инструкция в Documents/Projects/_LifeOS»."));
   sc.appendChild(piAddInput(p,"add"));
   if(dn.length>2){const fb=button("pi-fold",(fold?"▸":"▾")+" Сдано · "+dn.length);fb.onclick=()=>{UI.pdone=!UI.pdone;render()};sc.appendChild(fb)}
   if(!fold)dn.forEach(rowEl);
@@ -9875,14 +9884,17 @@ function piApply(p,o){const i=piOf(p,true);
       if(x.remove){if(a)i.asks=i.asks.filter((y)=>y!==a);return}
       if(!t)return;const opts=Array.isArray(x.options)?x.options.map((v)=>String(v).trim().slice(0,40)).filter(Boolean).slice(0,6):[];
       if(!a){a={id:id||"a-"+uid(),t,opts,at:NOW()};i.asks.push(a);piLog(i,"вопрос: "+t.slice(0,80),"claude")}
-      else{if(a.t!==t){delete a.ans;delete a.note;delete a.ansAt}a.t=t;a.opts=opts}});
+      else{if(a.t!==t){delete a.ans;delete a.note;delete a.ansAt}a.t=t;if(x.options!==undefined)a.opts=opts}
+      const fl=x.files!==undefined?x.files:x.file;if(fl!==undefined){const f=piFiles(fl);if(f.length)a.files=f;else delete a.files}
+      if(x.chat!==undefined){const c=piChatUrl(x.chat);if(c)a.chat=c;else delete a.chat}});
     if(i.asks.length>30)i.asks=i.asks.slice(-30)}
   if(typeof o.due==="string"){if(/^\d{4}-\d\d-\d\d$/.test(o.due))i.due=o.due;else delete i.due}
+  if(o.chat!==undefined){const c=piChatUrl(o.chat);if(c)i.chat=c;else delete i.chat}
   if(typeof o.log==="string"&&o.log.trim())piLog(i,o.log.trim(),"claude");
   i.at=NOW();i.by="claude"}
 /* витрина для чатов: как выглядит таблица сейчас (с правками Дмитрия) */
 function piView(p){const i=p.info;if(!i)return undefined;
-  return {status:i.st||"",updatedAt:i.at||0,...(i.due?{due:i.due}:{}),...(piAsks(i).length?{asks:piAsks(i).map((a)=>({id:a.id,text:a.t,options:a.opts&&a.opts.length?a.opts:PI_OPTS,...(a.ans?{answer:a.ans,...(a.note?{note:a.note}:{}),answeredAt:a.ansAt}:{})}))}:{}),cols:i.cols.map((c)=>({name:c.name,kind:c.kind})),
+  return {status:i.st||"",updatedAt:i.at||0,...(i.due?{due:i.due}:{}),...(i.chat?{chat:i.chat}:{}),...(piAsks(i).length?{asks:piAsks(i).map((a)=>({id:a.id,text:a.t,options:a.opts&&a.opts.length?a.opts:PI_OPTS,...(a.files?{files:a.files}:{}),...(a.ans?{answer:a.ans,...(a.note?{note:a.note}:{}),answeredAt:a.ansAt}:{})}))}:{}),cols:i.cols.map((c)=>({name:c.name,kind:c.kind})),
     rows:i.rows.slice(0,300).map((r)=>{const c={};i.cols.forEach((cl)=>{const v=piCell(r,cl);if(v)c[cl.name]=v});return {id:r.id,name:r.name,status:r.s||"todo",cells:c,up:r.up||""}})}}
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
