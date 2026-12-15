@@ -89,7 +89,7 @@ function wkTop(host){const td=dayISO(),b=el("div","wk-now");
   const tg=button("wk-tg"+(wkStatOn()?" on":""),"Статусы");tg.title=wkStatOn()?"Скрыть ряд статусов":"Показать ряд статусов: В работу, В процессе, Жду, Готово";tg.onclick=()=>{write("lifeos.v4.wkstat",wkStatOn()?0:1);render()};hd.appendChild(tg);b.appendChild(hd);
   const key=(t)=>t.due||td,ts=S.tasks.filter((t)=>t.type==="работа"&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer&&(t.due||(!wkStatOn()&&(t.status==="todo"||t.status==="doing"))))
     .sort((x,y)=>key(x)<key(y)?-1:key(x)>key(y)?1:(y.status==="doing")-(x.status==="doing"));
-  const all=UI.wkAll;ts.slice(0,all?99:6).forEach((t)=>{const r=el("div","wk-r"),ck=button("ck");ck.setAttribute("aria-label","Отметить сделанной");ck.onclick=(e)=>{e.stopPropagation();complete(t)};r.dataset.wk=t.id;
+  const all=UI.wkAll;ts.slice(0,all?99:6).forEach((t)=>{const r=el("div","wk-r"),ck=button("ck");ck.setAttribute("aria-label","Отметить сделанной");ck.onclick=(e)=>{e.stopPropagation();complete(t,true)};r.dataset.wk=t.id;
     const n=el("b",null,t.name);r.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};
     const p=t.project&&piProj(t.project),pj=el("span","wk-p");if(p){const d=el("i");d.style.background="var(--pc-"+(p.color||"gray")+")";pj.append(d,document.createTextNode(p.name))}
     const late=t.due&&t.due<td,lab=!t.due?(t.status==="doing"?"в процессе":"в работу"):t.due===td?"сегодня":t.due===addDays(td,-1)?"вчера":t.due===addDays(td,1)?"завтра":dm(t.due);
@@ -127,7 +127,7 @@ function piPaint(){let d=document.getElementById("pinfo");if(UI.open)UI.pinfo=nu
   const oa=s?s.asks:[];
   if(ts.length||oa.length||(s&&s.qs.length)){sc.appendChild(el("div","pi-lab me","Нужно от тебя · "+(ts.length+oa.length+(s?s.qs.length:0))));oa.forEach((a)=>sc.appendChild(piAskCard(p,a)));}
   if(ts.length||(s&&s.qs.length)){const bx=el("div","pi-box me");
-    ts.slice(0,12).forEach((t)=>{const r=el("div","pi-task"),ck=button("ck");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();complete(t)};
+    ts.slice(0,12).forEach((t)=>{const r=el("div","pi-task"),ck=button("ck");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();complete(t,true)};
       const n=el("span",null,t.name);n.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};r.append(ck,n,el("small",t.due&&t.due<td?"late":"",dateLabel(t)));bx.appendChild(r)});
     (s?s.qs:[]).forEach((q)=>{const r=el("div","pi-task q");r.append(el("i",null,"?"),el("span",null,q.t),el("small",null,q.row));bx.appendChild(r)});sc.appendChild(bx)}
   if(s&&s.needs.length){sc.appendChild(el("div","pi-lab cl","Ждём от клиента · "+s.needs.length));const bx=el("div","pi-box cl");

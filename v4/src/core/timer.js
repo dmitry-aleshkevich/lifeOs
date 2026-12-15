@@ -45,14 +45,15 @@ function markDone(t){const was=t.done;
 function reopen(t){t.done=false;t.doneAt=0;if(t.type==="работа")t.status="todo";
   if(t.box){const ks=kidsOf(t);if(ks.length&&ks.every((k)=>k.done)){const k=ks[ks.length-1];k.done=false;k.doneAt=0;if(k.type==="работа")k.status="todo"}}
   if(t.habit&&t.hday)setHabit(t.habit,t.hday,false);progReopen(t)}
-function complete(t){
+/* quiet (15.12, п. 119): отметили кружком — в фокусе следующая задача сама не стартует, её запускает только кнопка таймера и «Готово» */
+function complete(t,quiet){
   logA("готово "+nmq(t));const wasRun=!!(t.tm&&t.tm.run);
   if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});
   markDone(t);
   {const par=t.link?byId(t.link):null;   /* закрыт шаг оболочки: идущий таймер переходит к следующему, последний закрывает оболочку */
     if(par&&par.box){const nx=S.tasks.find((x)=>x.link===par.id&&!x.done);if(nx){if(wasRun)startT(nx)}else markDone(par)}}
   save();render();
-  if(F.on)nextInFocus(t);else nextInRoutine(t)}
+  if(F.on){if(!quiet)nextInFocus(t)}else nextInRoutine(t)}
 function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
   const m=Math.floor(s/60),r=s%60;if(m<60)return m+":"+String(r).padStart(2,"0")+" мин";return Math.floor(m/60)+" ч "+String(m%60).padStart(2,"0")+" мин"}
 function pillTime(t){const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}

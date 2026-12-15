@@ -72,7 +72,7 @@ function cardBase(t,opt={}){const li=cardCore(t,opt);if(!opt.rail&&!opt.noAt){li
 function cardCore(t,opt={}){
   const li=el("div","card"+(t.done?" done":"")+(t.carry&&!t.done&&t.where==="today"?" carry":""));
   const ck=el("button","ck",t.done?"✓":"");ck.setAttribute("aria-label","Отметить");
-  ck.onclick=(e)=>{e.stopPropagation();if(ckGuard(t,e))return;pushUndo();if(t.done){reopen(t);save();render()}else complete(t)};
+  ck.onclick=(e)=>{e.stopPropagation();if(ckGuard(t,e))return;pushUndo();if(t.done){reopen(t);save();render()}else complete(t,true)};
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
   /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */

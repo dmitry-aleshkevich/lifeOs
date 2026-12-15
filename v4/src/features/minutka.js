@@ -27,7 +27,7 @@ function mzPaint(){
   if(!list.length){w.appendChild(el("div","mzempty","Для этого места минуток нет."));return}
   const ul=el("div","mzl"),show=MZ.all?list:list.slice(0,3);
   show.forEach((t)=>{const r=el("div","mzi");r.dataset.cid=t.id;
-    const ck=button("ck","");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();pushUndo();complete(t)};
+    const ck=button("ck","");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();pushUndo();complete(t,true)};
     r.append(ck,el("span","mznm",t.name||"Без названия"),mzPlace(t),pillBtn(t,"","Старт/пауза"));ul.appendChild(r)});
   w.appendChild(ul);
   if(list.length>3){

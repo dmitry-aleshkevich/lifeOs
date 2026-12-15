@@ -206,6 +206,7 @@ function dropKanban(d,t,o,after){
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2);delete t.focus}else if(key==="focus"){t.where="today";t.focus=true;delete t.col}else{t.where=key;delete t.col;delete t.focus}}}
   else{t.project=key;{const pp=key&&projParts(key);if(pp){const pa=d.tgt.part||(col.querySelectorAll?partAt(col,d.y):null);if(pa)t.part=pa}else delete t.part}if(t.tm&&t.tm.run)pauseT(t);if(t.done)reopen(t);if(work)t.status="";else{t.where="";delete t.focus}}
+  if(board==="project")kidsOf(t).forEach((k)=>{k.project=t.project;if(t.part)k.part=t.part;else delete k.part});   /* шаги переезжают вместе с задачей */
   if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t)}
 /* Alt + бросок в другую версию сценария: копия задачи (с до/после-подзадачами), оригинал остаётся */
 function scenCopyTask(t,col,o,after){
