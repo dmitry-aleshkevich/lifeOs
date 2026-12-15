@@ -38,8 +38,8 @@ with sync_playwright() as p:
     if pg.locator('#dnb:not([hidden])').count():
         pg.click('#dnb .dc'); pg.clock.run_for(100)
         assert pg.locator('#dnb:not([hidden])').count() == 0
-    # фокус на весь экран: старт раскрывает, × закрывает, «Готово» завершает
-    ev("()=>{startT(byId('Ещё'))}"); pg.clock.run_for(600)
+    # фокус на весь экран: старт раскрывает, × закрывает, «Готово» завершает (с 15.12, п. 122 — только у задачи из набора «Фокуса»)
+    ev("()=>{F.on=true;F.ids={'дела':['Ещё']};F.day=dayISO();startT(byId('Ещё'))}"); pg.clock.run_for(600)
     assert pg.locator('#fsf').count() == 1 and 'Ещё' in pg.locator('#fsf .fn').inner_text()
     pg.click('#fspause'); pg.clock.run_for(600)
     assert ev("()=>byId('Ещё').tm.run") is False
@@ -48,6 +48,7 @@ with sync_playwright() as p:
     ev("()=>{startT(byId('Ещё'))}"); pg.clock.run_for(600)
     pg.click('#fsdone'); pg.clock.run_for(600)
     assert pg.locator('#fsf').count() == 0 and ev("()=>byId('Ещё').done") is True
+    ev("()=>{F.on=false;saveF();render()}"); pg.clock.run_for(100)
     # дата в канбане: выбрал день и кликнул мимо — день сохранён
     ev("()=>{S.tasks.push(Object.assign(task({name:'Дата'}),{id:'Дата',type:'дела',where:'backlog',due:''}));UI.env='kanban';render();UI.open='Дата';UI.dt='Дата';UI.dtd={id:'Дата',due:'2026-12-09',at:'',vm:'2026-12',chosen:true};render()}")
     pg.clock.run_for(200)
