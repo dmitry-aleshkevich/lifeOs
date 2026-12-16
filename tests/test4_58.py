@@ -8,7 +8,7 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-12-11T11:00:00")
-    pg.add_init_script("localStorage.setItem('lifeos.v4.wkold','1');/* прежняя доска Работы: с 16.12 по умолчанию новая, её тест — test4_107 */localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(800)
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     ev("""()=>{S.projects.push({id:'p-x',name:'Проект',color:'blue',type:'работа'});
       S.tasks.push(Object.assign(task({name:'Скинуть предпросмотр графики'}),{id:'t1',type:'работа',status:'todo',where:'today'}));
       S.tasks.push(Object.assign(task({name:'Подумать над заставкой'}),{id:'k1',type:'работа',parent:'t1'}));
-      UI.sys='работа';UI.view='tasks';UI.env='kanban';save();render()}"""); pg.clock.run_for(300)
+      UI.sys='работа';UI.view='tasks';UI.wkAll=true;UI.env='kanban';save();render()}"""); pg.clock.run_for(300)
     ev("()=>{dropKanban({tgt:{col:document.querySelector('#view .col[data-board=project][data-key=p-x]')},y:0},byId('t1'),null,false);save();render()}"); pg.clock.run_for(200)
     ev("()=>{dropKanban({tgt:{col:document.querySelector('#view .col[data-board=status][data-key=todo]')},y:0},byId('t1'),null,false);save();render()}"); pg.clock.run_for(200)
     c = pg.locator('#view .card', has_text='Скинуть').first

@@ -106,9 +106,10 @@ function cardCore(t,opt={}){
   if(opt.v){
     li.classList.add("v");
     const top=el("div","top");top.appendChild(li.firstChild);top.appendChild(txt);
-    if(!t.done&&!isCheck(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
-    if(!t.done&&!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
+    if(!t.done&&!isCheck(t)&&!isLook(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
+    if(!t.done&&!t.min&&!t.link&&!isLook(t)&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
     li.appendChild(top);
+    {const l=lookLinks(t);if(l){li.classList.add("look");li.appendChild(l)}}   /* 17.12 (п. 133): материалы и чат */
     if(t.min){const pr=el("div","prog"),i=el("i");
       i.style.width=Math.min(100,Math.round((spentOf(t)/60000)/t.min*100))+"%";pr.appendChild(i);li.appendChild(pr)}
     if(!(t.min||(checkTxt(t)&&!quiet)||atSpan(t,opt)))return li;
@@ -125,7 +126,7 @@ function cardCore(t,opt={}){
   {const a=atSpan(t,opt);if(a)li.appendChild(a)}
   if(t.done){const sp=t.spent||0;
     if(sp>0||t.min){const c=el("span","mins done-t"+(t.min&&sp>t.min*60000?" late":" early"),fmtSpent(sp));li.appendChild(c)}}
-  else if(!isCheck(t)){if(!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!opt.rail)li.appendChild(mzZap(t));li.appendChild(pillBtn(t,opt.hot?" hot":""))}
+  else if(!isCheck(t)&&!isLook(t)){if(!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!opt.rail)li.appendChild(mzZap(t));li.appendChild(pillBtn(t,opt.hot?" hot":""))}
   return li;
 }
 

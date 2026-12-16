@@ -18,6 +18,7 @@ function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.
   if(Array.isArray(t.check)&&t.check.length)o.check=t.check.map((c)=>({text:String(c.text||"").slice(0,100),done:!!c.done}));
   if(t.done){o.doneDay=t.doneAt?dayOf(t.doneAt):"";o.spent=pvMin(t.spent)}
   else if(t.acc)o.spent=pvMin(t.acc);
+  if(t.files&&t.files.length)o.files=t.files;if(t.look)o.look=true;
   if(t.push)o.push=+t.push.before||0;
   /* 12.12 (п. 78): часть проекта (сектор) и временные теги — именами */
   {const parts=t.project?projParts(t.project):null;if(parts)o.part=(parts.find((x)=>x.id===partOf(t,parts))||{}).name||""}
@@ -66,6 +67,8 @@ function poFocus(t,on){if(t.done)return;if(on===false){delete t.focus;if(t.type=
 function poEdit(t,o){
   if(typeof o.name==="string"&&o.name.trim())t.name=o.name.trim().slice(0,200);
   if(o.min!==undefined&&+o.min>=0)t.min=Math.round(+o.min);
+  if(o.files!==undefined){const f=piFiles(o.files||[]);if(f.length)t.files=f;else delete t.files}
+  if(o.chat!==undefined){const c=piChatUrl(o.chat);if(c)t.chat=c;else delete t.chat}
   if(o.prio!==undefined)if(o.prio==="hi"||o.prio==="lo")t.prio=o.prio;else delete t.prio;
   if(o.note!==undefined){if(o.note)t.desc=String(o.note);else delete t.desc}
   if(o.project!==undefined){if(!o.project)t.project="";else{const pj=planProjFind(o.project,t.type)||planProjFind(o.project,t.type==="дела"?"работа":"дела");
@@ -120,7 +123,7 @@ function planOpsApply(d){
         if(o.text)pencilAdd(o.text,"planner");else if(o.pencil&&o.remove)S.pencil=pencilAll().filter((x)=>x.id!==String(o.pencil));
         logA("из чата: карандаш");n++;return}
       if(o.op==="proj"){const pj=piFind(o);if(!pj)return;extra.proj=extra.proj||{};if(!(pj.id in extra.proj))extra.proj[pj.id]=pj.info?JSON.parse(JSON.stringify(pj.info)):null;
-        piApply(pj,o,p.at);logA("из чата: проект "+pj.name);n++;return}   /* 14.12 (п. 104): страница проекта из чата проекта */
+        piApply(pj,o);logA("из чата: проект "+pj.name);n++;return}   /* 14.12 (п. 104): страница проекта из чата проекта */
       if(o.op==="order"){const ids=(Array.isArray(o.tasks)?o.tasks:[]).map(String).slice(0,60);ids.forEach((id)=>{if(byId(id))poRemember(rec,id)});if(poOrder(ids)){logA("из чата: порядок "+ids.length);n++}return}
       const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
       if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;

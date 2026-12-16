@@ -90,6 +90,8 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
   if(x.main&&!none&&day===today)t.pick={day,star:true,at:NOW()};
   if(x.note)t.desc=String(x.note);
   if(x.prio==="hi"||x.prio==="lo")t.prio=x.prio;
+  /* 17.12 (п. 133): «посмотреть материал» — файлы и чат; такая рабочая задача сразу «В работу» */
+  {const f=piFiles(x.files!==undefined?x.files:[]),c=piChatUrl(x.chat);if(f.length)t.files=f;if(c)t.chat=c;if(x.look||f.length){t.look=1;if(work)t.status="todo"}}
   return t}
 async function checkinsInit(){
   try{const db=await window.claude?.use("db");if(!db)return;

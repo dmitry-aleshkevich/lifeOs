@@ -7,14 +7,14 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-12-09T12:00:00")
-    pg.add_init_script("localStorage.setItem('lifeos.v4.wkold','1');/* прежняя доска Работы: с 16.12 по умолчанию новая, её тест — test4_107 */localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.clock.run_for(800)
     ev = pg.evaluate
     ev("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.projects.push({id:'pr',name:'Сериал',color:'blue',type:'работа'});
       S.tasks.push(Object.assign(task({name:'А',min:30}),{id:'a',type:'работа',status:'doing'}));
-      UI.sys='работа';UI.view='tasks';UI.env='kanban';save();render()}"""); pg.clock.run_for(400)
+      UI.sys='работа';UI.view='tasks';UI.env='kanban';UI.wkAll=true;save();render()}"""); pg.clock.run_for(400)
     keys = lambda: ev("()=>[...document.querySelectorAll('#view .col[data-board=status]')].map(c=>c.dataset.key)")
     assert keys() == ['todo', 'min', 'doing', 'wait', 'done']
     # тагл — первым в шапке, и у проекта, и у статуса

@@ -1501,25 +1501,14 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .kb .col h3 .kft.kpi.has,.kb .col h3 .kft.kpi.on{opacity:1}.kb .col h3 .tag.pi-open{cursor:pointer}.kb .col h3 .tag.pi-open:hover{text-decoration:underline}
 
 /* ---------- 15.12 (OPEN п. 106) · Работа как контрольный пункт: «Нужно от тебя», шапки проектов, новая страница проекта ---------- */
-.wk-now{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);padding:14px 18px;margin-bottom:var(--s5)}
-.wk-h{display:flex;align-items:center;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px}.wk-h span{margin-right:auto}
-.wk-tg{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;border-radius:999px;padding:4px 10px;cursor:pointer}.wk-tg:hover,.wk-tg.on{background:var(--soft);color:var(--ink)}
-.wk-r{display:flex;align-items:center;gap:12px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer}.wk-r:last-of-type{border-bottom:0}.wk-r b{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wk-r:hover b{text-decoration:underline}
-.wk-r .ck,.pi-task .ck{width:18px;height:18px;min-width:18px;border:2px solid #666;border-radius:50%;background:none;cursor:pointer;padding:0}.wk-r .ck:hover,.pi-task .ck:hover{border-color:var(--ok,#6fd39b)}
-.wk-p{display:flex;align-items:center;gap:6px;width:180px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden}.wk-p i{width:8px;height:8px;border-radius:50%;flex:none}
-.wk-d{width:90px;text-align:right;font-size:12.5px;font-weight:800;color:#c5c9c7}.wk-d.late,.pi-by .late,.pi-task small.late{color:#ff8a7a}.wk-d.today{color:#F0A27C}
-.wk-more{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:6px 2px}.wk-more:hover{color:var(--ink)}
-.wk-sig{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wk-sg{border:0;border-radius:999px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:700;background:var(--surface);color:#c5c9c7;cursor:pointer}.wk-sg:disabled{cursor:default}
-.wk-sg.cl,.wk-sg.q{color:#c9b8ff}.wk-sg.old{color:#F0A27C}.wk-sg.late{color:#ff8a7a}.wk-empty{color:var(--muted);font-size:13.5px;padding:6px 2px}
+.pi-task .ck{width:18px;height:18px;min-width:18px;border:2px solid #666;border-radius:50%;background:none;cursor:pointer;padding:0}.pi-task .ck:hover{border-color:var(--ok,#6fd39b)}
 .pj-turn{border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;flex:none;letter-spacing:0;text-transform:none}
 .pj-turn.me{background:var(--accent);color:#1a0f08}.pj-turn.cl{background:#b9a2ff26;color:#c9b8ff}.pj-turn.ai{background:#ffffff12;color:#c5c9c7}.pj-turn.done{background:#6fd39b22;color:#6fd39b}
-.kb .col.pj-me{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}.kb .col.pj-stale{opacity:.62}.kb .col.pj-stale:hover{opacity:1}
 .pjh-t{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-bottom:8px}.pjh-t .old{color:#F0A27C}
 .pjh{cursor:pointer;padding:0 4px;margin:-2px 0 10px;border-bottom:1px solid var(--line)}
 .pjh-st{color:#c5c9c7;font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pjh{padding-bottom:10px}.pjh-m{display:flex;align-items:center;gap:8px;padding:8px 0 0;color:var(--muted);font-size:11.5px}.pjh-sp{flex:1}.pjh-m .old{color:#F0A27C}
 .pjh-bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.pjh-bar u{display:block;height:100%;background:#6fd39b;border-radius:3px}
-.pjh-w{border:1px dashed #5a4d86;border-radius:12px;padding:7px 10px;color:#c9b8ff;font-size:12.5px;margin-top:10px}.pjh-w small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
 #pinfo .pe-ti{display:flex;align-items:center;flex-wrap:wrap;gap:10px}#pinfo .pe-ti .pj-turn{font-size:12.5px;padding:4px 11px}
 #pinfo .pe-sc>.pi-f[data-fk=st]{font-size:15px}
 .pi-by{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px}.pi-due input{background:transparent;border:0;color:var(--ink);font:inherit;font-size:12.5px;color-scheme:dark;padding:0;outline:none}
@@ -1532,16 +1521,13 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pi-fold{border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:8px 2px}.pi-fold:hover{color:var(--ink)}
 
 /* ---------- 15.12 (OPEN п. 110) · вопросы от чата проекта с кнопками ответа ---------- */
-.pi-ask{background:var(--surface);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:8px}
 .pi-ask-p{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;cursor:pointer;margin-bottom:4px}.pi-ask-p i{width:8px;height:8px;border-radius:50%}
 .pi-ask-t{font-size:14.5px;font-weight:600;line-height:1.4;margin-bottom:10px}
 .pi-ask-l{display:flex;flex-wrap:wrap;gap:6px 16px;margin:-3px 0 11px}.pi-ask-l a{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-size:13px;font-weight:600;text-decoration:none}.pi-ask-l a:hover{text-decoration:underline}
 .pi-ask-o{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .pi-ask-b{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 14px;cursor:pointer}.pi-ask-b:hover{background:var(--accent);border-color:var(--accent);color:#1a0f08}
 .pi-ask-i{font-size:13px!important;border-bottom:1px solid var(--line)!important;padding:4px 0!important}
-.wk-asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:8px;margin-top:10px}.wk-asks .pi-ask{margin-bottom:0}
 .pi-task.ans{cursor:pointer}.pi-task.ans i{color:#6fd39b}.pi-task.ans b{font-weight:700;color:#6fd39b;max-width:45%;text-align:right}.pi-task.ans span{cursor:pointer}
-#pinfo .pi-anscopy{background:#6fd39b}
 
 /* 15.12 (аудит Д4, OPEN п. 103): вопрос «Сколько сегодня?» не лежит поверх содержимого — прижат к левому нижнему углу, рядом с кнопкой чата */
 @media (min-width:1100px){.smq{left:96px;bottom:26px;transform:none}body:has(#smq:not([hidden])){padding-bottom:0}}
@@ -1578,19 +1564,9 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .prow .pcol{width:18px;height:18px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;flex:none;padding:0}.prow .pcol:hover{transform:scale(1.15)}
 .pcols{display:flex;gap:8px;padding:4px 4px 10px 34px}.pcs{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;padding:0}.pcs:hover{transform:scale(1.15)}.pcs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 
-/* 16.12 (OPEN п. 127, 129) · «Работа» — один канбан «у кого ход» (features/workboard.js) */
-.wkf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.wkf-b{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:5px 13px;cursor:pointer}.wkf-b:hover{background:var(--soft)}
-.wkf-b i,.wkc-p i{width:8px;height:8px;border-radius:50%;flex:none}.wkf-b small{color:var(--accent);font-weight:800;font-size:12px}.wkf-b.on{background:var(--ink);color:var(--bg,#111);border-color:var(--ink)}.wkf-b.more{color:var(--muted)}
-.wkf-sw{margin-left:auto;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:5px 8px;border-radius:999px}.wkf-sw:hover{background:var(--soft);color:var(--ink)}
-.wkp{display:flex;align-items:center;gap:12px;margin:-2px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);cursor:pointer;font-size:13.5px}.wkp-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wkp small{color:var(--muted);font-size:12px;white-space:nowrap}
-.kb.wkb{align-items:flex-start}
-@media (min-width:481px){.kb.wkb .col:not(.kfold):not([data-board=scen]){flex:1 1 0;min-width:232px;max-width:none}.kb.wkb .col[data-key=me]:not(.kfold){flex-grow:1.35}}
-.kb.wkb .col[data-key=me]{border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
-.kb .col h3 .khint{color:var(--muted);font-size:11.5px;font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis}.kb.wkb .col h3 .hsum{display:none}.kb.wkb .col h3 .cnt{margin-left:auto}.kb.wkb .col.kfold h3 .cnt{margin:0}
-.wkc{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:6px;cursor:grab;user-select:none;-webkit-user-select:none}.wkc:hover{border-color:color-mix(in srgb,var(--ink) 25%,transparent)}
-.wkc.pi-ask{border-color:color-mix(in srgb,var(--accent) 45%,transparent);margin-bottom:6px}.wkc.pend{border-style:dashed;border-color:color-mix(in srgb,var(--work,#4C8DF0) 60%,transparent)}.wkc.dragging{opacity:.35}
-.wkc-p{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;margin-bottom:3px;cursor:pointer;width:fit-content;max-width:100%}.wkc-p:hover span{text-decoration:underline}
-.wkc-n{display:block;font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere}.wkc-n+.pi-ask-t{font-size:13.5px;font-weight:500;margin-top:3px}.wkc-s{color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:3px;overflow-wrap:anywhere}.wkc-s.need{color:#c9b8ff}.wkc .pi-ask-l{margin:8px 0 2px}.wkc.pi-ask .pi-ask-l{margin:0 0 10px}
-.col[data-key=done] .wkc{opacity:.6}.wkghost{position:fixed;z-index:90;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:.95;margin:0}
-.pi-ask{position:relative}.pi-ask-x{position:absolute;top:7px;right:8px;width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;opacity:.6}.pi-ask:hover .pi-ask-x,.pi-ask-x:focus-visible{opacity:1}.pi-ask-x:hover{background:var(--soft);color:var(--ink)}.pi-ask-p,.pi-ask-t{padding-right:22px}
+/* 17.12 (OPEN п. 133) · «Работа»: статусы, проекты, ссылки на материалы; всё про проект — в панели */
+.look-l{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0 2px 29px}.look-l a{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:none}.look-l a:hover{text-decoration:underline}
+#pinfo .look-l{padding:0 0 8px 30px}
+.pjh-d{color:var(--muted);font-size:12px;margin-top:4px}.pjh-d.late,.pi-by .late,.pi-task small.late{color:#ff8a7a}
+.wk-idle{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;color:var(--muted);font-size:13px;margin:10px 2px 0}.wk-ip{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:4px 9px}.wk-ip:hover{background:var(--soft)}.wk-all{color:var(--muted);font-weight:500}
+.kb.wkproj{align-items:flex-start}.kb.wkproj .col{min-height:110px}.kb .card.look .nm{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}

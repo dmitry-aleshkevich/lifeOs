@@ -6,7 +6,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport=dict(width=1300, height=900)).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.add_init_script("localStorage.setItem('lifeos.v4.wkold','1');/* прежняя доска Работы: с 16.12 по умолчанию новая, её тест — test4_107 */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
+    pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
     pg.wait_for_timeout(300)
@@ -16,7 +16,7 @@ with sync_playwright() as p:
         {id:'b',name:'Рилсы для очень длинного названия клиента',color:'orange',type:'работа',price:'1 500 $ за штуку'},
         {id:'c',name:'Без цены',color:'gray',type:'работа'}];
       S.tasks.push(task({name:'Reel',min:30},{type:'работа',project:'a',where:''}));
-      UI.view='tasks';UI.sys='работа';UI.env='kanban';save();render()}""")
+      UI.view='tasks';UI.sys='работа';UI.env='kanban';UI.wkAll=true;save();render()}""")
     head = lambda i: pg.locator('.col[data-board=project][data-key=%s] h3' % i)
     head('a').wait_for()
     price = head('a').locator('.hprice')

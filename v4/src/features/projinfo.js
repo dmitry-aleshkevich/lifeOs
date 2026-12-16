@@ -54,67 +54,38 @@ const piAgo=(n)=>n<=0?"сегодня":n===1?"вчера":n+" дн. назад";
 const piTasks=(p)=>S.tasks.filter((t)=>t.project===p.id&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer);
 function piState(p){const i=piOf(p);if(!i)return null;const c=piCount(i),tasks=piTasks(p),qs=[],needs=[];
   i.rows.forEach((r)=>{if(r.s==="done")return;i.cols.forEach((cl)=>{const v=piCell(r,cl);if(!v)return;if(cl.kind==="q")qs.push({t:v,row:r.name});else if(cl.kind==="need")needs.push({t:v,row:r.name,days:piDays(r.up)})})});
-  const asks=piAsks(i).filter((a)=>!a.ans);
-  const turn=tasks.length||qs.length||asks.length?"me":needs.length?"cl":c.all&&c.done===c.all?"done":"ai",days=i.at?piDays(dayOf(i.at)):0;
-  return {i,c,tasks,qs,asks,needs,turn,days,stale:turn!=="done"&&days>PI_STALE,due:/^\d{4}-\d\d-\d\d$/.test(i.due||"")?i.due:""}}
-/* 15.12 (OPEN п. 110) · вопросы и предложения от чата проекта с кнопками ответа: i.asks [{id,t,opts,ans,note,at,ansAt}] */
-const PI_OPTS=["Да","Нет","Обсудить"];
+  const turn=tasks.length||qs.length?"me":needs.length?"cl":c.all&&c.done===c.all?"done":"ai",days=i.at?piDays(dayOf(i.at)):0;
+  return {i,c,tasks,qs,needs,turn,days,stale:turn!=="done"&&days>PI_STALE,due:/^\d{4}-\d\d-\d\d$/.test(i.due||"")?i.due:""}}
+/* 17.12 (OPEN п. 133) · вопрос чата = обычная задача «Посмотреть…»: без таймера, со ссылками «Показать в Finder» и «Открыть чат».
+   Кнопок-ответов нет: отвечаешь прямо в чате, задачу отмечаешь кружком. Вопросы (i.asks) из чатов со старой инструкцией превращаются в задачи здесь */
 const piAsks=(i)=>Array.isArray(i&&i.asks)?i.asks:[];
-/* 16.12 (п. 127): ответ двигает этап — a.then {вариант:статус}; без него этап уходит «У Claude» до ответа чата. off — «Неактуально» */
-function piAnswer(p,a,ans,note,off){const v=String(ans||"").trim().slice(0,200);if(!v)return;pushUndo();a.ans=v;a.note=String(note||"").trim().slice(0,400);a.ansAt=NOW();if(!a.note)delete a.note;
-  delete a.seen;delete a.to;if(off)a.off=1;else delete a.off;
-  const i=piOf(p),r=a.row&&i.rows.find((x)=>x.id===a.row),to=!off&&a.then&&a.then[v];if(r&&!off)delete r.mv;if(to&&PI_ST[to]){a.to=to;if(r){r.s=to;r.up=dayISO()}}
-  piLog(i,"ответ: "+a.t.slice(0,60)+" — "+v);i.at=NOW();save();render()}
+const askTaskId=(p,a)=>"ask-"+p.id+"-"+a.id;
+function asksToTasks(){let ch=false;(S.projects||[]).forEach((p)=>{piAsks(p.info).forEach((a)=>{if(a.ans||a.tk===a.t)return;
+    const id=askTaskId(p,a);let t=byId(id);a.tk=a.t;ch=true;
+    if(t){t.name=a.t;if(t.done)reopen(t)}
+    else{t=task({id,name:a.t,min:0},{type:p.type==="работа"?"работа":"дела",project:p.id,status:p.type==="работа"?"todo":"",where:p.type==="работа"?"":"today",ord:S.tasks.length});t.look=1;S.tasks.push(t)}
+    if(a.files)t.files=a.files.slice();if(a.chat)t.chat=a.chat})});return ch}
 /* 15.12 (п. 124) · «где посмотреть»: файлы вопроса — в Finder (помощник tools/finder-helper, ссылка lifeos-finder://), чат — в приложении Claude */
 const piChatUrl=(v)=>{const m=/^(?:claude:\/\/claude\.ai\/epitaxy\/)?(local_[\w-]{8,80})$/.exec(String(v||"").trim());return m?"claude://claude.ai/epitaxy/"+m[1]:""};
 const piFiles=(v)=>(Array.isArray(v)?v:[v]).map((x)=>String(x||"").trim()).filter((x)=>/^(\/|~\/)/.test(x)&&x.length<=600).slice(0,10);
-function piAskLinks(p,a){const fs=a.files||[],ch=a.chat||(p.info&&p.info.chat)||"";if(!fs.length&&!ch)return null;
-  const r=el("div","pi-ask-l"),mk=(href,ic,txt,tip)=>{const l=el("a");l.href=href;l.title=tip;icoTxt(l,ic,txt,14);l.onclick=(e)=>e.stopPropagation();r.appendChild(l)};
+/* задача «посмотреть»: таймера нет, пока сам не поставишь время */
+const isLook=(t)=>!!(t.look||(t.files&&t.files.length))&&!t.min&&!t.tm&&!t.done;
+const lookable=(t)=>!!(t.look||t.chat||(t.files&&t.files.length));
+function lookLinks(t){if(!lookable(t)||t.done)return null;const p=t.project&&piProj(t.project),fs=t.files||[],ch=t.chat||(p&&p.info&&p.info.chat)||"";if(!fs.length&&!ch)return null;
+  const r=el("div","look-l"),mk=(href,ic,txt,tip)=>{const l=el("a");l.href=href;l.title=tip;l.draggable=false;icoTxt(l,ic,txt,14);l.onclick=(e)=>e.stopPropagation();l.onpointerdown=(e)=>e.stopPropagation();r.appendChild(l)};
   if(fs.length)mk("lifeos-finder://show?"+fs.map((f)=>"p="+encodeURIComponent(f)).join("&"),"folder","Показать в Finder"+(fs.length>1?" · "+fs.length:""),fs.map((f)=>f.split("/").pop()).join("\n"));
   if(ch)mk(ch,"chat","Открыть чат","Чат проекта в приложении Claude");return r}
-function piAskCard(p,a,withProj){const c=el("div","pi-ask");c.dataset.ask=a.id;
-  if(withProj){const pj=el("small","pi-ask-p");const d=el("i");d.style.background="var(--pc-"+(p.color||"gray")+")";pj.append(d,document.createTextNode(p.name));pj.onclick=()=>piOpen(p.id);c.appendChild(pj)}
-  c.appendChild(el("div","pi-ask-t",a.t));{const l=piAskLinks(p,a);if(l)c.appendChild(l)}const row=el("div","pi-ask-o"),inp=el("input","pi-f pi-ask-i");inp.dataset.fk="ask:"+a.id;inp.placeholder="Свой ответ или комментарий";inp.maxLength=400;
-  {const x=button("pi-ask-x","✕");x.title="Неактуально — убрать вопрос";x.setAttribute("aria-label","Неактуально");x.onclick=(e)=>{e.stopPropagation();wkDismiss(p,a)};c.appendChild(x)}   /* 16.12 (п. 129) */
-  (a.opts&&a.opts.length?a.opts:PI_OPTS).forEach((o)=>{const b=button("pi-ask-b",o);b.onclick=(e)=>{e.stopPropagation();piAnswer(p,a,o,inp.value)};row.appendChild(b)});
-  inp.onclick=(e)=>e.stopPropagation();inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"&&inp.value.trim())piAnswer(p,a,inp.value,"");else if(e.key==="Escape")inp.blur()};
-  c.append(row,inp);return c}
-const piAnsText=(p)=>{const a=piAsks(p.info).filter((x)=>x.ans);return a.length?"Ответы по проекту «"+p.name+"»:\n"+a.map((x)=>"• "+x.t+" — "+x.ans+(x.note?" ("+x.note+")":"")).join("\n"):""};
 const piTurnChip=(s)=>el("span","pj-turn "+s.turn,PI_TURN[s.turn]);
-/* шапка колонки проекта на канбане: метка, «где мы», готовность, срок или давность, что ждём от клиента */
-function piColHead(c,h,k,folded){const p=piProj(k),s=p&&piState(p);if(!s)return;
-  c.classList.add("pj-"+s.turn);if(s.stale)c.classList.add("pj-stale");if(folded)return;
-  const b=el("div","pjh");b.onclick=()=>{if(!swallow)piOpen(k)};b.title="Страница проекта";
-  const t=el("div","pjh-t");t.append(piTurnChip(s),s.stale?el("span","old",piAgo(s.days)):el("span",null,s.due?"сдача "+dm(s.due):piAgo(s.days)));b.appendChild(t);
+/* 17.12 (п. 133): шапка колонки проекта — только «где мы» и срок; остальное в панели по клику */
+function piColHead(c,h,k,folded){const p=piProj(k),s=p&&piState(p);if(!s||folded||(!s.i.st&&!s.due))return;
+  const b=el("div","pjh");b.onclick=()=>{if(!swallow)piOpen(k)};b.title="Открыть проект";
   if(s.i.st)b.appendChild(el("div","pjh-st",s.i.st));
-  if(s.c.all){const m=el("div","pjh-m");m.appendChild(el("span",null,s.c.done+" / "+s.c.all));const bar=el("div","pjh-bar"),u=el("u");u.style.width=Math.round(100*s.c.done/s.c.all)+"%";bar.appendChild(u);m.appendChild(bar);b.appendChild(m)}
-  if(s.needs.length){const w=el("div","pjh-w");w.appendChild(el("small",null,"ждём от клиента"+(s.needs[0].days>0?" · "+Math.max(...s.needs.map((n)=>n.days))+" дн.":"")));
-    w.appendChild(el("div",null,[...new Set(s.needs.map((n)=>n.t))].slice(0,3).join(", ")));b.appendChild(w)}
-  c.appendChild(b)}
-/* Работа, канбан: сверху «Нужно от тебя» — задачи со сроком или взятые в работу по всем проектам; под ними сигналы по проектам.
-   Ряд статусов показан; кнопка «Статусы» его прячет (помнит устройство) — тогда все открытые задачи лежат в колонках проектов,
-   а в блок попадают и взятые в работу. Пока ряд показан, взятое в работу видно в нём, в блоке — только задачи со сроком */
-const wkStatOn=()=>read("lifeos.v4.wkstat")!==0;   /* 15.12, вечер: Дмитрий вернул ряд статусов — он показан по умолчанию, кнопка «Статусы» его прячет */
-function wkTop(host){const td=dayISO(),b=el("div","wk-now");
-  const hd=el("div","wk-h");hd.appendChild(el("span",null,"Нужно от тебя"));
-  const tg=button("wk-tg"+(wkStatOn()?" on":""),"Статусы");tg.title=wkStatOn()?"Скрыть ряд статусов":"Показать ряд статусов: В работу, В процессе, Жду, Готово";tg.onclick=()=>{write("lifeos.v4.wkstat",wkStatOn()?0:1);render()};hd.appendChild(tg);{const nb=button("wk-tg wk-new","Новая доска");nb.title="Один канбан: у кого сейчас ход";nb.onclick=wkSwitch;hd.appendChild(nb)}b.appendChild(hd);
-  const key=(t)=>t.due||td,ts=S.tasks.filter((t)=>t.type==="работа"&&!t.done&&t.status!=="done"&&!t.link&&!t.archived&&!t.tpl&&!t.routine&&!t.tplVer&&(t.due||(!wkStatOn()&&(t.status==="todo"||t.status==="doing"))))
-    .sort((x,y)=>key(x)<key(y)?-1:key(x)>key(y)?1:(y.status==="doing")-(x.status==="doing"));
-  const all=UI.wkAll;ts.slice(0,all?99:6).forEach((t)=>{const r=el("div","wk-r"),ck=button("ck");ck.setAttribute("aria-label","Отметить сделанной");ck.onclick=(e)=>{e.stopPropagation();complete(t,true)};r.dataset.wk=t.id;
-    const n=el("b",null,t.name);r.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};
-    const p=t.project&&piProj(t.project),pj=el("span","wk-p");if(p){const d=el("i");d.style.background="var(--pc-"+(p.color||"gray")+")";pj.append(d,document.createTextNode(p.name))}
-    const late=t.due&&t.due<td,lab=!t.due?(t.status==="doing"?"в процессе":"в работу"):t.due===td?"сегодня":t.due===addDays(td,-1)?"вчера":t.due===addDays(td,1)?"завтра":dm(t.due);
-    r.append(ck,n,pj,el("span","wk-d"+(late?" late":t.due===td||t.status==="doing"?" today":""),lab));b.appendChild(r)});
-  if(ts.length>6){const m=button("wk-more",all?"Свернуть":"Ещё "+(ts.length-6));m.onclick=()=>{UI.wkAll=!all;render()};b.appendChild(m)}
-  const st=(S.projects||[]).filter((p)=>p.type==="работа"&&!p.hidden&&p.info).map((p)=>[p,piState(p)]),sg=el("div","wk-sig"),chip=(cl,txt,p)=>{const x=button("wk-sg "+cl,txt);if(p)x.onclick=()=>piOpen(p.id);else x.disabled=true;sg.appendChild(x)};
-  const nm=(a)=>a.length===1?a[0][0].name:a.length+" пр.";
-  {const g=el("div","wk-asks");st.forEach(([p,s])=>s.asks.forEach((a)=>g.appendChild(piAskCard(p,a,true))));if(g.children.length)b.appendChild(g)}
-  const qn=st.reduce((n,[,s])=>n+s.qs.length,0),qp=st.filter(([,s])=>s.qs.length);if(qn)chip("q","вопросы · "+qn+(qp.length===1?" · "+qp[0][0].name:""),qp.length===1?qp[0][0]:null);
-  const cl=st.filter(([,s])=>s.turn==="cl");if(cl.length)chip("cl","ждём клиента · "+nm(cl),cl.length===1?cl[0][0]:null);
-  const old=st.filter(([,s])=>s.stale);if(old.length)chip("old","подвис · "+nm(old)+(old.length===1?", "+old[0][1].days+" дн.":""),old.length===1?old[0][0]:null);
-  const due=st.filter(([,s])=>s.due&&s.turn!=="done").sort((x,y)=>x[1].due<y[1].due?-1:1)[0];if(due)chip(due[1].due<td?"late":"","ближайшая сдача · "+due[0].name+", "+dm(due[1].due),due[0]);
-  if(!ts.length&&!sg.children.length&&!b.querySelector(".pi-ask"))b.appendChild(el("div","wk-empty","Срочного нет: задач со сроком и взятых в работу нет."));
-  if(sg.children.length)b.appendChild(sg);host.appendChild(b)}
+  if(s.due)b.appendChild(el("div","pjh-d"+(s.due<dayISO()?" late":""),"сдача "+dm(s.due)));c.appendChild(b)}
+/* проекты без открытых задач — одной строкой под доской; «показать» ставит их колонками (чтобы бросить туда задачу) */
+const wkBusy=(p)=>piTasks(p).length>0;
+function wkIdle(host,ps){if(!ps.length)return;const b=el("div","wk-idle");b.appendChild(el("span",null,"Без задач:"));
+  ps.forEach((p)=>{const x=button("wk-ip",p.name);x.dataset.p=p.id;x.title="Открыть проект";x.onclick=()=>piOpen(p.id);b.appendChild(x)});
+  const s=button("wk-ip wk-all",UI.wkAll?"скрыть колонки":"показать колонками");s.onclick=()=>{UI.wkAll=!UI.wkAll;render()};b.appendChild(s);host.appendChild(b)}
 
 /* ---------- панель справа: сначала то, что нужно от тебя, потом что ждём, потом ход работы ---------- */
 function piOpen(id){UI.pinfo=id;UI.open=null;UI.pfull=null;UI.prow=null;render()}
@@ -135,18 +106,13 @@ function piPaint(){let d=document.getElementById("pinfo");if(UI.open)UI.pinfo=nu
     di.onchange=()=>{pushUndo();const j=piOf(p,true);if(di.value)j.due=di.value;else delete j.due;piTouch(j);save();render()};dl.append(document.createTextNode("сдача "),di);by.appendChild(dl);
     if(s&&s.due){const n=-piDays(s.due);by.appendChild(el("span",n<0?"late":"",n<0?"просрочено на "+(-n)+" дн.":n===0?"сегодня":"через "+n+" дн."))}
     if(i.at)by.appendChild(el("span",s&&s.stale?"late":"","обновил"+(i.by==="claude"?" Claude ":" ты ")+piWhen(i.at)));sc.appendChild(by)}
-  const oa=s?s.asks:[];
-  if(ts.length||oa.length||(s&&s.qs.length)){sc.appendChild(el("div","pi-lab me","Нужно от тебя · "+(ts.length+oa.length+(s?s.qs.length:0))));oa.forEach((a)=>sc.appendChild(piAskCard(p,a)));}
-  if(ts.length||(s&&s.qs.length)){const bx=el("div","pi-box me");
+  if(ts.length||(s&&s.qs.length)){sc.appendChild(el("div","pi-lab me","Нужно от тебя · "+(ts.length+(s?s.qs.length:0))));const bx=el("div","pi-box me");
     ts.slice(0,12).forEach((t)=>{const r=el("div","pi-task"),ck=button("ck");ck.setAttribute("aria-label","Отметить");ck.onclick=(e)=>{e.stopPropagation();complete(t,true)};
-      const n=el("span",null,t.name);n.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};r.append(ck,n,el("small",t.due&&t.due<td?"late":"",dateLabel(t)));bx.appendChild(r)});
+      const n=el("span",null,t.name);n.onclick=()=>{UI.pinfo=null;UI.open=t.id;render()};r.append(ck,n,el("small",t.due&&t.due<td?"late":"",dateLabel(t)));bx.appendChild(r);const l=lookLinks(t);if(l)bx.appendChild(l)});
     (s?s.qs:[]).forEach((q)=>{const r=el("div","pi-task q");r.append(el("i",null,"?"),el("span",null,q.t),el("small",null,q.row));bx.appendChild(r)});sc.appendChild(bx)}
   if(s&&s.needs.length){sc.appendChild(el("div","pi-lab cl","Ждём от клиента · "+s.needs.length));const bx=el("div","pi-box cl");
     s.needs.forEach((n)=>{const r=el("div","pi-task w");r.append(el("i",null,"⚠"),el("span",null,n.t),el("small",null,n.row+(n.days>0?" · "+n.days+" дн.":"")));bx.appendChild(r)});sc.appendChild(bx)}
   if(piMessage(p)){const cb=button("pi-copy","Скопировать сообщение");cb.title=piMessage(p);cb.onclick=()=>piCopy(p,cb);sc.appendChild(cb)}
-  {const an=piAsks(i).filter((a)=>a.ans);if(an.length){sc.appendChild(el("div","pi-lab","Отвечено · "+an.length));const bx=el("div","pi-box");
-    an.forEach((a)=>{const r=el("div","pi-task ans");r.append(el("i",null,"✓"),el("span",null,a.t),el("b",null,a.ans+(a.note?" · "+a.note:"")));r.title="Нажми, чтобы ответить заново";r.onclick=()=>{pushUndo();["ans","note","ansAt","off","seen","to"].forEach((k)=>delete a[k]);save();render()};bx.appendChild(r)});sc.appendChild(bx);
-    const cb=button("pi-copy pi-anscopy","Скопировать ответы для чата");cb.onclick=()=>{const m=piAnsText(p);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m).catch(()=>{});cb.textContent="Скопировано ✓ — вставь в чат проекта";setTimeout(()=>{cb.textContent="Скопировать ответы для чата"},2000)};sc.appendChild(cb)}}
   sc.appendChild(el("div","pi-lab","Ход работы"));
   if(c.all){const pr=el("div","pi-prog"),bar2=el("div","pjh-bar"),u=el("u");u.style.width=Math.round(100*c.done/c.all)+"%";bar2.appendChild(u);pr.append(el("span",null,"сдано "+c.done+" из "+c.all),bar2);sc.appendChild(pr)}
   const rowEl=(r)=>{const open=UI.prow===r.id,row=el("div","pi-row"+(r.s==="done"?" done":"")+(open?" open":""));row.dataset.rid=r.id;
@@ -190,6 +156,9 @@ function piFullPaint(){let w=document.getElementById("pifull");const p=UI.pfull&
     tr.appendChild(el("td","pf-up",r.up?dm(r.up):""));tr.appendChild(el("td"));
     tr.oncontextmenu=(e)=>{if(e.target.closest("textarea,input"))return;e.preventDefault();piRowMenu(p,r,e.clientX,e.clientY)};tb.appendChild(tr)});
   sc.append(tb,piAddInput(p,"fadd"));w.appendChild(sc);piFit(w);sc.scrollTop=sy;piRestore(w,keep)}
+/* 17.12 (п. 133): клик по пустому месту закрывает панель проекта; карточки, кнопки, меню и другая колонка работают как обычно */
+document.addEventListener("click",(e)=>{if(!UI.pinfo||UI.pfull||swallow||!e.target.isConnected||!document.getElementById("pinfo"))return;
+  if(e.target.closest("#pinfo,#pifull,#peek,#rail,.pop,.npop,.toast,.card,.kblk,.pjh,button,input,textarea,select,a,label"))return;piClose()});
 document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!(UI.pfull||UI.pinfo)||document.querySelector(".pop"))return;
   const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"))return;e.preventDefault();if(UI.pfull)UI.pfull=null;else UI.pinfo=null;render()});
 
@@ -198,7 +167,7 @@ function piFind(o){const ref=String(o.project||"").trim();if(!ref)return null;
   let p=planProjFind(ref,"работа")||planProjFind(ref,"дела");if(p||!o.create)return p;
   const cols=["blue","orange","violet","green","yellow","gray"];p={id:"p-"+uid(),name:ref.slice(0,40),color:cols[(S.projects||[]).length%cols.length],type:o.type==="дела"?"дела":"работа"};
   (S.projects=S.projects||[]).push(p);logA("проект из чата проекта: "+p.name);return p}
-function piApply(p,o,at){const i=piOf(p,true);
+function piApply(p,o){const i=piOf(p,true);
   if(typeof o.status==="string")i.st=o.status.trim().slice(0,600);
   const colBy=(name)=>i.cols.find((c)=>c.name.toLowerCase()===String(name).trim().toLowerCase());
   if(Array.isArray(o.cols)){const nc=o.cols.map((x)=>typeof x==="string"?{name:x}:x||{}).filter((x)=>String(x.name||"").trim()).slice(0,12).map((x)=>{const old=colBy(x.name),kind=["need","q","text"].includes(x.kind)?x.kind:old?old.kind:"text";
@@ -208,30 +177,24 @@ function piApply(p,o,at){const i=piOf(p,true);
     let r=i.rows.find((y)=>x.id&&y.id===String(x.id))||(nm&&i.rows.find((y)=>y.name.toLowerCase()===nm.toLowerCase()));
     if(!r){if(!nm)return;r={id:String(x.id||"r-"+uid()),name:nm,s:"todo",c:{},up:dayISO()};i.rows.push(r)}else if(nm)r.name=nm;
     const s=piStKey(x.status);if(s&&s!==r.s){if(r.s||x.status)piLog(i,r.name+" → "+PI_ST[s],"claude");r.s=s}
-    delete r.mv;piAsks(i).forEach((a)=>{if(a.row===r.id&&a.ans)a.seen=1});   /* чат прислал новое по этапу: ответ прочитан, колонка снова считается сама */
     if(x.cells&&typeof x.cells==="object")Object.entries(x.cells).forEach(([k,v])=>{let cl=i.cols.find((c)=>c.id===k)||colBy(k);
       if(!cl){if(i.cols.length>=12)return;cl={id:"c-"+uid(),name:String(k).slice(0,40),kind:"text"};i.cols.push(cl)}
       r.c=r.c||{};const t=v==null?"":String(v).trim().slice(0,400);if(t)r.c[cl.id]=t;else delete r.c[cl.id]});
     r.up=dayISO()});
-  piAsks(i).forEach((a)=>{if(a.ans&&!a.row&&(at||NOW())>(a.ansAt||0))a.seen=1});
   if(Array.isArray(o.asks)){i.asks=piAsks(i);o.asks.slice(0,30).forEach((x)=>{if(!x)return;const id=String(x.id||""),t=String(x.text||"").trim().slice(0,300);
       let a=i.asks.find((y)=>(id&&y.id===id)||(t&&y.t===t));
-      if(x.remove){if(a)i.asks=i.asks.filter((y)=>y!==a);return}
+      if(x.remove){if(a){i.asks=i.asks.filter((y)=>y!==a);const t=byId(askTaskId(p,a));if(t&&!t.done&&!(t.tm&&t.tm.run))S.tasks=S.tasks.filter((y)=>y!==t)}return}
       if(!t)return;const opts=Array.isArray(x.options)?x.options.map((v)=>String(v).trim().slice(0,40)).filter(Boolean).slice(0,6):[];
       if(!a){a={id:id||"a-"+uid(),t,opts,at:NOW()};i.asks.push(a);piLog(i,"вопрос: "+t.slice(0,80),"claude")}
-      else{if(a.t!==t){["ans","note","ansAt","off","seen","to"].forEach((k)=>delete a[k]);const r0=wkAskRow(i,a);if(r0)delete r0.mv}a.t=t;if(x.options!==undefined)a.opts=opts}
-      const fl=x.files!==undefined?x.files:x.file;if(fl!==undefined){const f=piFiles(fl);if(f.length)a.files=f;else delete a.files}
-      if(x.chat!==undefined){const c=piChatUrl(x.chat);if(c)a.chat=c;else delete a.chat}
-      /* 16.12 (п. 127): этап вопроса и куда ведёт каждый ответ */
-      if(x.row!==undefined){const k=String(x.row||"").trim().toLowerCase(),r=k&&i.rows.find((y)=>y.id.toLowerCase()===k||y.name.toLowerCase()===k);if(r){if(a.row!==r.id&&!a.ans)delete r.mv;a.row=r.id}else delete a.row}
-      if(x.then!==undefined){const m={};Object.entries(x.then&&typeof x.then==="object"?x.then:{}).slice(0,6).forEach(([k,v])=>{const s=piStKey(v);if(s)m[String(k).trim().slice(0,40)]=s});if(Object.keys(m).length)a.then=m;else delete a.then}
-      if(x.seen&&a.ans)a.seen=1});
+      else{if(a.t!==t){delete a.ans;delete a.note;delete a.ansAt}a.t=t;if(x.options!==undefined)a.opts=opts}
+      const fl=x.files!==undefined?x.files:x.file;if(fl!==undefined){const f=piFiles(fl);if(f.length)a.files=f;else delete a.files;const t=byId(askTaskId(p,a));if(t){if(f.length)t.files=f.slice();else delete t.files}}
+      if(x.chat!==undefined){const c=piChatUrl(x.chat);if(c)a.chat=c;else delete a.chat}});
     if(i.asks.length>30)i.asks=i.asks.slice(-30)}
   if(typeof o.due==="string"){if(/^\d{4}-\d\d-\d\d$/.test(o.due))i.due=o.due;else delete i.due}
   if(o.chat!==undefined){const c=piChatUrl(o.chat);if(c)i.chat=c;else delete i.chat}
   if(typeof o.log==="string"&&o.log.trim())piLog(i,o.log.trim(),"claude");
-  i.at=NOW();i.by="claude"}
+  i.at=NOW();i.by="claude";asksToTasks()}
 /* витрина для чатов: как выглядит таблица сейчас (с правками Дмитрия) */
 function piView(p){const i=p.info;if(!i)return undefined;
-  return {status:i.st||"",updatedAt:i.at||0,...(i.due?{due:i.due}:{}),...(i.chat?{chat:i.chat}:{}),...(piAsks(i).length?{asks:piAsks(i).map((a)=>({id:a.id,text:a.t,options:a.opts&&a.opts.length?a.opts:PI_OPTS,...(a.files?{files:a.files}:{}),...(a.row?{row:a.row}:{}),...(a.then?{then:a.then}:{}),...(a.ans?{answer:a.ans,...(a.note?{note:a.note}:{}),answeredAt:a.ansAt}:{})}))}:{}),cols:i.cols.map((c)=>({name:c.name,kind:c.kind})),
-    rows:i.rows.slice(0,300).map((r)=>{const c={};i.cols.forEach((cl)=>{const v=piCell(r,cl);if(v)c[cl.name]=v});return {id:r.id,name:r.name,status:r.s||"todo",board:wkRowCol(i,r),cells:c,up:r.up||""}})}}
+  return {status:i.st||"",updatedAt:i.at||0,...(i.due?{due:i.due}:{}),...(i.chat?{chat:i.chat}:{}),...(piAsks(i).length?{asks:piAsks(i).map((a)=>({id:a.id,text:a.t,...(a.tk?{task:askTaskId(p,a)}:{}),...(a.files?{files:a.files}:{}),...(a.ans?{answer:a.ans,...(a.note?{note:a.note}:{}),answeredAt:a.ansAt}:{})}))}:{}),cols:i.cols.map((c)=>({name:c.name,kind:c.kind})),
+    rows:i.rows.slice(0,300).map((r)=>{const c={};i.cols.forEach((cl)=>{const v=piCell(r,cl);if(v)c[cl.name]=v});return {id:r.id,name:r.name,status:r.s||"todo",cells:c,up:r.up||""}})}}
