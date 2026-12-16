@@ -5,6 +5,7 @@ css/card.css
 css/envs.css
 css/extra.css
 css/theme.css
+css/smoke.css
 [lib]
 lib/qrcode.js
 [js]
@@ -55,6 +56,7 @@ screens/home.js
 screens/home-daily.js
 features/homegrid.js
 features/programs.js
+features/smoke-core.js
 features/smoke.js
 features/home47.js
 features/dial.js

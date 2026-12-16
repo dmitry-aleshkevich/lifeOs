@@ -20,6 +20,9 @@ rd = lambda p: p.read_text('utf8')
 s = rd(d / 'shell.html')
 s = s.replace('/*@CSS*/', ''.join(rd(f) for f in files['css'])).replace('/*@LIB*/', ''.join(rd(f) for f in files['lib'])).replace('/*@JS*/', ''.join(rd(f) for f in files['js']))
 (R / 'v4' / 'build.html').write_text(s, 'utf8')
+# страница «Курение» для телефона (/smoke/): расчёт и вид панели — те же, что в приложении
+(R / 'smoke' / 'core.js').write_text('/* собрано build_v4.py из v4/src/features/smoke-core.js — править там */\n' + rd(d / 'features' / 'smoke-core.js'), 'utf8')
+(R / 'smoke' / 'panel.css').write_text('/* собрано build_v4.py из v4/src/css/smoke.css — править там */\n' + rd(d / 'css' / 'smoke.css'), 'utf8')
 import hashlib, json
 build = hashlib.sha1((s + rd(d / 'cloud.html')).encode('utf8')).hexdigest()[:10]   # версия сборки: вкладка со старой версией не пишет и перезагружается (v4/src/cloud.html)
 cloud = '<script>window.LIFEOS_BUILD=%s</script>\n' % json.dumps(build) + rd(d / 'cloud.html')

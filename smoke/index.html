@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#101212">
+<meta name="apple-mobile-web-app-title" content="Курение">
+<title>Курение</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="panel"></main>
+<p id="status" role="status"></p>
+<div id="gate" hidden>
+  <form id="login">
+    <h1>Курение</h1>
+    <p>Вход тот же, что в LifeOS.</p>
+    <input id="email" type="email" autocomplete="username" placeholder="Почта" aria-label="Почта" required>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
+    <p id="gateError" role="alert"></p>
+    <button type="submit">Войти</button>
+  </form>
+</div>
+<script src="core.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="app.js"></script>
+</body>
+</html>

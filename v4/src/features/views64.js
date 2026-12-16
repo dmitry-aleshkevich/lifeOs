@@ -8,11 +8,10 @@ function pkDone(v){const day=dayISO(),done=S.tasks.filter((t)=>(v==="all"||t.typ
 function hwPk(){const v=hbV("pk","all"),b=hPicks(v);b.appendChild(pkDone(v));
   b.dataset.v=v;hbVar(b,v,[["all","star","Тройка: всё"],["дела","dela","Тройка: дела"],["работа","work","Тройка: работа"]],hbSet("pk"));return b}
 
-/* Курение: «сегодня» — кольцо и отметки; «неделя» — 7 дней крупно: кольцо дня, число сигарет, серия чистых дней */
-function hSmokeWeek(p){const day=dayISO(),b=hBox("🚭 Курение","неделя","hsmoke sm-week"),g=el("div","smw-g");
-  for(let i=6;i>=0;i--){const dd=addDays(day,-i),c=el("div","smw-d"+(i?"":" today")),n=smN(p,dd);
-    c.append(el("small",null,WD2[fromISO(dd).getDay()]),smRing(smStates(p,dd),22),el("b",null,String(n)));c.title=dm(dd)+" · "+n;g.appendChild(c)}
-  b.appendChild(g);const ft=el("div","smw-ft");ft.insertAdjacentHTML("beforeend",ico("flame",14));ft.appendChild(el("span",null,"чистых дней подряд: "+smStreak(p)));b.appendChild(ft);
+/* Курение: «сегодня» — часы и кнопки; «неделя» — 7 дней столбиками (числа сигарет, серый — день не отмечен) */
+function hSmokeWeek(p){const day=dayISO(),d=smD(p),b=hBox("🚭 Курение","неделя","hsmoke sm-week"),sv=skSaved(d,day),cl=skCleanDays(d,day);
+  b.appendChild(smBars(p,[6,5,4,3,2,1,0].map((i)=>addDays(day,-i))));
+  b.appendChild(el("div","smw-ft",day>=d.quit?"Чистых дней: "+cl:sv?"Не выкурено около "+sv:"Ноль — "+skDm(d.quit)));
   b.onclick=()=>{if(!UI.homeEdit)progOpen(p)};return b}
 function hwSmoke(w){const v=hbV("smoke","today"),p=smokeOf(),b=v==="week"&&p?hSmokeWeek(p):hSmoke(w);
   if(p)hbVar(b,v,[["today","cig","Сегодня"],["week","cal","Неделя"]],hbSet("smoke"));return b}

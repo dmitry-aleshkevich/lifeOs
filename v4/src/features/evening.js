@@ -159,7 +159,7 @@ function eclTom(b,view){const tom=dlTom(),cols=el("div","ecl-cols");b.appendChil
 function eclMark(b){const day=dayISO(),card=el("div","ecl-card");b.appendChild(card);card.appendChild(el("h3",null,"Отметить день"));
   const p=typeof smokeOf==="function"?smokeOf():null;
   if(p){const r=el("div","ecl-sm");r.appendChild(smStepper(p,true));const tx=el("div","tx");tx.appendChild(icoTxt(el("b"),"cig","Сигарет сегодня",15));
-    let s=null;try{s=smNow(p)}catch{}tx.appendChild(el("small",null,s&&s.cap!=null?"потолок "+s.cap:"без потолка"));r.appendChild(tx);card.appendChild(r)}
+    let s=null;try{s=smNow(p)}catch{}tx.appendChild(el("small",null,s&&s.cap!=null?(s.cap?"по плану около "+s.cap:"по плану ноль"):"замер: отмечай каждую"));r.appendChild(tx);card.appendChild(r)}
   const ans=(k)=>{const x=dailyOf(day,k);return habitDone(DQ[k].id,day)?true:x&&x.doneAt?false:null};
   [["cool","spark","Крутое сегодня","Сделал","Нет"],["dumb","ban","Тупое сегодня","Удержался","Сорвался"]].forEach(([k,ic,lab,yes,no])=>{const txt=dailyText(day,k);if(!txt)return;
     const a=ans(k),r=el("div","ecl-q");r.dataset.q=k;r.appendChild(icoEl(ic,18,"qi "+k));const tx=el("div","tx");tx.append(el("small",null,lab),el("b",null,"«"+txt+"»"));r.appendChild(tx);
