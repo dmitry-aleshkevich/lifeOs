@@ -2003,8 +2003,9 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .stat.sm-week .smw-b{min-height:110px}.stat.sm-week .sm-wh{margin-bottom:12px}
 .smw-ft{color:var(--muted);font-size:13px}
 .pg-ti h2.icl{margin-right:10px}
+.sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="3328ab6c32"</script>
+<script>window.LIFEOS_BUILD="51c4e2da7e"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -7760,6 +7761,8 @@ function smBars(p,days,edit){const g=el("div","smw-g"),today=dayISO(),top=Math.m
     x.title=skDm(day)+(c.fut?c.plan==null?"":" · по плану "+c.plan:c.kn?" · "+c.n+" "+skCig(c.n)+(c.plan==null?"":", по плану "+c.plan):" · не отмечен");
     if(edit&&!c.fut)x.onclick=()=>smSetTotal(p,day);g.appendChild(x)});return g}
 /* ---------- страница программы ---------- */
+function smQr(url){const b=el("div","sm-qr");try{const q=qrcode(0,"M");q.addData(url);q.make();const n=q.getModuleCount(),sz=n+4;let d="";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+="M"+(x+2)+" "+(y+2)+"h1v1h-1z";b.innerHTML='<svg viewBox="0 0 '+sz+" "+sz+'" role="img" aria-label="QR-код страницы «Курение»"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}catch(e){console.error(e)}return b}
 function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
   const ti=el("div","pg-ti");ti.append(icoLabel(el("h2"),"🚭 "+p.name,22),el("small",null,"первый день без сигарет — "+skDm(d.quit)));top.appendChild(ti);w.appendChild(top);
   const cols=el("div","sm-cols"),L=el("div","pgc smc"),R=el("div","stat");L.appendChild(smPanel(p));
@@ -7782,7 +7785,8 @@ function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
     r.title="Изменить план";r.onclick=()=>{const x=prompt("Если «"+k+"», то…",d.plans[k]);if(!x||!x.trim())return;pushUndo();d.plans[k]=x.trim().slice(0,80);save();render()};P.appendChild(r)});w.appendChild(P);
   const G=el("div","stat");G.appendChild(el("h3",null,"Жвачка"));
   ["Жуй медленно до покалывания, потом положи за щёку. Покалывание прошло — жуй снова, всего около 30 минут.","За 15 минут до жвачки и пока она во рту — без кофе, еды и напитков.","До нуля — когда тянет раньше времени. После нуля — каждые 1–2 часа, не дожидаясь тяги; через 6 недель реже.","Дневной предел и противопоказания — в инструкции к твоей жвачке."].forEach((t)=>G.appendChild(el("p",null,t)));w.appendChild(G);
-  const F=el("div","stat");F.appendChild(el("h3",null,"Телефон"));const fp=el("p");fp.append("Открой на iPhone в Safari ",Object.assign(el("a",null,"страницу «Курение»"),{href:"../smoke/",target:"_blank"}),", войди как в LifeOS, затем нажми «Поделиться» и выбери «На экран „Домой“».");F.appendChild(fp);w.appendChild(F);
+  /* адрес — текстом и QR, не ссылкой: на Mac эту страницу открывать не нужно (п. 135) */
+  const F=el("div","stat"),url="https://dmitry-aleshkevich.github.io/lifeOs/smoke/";F.append(el("h3",null,"Телефон"),smQr(url),el("p",null,"Наведи камеру iPhone, открой страницу в Safari и войди как в LifeOS. Потом «Поделиться» и «На экран „Домой“»."),el("p","sm-ws",url));w.appendChild(F);
   const sv=skSaved(d,today),cr=d.ses.filter((x)=>x.out==="passed").length;
   if(sv||d.ses.length||d.ws&&(d.ws.days||d.ws.ses)){const Q=el("div","stat");Q.appendChild(el("h3",null,"Итого"));
     if(sv)Q.appendChild(el("p",null,"Не выкурено около "+sv+" "+skPl(sv,"сигареты","сигарет","сигарет")+" с "+skDm(SK.start)));

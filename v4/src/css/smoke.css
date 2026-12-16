@@ -32,3 +32,4 @@
 .stat.sm-week .smw-b{min-height:110px}.stat.sm-week .sm-wh{margin-bottom:12px}
 .smw-ft{color:var(--muted);font-size:13px}
 .pg-ti h2.icl{margin-right:10px}
+.sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
