@@ -120,7 +120,7 @@ function planOpsApply(d){
         if(o.text)pencilAdd(o.text,"planner");else if(o.pencil&&o.remove)S.pencil=pencilAll().filter((x)=>x.id!==String(o.pencil));
         logA("из чата: карандаш");n++;return}
       if(o.op==="proj"){const pj=piFind(o);if(!pj)return;extra.proj=extra.proj||{};if(!(pj.id in extra.proj))extra.proj[pj.id]=pj.info?JSON.parse(JSON.stringify(pj.info)):null;
-        piApply(pj,o);logA("из чата: проект "+pj.name);n++;return}   /* 14.12 (п. 104): страница проекта из чата проекта */
+        piApply(pj,o,p.at);logA("из чата: проект "+pj.name);n++;return}   /* 14.12 (п. 104): страница проекта из чата проекта */
       if(o.op==="order"){const ids=(Array.isArray(o.tasks)?o.tasks:[]).map(String).slice(0,60);ids.forEach((id)=>{if(byId(id))poRemember(rec,id)});if(poOrder(ids)){logA("из чата: порядок "+ids.length);n++}return}
       const t=byId(String(o.task||""));if(!t||t.routine||t.tpl)return;
       if(o.op==="delete"&&(t.prog||(t.tm&&t.tm.run)))return;

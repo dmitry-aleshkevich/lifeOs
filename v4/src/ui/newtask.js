@@ -115,7 +115,7 @@ function kbFocusDim(kb){if(!F.on)return;focusEnsure(UI.sys);const ids=new Set(F.
   kb.querySelectorAll(".card[data-cid]").forEach((c)=>{const t=byId(c.dataset.cid);if(!t)return;const top=t.link?byId(t.link)||t:t;
     if(!ids.has(t.id)&&!ids.has(top.id))c.classList.add("fdim")})}
 /* 11.12 (п. 53): у колонки статуса — своя иконка; «0:00» не пишем; «+ Задача» и ⠿ — при наведении на колонку */
-const KB_ICO={min:"bolt",todo:"stTodo",doing:"stDoing",wait:"stWait",done:"stDone",today:"stTodo",focus:"focus",tomorrow:"cal"};
+const KB_ICO={queue:"stTodo",ai:"chat",me:"stDoing",cl:"stWait",min:"bolt",todo:"stTodo",doing:"stDoing",wait:"stWait",done:"stDone",today:"stTodo",focus:"focus",tomorrow:"cal"};
 function kbBoard(host,o){
   const {id,cols,pick,addOpts,base}=o,work=UI.sys==="работа";
   if(o.headEl)host.appendChild(o.headEl);else if(o.label!=="")host.appendChild(el("div","ghead")).appendChild(el("span",null,o.label));   /* 4.0: у доски статусов подписи нет — колонки говорят сами */
@@ -127,10 +127,10 @@ function kbBoard(host,o){
     c.style.setProperty("--cln","color-mix(in srgb, var(--pc-"+col+") 22%, var(--line))");
     c.style.setProperty("--ctag","var(--pc-"+col+"-bg)");
     c.style.setProperty("--cink","var(--pc-"+col+")");
-    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||id==="status"),folded=canFold&&kbFolded(fk);
+    const h=el("h3"),fk=id+":"+k,canFold=!o.colHead&&(id==="project"||id==="status"||id==="wk"),folded=canFold&&kbFolded(fk);
     if(folded)c.classList.add("kfold");
     if(o.colHead)o.colHead(h,k,items,c);
-    else{if(id==="status"&&KB_ICO[k])h.appendChild(icoEl(KB_ICO[k],15,"kb-ic "+k));h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}h.appendChild(el("span","cnt",String(items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0),hs=el("span","hsum");if(sm){hs.innerHTML=ico("clock",12);hs.appendChild(document.createTextNode(Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}h.appendChild(hs)}
+    else{if((id==="status"||id==="wk")&&KB_ICO[k])h.appendChild(icoEl(KB_ICO[k],15,"kb-ic "+k));h.appendChild(el("span","tag",title));if(id==="project"){const pb=priceBadge(k);if(pb)h.appendChild(pb)}if(o.hint&&o.hint[k]&&!folded)h.appendChild(el("span","khint",o.hint[k]));h.appendChild(el("span","cnt",String(o.count?o.count(k,items.length):items.length)));{const sm=items.reduce((a,t)=>a+(t.min||0),0),hs=el("span","hsum");if(sm){hs.innerHTML=ico("clock",12);hs.appendChild(document.createTextNode(Math.floor(sm/60)+":"+String(sm%60).padStart(2,"0")))}h.appendChild(hs)}
       if(id==="status"&&((work&&k==="todo")||(!work&&k==="today")||k==="done")){
         const b=button("clr","Очистить");b.title=k==="done"?"Убрать выполненные с доски":"Вернуть задачи в проекты";
         b.onclick=()=>clearColumn(k);h.appendChild(b)}
@@ -145,9 +145,11 @@ function kbBoard(host,o){
     c.appendChild(h);
     if(id==="project"&&k)piColHead(c,h,k,folded);   /* 15.12 (п. 106) */
     if(folded){if(o.colFoot)o.colFoot(c,k);kb.appendChild(c);return}
+    if(o.before)o.before(c,k);
     if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true,blk:true});
     else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen",blk:id!=="scen"}));   /* 13.12 (п. 88): задача со шагами — один блок */
-    if(!(id==="status"&&k==="done")){
+    if(o.after)o.after(c,k);
+    if(!(id==="status"&&k==="done")&&!(id==="wk"&&(k==="done"||k==="ai"))){
       const add=icoTxt(button("add"),"plus","Новая задача",14);add.dataset.a="addtask";
       const addNew=()=>{const t=makeTask({name:"Новая задача",min:0},addOpts(k));render();
           const nm=document.querySelector('#view [data-cid="'+t.id+'"] .nm');if(nm)editName(nm,t,true,addNew)};add.onclick=addNew;
@@ -196,11 +198,13 @@ function clearColumn(k){pushUndo();
   save();render()}
 function dropKanban(d,t,o,after){
   const col=d.tgt.col,board=col.dataset.board,key=col.dataset.key,work=t.type==="работа";
+  if(board==="wk"&&!wkDropTask(t,key))return;   /* 16.12 (п. 127) */
   logA("перенос "+nmq(t)+" → колонка "+key);
   S.tasks=S.tasks.filter((x)=>x!==t);t.link="";t.rel="";
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
-  if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col;delete t.focus}}
+  if(board==="wk"){}
+  else if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col;delete t.focus}}
   else if(board==="status"){if(key!=="done"&&isMinT(t))t.min=0;
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);

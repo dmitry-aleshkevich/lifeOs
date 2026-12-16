@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg = br.new_context(viewport=dict(width=1700, height=1100)).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.wkold','1');/* прежняя доска Работы: с 16.12 по умолчанию новая, её тест — test4_107 */if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
     ev = pg.evaluate; w = lambda: pg.wait_for_timeout(150)
     ev("()=>write('lifeos.v4.wkstat',0)"); ev(SEED); w()   # ряд статусов по умолчанию показан — прячем кнопкой

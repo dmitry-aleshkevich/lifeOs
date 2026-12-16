@@ -12,7 +12,7 @@ with sync_playwright() as p:
     ev = pg.evaluate
     ev("()=>{S.morningOnly=false;S.day.phase='day';S.projects.push({id:'mk',name:'Модный код',color:'blue',type:'работа'});UI.view='tasks';UI.sys='работа';UI.env='kanban';save()}")
     ap = lambda o: (ev(APPLY, o), pg.wait_for_timeout(150))
-    links = lambda q, root='#view .wk-now': pg.locator(root + ' .pi-ask[data-ask=%s] .pi-ask-l a' % q).evaluate_all("l=>l.map(a=>[a.textContent.trim(),a.getAttribute('href')])")
+    links = lambda q, root='#view': pg.locator(root + ' .pi-ask[data-ask=%s] .pi-ask-l a' % q).evaluate_all("l=>l.map(a=>[a.textContent.trim(),a.getAttribute('href')])")
     F = '/Users/d/Модный код/клеймо & фольга.mp4'
     ap(dict(status='Монтаж', rows=[dict(name='Р', status='work')], asks=[dict(id='q0', text='Без файла?'), dict(id='q1', text='Какой вариант?', options=['А', 'Б'], files=[F, '~/b.mp4', 'https://evil.test', 'javascript:alert(1)'])]))
     assert links('q0') == []

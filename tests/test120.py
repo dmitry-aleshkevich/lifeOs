@@ -7,7 +7,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1200,height=900)).new_page();errs=[]
     pg.on("pageerror",lambda e:errs.append(str(e)))
-    pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v4.wkstat','1');localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
+    pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v4.wkold','1');localStorage.setItem('lifeos.v4.wkstat','1');localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
     pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
     # без технических надписей
     assert pg.locator('#again').count()==0 and 'Данные — отдельная копия' not in pg.inner_text('body') and 'Скопировать из беты' not in pg.inner_text('body')

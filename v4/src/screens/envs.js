@@ -90,6 +90,7 @@ const ENVS={
   }},
   kanban:{name:"Канбан",render(host){
     const work=UI.sys==="работа";
+    if(work&&wkNew()){workBoard(host);return}   /* 16.12 (п. 127): один канбан «у кого ход»; прежняя доска — кнопкой */
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
     const mz=MZ.show,MZC=["min","Минутка","yellow"];
     const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","orange"],["wait","Жду","violet"],["done","Готово","green"]]
