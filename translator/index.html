@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Переводчик</title>
-<link rel="manifest" href="manifest.json">
+<script>
+/* 17.12 (п. 135): на Mac переводчик не отдаёт свой manifest — иначе Safari записывал его приложению LifeOS из дока, и то открывало переводчик.
+   Если страница всё же открылась внутри приложения на Mac — сразу в LifeOS. Телефон (и iPad) — как раньше. */
+(function(){
+  var mac=/Macintosh/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1);
+  if(mac&&matchMedia("(display-mode: standalone)").matches){location.replace("../v4/");return}
+  if(mac)return;
+  var l=document.createElement("link");l.rel="manifest";l.href="manifest.json";document.head.appendChild(l);
+})();
+</script>
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
