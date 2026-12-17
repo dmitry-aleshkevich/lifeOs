@@ -1441,10 +1441,6 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pi-task .ck{width:18px;height:18px;min-width:18px;border:2px solid #666;border-radius:50%;background:none;cursor:pointer;padding:0}.pi-task .ck:hover{border-color:var(--ok,#6fd39b)}
 .pj-turn{border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;white-space:nowrap;flex:none;letter-spacing:0;text-transform:none}
 .pj-turn.me{background:var(--accent);color:#1a0f08}.pj-turn.cl{background:#b9a2ff26;color:#c9b8ff}.pj-turn.ai{background:#ffffff12;color:#c5c9c7}.pj-turn.done{background:#6fd39b22;color:#6fd39b}
-.pjh-t{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11.5px;margin-bottom:8px}.pjh-t .old{color:#F0A27C}
-.pjh{cursor:pointer;padding:0 4px;margin:-2px 0 10px;border-bottom:1px solid var(--line)}
-.pjh-st{color:#c5c9c7;font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pjh{padding-bottom:10px}.pjh-m{display:flex;align-items:center;gap:8px;padding:8px 0 0;color:var(--muted);font-size:11.5px}.pjh-sp{flex:1}.pjh-m .old{color:#F0A27C}
 .pjh-bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.pjh-bar u{display:block;height:100%;background:#6fd39b;border-radius:3px}
 #pinfo .pe-ti{display:flex;align-items:center;flex-wrap:wrap;gap:10px}#pinfo .pe-ti .pj-turn{font-size:12.5px;padding:4px 11px}
 #pinfo .pe-sc>.pi-f[data-fk=st]{font-size:15px}
@@ -1502,7 +1498,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 
 /* 17.12 (OPEN п. 133) · «Работа»: статусы, проекты, ссылки на материалы; всё про проект — в панели */
 #pinfo .look-l{padding:0 0 8px 30px}
-.pjh-d{color:var(--muted);font-size:12px;margin-top:4px}.pjh-d.late,.pi-by .late,.pi-task small.late{color:#ff8a7a}
+.pjh-d{color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;flex:none}.pjh-d.late,.pi-by .late,.pi-task small.late{color:#ff8a7a}
 .wk-idle{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;color:var(--muted);font-size:13px;margin:10px 2px 0}.wk-ip{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:4px 9px}.wk-ip:hover{background:var(--soft)}.wk-all{color:var(--muted);font-weight:500}
 .kb.wkproj{align-items:flex-start}.kb.wkproj .col{min-height:110px}
 .kb .card.look .nm{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
@@ -1528,3 +1524,9 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .card .meta .waitb{flex:none;width:auto;margin:0}.waitb .wtq.has{color:var(--muted);font-weight:500}
 .look-l{display:inline-flex;flex:none;gap:6px;align-items:center}.look-l a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:30px;height:28px;padding:0 8px;border-radius:14px;background:var(--soft);color:color-mix(in srgb,var(--ink) 75%,transparent);text-decoration:none}.look-l a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 16%,transparent)}.look-l b{font-size:11.5px;font-weight:600}
 .card.v .top>.look-l{grid-column:4;grid-row:1;align-self:center;justify-self:end}.card.v .top>.look-l.two{grid-row:2;margin-top:3px}
+/* 17.12 (OPEN п. 138): краткий статус проекта — окошко у значка «i» */
+.kb .col h3 .kft.kpi.has{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;border-radius:50%}.kb .col h3 .kft.kpi.has:hover{background:var(--soft)}
+#pitip{position:fixed;z-index:120;width:330px;max-width:calc(100vw - 16px);background:var(--surface-3,#262b2b);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:16px;box-shadow:0 16px 44px #000a;padding:14px 16px;font-size:13px;line-height:1.35;color:var(--ink);cursor:pointer}
+.pt-h,.pt-f{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}.pt-h{margin-bottom:7px}.pt-h b{font-size:14px;color:var(--ink)}.pt-h .late{color:#ff8a7a}
+.pt-r{display:grid;grid-template-columns:66px minmax(0,1fr);gap:10px;padding:4px 0}.pt-r>:first-child{font-weight:600;color:var(--muted)}.pt-r.done>:first-child{color:#6fd39b}.pt-r.now>:first-child{color:#F0A27C}.pt-r.wait>:first-child{color:#b9a2ff}
+.pt-f{font-size:12px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}

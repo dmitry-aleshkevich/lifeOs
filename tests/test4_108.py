@@ -27,7 +27,7 @@ with sync_playwright() as p:
     l = links('ask-mc-q1'); assert l[0][0] == 'Показать в Finder · 2' and l[1] == ['Открыть чат', U], l
     assert ev("h=>new URL(h).searchParams.getAll('p')", l[0][1]) == [F, '~/b.mp4'] and links('ask-mc-old')[1][1] == U
     assert 'Этап чата' not in pg.locator('#view').inner_text() and 'Макеты' not in pg.locator('#view').inner_text()   # этапы — только в панели
-    assert pg.locator('#view .col[data-key=mc] .pjh').inner_text().split('\n') == ['Собран ролик', 'сдача 15.01']
+    assert 'Собран ролик' not in pg.locator('#view').inner_text()   # описания в колонке нет (п. 138)
     # отметил — сделана; тот же вопрос не возвращает, новый текст — открывает; удалённая сама не возвращается; чат убрал — ушла
     card('ask-mc-q1').locator('.ck').click(); w(); assert ev("()=>byId('ask-mc-q1').done")
     ap(dict(asks=[dict(id='q1', text='Берём?')])); assert ev("()=>byId('ask-mc-q1').done")
@@ -46,7 +46,7 @@ with sync_playwright() as p:
     pg.click('#view .wk-all'); w(); assert pg.locator('#view .col[data-key=zz]').count() == 1
     pg.click('#view .wk-all'); w()
     # панель: клик по проекту открывает, внутри не закрывает, по пустому месту — закрывает, Esc тоже
-    pg.click('#view .col[data-key=mc] .pjh-st'); w()
+    pg.click('#view .col[data-key=mc] .pi-open'); w()
     t = pg.locator('#pinfo').inner_text(); assert 'Этап чата' in t and 'Макеты' in t and 'Посмотреть ролик' in t and pg.locator('#pinfo .look-l a').count() >= 2
     pg.click('#pinfo .pi-lab >> nth=0'); w(); assert pg.locator('#pinfo').count() == 1
     b = pg.locator('#view .col[data-key=doing]').bounding_box(); pg.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] - 60); w()

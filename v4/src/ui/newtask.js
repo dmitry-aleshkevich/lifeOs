@@ -138,12 +138,11 @@ function kbBoard(host,o){
     if(canFold){const fb=button("kft",folded?"›":"‹");fb.dataset.a="kfold";fb.title=folded?"Развернуть":"Свернуть";fb.setAttribute("aria-label",fb.title);
       fb.onclick=(e)=>{e.stopPropagation();kbFold(fk,!folded)};h.prepend(fb);if(folded){c.title="Развернуть";c.onclick=()=>{if(!swallow)kbFold(fk,false)}}}
     if(id==="project"&&k){const pj=piProj(k),pi=pj&&pj.info,cn=pi?piCount(piOf(pj)):null,ib=icoBtn("kft kpi"+(UI.pinfo===k?" on":""),"info","Страница проекта: что нужно от тебя, что ждём, ход работы",14);
-      ib.onclick=(e)=>{e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)};h.appendChild(ib);
+      ib.onclick=(e)=>{e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)};h.appendChild(ib);piColHead(h,ib,k,folded);
       const tg=h.querySelector(".tag");if(tg){tg.classList.add("pi-open");tg.title="Страница проекта";tg.onclick=(e)=>{if(swallow)return;e.stopPropagation();if(UI.pinfo===k)piClose();else piOpen(k)}}}   /* 14.12 (п. 104) */
     if(id==="project"&&k){const mb=button("kft kpm","⋯");mb.title="Этапы проекта";mb.setAttribute("aria-label",mb.title);
       mb.onclick=(e)=>{e.stopPropagation();const r=mb.getBoundingClientRect();partsMenu(k,r.left,r.bottom+4)};h.appendChild(mb)}
     c.appendChild(h);
-    if(id==="project"&&k)piColHead(c,h,k,folded);   /* 15.12 (п. 106) */
     if(folded){if(o.colFoot)o.colFoot(c,k);kb.appendChild(c);return}
     if(id==="project"&&k&&projParts(k))partsRender(c,k,items,{v:true,noProject:true,blk:true});
     else items.forEach((t)=>rowWithKids(c,t,{v:true,noProject:id==="project"||id==="scen",blk:id!=="scen"}));   /* 13.12 (п. 88): задача со шагами — один блок */
