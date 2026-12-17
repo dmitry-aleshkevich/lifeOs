@@ -267,7 +267,7 @@ function rowWithKids(host,t,o={}){
   const seq=[...pre,t,...post];
   /* 13.12 (OPEN п. 88): в канбане задача со шагами — один блок: шаги внутри с отступом, чужая карточка между ними не встаёт */
   if(blk&&kids.length){const b=el("div","kblk");b.dataset.bid=t.id;{const pj=t.project&&S.projects.find((x)=>x.id===t.project);if(pj)b.style.setProperty("--pjc","var(--pc-"+(pj.color||"gray")+")")}host.appendChild(b);host=b}
-  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}{if(waitOn(t))c.appendChild(waitBox(t))}
+  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);stuckMk(t,c);if(waitOn(t)){const w=waitBox(t);if(UI.waitEdit===t.id)c.appendChild(w);else metaOf(c).appendChild(w)}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
     if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});

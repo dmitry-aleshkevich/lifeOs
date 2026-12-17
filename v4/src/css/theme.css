@@ -363,7 +363,7 @@ body.drag :is(#rail,.wkv) .tl .slot:not(.run) .card>.mins,body.drag :is(#rail,.w
 .inds{display:inline-flex;align-items:center;gap:0}
 .ind{display:grid;place-items:center;width:24px;height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
 .ind:hover,.ind.on{background:var(--soft);color:var(--ink)}
-.ind-cal{color:#5b6361}.ind-cal.set{color:var(--accent)}.ind-cal.set:hover{color:var(--accent)}
+.ind-cal{color:#5b6361}.ind-cal.set{color:var(--muted)}.ind-cal.set:hover{color:var(--ink)}
 .ind.bellm{font-size:inherit}
 .tmore{position:fixed;z-index:70;box-sizing:border-box;background:var(--surface-3);border:1px solid #ffffff1f;border-radius:var(--r-field);padding:6px 8px 6px var(--s3);box-shadow:0 14px 34px rgba(0,0,0,.6);color:var(--ink);font-size:var(--fs-2)}
 .tm-r{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:36px}
@@ -757,9 +757,6 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 /* 08.12: канбан — фокус и метка «висит долго» */
 .kb .card.fdim{opacity:.38;transition:opacity .15s}
 .kb .card.fdim:hover{opacity:.8}
-.card.kold{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 55%,transparent)}
-.oldtag{font:inherit;font-size:11px;font-weight:600;color:color-mix(in srgb,var(--pc-red) 80%,var(--ink));background:color-mix(in srgb,var(--pc-red-bg) 60%,transparent);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
-.oldtag:hover{color:var(--ink)}
 .pold{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 4px 2px;cursor:pointer}
 /* 08.12: таймлайн справа — ночь после отбоя и булавка 🌙 начала вечера */
 #rail .rl-night{position:absolute;left:46px;right:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 6px,transparent 6px 12px);border-top:2px solid color-mix(in srgb,#B9A3FF 45%,transparent)}
@@ -1327,13 +1324,6 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .card.prio-hi:not(.done) .nm::before,.card.prio-lo:not(.done) .nm::before{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-right:6px;border-radius:5px;font-size:11px;font-weight:900;line-height:1;vertical-align:1px}
 .card.prio-hi:not(.done) .nm::before{content:"!";background:var(--pc-red);color:#fff}
 .card.prio-lo:not(.done) .nm::before{content:"↓";color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
-/* просрочено — красный отлив слева и строка над названием; опоздание — то же янтарным */
-.card.ov:not(.done){background:linear-gradient(90deg,color-mix(in srgb,var(--pc-red) 24%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,var(--pc-red) 40%,var(--line))}
-.card.lt:not(.done){background:linear-gradient(90deg,color-mix(in srgb,#E9B44C 18%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,#E9B44C 35%,var(--line))}
-.card .ovl{flex:0 0 100%;order:-1;display:block;align-self:flex-start;border:0;background:none;padding:0 0 4px;margin:0;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer;color:color-mix(in srgb,var(--pc-red) 70%,#fff)}
-.card.lt .ovl{color:#F0B86B}
-.card .ovl:hover{text-decoration:underline}
-.card.v .ovl{padding-left:calc(var(--ck,18px) + 8px)}
 /* 12.12 (OPEN п. 79): важность на Главной — высокая: красная метка слева, низкая — бледная */
 .hnx-r.prio-hi b,.hrw.prio-hi b,.dl-pr.prio-hi span,.hn-n.prio-hi,.dl-n.prio-hi,.dl-n2.prio-hi{text-decoration:none;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 80%,transparent);padding-left:7px}
 .hnx-r.prio-lo,.hrw.prio-lo,.dl-pr.prio-lo{opacity:.55}
@@ -1511,8 +1501,30 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pcols{display:flex;gap:8px;padding:4px 4px 10px 34px}.pcs{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;padding:0}.pcs:hover{transform:scale(1.15)}.pcs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 
 /* 17.12 (OPEN п. 133) · «Работа»: статусы, проекты, ссылки на материалы; всё про проект — в панели */
-.look-l{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0 2px 29px}.look-l a{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:none}.look-l a:hover{text-decoration:underline}
 #pinfo .look-l{padding:0 0 8px 30px}
 .pjh-d{color:var(--muted);font-size:12px;margin-top:4px}.pjh-d.late,.pi-by .late,.pi-task small.late{color:#ff8a7a}
 .wk-idle{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;color:var(--muted);font-size:13px;margin:10px 2px 0}.wk-ip{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:4px 9px}.wk-ip:hover{background:var(--soft)}.wk-all{color:var(--muted);font-weight:500}
-.kb.wkproj{align-items:flex-start}.kb.wkproj .col{min-height:110px}.kb .card.look .nm{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
+.kb.wkproj{align-items:flex-start}.kb.wkproj .col{min-height:110px}
+.kb .card.look .nm{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
+/* 17.12 (OPEN п. 137, вариант В): карточка — слева цвет проекта, справа цвет состояния, середина чистая. Кружок слева — только для важных задач.
+   Состояния (сильнее — ниже): жду · скоро · посмотреть · опоздание · просрочено · пауза · идёт */
+.card.cg{--stc:transparent;--cgl:var(--pjc,transparent)}
+.card.cg.pk-star{--cgl:var(--pjc,var(--pkc))}
+.card.cg.wt{--stc:#8a9a98}
+.card.cg:has(.cdn.soon){--stc:#6aa5ff}
+.card.cg.look{--stc:#9d83f5}
+.card.cg.lt{--stc:#e0ac45}
+.card.cg.ov{--stc:#e8685c}
+.card.cg:has(>.mins.pause,>.top>.mins.pause){--stc:#e0ac45}
+.card.cg:has(>.mins.run,>.top>.mins.run){--stc:#F0703C}
+.card.cg:not(.done):not(.ghost){background:linear-gradient(90deg,color-mix(in srgb,var(--cgl) 11%,transparent),transparent 45%),linear-gradient(270deg,color-mix(in srgb,var(--stc) 20%,transparent),transparent 42%),var(--surface)}
+.card.cg:not(.done):not(.ghost):hover{background-color:color-mix(in srgb,var(--surface) 92%,#fff)}
+.tl .card.cg:not(.done):not(.ghost),.cal .card.cg:not(.done):not(.ghost){background-image:none}
+.card .ovl{border:0;background:none;padding:2px 0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.card .chip.pj+.ovl::before{content:"·";margin-right:6px}.card .ovl:hover{color:var(--ink)}
+.card .stq{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;padding:0;margin:0 2px;border:1.5px solid #d9a94a;border-radius:50%;background:none;color:#e6b95c;font:inherit;font-size:10px;font-weight:800;line-height:1;cursor:pointer;position:relative}
+.card .stq::after{content:"";position:absolute;inset:-7px}.card .stq:hover{background:color-mix(in srgb,#d9a94a 22%,transparent)}
+.stuck .stt{font-size:12.5px;color:var(--muted)}
+.card .meta .waitb{flex:none;width:auto;margin:0}.waitb .wtq.has{color:var(--muted);font-weight:500}
+.look-l{display:inline-flex;flex:none;gap:6px;align-items:center}.look-l a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:30px;height:28px;padding:0 8px;border-radius:14px;background:var(--soft);color:color-mix(in srgb,var(--ink) 75%,transparent);text-decoration:none}.look-l a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 16%,transparent)}.look-l b{font-size:11.5px;font-weight:600}
+.card.v .top>.look-l{grid-column:4;grid-row:1;align-self:center;justify-self:end}.card.v .top>.look-l.two{grid-row:2;margin-top:3px}

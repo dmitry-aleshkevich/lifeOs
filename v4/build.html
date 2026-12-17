@@ -816,7 +816,7 @@ body.drag :is(#rail,.wkv) .tl .slot:not(.run) .card>.mins,body.drag :is(#rail,.w
 .inds{display:inline-flex;align-items:center;gap:0}
 .ind{display:grid;place-items:center;width:24px;height:26px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
 .ind:hover,.ind.on{background:var(--soft);color:var(--ink)}
-.ind-cal{color:#5b6361}.ind-cal.set{color:var(--accent)}.ind-cal.set:hover{color:var(--accent)}
+.ind-cal{color:#5b6361}.ind-cal.set{color:var(--muted)}.ind-cal.set:hover{color:var(--ink)}
 .ind.bellm{font-size:inherit}
 .tmore{position:fixed;z-index:70;box-sizing:border-box;background:var(--surface-3);border:1px solid #ffffff1f;border-radius:var(--r-field);padding:6px 8px 6px var(--s3);box-shadow:0 14px 34px rgba(0,0,0,.6);color:var(--ink);font-size:var(--fs-2)}
 .tm-r{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:36px}
@@ -1210,9 +1210,6 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 /* 08.12: канбан — фокус и метка «висит долго» */
 .kb .card.fdim{opacity:.38;transition:opacity .15s}
 .kb .card.fdim:hover{opacity:.8}
-.card.kold{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 55%,transparent)}
-.oldtag{font:inherit;font-size:11px;font-weight:600;color:color-mix(in srgb,var(--pc-red) 80%,var(--ink));background:color-mix(in srgb,var(--pc-red-bg) 60%,transparent);border:0;border-radius:999px;padding:1px 8px;cursor:pointer}
-.oldtag:hover{color:var(--ink)}
 .pold{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);padding:8px 4px 2px;cursor:pointer}
 /* 08.12: таймлайн справа — ночь после отбоя и булавка 🌙 начала вечера */
 #rail .rl-night{position:absolute;left:46px;right:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 7%,transparent) 0 6px,transparent 6px 12px);border-top:2px solid color-mix(in srgb,#B9A3FF 45%,transparent)}
@@ -1780,13 +1777,6 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .card.prio-hi:not(.done) .nm::before,.card.prio-lo:not(.done) .nm::before{display:inline-grid;place-items:center;min-width:16px;height:16px;margin-right:6px;border-radius:5px;font-size:11px;font-weight:900;line-height:1;vertical-align:1px}
 .card.prio-hi:not(.done) .nm::before{content:"!";background:var(--pc-red);color:#fff}
 .card.prio-lo:not(.done) .nm::before{content:"↓";color:var(--muted);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
-/* просрочено — красный отлив слева и строка над названием; опоздание — то же янтарным */
-.card.ov:not(.done){background:linear-gradient(90deg,color-mix(in srgb,var(--pc-red) 24%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,var(--pc-red) 40%,var(--line))}
-.card.lt:not(.done){background:linear-gradient(90deg,color-mix(in srgb,#E9B44C 18%,var(--surface)),var(--surface) 70%);border-color:color-mix(in srgb,#E9B44C 35%,var(--line))}
-.card .ovl{flex:0 0 100%;order:-1;display:block;align-self:flex-start;border:0;background:none;padding:0 0 4px;margin:0;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:left;cursor:pointer;color:color-mix(in srgb,var(--pc-red) 70%,#fff)}
-.card.lt .ovl{color:#F0B86B}
-.card .ovl:hover{text-decoration:underline}
-.card.v .ovl{padding-left:calc(var(--ck,18px) + 8px)}
 /* 12.12 (OPEN п. 79): важность на Главной — высокая: красная метка слева, низкая — бледная */
 .hnx-r.prio-hi b,.hrw.prio-hi b,.dl-pr.prio-hi span,.hn-n.prio-hi,.dl-n.prio-hi,.dl-n2.prio-hi{text-decoration:none;box-shadow:inset 3px 0 0 color-mix(in srgb,var(--pc-red) 80%,transparent);padding-left:7px}
 .hnx-r.prio-lo,.hrw.prio-lo,.dl-pr.prio-lo{opacity:.55}
@@ -1964,11 +1954,33 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pcols{display:flex;gap:8px;padding:4px 4px 10px 34px}.pcs{width:22px;height:22px;border-radius:50%;border:0;cursor:pointer;padding:0}.pcs:hover{transform:scale(1.15)}.pcs.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 
 /* 17.12 (OPEN п. 133) · «Работа»: статусы, проекты, ссылки на материалы; всё про проект — в панели */
-.look-l{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 0 2px 29px}.look-l a{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:12.5px;font-weight:600;text-decoration:none}.look-l a:hover{text-decoration:underline}
 #pinfo .look-l{padding:0 0 8px 30px}
 .pjh-d{color:var(--muted);font-size:12px;margin-top:4px}.pjh-d.late,.pi-by .late,.pi-task small.late{color:#ff8a7a}
 .wk-idle{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;color:var(--muted);font-size:13px;margin:10px 2px 0}.wk-ip{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;border-radius:999px;padding:4px 9px}.wk-ip:hover{background:var(--soft)}.wk-all{color:var(--muted);font-weight:500}
-.kb.wkproj{align-items:flex-start}.kb.wkproj .col{min-height:110px}.kb .card.look .nm{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
+.kb.wkproj{align-items:flex-start}.kb.wkproj .col{min-height:110px}
+.kb .card.look .nm{display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible}
+/* 17.12 (OPEN п. 137, вариант В): карточка — слева цвет проекта, справа цвет состояния, середина чистая. Кружок слева — только для важных задач.
+   Состояния (сильнее — ниже): жду · скоро · посмотреть · опоздание · просрочено · пауза · идёт */
+.card.cg{--stc:transparent;--cgl:var(--pjc,transparent)}
+.card.cg.pk-star{--cgl:var(--pjc,var(--pkc))}
+.card.cg.wt{--stc:#8a9a98}
+.card.cg:has(.cdn.soon){--stc:#6aa5ff}
+.card.cg.look{--stc:#9d83f5}
+.card.cg.lt{--stc:#e0ac45}
+.card.cg.ov{--stc:#e8685c}
+.card.cg:has(>.mins.pause,>.top>.mins.pause){--stc:#e0ac45}
+.card.cg:has(>.mins.run,>.top>.mins.run){--stc:#F0703C}
+.card.cg:not(.done):not(.ghost){background:linear-gradient(90deg,color-mix(in srgb,var(--cgl) 11%,transparent),transparent 45%),linear-gradient(270deg,color-mix(in srgb,var(--stc) 20%,transparent),transparent 42%),var(--surface)}
+.card.cg:not(.done):not(.ghost):hover{background-color:color-mix(in srgb,var(--surface) 92%,#fff)}
+.tl .card.cg:not(.done):not(.ghost),.cal .card.cg:not(.done):not(.ghost){background-image:none}
+.card .ovl{border:0;background:none;padding:2px 0;margin:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.card .chip.pj+.ovl::before{content:"·";margin-right:6px}.card .ovl:hover{color:var(--ink)}
+.card .stq{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;padding:0;margin:0 2px;border:1.5px solid #d9a94a;border-radius:50%;background:none;color:#e6b95c;font:inherit;font-size:10px;font-weight:800;line-height:1;cursor:pointer;position:relative}
+.card .stq::after{content:"";position:absolute;inset:-7px}.card .stq:hover{background:color-mix(in srgb,#d9a94a 22%,transparent)}
+.stuck .stt{font-size:12.5px;color:var(--muted)}
+.card .meta .waitb{flex:none;width:auto;margin:0}.waitb .wtq.has{color:var(--muted);font-weight:500}
+.look-l{display:inline-flex;flex:none;gap:6px;align-items:center}.look-l a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:30px;height:28px;padding:0 8px;border-radius:14px;background:var(--soft);color:color-mix(in srgb,var(--ink) 75%,transparent);text-decoration:none}.look-l a:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 16%,transparent)}.look-l b{font-size:11.5px;font-weight:600}
+.card.v .top>.look-l{grid-column:4;grid-row:1;align-self:center;justify-self:end}.card.v .top>.look-l.two{grid-row:2;margin-top:3px}
 /* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
 .sk{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sk p{margin:0;color:var(--muted);line-height:1.35}
@@ -3859,7 +3871,7 @@ let CKG={id:"",at:0,x:0,y:0};
 function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
-/* 13.12 (OPEN п. 89, вариант 2): просрочено и опоздание — строка над названием и отлив карточки.
+/* 17.12 (OPEN п. 137): просрочено и опоздание — дата или время серым рядом с проектом и цвет справа (theme.css, .cg).
    Просрочено — прошла дата задачи (t.due) или Дело переносится в «Сегодня» со вчера (t.carry — какой день); опоздание — время начала
    сегодня прошло (до 3 часов), таймер не запущен. Важность — значок перед названием (CSS: ! / ↓), рамки больше нет. */
 function overInfo(t){
@@ -3870,12 +3882,15 @@ function overInfo(t){
   if(t.nolate)return null;
   const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1||m>180)return null;
   return {kind:"late",m,txt:"Опоздание · "+(m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":""))}}
+const MON3=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const metaOf=(li)=>{let m=li.querySelector(".meta");if(!m){m=el("div","meta");const x=li.querySelector(".txt");if(x)x.appendChild(m)}return m};
+const metaAdd=(li,n)=>{const m=metaOf(li),p=m.querySelector(".chip.pj");if(p)p.after(n);else m.prepend(n)};
 function overLine(t,li){const o=overInfo(t);if(!o)return;li.classList.add(o.kind==="over"?"ov":"lt");li.dataset.ov=o.kind;
-  const b=button("ovl",o.txt);b.title=o.kind==="over"?"Перенести или убрать метку":"Опоздание: перенести или убрать метку";
+  const from=t.due&&t.due<dayISO()?t.due:addDays(dayISO(),-(o.n||1));const b=button("ovl",o.kind==="over"?+from.slice(8)+" "+MON3[+from.slice(5,7)-1]:"в "+t.at);b.title=o.txt+" · нажми: перенести или убрать метку";b.setAttribute("aria-label",b.title);
   b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect(),today=dayISO();
     popup(r.left,r.bottom+4,o.kind==="over"?[["На сегодня",()=>{pushUndo();delete t.carry;if(t.due&&t.due<today)dueSync(t,today);save();render()}],["На завтра",()=>toTomorrow(t)]]
       :[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
-  li.prepend(b)}
+  metaAdd(li,b)}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){const li=cardCore(t,opt);if(!opt.rail&&!opt.noAt){li.dataset.ovc="1";overLine(t,li)}progChip(li,t,opt);tagChips(li,t);return li}
 function cardCore(t,opt={}){
@@ -3892,8 +3907,6 @@ function cardCore(t,opt={}){
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
   if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
-  {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
-    og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
   if(p&&!opt.noProject){const c=el("span","chip pj pc-"+p.color,p.name);c.style.setProperty("--pjc","var(--pc-"+p.color+", var(--pc-gray))");meta.appendChild(c)}   /* 10.12: тихая плашка — серый текст и цветная точка */
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
@@ -3918,7 +3931,7 @@ function cardCore(t,opt={}){
     if(!t.done&&!isCheck(t)&&!isLook(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
     if(!t.done&&!t.min&&!t.link&&!isLook(t)&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
     li.appendChild(top);
-    {const l=lookLinks(t);if(l){li.classList.add("look");li.appendChild(l)}}   /* 17.12 (п. 133): материалы и чат */
+    {const l=opt.rail?null:lookLinks(t);if(l){l.classList.toggle("two",!isLook(t));top.appendChild(l)}if(isLook(t))li.classList.add("look")}   /* 17.12 (п. 133, 137): материалы и чат — значками справа */
     if(t.min){const pr=el("div","prog"),i=el("i");
       i.style.width=Math.min(100,Math.round((spentOf(t)/60000)/t.min*100))+"%";pr.appendChild(i);li.appendChild(pr)}
     if(!(t.min||(checkTxt(t)&&!quiet)||atSpan(t,opt)))return li;
@@ -3931,7 +3944,8 @@ function cardCore(t,opt={}){
     li.appendChild(r2);
     return li;
   }
-  li.appendChild(txt);
+  li.appendChild(txt);if(isLook(t))li.classList.add("look");
+  {const l=opt.rail||opt.noAt?null:lookLinks(t);if(l)li.appendChild(l)}
   {const a=atSpan(t,opt);if(a)li.appendChild(a)}
   if(t.done){const sp=t.spent||0;
     if(sp>0||t.min){const c=el("span","mins done-t"+(t.min&&sp>t.min*60000?" late":" early"),fmtSpent(sp));li.appendChild(c)}}
@@ -4433,7 +4447,7 @@ function qaBox(pos){
   w.append(inp);if(typeof window.lifeosAiPlan==="function")w.append(mic);w.append(pl,sug);return w}   /* микрофон — только в облачной версии */
 
 function card(t,opt={}){
-  const li=cardBase(t,opt);
+  const li=cardBase(t,opt);if(!opt.rail)li.classList.add("cg");if(waitOn(t))li.classList.add("wt");   /* 17.12 (п. 137): слева цвет проекта, справа цвет состояния */
   const nm=li.querySelector(".nm");if(nm)nm.onclick=(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size||(opt.rail&&UI.ropen!==t.id))return;e.stopPropagation();editName(nm,t)};
   if(SEL.has(t.id))li.classList.add("sel");
   li.addEventListener("click",(e)=>{if(e.target.closest("button,input,textarea,.panel"))return;
@@ -4851,7 +4865,7 @@ function rowWithKids(host,t,o={}){
   const seq=[...pre,t,...post];
   /* 13.12 (OPEN п. 88): в канбане задача со шагами — один блок: шаги внутри с отступом, чужая карточка между ними не встаёт */
   if(blk&&kids.length){const b=el("div","kblk");b.dataset.bid=t.id;{const pj=t.project&&S.projects.find((x)=>x.id===t.project);if(pj)b.style.setProperty("--pjc","var(--pc-"+(pj.color||"gray")+")")}host.appendChild(b);host=b}
-  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);{const n=stuckDays(t);if(n)c.appendChild(stuckBox(t,n))}{if(waitOn(t))c.appendChild(waitBox(t))}
+  seq.forEach((x,i)=>{if(i)gap(seq[i-1],x);if(x===t){const c=card(t,o);stuckMk(t,c);if(waitOn(t)){const w=waitBox(t);if(UI.waitEdit===t.id)c.appendChild(w);else metaOf(c).appendChild(w)}
     if(pre.length||post.length)c.classList.add("fam");
     if(FOLD.has("post:"+t.id)&&kids.some((k2)=>k2.rel!=="pre"))c.classList.add("stack");
     if(FOLD.has("pre:"+t.id)&&kids.some((k2)=>k2.rel==="pre"))c.classList.add("stackt");host.appendChild(c)}else sub(x)});
@@ -6753,26 +6767,30 @@ function stuckDays(t){
   return S.tasks.some((k)=>k.link===t.id&&k.rel==="pre"&&!k.done)?0:n}
 const stuckLater=(t)=>{t.snooze=addDays(dayISO(),STUCK_DAYS)};
 const stuckWord=(n)=>n%10===1&&n%100!==11?"день":n%10>=2&&n%10<=4&&(n%100<10||n%100>20)?"дня":"дней";
-function stuckBox(t,n){
+/* 17.12 (п. 137): «висит» — маленький «!» рядом с проектом; вопрос про маленький шаг открывается по нажатию */
+function stuckMk(t,c){const n=stuckDays(t),k=kbOld(t),d=n||k;if(!d)return;if(k)c.classList.add("kold");
+  const b=button("stq","!");b.title="Висит "+d+" "+stuckWord(d)+" · нажми: маленький шаг";b.setAttribute("aria-label",b.title);const open=UI.stuck&&UI.stuck.id===t.id;
+  b.onclick=(e)=>{e.stopPropagation();UI.stuck=open?null:{id:t.id,txt:""};render()};const m=metaOf(c),a=m.querySelector(".ovl");if(a)a.after(b);else metaAdd(c,b);
+  if(open)c.appendChild(stuckBox(t,d,k))}
+function stuckBox(t,n,old){
   const w=el("div","stuck");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
-  const open=UI.stuck&&UI.stuck.id===t.id;
-  const q=icoLabel(button("stq"),"✨ Висит "+n+" "+stuckWord(n)+". Какой маленький шаг можно сделать?");
-  q.onclick=()=>{UI.stuck=open?null:{id:t.id,txt:""};render()};w.appendChild(q);
-  if(!open)return w;
+  w.appendChild(el("div","stt","Висит "+n+" "+stuckWord(n)+". Какой маленький шаг можно сделать?"));
   const r=el("div","stf"),inp=el("input","sti");inp.type="text";inp.maxLength=200;inp.placeholder="Маленький шаг";inp.value=UI.stuck.txt;
   inp.oninput=()=>{UI.stuck.txt=inp.value};
   const add=()=>{const v=inp.value.trim();if(!v){inp.focus();return}UI.stuck=null;stuckLater(t);addSub(t,"pre",v,STEP_MIN,false);UI.sub=null;FOLD.delete("pre:"+t.id);render()};
   inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter")add();else if(e.key==="Escape"){UI.stuck=null;render()}};
   const ok=el("button","chipb on","Добавить"),no=el("button","chipb","Не сейчас");ok.type=no.type="button";ok.onclick=add;
   no.onclick=()=>{pushUndo();stuckLater(t);UI.stuck=null;logA("маленький шаг отложен "+nmq(t));save();render()};
-  r.append(inp,ok,no);w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
+  r.append(inp,ok,no);
+  if(old){const x=button("chipb oldtag","Убрать метку");x.title="Не показывать, пока задача в этой колонке";x.onclick=()=>{pushUndo();t.kbOff=t.kbAt;stuckLater(t);UI.stuck=null;logA("метка «висит» убрана "+nmq(t));save();render()};r.appendChild(x)}
+  w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
 
 /* «Жду»: маленькое окошко «чьего или чего жду» на карточке со статусом «Жду» (Работа) или в колонке «Жду» (Дела) */
 const waitOn=(t)=>!t.done&&(t.type==="работа"?t.status==="wait":t.where==="wait");
 function waitBox(t){
   const w=el("div","waitb");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
   const edit=UI.waitEdit===t.id;
-  if(!edit){const b=button("wtq"+(t.waitFor?" has":""),t.waitFor?"⏳ Жду: "+t.waitFor:"＋ Чьего жду?");b.title="Кого или чего жду — нажми, чтобы изменить";b.onclick=()=>{UI.waitEdit=t.id;render()};w.appendChild(b);return w}
+  if(!edit){const b=button("wtq"+(t.waitFor?" has":""),t.waitFor?"Жду: "+t.waitFor:"＋ Чьего жду?");b.title="Кого или чего жду — нажми, чтобы изменить";b.onclick=()=>{UI.waitEdit=t.id;render()};w.appendChild(b);return w}
   const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder="Кого или чего жду?";inp.value=t.waitFor||"";
   let fin=false;const done=(keep)=>{if(fin)return;fin=true;UI.waitEdit=null;if(keep){const v=inp.value.trim();if(v!==(t.waitFor||"")){pushUndo();if(v)t.waitFor=v;else delete t.waitFor;logA("жду: "+nmq(t));save()}}render()};
   inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter")done(true);else if(e.key==="Escape")done(false)};
@@ -9006,7 +9024,7 @@ function cardInds(t,li){
   const w=el("span","inds");
   const add=(k,title,cls)=>{const b=button("ind ind-"+k+(cls?" "+cls:""));b.innerHTML=indSvg(k);b.setAttribute("aria-label",title);
     b.onclick=(e)=>{e.stopPropagation();moreShow(t,li)};w.appendChild(b);return b};
-  if(!t.done&&(t.at||t.due))add("cal","Дата: "+whenTxt(t),"set")   /* без даты значка нет — дату ставят в меню ⋯ карточки */
+  if(!t.done&&(t.at||t.due)&&!overInfo(t))add("cal","Дата: "+whenTxt(t),"set")   /* без даты значка нет — дату ставят в меню ⋯ карточки */
   if(t.check&&t.check.length){const b=add("check","Чек-лист: показать или скрыть",CKS.has(t.id)?"set on":"");
     b.onclick=(e)=>{e.stopPropagation();moreClose();if(CKS.has(t.id))CKS.delete(t.id);else CKS.add(t.id);saveCks();render()}}
   if(t.push&&!t.done)add("push","Пуш в Telegram "+pushLabel(t.push.before),"bellm");
@@ -9464,9 +9482,9 @@ const piFiles=(v)=>(Array.isArray(v)?v:[v]).map((x)=>String(x||"").trim()).filte
 const isLook=(t)=>!!(t.look||(t.files&&t.files.length))&&!t.min&&!t.tm&&!t.done;
 const lookable=(t)=>!!(t.look||t.chat||(t.files&&t.files.length));
 function lookLinks(t){if(!lookable(t)||t.done)return null;const p=t.project&&piProj(t.project),fs=t.files||[],ch=t.chat||(p&&p.info&&p.info.chat)||"";if(!fs.length&&!ch)return null;
-  const r=el("div","look-l"),mk=(href,ic,txt,tip)=>{const l=el("a");l.href=href;l.title=tip;l.draggable=false;icoTxt(l,ic,txt,14);l.onclick=(e)=>e.stopPropagation();l.onpointerdown=(e)=>e.stopPropagation();r.appendChild(l)};
-  if(fs.length)mk("lifeos-finder://show?"+fs.map((f)=>"p="+encodeURIComponent(f)).join("&"),"folder","Показать в Finder"+(fs.length>1?" · "+fs.length:""),fs.map((f)=>f.split("/").pop()).join("\n"));
-  if(ch)mk(ch,"chat","Открыть чат","Чат проекта в приложении Claude");return r}
+  const r=el("div","look-l"),mk=(href,ic,txt,tip,n)=>{const l=el("a");l.href=href;l.title=tip;l.draggable=false;l.setAttribute("aria-label",txt);l.innerHTML=ico(ic,14);if(n>1)l.appendChild(el("b",null,String(n)));l.onclick=(e)=>e.stopPropagation();l.onpointerdown=(e)=>e.stopPropagation();r.appendChild(l)};
+  if(fs.length)mk("lifeos-finder://show?"+fs.map((f)=>"p="+encodeURIComponent(f)).join("&"),"folder","Показать в Finder"+(fs.length>1?" · "+fs.length:""),"Показать в Finder:\n"+fs.map((f)=>f.split("/").pop()).join("\n"),fs.length);
+  if(ch)mk(ch,"chat","Открыть чат","Открыть чат проекта в приложении Claude");return r}
 const piTurnChip=(s)=>el("span","pj-turn "+s.turn,PI_TURN[s.turn]);
 /* 17.12 (п. 133): шапка колонки проекта — только «где мы» и срок; остальное в панели по клику */
 function piColHead(c,h,k,folded){const p=piProj(k),s=p&&piState(p);if(!s||folded||(!s.i.st&&!s.due))return;

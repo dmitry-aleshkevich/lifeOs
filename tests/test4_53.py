@@ -19,7 +19,8 @@ with sync_playwright() as p:
       UI.sys='работа';UI.view='tasks';UI.env='kanban';save();render()}"""); pg.clock.run_for(400)
     # метки: a в процессе 10 дн (>=7), b в ToDo 7 дн (<14), c в ToDo 18 дн, d только что
     assert ev("()=>[...document.querySelectorAll('#view .card.kold')].map(c=>c.dataset.cid).sort()") == ['a', 'c']
-    assert 'висит 10 дн' in pg.locator('#view .card[data-cid=a] .oldtag').inner_text()
+    assert 'Висит 10 дней' in pg.locator('#view .card[data-cid=a] .stq').get_attribute('title')
+    pg.locator('#view .card[data-cid=a] .stq').click(); pg.clock.run_for(200)
     pg.locator('#view .card[data-cid=a] .oldtag').click(); pg.clock.run_for(300)
     assert pg.locator('#view .card[data-cid=a].kold').count() == 0 and ev("()=>byId('a').kbOff") == '2026-11-28'
     # смена колонки — счёт заново, ✕ забыт

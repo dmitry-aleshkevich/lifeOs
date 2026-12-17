@@ -20,11 +20,11 @@ with sync_playwright() as p:
         pg.clock.set_system_time(d + "T12:00:00")
         pg.evaluate("()=>{S.planGen=dayISO();render()}")
     day("2026-12-02")
-    assert pg.locator('.stuck').count() == 0
+    assert pg.locator('.stq').count() == 0
     day("2026-12-03")
-    box = pg.locator('.card[data-cid=a] .stuck')
-    assert box.count() == 1 and "Висит 3 дня" in box.inner_text() and pg.locator('.card[data-cid=later] .stuck').count() == 0
-    box.locator('.stq').click()
+    box = pg.locator('.card[data-cid=a] .stq')
+    assert box.count() == 1 and "Висит 3 дня" in box.get_attribute('title') and pg.locator('.card[data-cid=later] .stq').count() == 0
+    box.click()
     assert pg.evaluate("()=>UI.open||''") == "", "клик по подсказке не раскрывает карточку"
     inp = pg.locator('.card[data-cid=a] .sti')
     inp.press_sequentially("Ответить на одно письмо")
@@ -32,27 +32,27 @@ with sync_playwright() as p:
     assert pg.locator('.card[data-cid=a] .sti').input_value() == "Ответить на одно письмо"
     pg.locator('.card[data-cid=a] .sti').press("Enter")
     kid = pg.evaluate("()=>S.tasks.filter(t=>t.link==='a').map(t=>[t.name,t.min,t.rel,t.where])")
-    assert kid == [["Ответить на одно письмо", 10, "post", "today"], ["Основное", 20, "post", "today"]] and pg.locator('.stuck').count() == 0 and pg.locator('.subqa').count() == 0, kid
+    assert kid == [["Ответить на одно письмо", 10, "post", "today"], ["Основное", 20, "post", "today"]] and pg.locator('.stq').count() == 0 and pg.locator('.subqa').count() == 0, kid
     # шаг сделан, а задача всё висит — через 3 дня предложим снова
     pg.evaluate("()=>{markDone(S.tasks.find(t=>t.link==='a'));save();render()}")
     day("2026-12-05")
-    assert pg.locator('.stuck').count() == 0
+    assert pg.locator('.stq').count() == 0
     day("2026-12-06")
-    assert pg.locator('.card[data-cid=a] .stuck').count() == 1
+    assert pg.locator('.card[data-cid=a] .stq').count() == 1
     # «Не сейчас» прячет на 3 дня и переживает перезагрузку
     pg.locator('.card[data-cid=a] .stq').click()
     pg.locator('.card[data-cid=a] .stf button', has_text="Не сейчас").click()
-    assert pg.locator('.stuck').count() == 0 and pg.evaluate("()=>byId('a').snooze") == "2026-12-09"
+    assert pg.locator('.stq').count() == 0 and pg.evaluate("()=>byId('a').snooze") == "2026-12-09"
     day("2026-12-09")
-    assert pg.locator('.card[data-cid=a] .stuck').count() == 1
+    assert pg.locator('.card[data-cid=a] .stq').count() == 1
     # ушла из «Сегодня» — счёт с начала
     pg.evaluate("()=>{byId('a').where='backlog';save();byId('a').where='today';save();render()}")
-    assert pg.locator('.stuck').count() == 0 and pg.evaluate("()=>byId('a').since") == "2026-12-09"
+    assert pg.locator('.stq').count() == 0 and pg.evaluate("()=>byId('a').since") == "2026-12-09"
     # работа: канбан
     pg.evaluate("()=>{UI.sys='работа';UI.env='kanban';render()}")
-    assert pg.locator('.col[data-key=todo] .card[data-cid=w] .stuck').count() == 1
+    assert pg.locator('.col[data-key=todo] .card[data-cid=w] .stq').count() == 1
     pg.evaluate("()=>{byId('w').status='wait';save();render()}")
-    assert pg.locator('.stuck').count() == 0
+    assert pg.locator('.stq').count() == 0
     # LifeCore: ни опоздания в плашке, ни в «осталось дел»
     pg.clock.set_system_time("2026-12-09T22:00:00")
     d = pg.evaluate("""()=>{UI.sys='дела';UI.env='list';const k=dayISO();

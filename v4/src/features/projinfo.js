@@ -72,9 +72,9 @@ const piFiles=(v)=>(Array.isArray(v)?v:[v]).map((x)=>String(x||"").trim()).filte
 const isLook=(t)=>!!(t.look||(t.files&&t.files.length))&&!t.min&&!t.tm&&!t.done;
 const lookable=(t)=>!!(t.look||t.chat||(t.files&&t.files.length));
 function lookLinks(t){if(!lookable(t)||t.done)return null;const p=t.project&&piProj(t.project),fs=t.files||[],ch=t.chat||(p&&p.info&&p.info.chat)||"";if(!fs.length&&!ch)return null;
-  const r=el("div","look-l"),mk=(href,ic,txt,tip)=>{const l=el("a");l.href=href;l.title=tip;l.draggable=false;icoTxt(l,ic,txt,14);l.onclick=(e)=>e.stopPropagation();l.onpointerdown=(e)=>e.stopPropagation();r.appendChild(l)};
-  if(fs.length)mk("lifeos-finder://show?"+fs.map((f)=>"p="+encodeURIComponent(f)).join("&"),"folder","Показать в Finder"+(fs.length>1?" · "+fs.length:""),fs.map((f)=>f.split("/").pop()).join("\n"));
-  if(ch)mk(ch,"chat","Открыть чат","Чат проекта в приложении Claude");return r}
+  const r=el("div","look-l"),mk=(href,ic,txt,tip,n)=>{const l=el("a");l.href=href;l.title=tip;l.draggable=false;l.setAttribute("aria-label",txt);l.innerHTML=ico(ic,14);if(n>1)l.appendChild(el("b",null,String(n)));l.onclick=(e)=>e.stopPropagation();l.onpointerdown=(e)=>e.stopPropagation();r.appendChild(l)};
+  if(fs.length)mk("lifeos-finder://show?"+fs.map((f)=>"p="+encodeURIComponent(f)).join("&"),"folder","Показать в Finder"+(fs.length>1?" · "+fs.length:""),"Показать в Finder:\n"+fs.map((f)=>f.split("/").pop()).join("\n"),fs.length);
+  if(ch)mk(ch,"chat","Открыть чат","Открыть чат проекта в приложении Claude");return r}
 const piTurnChip=(s)=>el("span","pj-turn "+s.turn,PI_TURN[s.turn]);
 /* 17.12 (п. 133): шапка колонки проекта — только «где мы» и срок; остальное в панели по клику */
 function piColHead(c,h,k,folded){const p=piProj(k),s=p&&piState(p);if(!s||folded||(!s.i.st&&!s.due))return;

@@ -97,15 +97,15 @@ with sync_playwright() as p:
     ev("()=>{byId('b').prio='hi';byId('c').prio='lo';render()}"); pg.wait_for_timeout(100)
     pseudo = lambda i: ev("i=>getComputedStyle(document.querySelector('#view .card[data-cid='+i+'] .nm'),'::before').content", i)
     assert pseudo('b') == '"!"' and pseudo('c') == '"↓"', (pseudo('b'), pseudo('c'))
-    # 15. просрочено и опоздание — строка над названием
+    # 15. просрочено и опоздание — дата или время рядом с проектом
     ev("()=>{byId('c').due=addDays(dayISO(),-2);render()}"); pg.wait_for_timeout(100)
-    assert pg.locator(card('c') + ' .ovl').inner_text().lower().startswith('просрочено · 2 дн')
+    assert pg.locator(card('c') + ' .ovl').get_attribute('title').lower().startswith('просрочено · 2 дн')
     assert 'ov' in pg.get_attribute(card('c'), 'class').split()
     ok_late = ev("""()=>{const d=new Date(NOW()-40*60000);if(d.getHours()<5)return false;
       const t=byId('b');t.at=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');t.due=dayISO();render();return true}""")
     if ok_late:
         pg.wait_for_timeout(100)
-        assert pg.locator(card('b') + ' .ovl').inner_text().lower().startswith('опоздание · 4')
+        assert pg.locator(card('b') + ' .ovl').get_attribute('title').lower().startswith('опоздание · 4')
     assert pg.locator(card('x') + ' .ovl').count() == 0
     assert not errs, errs
     br.close()

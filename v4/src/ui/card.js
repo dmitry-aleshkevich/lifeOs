@@ -50,7 +50,7 @@ let CKG={id:"",at:0,x:0,y:0};
 function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   const hit=!!CKG.id&&n-CKG.at<800&&n>=CKG.at&&Math.abs(x-CKG.x)<8&&Math.abs(y-CKG.y)<8&&(x||y);
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
-/* 13.12 (OPEN п. 89, вариант 2): просрочено и опоздание — строка над названием и отлив карточки.
+/* 17.12 (OPEN п. 137): просрочено и опоздание — дата или время серым рядом с проектом и цвет справа (theme.css, .cg).
    Просрочено — прошла дата задачи (t.due) или Дело переносится в «Сегодня» со вчера (t.carry — какой день); опоздание — время начала
    сегодня прошло (до 3 часов), таймер не запущен. Важность — значок перед названием (CSS: ! / ↓), рамки больше нет. */
 function overInfo(t){
@@ -61,12 +61,15 @@ function overInfo(t){
   if(t.nolate)return null;
   const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1||m>180)return null;
   return {kind:"late",m,txt:"Опоздание · "+(m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":""))}}
+const MON3=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const metaOf=(li)=>{let m=li.querySelector(".meta");if(!m){m=el("div","meta");const x=li.querySelector(".txt");if(x)x.appendChild(m)}return m};
+const metaAdd=(li,n)=>{const m=metaOf(li),p=m.querySelector(".chip.pj");if(p)p.after(n);else m.prepend(n)};
 function overLine(t,li){const o=overInfo(t);if(!o)return;li.classList.add(o.kind==="over"?"ov":"lt");li.dataset.ov=o.kind;
-  const b=button("ovl",o.txt);b.title=o.kind==="over"?"Перенести или убрать метку":"Опоздание: перенести или убрать метку";
+  const from=t.due&&t.due<dayISO()?t.due:addDays(dayISO(),-(o.n||1));const b=button("ovl",o.kind==="over"?+from.slice(8)+" "+MON3[+from.slice(5,7)-1]:"в "+t.at);b.title=o.txt+" · нажми: перенести или убрать метку";b.setAttribute("aria-label",b.title);
   b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect(),today=dayISO();
     popup(r.left,r.bottom+4,o.kind==="over"?[["На сегодня",()=>{pushUndo();delete t.carry;if(t.due&&t.due<today)dueSync(t,today);save();render()}],["На завтра",()=>toTomorrow(t)]]
       :[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
-  li.prepend(b)}
+  metaAdd(li,b)}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){const li=cardCore(t,opt);if(!opt.rail&&!opt.noAt){li.dataset.ovc="1";overLine(t,li)}progChip(li,t,opt);tagChips(li,t);return li}
 function cardCore(t,opt={}){
@@ -83,8 +86,6 @@ function cardCore(t,opt={}){
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
   if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
-  {const n=kbOld(t);if(n){li.classList.add("kold");const og=button("oldtag","висит "+n+" дн ✕");og.title="Убрать метку, пока задача в этой колонке";og.setAttribute("aria-label","Убрать метку «висит "+n+" дн»");
-    og.onclick=(e)=>{e.stopPropagation();pushUndo();t.kbOff=t.kbAt;logA("метка «висит» убрана "+nmq(t));save();render()};meta.appendChild(og)}}
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
   if(p&&!opt.noProject){const c=el("span","chip pj pc-"+p.color,p.name);c.style.setProperty("--pjc","var(--pc-"+p.color+", var(--pc-gray))");meta.appendChild(c)}   /* 10.12: тихая плашка — серый текст и цветная точка */
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
@@ -109,7 +110,7 @@ function cardCore(t,opt={}){
     if(!t.done&&!isCheck(t)&&!isLook(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
     if(!t.done&&!t.min&&!t.link&&!isLook(t)&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
     li.appendChild(top);
-    {const l=lookLinks(t);if(l){li.classList.add("look");li.appendChild(l)}}   /* 17.12 (п. 133): материалы и чат */
+    {const l=opt.rail?null:lookLinks(t);if(l){l.classList.toggle("two",!isLook(t));top.appendChild(l)}if(isLook(t))li.classList.add("look")}   /* 17.12 (п. 133, 137): материалы и чат — значками справа */
     if(t.min){const pr=el("div","prog"),i=el("i");
       i.style.width=Math.min(100,Math.round((spentOf(t)/60000)/t.min*100))+"%";pr.appendChild(i);li.appendChild(pr)}
     if(!(t.min||(checkTxt(t)&&!quiet)||atSpan(t,opt)))return li;
@@ -122,7 +123,8 @@ function cardCore(t,opt={}){
     li.appendChild(r2);
     return li;
   }
-  li.appendChild(txt);
+  li.appendChild(txt);if(isLook(t))li.classList.add("look");
+  {const l=opt.rail||opt.noAt?null:lookLinks(t);if(l)li.appendChild(l)}
   {const a=atSpan(t,opt);if(a)li.appendChild(a)}
   if(t.done){const sp=t.spent||0;
     if(sp>0||t.min){const c=el("span","mins done-t"+(t.min&&sp>t.min*60000?" late":" early"),fmtSpent(sp));li.appendChild(c)}}

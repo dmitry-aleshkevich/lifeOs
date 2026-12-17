@@ -74,7 +74,7 @@ function qaBox(pos){
   w.append(inp);if(typeof window.lifeosAiPlan==="function")w.append(mic);w.append(pl,sug);return w}   /* микрофон — только в облачной версии */
 
 function card(t,opt={}){
-  const li=cardBase(t,opt);
+  const li=cardBase(t,opt);if(!opt.rail)li.classList.add("cg");if(waitOn(t))li.classList.add("wt");   /* 17.12 (п. 137): слева цвет проекта, справа цвет состояния */
   const nm=li.querySelector(".nm");if(nm)nm.onclick=(e)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||SEL.size||(opt.rail&&UI.ropen!==t.id))return;e.stopPropagation();editName(nm,t)};
   if(SEL.has(t.id))li.classList.add("sel");
   li.addEventListener("click",(e)=>{if(e.target.closest("button,input,textarea,.panel"))return;

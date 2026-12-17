@@ -15,7 +15,7 @@ with sync_playwright() as p:
       const t=task({name:'Моя задача',min:30},{type:'работа',status:'',project:'lo'});t.id='m1';S.tasks.push(t);UI.view='tasks';UI.sys='работа';UI.env='kanban';save();render()}"""); w()
     ap = lambda o=None, items=None: (ev(APPLY, [o, items]), w())
     card = lambda i: pg.locator('#view .card[data-cid="%s"]' % i)
-    links = lambda i: card(i).locator('.look-l a').evaluate_all("l=>l.map(a=>[a.textContent.trim(),a.getAttribute('href')])")
+    links = lambda i: card(i).locator('.look-l a').evaluate_all("l=>l.map(a=>[a.getAttribute('aria-label'),a.getAttribute('href')])")
     tops = pg.locator('#view .col[data-board]').evaluate_all("l=>l.map(x=>x.dataset.board)")
     assert tops.index('project') > tops.index('status') and tops[-1] == 'project' and pg.locator('#view .wk-now, #view .pi-ask').count() == 0
     # вопрос стал задачей «В работу»: без таймера, со ссылкой; отвеченный — нет; второй раз не создаётся
