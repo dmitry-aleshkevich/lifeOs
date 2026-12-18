@@ -17,31 +17,52 @@
 </script>
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<header>
-  <div class="langs">
-    <select id="langA" aria-label="Первый язык"></select>
-    <span aria-hidden="true">⇄</span>
-    <select id="langB" aria-label="Второй язык"></select>
-  </div>
-  <div class="tools">
-    <button id="voice" type="button" aria-pressed="true">Озвучка вкл</button>
-    <button id="clear" type="button">Очистить</button>
-  </div>
-</header>
-<main id="feed" aria-live="polite"></main>
-<footer>
-  <p id="status" role="status"></p>
-  <button id="mic" type="button" aria-label="Говорить">
-    <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-  </button>
-  <form id="form">
-    <input id="text" autocomplete="off" aria-label="Текст для перевода" placeholder="Или напиши текст">
-    <button type="submit">Перевести</button>
-  </form>
-</footer>
+<main id="table">
+  <nav id="bar">
+    <button id="openFeed" type="button">Лента</button>
+    <button id="openSetup" type="button" aria-label="Языки и собеседники"></button>
+    <button id="swap" type="button" aria-label="Поменять стороны местами">⇅</button>
+    <button id="voice" type="button">Звук</button>
+    <button id="openBug" type="button">BUG</button>
+  </nav>
+</main>
+
+<form id="composer" hidden>
+  <p id="turn"></p>
+  <textarea id="text" maxlength="4000" enterkeyhint="enter"></textarea>
+  <div class="row"><button id="typeCancel" type="button"></button><button id="typeSend" type="submit" class="main"></button></div>
+</form>
+
+<dialog id="feedBox" aria-labelledby="feedTitle">
+  <div class="head"><h2 id="feedTitle">Лента</h2><button id="clear" type="button">Очистить</button><button type="button" data-close>Закрыть</button></div>
+  <div id="feed"></div>
+</dialog>
+
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="head"><h2 id="setupTitle">Стороны</h2><button type="button" data-close>Готово</button></div>
+  <fieldset><legend>Я</legend>
+    <select id="lang0" aria-label="Мой язык"></select>
+    <select id="sex0" aria-label="Как обо мне говорить"><option value="">Не указано</option><option value="m">Он</option><option value="f">Она</option></select>
+  </fieldset>
+  <fieldset><legend>Собеседник</legend>
+    <select id="lang1" aria-label="Язык собеседника"></select>
+    <select id="sex1" aria-label="Как говорить о собеседнике"><option value="">Не указано</option><option value="m">Он</option><option value="f">Она</option></select>
+  </fieldset>
+  <p class="muted">«Он» и «она» помогают не путать «устал» и «устала» и точнее обращаться к человеку.</p>
+</dialog>
+
+<dialog id="bug" aria-labelledby="bugTitle">
+  <div class="head"><h2 id="bugTitle">Что не так?</h2><button type="button" data-close>Закрыть</button></div>
+  <textarea id="bugNote" rows="3" aria-label="Что не так" placeholder="Например: не слышно перевод"></textarea>
+  <label class="check"><input id="bugPhrases" type="checkbox" checked> Добавить последние 3 фразы</label>
+  <div class="row"><button id="bugCopy" type="button" class="main">Скопировать</button><button id="bugShare" type="button">Отправить…</button></div>
+  <p id="bugStatus" class="muted" role="status"></p>
+  <pre id="bugPreview" tabindex="0" aria-label="Текст сообщения"></pre>
+</dialog>
+
 <div id="gate" hidden>
   <form id="login">
     <h1>Переводчик</h1>
@@ -53,6 +74,6 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
