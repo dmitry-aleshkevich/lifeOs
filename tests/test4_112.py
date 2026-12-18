@@ -26,6 +26,13 @@ with sync_playwright() as p:
     # «Отменить» возвращает в «Жду» с прежними галочками
     pg.locator('#note2 button').click(); pg.clock.run_for(200)
     assert ev("()=>[byId('w').status,byId('w').waits.map((x)=>x.done)]") == ['wait', [True, True, False]]
+    # щелчок мимо: введённое записано, список скрыт; подпись поля одна
+    ev("()=>{byId('w').waits=[];UI.waitEdit=null;render()}"); pg.clock.run_for(100)
+    q.click(); pg.clock.run_for(100); assert c.locator('.wti').get_attribute('placeholder') == 'Чего жду?'
+    c.locator('.wti').fill('Текст'); pg.mouse.click(900, 1000); pg.clock.run_for(300)
+    assert c.locator('.wti').count() == 0 and q.inner_text() == 'Жду: Текст'
+    q.click(); pg.clock.run_for(100); assert q.inner_text() == 'Жду' and c.locator('.wti').get_attribute('placeholder') == 'Чего жду?'
+    pg.mouse.click(900, 1000); pg.clock.run_for(300); assert c.locator('.wti').count() == 0 and ev("()=>byId('w').waits.length") == 1
     # Дела: в «Сегодня»
     ev("()=>{UI.sys='дела';UI.env='kanban';render()}"); pg.clock.run_for(200)
     k = pg.locator('#view .card[data-cid=k]'); k.locator('.wtq').click(); pg.clock.run_for(100); k.locator('.wtr input').click(); pg.clock.run_for(100)

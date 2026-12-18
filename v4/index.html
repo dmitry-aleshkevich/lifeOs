@@ -2022,7 +2022,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="3585fbecde"</script>
+<script>window.LIFEOS_BUILD="387c26bea3"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -7026,21 +7026,24 @@ function waitBack(t){const l=waitList(t);if(!l.length||l.some((c)=>!c.done)||!wa
   delete t.waits;delete t.waitFor;t.waitUntil="";UI.waitEdit=null;const work=t.type==="работа";
   if(work)t.status="doing";else{t.where="today";delete t.col;if(t.due&&t.due!==dayISO())t.due=dayISO()}
   logA("всё пришло: "+nmq(t));save();render();kbNote("Всё пришло, «"+t.name.slice(0,40)+"» снова "+(work?"«В процессе»":"в «Сегодня»"));return true}
+/* щелчок мимо закрывает список. Рисуем после отпускания кнопки мыши: раньше — сорвался бы щелчок или перетаскивание */
+function waitLater(w){const go=()=>setTimeout(()=>{if(w.isConnected)render()},60);if(PDOWN)addEventListener("pointerup",go,{once:true});else go()}
+addEventListener("pointerdown",(e)=>{if(!UI.waitEdit)return;const w=document.querySelector(".waitb.open");if(!w||w.contains(e.target))return;UI.waitEdit=null;waitLater(w)},true);
 function waitBox(t){
   const w=el("div","waitb");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
   const l=waitList(t),edit=UI.waitEdit===t.id,n=l.filter((c)=>c.done).length;
-  const b=button("wtq"+(l.length?" has":""),l.length>1?"Жду "+n+" из "+l.length:l.length?"Жду: "+l[0].text:"＋ Чего жду?");
+  const b=button("wtq"+(l.length?" has":""),l.length>1?"Жду "+n+" из "+l.length:edit?"Жду":l.length?"Жду: "+l[0].text:"＋ Чего жду?");
   b.title=l.length>1?"Жду: "+l.filter((c)=>!c.done).map((c)=>c.text).join(", "):"Кого или чего жду — нажми, чтобы отметить или дописать";
   b.setAttribute("aria-expanded",String(edit));b.onclick=()=>{UI.waitEdit=edit?null:t.id;render()};w.appendChild(b);
   if(!edit)return w;
   w.classList.add("open");
   l.forEach((c,i)=>{const r=el("label","ckrow wtr"+(c.done?" done":"")),cb=el("input"),x=button("clx","✕");cb.type="checkbox";cb.checked=!!c.done;cb.onchange=()=>waitTick(t,i,cb.checked);
     x.setAttribute("aria-label","Удалить пункт");x.onclick=(e)=>{e.preventDefault();waitDel(t,i)};r.append(cb,el("span",null,c.text),x);w.appendChild(r)});
-  const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder=l.length?"Чего ещё жду":"Кого или чего жду?";
+  const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder="Чего жду?";
   const add=()=>{const v=inp.value.trim();inp.value="";if(v)waitAdd(t,v);return !!v};
   inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"){if(!add())UI.waitEdit=null;render()}else if(e.key==="Escape"){inp.value="";UI.waitEdit=null;render()}};
   /* ушли с поля: пункт записан сразу, перерисовка чуть позже — иначе пропал бы щелчок по галочке рядом */
-  inp.onblur=()=>{if(add())setTimeout(()=>{if(w.isConnected)render()},200)};
+  inp.onblur=()=>{if(add())waitLater(w)};
   w.appendChild(inp);setTimeout(()=>{if(inp.isConnected)inp.focus()},0);return w}
 /* ---------- сводка фактов дня: текст, который можно вставить в чат (и позже отдать модели в боте) ----------
    Считает код, а не модель: зависшие задачи, сроки, нагрузка по проектам, важное, привычки, вчерашний итог. */

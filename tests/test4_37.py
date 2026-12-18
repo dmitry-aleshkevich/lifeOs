@@ -23,13 +23,14 @@ with sync_playwright() as p:
     pg.click('.card[data-cid=w] .wtq'); pg.clock.run_for(100)
     pg.fill('.card[data-cid=w] .wti', 'Иван из бухгалтерии'); pg.keyboard.press('Enter'); pg.clock.run_for(100)
     assert ev("()=>byId('w').waits[0].text") == 'Иван из бухгалтерии'
-    assert 'Жду: Иван из бухгалтерии' in pg.locator('.card[data-cid=w] .wtq').inner_text()
+    assert 'Иван из бухгалтерии' in pg.locator('.card[data-cid=w] .wtr').inner_text()
     # клик по окошку не открывает карточку и не меняет статус
     assert ev("()=>byId('w').status") == 'wait'
     # удаление последнего пункта статус не меняет
     pg.hover('.card[data-cid=w] .wtr'); pg.click('.card[data-cid=w] .wtr .clx'); pg.clock.run_for(100)
-    assert ev("()=>byId('w').waits") is None and ev("()=>byId('w').status") == 'wait' and 'Чего жду' in pg.locator('.card[data-cid=w] .wtq').inner_text()
+    assert ev("()=>byId('w').waits") is None and ev("()=>byId('w').status") == 'wait' and pg.locator('.card[data-cid=w] .wtr').count() == 0
     pg.click('.card[data-cid=w] .wtq'); pg.clock.run_for(100)
+    assert 'Чего жду' in pg.locator('.card[data-cid=w] .wtq').inner_text()
     # Escape не сохраняет
     pg.click('.card[data-cid=w] .wtq'); pg.fill('.card[data-cid=w] .wti', 'мусор'); pg.keyboard.press('Escape'); pg.clock.run_for(100)
     assert ev("()=>byId('w').waits") is None
