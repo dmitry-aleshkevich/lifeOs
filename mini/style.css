@@ -1,0 +1,24 @@
+*{box-sizing:border-box}html,body{margin:0;background:transparent;overflow:hidden}
+body{width:300px;font:14px/20px -apple-system,system-ui,sans-serif;color:#f1f4f3;cursor:default;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}button,input{font:inherit;color:inherit}
+main,form{width:300px;background:#181b1b;border:1px solid #ffffff24;border-radius:16px;padding:13px 14px}
+.row{display:flex;align-items:center;gap:10px}
+#name{flex:1;min-width:0;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#time{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+#hide{display:none;width:22px;height:22px;border:0;border-radius:50%;background:#ffffff17;padding:0;line-height:20px;font-size:16px}
+.hover #hide{display:block}
+.bar{height:4px;border-radius:2px;background:#ffffff26;margin:9px 0 10px;overflow:hidden}.bar i{display:block;height:4px;border-radius:2px;background:#F0703C}
+.line{display:flex;justify-content:space-between;gap:12px;line-height:22px;color:#9aa3a1;font-size:13px;white-space:nowrap}
+.line span:first-child{color:#cfd6d4;overflow:hidden;text-overflow:ellipsis}
+#buttons{display:none;gap:8px;margin-top:10px}.hover #buttons,.paused #buttons{display:flex}
+#buttons button,#gate button{flex:1;height:34px;border:0;border-radius:17px;background:#ffffff17;font-weight:600;font-size:13px}
+#buttons #done,#gate button{background:#f1f4f3;color:#101212}
+button:active{opacity:.7}button:focus-visible,input:focus-visible{outline:2px solid #F0703C;outline-offset:1px}
+.over #time{color:#FF7B6B}.over .bar i{background:#FF7B6B}
+.paused #name,.paused #time{opacity:.6}.paused .bar i{background:#8f9896}
+.small{width:max-content;max-width:300px;border-radius:20px;padding:8px 15px}.small .more,.small #hide{display:none}.small #name{font-size:14px}.small #time{font-size:15px}
+#status{margin:8px 0 0;font-size:12px;line-height:16px;color:#E9C46A}
+#finTitle{color:#6FD49B;font-size:15px}
+#gate{display:flex;flex-direction:column;gap:8px}#gate p{margin:0;color:#9aa3a1;font-size:13px}#gate button{flex:none}
+#gate input{height:34px;border:1px solid #ffffff24;border-radius:10px;background:#101212;padding:0 10px;-webkit-user-select:text;user-select:text}
+#gate #gateError{color:#FF7B6B}#gateError:empty{display:none}

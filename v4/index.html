@@ -2022,7 +2022,7 @@ body.drag .kb .kblk>.sgap{height:6px;opacity:0;pointer-events:none}
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="387c26bea3"</script>
+<script>window.LIFEOS_BUILD="b4782f7268"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -9881,6 +9881,48 @@ function piApply(p,o){const i=piOf(p,true);
 function piView(p){const i=p.info;if(!i)return undefined;
   return {status:i.st||"",...(i.brief?{brief:{...i.brief}}:{}),updatedAt:i.at||0,...(i.due?{due:i.due}:{}),...(i.chat?{chat:i.chat}:{}),...(piAsks(i).length?{asks:piAsks(i).map((a)=>({id:a.id,text:a.t,...(a.tk?{task:askTaskId(p,a)}:{}),...(a.files?{files:a.files}:{}),...(a.ans?{answer:a.ans,...(a.note?{note:a.note}:{}),answeredAt:a.ansAt}:{})}))}:{}),cols:i.cols.map((c)=>({name:c.name,kind:c.kind})),
     rows:i.rows.slice(0,300).map((r)=>{const c={};i.cols.forEach((cl)=>{const v=piCell(r,cl);if(v)c[cl.name]=v});return {id:r.id,name:r.name,status:r.s||"todo",cells:c,up:r.up||""}})}}
+/* ---------- окошко фокуса на Mac (18.12, OPEN п. 143; формат — INTEGRATION.md п. 0.17) ----------
+   Приложение пишет mac-view: что идёт в Фокусе / утром / вечером и что дальше. Страница /mini/ внутри программы «LifeOS Фокус»
+   показывает это поверх окон и пишет mac-acts: «Готово», «Пауза», «Продолжить». Приложение применяет каждое нажатие один раз. */
+const MV={t:null,last:"",fin:null};
+const MV_MINE="lifeos.v4.macview";   /* фокус живёт в браузере: «ничего не идёт» пишет только тот, кто писал «идёт», иначе телефон погасил бы окошко Mac */
+function mvCur(){const l=S.tasks.filter((t)=>t.tm&&!t.done&&!t.archived&&fsMode(t));
+  return l.find((t)=>t.tm.run)||l.filter((t)=>dayOf(t.tm.at||t.tm.seg||0)===dayISO()).sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0]||null}
+function mvList(top){return top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
+function mvDoc(){
+  const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-20)};
+  if(!t)return d;
+  const top=t.link&&byId(t.link)||t,row=(x)=>({id:x.id,name:String(x.name||"Задача").slice(0,80),min:x.min||0});
+  d.mode=top.routine||"focus";d.cur=Object.assign(row(t),timerOf(t));d.fin=null;
+  const steps=top!==t&&top.box?kidsOf(top).filter((x)=>!x.done&&x!==t):[];
+  d.next=steps.concat(mvList(top).filter((x)=>!x.done&&!x.archived&&x!==top&&x.min>0)).slice(0,2).map(row);
+  return d}
+async function mvPush(){
+  if(!S||!S.day)return;const d=mvDoc(),key=JSON.stringify(d);if(key===MV.last)return;
+  if(!d.cur&&!d.fin&&read(MV_MINE)!==1&&d.seen.join()===(MV.seen||""))return;
+  try{const db=await window.claude?.use("db");if(!db)return;MV.last=key;MV.seen=d.seen.join();
+    await db.collection().doc("mac-view").set(Object.assign({updatedAt:Date.now()},d));
+    if(d.cur)write(MV_MINE,1);else localStorage.removeItem(MV_MINE)}
+  catch{MV.last="";clearTimeout(MV.t);MV.t=setTimeout(mvPush,15000)}}
+function mvSync(){if(!window.claude)return;clearTimeout(MV.t);MV.t=setTimeout(mvPush,150)}
+{const bs=botSync;botSync=function(){bs();mvSync()};   /* botSync зовут save и saveF — после любой правки и после смены фокуса */
+  const cm=complete;complete=function(t,quiet){const on=!!t.tm&&fsMode(t),top=t.link&&byId(t.link)||t;cm(t,quiet);
+    if(!on||mvCur())return;const l=mvList(top);if(l.some((x)=>!x.done&&x.min>0))return;
+    const dn=l.filter((x)=>x.done);MV.fin={at:NOW(),mode:top.routine||"focus",n:dn.length,ms:Math.round(dn.reduce((a,x)=>a+(x.spent||0),0))};mvSync()}}
+/* нажатия из окошка. Опоздавшие (LifeOS был закрыт): «Готово» засчитываем, но следующую не запускаем; паузу ставим тем временем, когда нажали */
+function macActsApply(d){
+  if(!d||!Array.isArray(d.items)||!S||!S.day)return;const seen=S.macSeen||(S.macSeen=[]);
+  const fresh=d.items.filter((x)=>x&&x.id&&+x.at>0&&!seen.includes(x.id)).sort((a,b)=>a.at-b.at);if(!fresh.length)return;
+  fresh.forEach((x)=>{seen.push(x.id);const t=byId(x.item),late=NOW()-x.at>120000;if(!t||t.done||late&&dayOf(+x.at)!==dayISO())return;
+    if(x.act==="done"){if(late&&t.tm&&t.tm.run)mvPauseAt(t,+x.at);if(late&&!t.box){markDone(t);logA("готово в окошке "+nmq(t))}else complete(t)}
+    else if(x.act==="pause"){if(t.tm&&t.tm.run&&(t.tm.at||0)<=x.at)mvPauseAt(t,+x.at)}
+    else if(x.act==="resume"){if(!late&&t.tm&&!t.tm.run)startT(t)}});
+  if(seen.length>40)seen.splice(0,seen.length-40);
+  save();render()}
+function mvPauseAt(t,at){const m=t.tm,n=Math.max(m.seg,Math.min(at,NOW()));
+  pauseT(t);const over=NOW()-n;m.left+=over;t.acc=Math.max(0,(t.acc||0)-over);m.at=n}
+if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");if(!db)return;
+  db.collection().doc("mac-acts").onSnapshot((s)=>{if(s&&s.exists)try{macActsApply(s.data())}catch(e){console.error(e)}});mvSync()}catch{}},0);
 /* ---------- Итоги (4.0): сверху аналитика «трёх дел», ниже прежние итоги недели ---------- */
 function statsDays(n){return[...Array(n)].map((_,i)=>addDays(dayISO(),i-n+1))}
 function statsDone(type,day){if(day===dayISO())return pickStats(type,day).done;return((((S.days||{})[day])||{})[PK_SYS[type]]||{}).done||0}

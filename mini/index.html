@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>LifeOS Фокус</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="card" hidden>
+  <div class="row"><span id="name"></span><span id="time"></span><button id="hide" type="button" aria-label="Скрыть окошко" title="Скрыть до следующего запуска">×</button></div>
+  <div class="more">
+    <div class="bar"><i id="fill"></i></div>
+    <div id="next"></div>
+    <div id="buttons"><button id="pause" type="button"></button><button id="done" type="button">✓ Готово</button></div>
+    <p id="status" role="status" hidden></p>
+  </div>
+</main>
+<main id="fin" hidden><b id="finTitle"></b><div class="line"><span id="finCount"></span><span id="finTime"></span></div></main>
+<form id="gate" hidden>
+  <b>LifeOS Фокус</b>
+  <p>Вход тот же, что в LifeOS. Нужен один раз.</p>
+  <input id="email" type="email" autocomplete="username" placeholder="Почта" aria-label="Почта" required>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль" required>
+  <p id="gateError" role="alert"></p>
+  <button type="submit">Войти</button>
+</form>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="app.js"></script>
+</body>
+</html>
