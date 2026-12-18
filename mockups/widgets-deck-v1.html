@@ -1,0 +1,48 @@
+<!doctype html><html lang=ru><meta charset=utf8><title>Виджеты LifeOS</title><style>
+@page{size:1280px 720px;margin:0}*{box-sizing:border-box}body{margin:0;background:#101212;color:#f1f4f3;font:18px/25px -apple-system,sans-serif;-webkit-print-color-adjust:exact}
+section{width:1280px;height:720px;padding:54px 64px;break-after:page;overflow:hidden;position:relative;background:#101212}section:last-child{break-after:auto}
+h1{font-size:38px;line-height:44px;margin:0 0 8px;letter-spacing:-.4px}.l{color:#a9b2b0;font-size:20px;line-height:28px;margin:0 0 34px;max-width:1000px}
+h3{font-size:21px;line-height:27px;margin:0 0 6px}p{margin:0}.m{color:#a9b2b0}.g{display:grid;gap:28px}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr);gap:24px}
+.st{height:250px;border-radius:16px;background:#262c2e;margin-bottom:18px;position:relative;overflow:hidden;display:grid;place-items:center}
+.p{background:#181b1b;border:1px solid #ffffff26;border-radius:15px;padding:13px 15px;width:262px;font-size:14px;line-height:20px;box-shadow:0 12px 30px #0008}.r{display:flex;justify-content:space-between;align-items:center;gap:10px}.p b{font-size:16px}.p .t{font-size:19px;font-weight:700}.b{height:4px;border-radius:2px;background:#ffffff26;margin:9px 0}.b i{display:block;height:4px;border-radius:2px;background:#F0703C}
+.ok{color:#6FD49B}.no{color:#FF9A8D}.w{color:#E9C46A}
+table{border-collapse:collapse;width:100%;font-size:18px}th{text-align:left;color:#a9b2b0;font-weight:500;font-size:16px;padding:0 18px 12px 0}td{border-top:1px solid #ffffff1c;padding:17px 18px 17px 0;vertical-align:top}td:first-child{font-weight:650;width:250px}
+.mn{position:absolute;top:0;left:0;right:0;height:30px;background:#0c0e0f;display:flex;justify-content:flex-end;align-items:center;gap:14px;padding:0 14px;font-size:13px;color:#a9b2b0}.mn b{color:#f1f4f3;font-size:14px}
+.n{font-size:34px;font-weight:700;line-height:38px;color:#F0703C}
+</style>
+<section><h1>Виджеты LifeOS: где они могут жить</h1><p class=l>Есть четыре места. Отличаются они тем, насколько свежие там данные и можно ли нажимать.</p>
+<table><tr><th>Место<th>Данные<th>Кнопки<th>Для чего<th>Готовность
+<tr><td>Поверх окон на Mac<td class=ok>за пару секунд<td class=ok>да<td>работа: видно в любой программе<td>проба окна прошла
+<tr><td>Рабочий стол Mac<td class=ok>за пару секунд<td class=ok>да<td>обзор, когда окна убраны<td>та же программа, не проверял
+<tr><td>iPhone<td class=w>раз в час или реже<td class=w>только внутри виджета<td>день, когда ты не у Mac<td>виджет работает, связи с LifeOS нет
+<tr><td>Внутри LifeOS<td class=ok>сразу<td class=ok>да<td>главная и окна проектов<td>на главной есть, в проектах нет
+</table><p class=m style="margin-top:26px">Первые два места даёт одна маленькая программа для Mac. Ей нужен интернет: с LifeOS она будет связана через облако. «Пара секунд» пока расчёт, замерю при сборке.</p></section>
+
+<section><h1>Mac: то, что видно во время работы</h1><p class=l>Самое полезное место: ты работаешь в After Effects, а LifeOS подсказывает, не отвлекая.</p><div class="g g3">
+<div><div class=st><div class=p><div class=r><b>Монтаж ролика</b><span class=t>24:10</span></div><div class=b><i style="width:60%"></i></div><div class=r><span>Цвет обложки</span><span class=m>30 мин</span></div><div class=r><span>Покупки</span><span class=m>40 мин</span></div></div></div><h3>Окошко фокуса</h3><p class=m>Текущая задача и следующие. Пауза и «Готово» прямо в нём. Есть только во время фокуса.</p></div>
+<div><div class=st><div class=mn><span style="margin-right:auto">After Effects</span><b>Монтаж 24:10</b><span>Пт 14:20</span></div><div class=p style="margin-top:30px"><div class=m>Дальше</div><div class=r><b>Покупки</b><b>18:10</b></div><div class=r style="margin-top:8px"><span class=m>Осталось на сегодня</span><span>5 дел</span></div></div></div><h3>Строка вверху экрана</h3><p class=m>Одно дело и таймер рядом с часами. Нажал, и открылся короткий список на сегодня.</p></div>
+<div><div class=st><div class=p><b>Через 10 минут: Покупки</b><div class=m style="margin:3px 0 11px">Сейчас идёт «Монтаж ролика»</div><div class=r><span style="background:#ffffff17;border-radius:14px;padding:4px 13px">Ещё 15 мин</span><span style="background:#f1f4f3;color:#101212;border-radius:14px;padding:4px 13px;font-weight:600">Закончить</span></div></div></div><h3>Подсказка о переходе</h3><p class=m>Появляется сама, когда подходит дело со временем. Ответил, и она исчезла.</p></div></div></section>
+
+<section><h1>iPhone: то, что нужно вне дома</h1><p class=l>Один виджет, который сам меняется по времени суток. Данные могут отставать на час, поэтому таймера здесь нет.</p><div class="g g3">
+<div><div class=st><div class=p style="height:150px;border-radius:24px;width:290px"><div class=m>Утро, главное на сегодня</div><div style="margin-top:8px;line-height:29px;font-size:16px;font-weight:600">Монтаж ролика<br>Замена масла<br>Reel 80</div></div></div><h3>Утром: план</h3><p class=m>Три важных дела, чтобы начать день без открытия приложения.</p></div>
+<div><div class=st><div class=p style="height:150px;border-radius:24px;width:290px"><div class=m>Ближайшее по времени</div><div style="font-size:27px;line-height:34px;font-weight:700;margin:6px 0 14px">Покупки, 18:10</div><div class=r><span class=m>Потом</span><span>Замена масла, 19:00</span></div></div></div><h3>Днём: куда и когда</h3><p class=m>Только дела с точным временем. Всё остальное ты делаешь за Mac.</p></div>
+<div><div class=st><div class=p style="height:150px;border-radius:24px;width:290px"><div class=m>Завтра первым</div><div style="font-size:27px;line-height:34px;font-weight:700;margin:6px 0 14px">Съёмка, 10:00</div><div class=r><span class=m>Сдача</span><span>Minecraft, 7 дней</span></div></div></div><h3>Вечером: завтра</h3><p class=m>Первое дело и ближайшая сдача. Видно, во сколько вставать.</p></div></div></section>
+
+<section><h1>Внутри LifeOS: свои блоки у проекта</h1><p class=l>Чат проекта собирает блоки из готового набора. Ты открываешь проект и сразу видишь главное.</p><div class="g g3">
+<div><div class=st><div class=p><div class=m>Готово сцен</div><div class=r><span style="font-size:36px;line-height:46px;font-weight:700">7 из 12</span></div><div class=b><i style="width:58%"></i></div></div></div><h3>Прогресс</h3><p class=m>Сколько сделано в единицах проекта: сцены, ролики, страницы.</p></div>
+<div><div class=st><div class=p><div class=m>До сдачи</div><div style="font-size:36px;line-height:46px;font-weight:700">7 дней</div><div class=m>осталось 5 сцен</div></div></div><h3>Срок и остаток</h3><p class=m>Сколько дней и сколько работы. Вместе понятно, успеваешь ли.</p></div>
+<div><div class=st><div class=p><div class=m>Нужен твой ответ</div><b>Какой цвет обложки?</b><div class=r style="margin-top:12px;justify-content:flex-start"><span style="background:#ffffff17;border-radius:14px;padding:4px 14px">Тёплый</span><span style="background:#ffffff17;border-radius:14px;padding:4px 14px">Холодный</span></div></div></div><h3>Вопрос от чата</h3><p class=m>Ответ одним нажатием, не открывая чат.</p></div></div></section>
+
+<section><h1>Как это работает за день</h1><p class=l>В каждый момент перед глазами что-то одно.</p><table><tr><th>Момент<th>Что показывает LifeOS<th>Где
+<tr><td>Проснулся<td>Три важных дела на сегодня<td>iPhone
+<tr><td>Сел за Mac<td>Что начать первым<td>Строка вверху экрана
+<tr><td>Нажал play<td>Текущая задача, таймер, следующие<td>Окошко фокуса
+<tr><td>Подходит дело со временем<td>«Через 10 минут: Покупки»<td>Подсказка на Mac
+<tr><td>Вышел из дома<td>Ближайшее дело и его время<td>iPhone
+<tr><td>Вечер<td>Завтра первым и ближайшая сдача<td>iPhone</table></section>
+
+<section><h1>Что предлагаю сделать</h1><p class=l>Начать с Mac: там данные свежие и кнопки возможны. Телефон подключить потом.</p><div class="g g3" style="margin-bottom:34px">
+<div><div class=n>1</div><h3 style="margin-top:8px">Окошко фокуса и строка вверху экрана</h3><p class=m>Одна программа для Mac. Закрывает то, что ты просил: видеть текущую и следующие задачи.</p></div>
+<div><div class=n>2</div><h3 style="margin-top:8px">Подсказка о переходе</h3><p class=m>Добавляется в ту же программу, когда первый шаг приживётся.</p></div>
+<div><div class=n>3</div><h3 style="margin-top:8px">Виджет дня на iPhone</h3><p class=m>Сначала проверить, что данные LifeOS вообще доходят до телефона.</p></div></div>
+<div style="border-top:1px solid #ffffff1c;padding-top:24px" class="g g3"><div><h3>Позже</h3><p class=m>Блоки внутри проектов.</p></div><div style="grid-column:span 2"><h3>Не делать</h3><p class=m>Фокус-таймер на iPhone: он будет отставать. Отдельные виджеты «Неделя» и «Статистика»: их удобнее смотреть в самом LifeOS.</p></div></div></section></html>
