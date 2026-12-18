@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><title>Переводчик: телефон на столе</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:36px;background:#cfd6d2;color:#18201d;font:16px/1.35 -apple-system,sans-serif;display:flex;gap:36px;width:1320px}
+figure{margin:0;width:392px}figcaption{margin-top:16px;font-size:17px}figcaption b{display:block;font-size:20px;margin-bottom:2px}
+.ph{height:830px;border-radius:52px;border:8px solid #0a0d0c;overflow:hidden;display:flex;flex-direction:column;background:#121615}
+.half{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 22px 26px;min-height:0}
+.them{transform:rotate(180deg);background:#f7f5ee;color:#18201d}.me{background:#121615;color:#edf1ef}
+.t{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.big{font-size:29px;line-height:1.25;font-weight:600}.small{margin-top:10px;font-size:15px;opacity:.62}
+.hint{font-size:20px;opacity:.62}
+.btn{width:100%;height:92px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:700;background:#0b6b57;color:#fff}
+.me .btn{background:#56c7a9;color:#0c1a16}.btn.rec{background:#c4322b!important;color:#fff!important}.btn.off{background:transparent!important;border:2px solid currentColor;color:inherit!important;opacity:.3}
+.bar{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#1d2321;color:#edf1ef;font-size:15px;font-weight:600}
+.bar span{opacity:.85}svg{flex:none}
+.wave{display:flex;gap:6px;height:56px;align-items:center;justify-content:center;margin-top:18px}.wave i{width:7px;border-radius:4px;background:#e5564e}
+</style><body><script>
+const mic='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const stop='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>';
+const half=(c,t,b,k='')=>`<section class="half ${c}"><div class="t">${t}</div><div class="btn ${k}">${k=='rec'?stop:k?'':mic}${b}</div></section>`;
+const bar='<div class="bar"><span>Лента</span><span>Русский ⇄ Tiếng Việt</span><span>Звук вкл</span></div>';
+const wave='<div class="wave">'+[18,34,52,30,44,56,26,40,20].map(h=>`<i style="height:${h}px"></i>`).join('')+'</div>';
+const ph=(a,b,h,d)=>`<figure><div class="ph">${a}${bar}${b}</div><figcaption><b>${h}</b>${d}</figcaption></figure>`;
+document.body.innerHTML=
+ph(half('them','<div class="hint">Nhấn nút và nói tiếng Việt</div>','Nói tiếng Việt'),half('me','<div class="hint">Нажми и говори по-русски</div>','Говорить по-русски'),'1. Ждёт','Верхняя половина перевёрнута к собеседнику. У каждого своя кнопка на своём языке.')+
+ph(half('them','<div class="hint">Người đối diện đang nói…</div>','Nói tiếng Việt','off'),half('me','<div class="hint">Слушаю…</div>'+wave,'Готово, перевести','rec'),'2. Ты говоришь','Твоя кнопка красная, вторая отключена. Собеседник видит, что сейчас говоришь ты.')+
+ph(half('them','<div class="big">Ngày mai mình gặp nhau lúc bảy giờ nhé?</div><div class="small">Давай завтра встретимся в семь?</div>','Nói tiếng Việt'),half('me','<div class="big">Давай завтра встретимся в семь?</div><div class="small">Ngày mai mình gặp nhau lúc bảy giờ nhé?</div>','Говорить по-русски'),'3. Перевод готов','Каждый крупно видит последнюю фразу на своём языке. Перевод звучит вслух.');
+</script></body></html>
