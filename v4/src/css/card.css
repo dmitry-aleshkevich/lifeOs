@@ -200,3 +200,6 @@ body.lassoing{user-select:none;-webkit-user-select:none}
 @media(max-width:480px){#dnb.min{top:auto;right:auto;left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
 
 .dtp-grid .dd{width:30px;height:30px;max-width:100%;padding:0;justify-self:center;line-height:30px} /* кружок не растягивается в овал */
+/* 18.12 (п. 141): «Жду» чек-листом */
+.waitb.open{display:flex;flex-direction:column;gap:5px;padding-top:6px;border-top:1px solid var(--line)}.wtr{cursor:pointer}.wtr span{flex:1;min-width:0;overflow-wrap:anywhere}.wtr input{accent-color:#9d83f5}
+.wtr .clx{border:0;background:none;color:var(--muted);font:inherit;cursor:pointer;opacity:0;padding:0 4px}.wtr:hover .clx,.wtr .clx:focus-visible{opacity:1}

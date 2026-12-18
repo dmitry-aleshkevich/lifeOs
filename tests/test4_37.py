@@ -19,20 +19,20 @@ with sync_playwright() as p:
     pg.clock.run_for(300)
     # только на карточке в «Жду»
     assert pg.locator('.card[data-cid=w] .waitb').count() == 1 and pg.locator('.card[data-cid=o] .waitb').count() == 0
-    assert 'Чьего жду' in pg.locator('.card[data-cid=w] .wtq').inner_text()
+    assert 'Чего жду' in pg.locator('.card[data-cid=w] .wtq').inner_text()
     pg.click('.card[data-cid=w] .wtq'); pg.clock.run_for(100)
     pg.fill('.card[data-cid=w] .wti', 'Иван из бухгалтерии'); pg.keyboard.press('Enter'); pg.clock.run_for(100)
-    assert ev("()=>byId('w').waitFor") == 'Иван из бухгалтерии'
+    assert ev("()=>byId('w').waits[0].text") == 'Иван из бухгалтерии'
     assert 'Жду: Иван из бухгалтерии' in pg.locator('.card[data-cid=w] .wtq').inner_text()
     # клик по окошку не открывает карточку и не меняет статус
     assert ev("()=>byId('w').status") == 'wait'
-    # правка и очистка
+    # удаление последнего пункта статус не меняет
+    pg.hover('.card[data-cid=w] .wtr'); pg.click('.card[data-cid=w] .wtr .clx'); pg.clock.run_for(100)
+    assert ev("()=>byId('w').waits") is None and ev("()=>byId('w').status") == 'wait' and 'Чего жду' in pg.locator('.card[data-cid=w] .wtq').inner_text()
     pg.click('.card[data-cid=w] .wtq'); pg.clock.run_for(100)
-    pg.fill('.card[data-cid=w] .wti', ''); pg.keyboard.press('Enter'); pg.clock.run_for(100)
-    assert ev("()=>byId('w').waitFor") is None and 'Чьего жду' in pg.locator('.card[data-cid=w] .wtq').inner_text()
     # Escape не сохраняет
     pg.click('.card[data-cid=w] .wtq'); pg.fill('.card[data-cid=w] .wti', 'мусор'); pg.keyboard.press('Escape'); pg.clock.run_for(100)
-    assert ev("()=>byId('w').waitFor") is None
+    assert ev("()=>byId('w').waits") is None
     # Дела: колонка «Жду»
     ev("()=>{S.tasks.push(Object.assign(task({name:'Курьер'}),{id:'k',type:'дела',where:'wait'}));UI.sys='дела';UI.env='kanban';render()}"); pg.clock.run_for(200)
     assert pg.locator('.card[data-cid=k] .waitb').count() == 1

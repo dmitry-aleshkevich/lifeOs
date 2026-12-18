@@ -38,14 +38,31 @@ function stuckBox(t,n,old){
   if(old){const x=button("chipb oldtag","Убрать метку");x.title="Не показывать, пока задача в этой колонке";x.onclick=()=>{pushUndo();t.kbOff=t.kbAt;stuckLater(t);UI.stuck=null;logA("метка «висит» убрана "+nmq(t));save();render()};r.appendChild(x)}
   w.appendChild(r);setTimeout(()=>{if(!w.contains(document.activeElement))inp.focus()},0);return w}
 
-/* «Жду»: маленькое окошко «чьего или чего жду» на карточке со статусом «Жду» (Работа) или в колонке «Жду» (Дела) */
+/* «Жду» (18.12, OPEN п. 141): чего жду — чек-лист t.waits [{text,done}], отдельный от чек-листа задачи. Отмечено всё — задача сама
+   возвращается: Работа — «В процессе», Дела — «Сегодня», список очищается. Старая строка t.waitFor читается как первый пункт. */
 const waitOn=(t)=>!t.done&&(t.type==="работа"?t.status==="wait":t.where==="wait");
+const waitList=(t)=>Array.isArray(t.waits)?t.waits:t.waitFor?[{text:t.waitFor,done:false}]:[];
+function waitOwn(t){if(!Array.isArray(t.waits))t.waits=waitList(t);delete t.waitFor;return t.waits}
+function waitAdd(t,v){pushUndo();waitOwn(t).push({text:v,done:false});logA("жду: "+nmq(t));save()}
+function waitDel(t,i){pushUndo();waitOwn(t).splice(i,1);if(!t.waits.length)delete t.waits;if(!waitBack(t)){save();render()}}
+function waitTick(t,i,on){pushUndo();waitOwn(t)[i].done=on;if(!waitBack(t)){save();render()}}
+function waitBack(t){const l=waitList(t);if(!l.length||l.some((c)=>!c.done)||!waitOn(t))return false;
+  delete t.waits;delete t.waitFor;t.waitUntil="";UI.waitEdit=null;const work=t.type==="работа";
+  if(work)t.status="doing";else{t.where="today";delete t.col;if(t.due&&t.due!==dayISO())t.due=dayISO()}
+  logA("всё пришло: "+nmq(t));save();render();kbNote("Всё пришло, «"+t.name.slice(0,40)+"» снова "+(work?"«В процессе»":"в «Сегодня»"));return true}
 function waitBox(t){
   const w=el("div","waitb");["click","pointerdown","dblclick","contextmenu","touchstart"].forEach((ev)=>w.addEventListener(ev,(e)=>e.stopPropagation()));
-  const edit=UI.waitEdit===t.id;
-  if(!edit){const b=button("wtq"+(t.waitFor?" has":""),t.waitFor?"Жду: "+t.waitFor:"＋ Чьего жду?");b.title="Кого или чего жду — нажми, чтобы изменить";b.onclick=()=>{UI.waitEdit=t.id;render()};w.appendChild(b);return w}
-  const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder="Кого или чего жду?";inp.value=t.waitFor||"";
-  let fin=false;const done=(keep)=>{if(fin)return;fin=true;UI.waitEdit=null;if(keep){const v=inp.value.trim();if(v!==(t.waitFor||"")){pushUndo();if(v)t.waitFor=v;else delete t.waitFor;logA("жду: "+nmq(t));save()}}render()};
-  inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter")done(true);else if(e.key==="Escape")done(false)};
-  inp.onblur=()=>done(true);
-  w.appendChild(inp);setTimeout(()=>inp.focus(),0);return w}
+  const l=waitList(t),edit=UI.waitEdit===t.id,n=l.filter((c)=>c.done).length;
+  const b=button("wtq"+(l.length?" has":""),l.length>1?"Жду "+n+" из "+l.length:l.length?"Жду: "+l[0].text:"＋ Чего жду?");
+  b.title=l.length>1?"Жду: "+l.filter((c)=>!c.done).map((c)=>c.text).join(", "):"Кого или чего жду — нажми, чтобы отметить или дописать";
+  b.setAttribute("aria-expanded",String(edit));b.onclick=()=>{UI.waitEdit=edit?null:t.id;render()};w.appendChild(b);
+  if(!edit)return w;
+  w.classList.add("open");
+  l.forEach((c,i)=>{const r=el("label","ckrow wtr"+(c.done?" done":"")),cb=el("input"),x=button("clx","✕");cb.type="checkbox";cb.checked=!!c.done;cb.onchange=()=>waitTick(t,i,cb.checked);
+    x.setAttribute("aria-label","Удалить пункт");x.onclick=(e)=>{e.preventDefault();waitDel(t,i)};r.append(cb,el("span",null,c.text),x);w.appendChild(r)});
+  const inp=el("input","wti");inp.type="text";inp.maxLength=80;inp.placeholder=l.length?"Чего ещё жду":"Кого или чего жду?";
+  const add=()=>{const v=inp.value.trim();inp.value="";if(v)waitAdd(t,v);return !!v};
+  inp.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"){if(!add())UI.waitEdit=null;render()}else if(e.key==="Escape"){inp.value="";UI.waitEdit=null;render()}};
+  /* ушли с поля: пункт записан сразу, перерисовка чуть позже — иначе пропал бы щелчок по галочке рядом */
+  inp.onblur=()=>{if(add())setTimeout(()=>{if(w.isConnected)render()},200)};
+  w.appendChild(inp);setTimeout(()=>{if(inp.isConnected)inp.focus()},0);return w}
