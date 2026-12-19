@@ -9,14 +9,23 @@
 </head>
 <body>
 <main id="card" hidden>
-  <div class="row"><span id="name"></span><span id="time"></span><button id="hide" type="button" aria-label="Скрыть окошко" title="Скрыть до следующего запуска">×</button></div>
+  <div class="row"><span id="name"></span><span id="time"></span>
+    <button class="ic" id="size" type="button"></button><button class="ic" id="hide" type="button" aria-label="Скрыть окошко" title="Скрыть до следующего запуска">×</button></div>
   <div class="more">
     <div class="bar"><i id="fill"></i></div>
+    <div id="steps"></div>
     <div id="next"></div>
-    <div id="buttons"><button id="pause" type="button"></button><button id="done" type="button">✓ Готово</button></div>
+    <div id="end" class="line" hidden><span>Закончишь</span><b id="endTime"></b></div>
+    <div class="btns" id="buttons"><button id="pause" type="button"></button><button id="done" type="button">✓ Готово</button></div>
+    <div class="btns" id="extra"><button id="add5" type="button">+5 мин</button><button id="add15" type="button">+15 мин</button><button id="write" type="button">Записать</button></div>
     <p id="status" role="status" hidden></p>
   </div>
 </main>
+<form id="note" hidden>
+  <div class="row" id="noteHead"><span id="noteName"></span><span id="noteTime"></span></div>
+  <input id="noteText" maxlength="300" autocomplete="off" placeholder="Что записать?" aria-label="Быстрая запись">
+  <p id="noteHint" role="status"></p>
+</form>
 <main id="fin" hidden><b id="finTitle"></b><div class="line"><span id="finCount"></span><span id="finTime"></span></div></main>
 <form id="gate" hidden>
   <b>LifeOS Фокус</b>

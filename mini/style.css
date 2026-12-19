@@ -5,18 +5,34 @@ main,form{width:300px;background:#181b1b;border:1px solid #ffffff24;border-radiu
 .row{display:flex;align-items:center;gap:10px}
 #name{flex:1;min-width:0;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #time{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-#hide{display:none;width:22px;height:22px;border:0;border-radius:50%;background:#ffffff17;padding:0;line-height:20px;font-size:16px}
-.hover #hide{display:block}
+.ic{display:none;width:22px;height:22px;border:0;border-radius:50%;background:#ffffff17;padding:0;line-height:20px;font-size:16px;flex:none}
+.hover .ic{display:block}.hover #time{font-size:17px}.row{min-height:24px}.row:has(.ic){gap:7px}
 .bar{height:4px;border-radius:2px;background:#ffffff26;margin:9px 0 10px;overflow:hidden}.bar i{display:block;height:4px;border-radius:2px;background:#F0703C}
 .line{display:flex;justify-content:space-between;gap:12px;line-height:22px;color:#9aa3a1;font-size:13px;white-space:nowrap}
 .line span:first-child{color:#cfd6d4;overflow:hidden;text-overflow:ellipsis}
-#buttons{display:none;gap:8px;margin-top:10px}.hover #buttons,.paused #buttons{display:flex}
-#buttons button,#gate button{flex:1;height:34px;border:0;border-radius:17px;background:#ffffff17;font-weight:600;font-size:13px}
+.btns{display:none;gap:8px;margin-top:10px}.btns+.btns{margin-top:8px}
+.hover .btns,.paused #buttons,.over .btns{display:flex}
+body:not(.hover) .over:not(.paused) #pause,body:not(.hover) .over #write{display:none}
+.btns button,#gate button{flex:1;height:34px;border:0;border-radius:17px;background:#ffffff17;font-weight:600;font-size:13px;white-space:nowrap;padding:0 4px}
+#extra button{height:30px}
 #buttons #done,#gate button{background:#f1f4f3;color:#101212}
+.item{display:flex;align-items:center;min-height:26px;margin:0 -7px;border-radius:8px;font-size:13px}
+.item button{border:0;background:none;padding:0;text-align:left}
+.item .dot{flex:none;width:29px;height:26px;display:grid;place-items:center}.item .dot::before{content:"";width:15px;height:15px;border-radius:50%;border:1.5px solid #8f9896;box-sizing:border-box}
+#steps .dot::before{border-radius:4px}
+.item.done .dot::before{background:#6FD49B;border-color:#6FD49B}.item.done .tx{color:#8f9896;text-decoration:line-through}
+.item .tx{flex:1;min-width:0;display:flex;gap:10px;height:26px;align-items:center;padding-right:7px;color:#cfd6d4}
+.item .tx:first-child{padding-left:7px}.item .tx span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .tx small{font-size:13px;color:#9aa3a1;white-space:nowrap}
+.item button.tx:hover{background:#ffffff14;border-radius:8px;color:#fff}.item button.tx:hover span::before{content:"▶ "}
+#steps:not(:empty)+#next:not(:empty){border-top:1px solid #ffffff1f;margin-top:7px;padding-top:6px}
+#end{border-top:1px solid #ffffff1f;margin-top:8px;padding-top:6px}#end b{font-weight:500;color:#cfd6d4}
+#note{display:block}#noteHead{margin-bottom:9px}#noteName{flex:1;font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#noteTime{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+#noteText{width:100%;height:36px;border:1px solid #ffffff2e;border-radius:10px;background:#101212;padding:0 10px;-webkit-user-select:text;user-select:text}
+#noteHint{margin:7px 0 0;color:#9aa3a1;font-size:13px;line-height:18px}
 button:active{opacity:.7}button:focus-visible,input:focus-visible{outline:2px solid #F0703C;outline-offset:1px}
 .over #time{color:#FF7B6B}.over .bar i{background:#FF7B6B}
 .paused #name,.paused #time{opacity:.6}.paused .bar i{background:#8f9896}
-.small{width:max-content;max-width:300px;border-radius:20px;padding:8px 15px}.small .more,.small #hide{display:none}.small #name{font-size:14px}.small #time{font-size:15px}
+.small{width:max-content;max-width:300px;border-radius:20px;padding:8px 15px}.small .more,.small .ic{display:none}.small #name{font-size:14px}.small #time,.hover .small #time{font-size:15px}
 #status{margin:8px 0 0;font-size:12px;line-height:16px;color:#E9C46A}
 #finTitle{color:#6FD49B;font-size:15px}
 #gate{display:flex;flex-direction:column;gap:8px}#gate p{margin:0;color:#9aa3a1;font-size:13px}#gate button{flex:none}

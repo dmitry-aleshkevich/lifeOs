@@ -1,6 +1,7 @@
 // «LifeOS Фокус»: окошко фокуса поверх всех программ и строка рядом с часами (OPEN п. 143).
 // Вид и обмен с LifeOS — страница mini/ на сайте. Здесь только окно, строка меню и автозапуск.
 import AppKit
+import Carbon.HIToolbox
 import ServiceManagement
 import WebKit
 
@@ -24,6 +25,10 @@ final class Web: WKWebView {
   }
 }
 
+/// Клавиши, которые работают в любой программе. Ctrl+Option + буква: в After Effects (сверено с его файлом клавиш) и в macOS эти сочетания свободны.
+struct Key { let id: UInt32, code: Int, sign: String, js: String }
+let keys = [Key(id: 1, code: kVK_ANSI_P, sign: "p", js: "mini.toggle()"), Key(id: 2, code: kVK_Return, sign: "\r", js: "mini.act('done')"), Key(id: 3, code: kVK_ANSI_N, sign: "n", js: "mini.note()")]
+
 struct Run { var name = "", started = 0.0, ends = 0.0, paused = 0.0 }
 
 final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate, NSMenuDelegate {
@@ -32,7 +37,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   var web: Web!
   var run: Run?, next: [String] = [], timed: [(name: String, at: String)] = []
   var left = 0, gate = false, tucked = false, shown = false, loaded = false, size = NSSize(width: 300, height: 120)
-  var ticks = 0, activity: NSObjectProtocol?
+  var typing = false, ticks = 0, activity: NSObjectProtocol?
 
   func applicationDidFinishLaunching(_ n: Notification) {
     activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "таймер фокуса")
@@ -52,11 +57,30 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     editMenu()
     let m = NSMenu(); m.delegate = self; item.menu = m
     item.button?.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
-    title(); reload()
+    title(); reload(); hotkeys()
     Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }.tolerance = 0.1
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.js("mini.poke()") }
     if !testing, !UserDefaults.standard.bool(forKey: "loginAsked") {
       do { try SMAppService.mainApp.register(); UserDefaults.standard.set(true, forKey: "loginAsked") } catch { NSLog("автозапуск: \(error)") }
+    }
+  }
+
+  var keyRefs: [EventHotKeyRef?] = [], keysBusy: [UInt32] = []
+  func hotkeys() {
+    var kind = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+    InstallEventHandler(GetApplicationEventTarget(), { _, event, _ in
+      var id = EventHotKeyID()
+      GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
+      let n = id.id
+      DispatchQueue.main.async { if let k = keys.first(where: { $0.id == n }) { delegate.js(k.js) } }
+      return noErr
+    }, 1, &kind, nil, nil)
+    if testing { return }   // проверочная копия не перехватывает клавиши у рабочей
+    for k in keys {
+      var ref: EventHotKeyRef?
+      let e = RegisterEventHotKey(UInt32(k.code), UInt32(controlKey | optionKey), EventHotKeyID(signature: 0x4C4F5346, id: k.id), GetApplicationEventTarget(), 0, &ref)
+      if e != noErr { keysBusy.append(k.id); NSLog("клавиша \(k.sign) занята: \(e)") }
+      keyRefs.append(ref)
     }
   }
 
@@ -78,10 +102,13 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     next = d["next"] as? [String] ?? []
     timed = (d["timed"] as? [[String: Any]] ?? []).map { ($0["name"] as? String ?? "", $0["at"] as? String ?? "") }
     left = Int(num(d["left"])); gate = d["gate"] as? Bool ?? false; tucked = d["hidden"] as? Bool ?? false
-    web.draggable = !gate
+    web.draggable = !gate && !(d["typing"] as? Bool ?? false)
     let show = d["show"] as? Bool ?? false
     if show { size = NSSize(width: max(60, min(400, num(d["w"]))), height: max(30, min(500, num(d["h"])))); place() }
+    let t = d["typing"] as? Bool ?? false, was = typing; typing = t
     if show != shown { shown = show; if show { panel.orderFrontRegardless() } else { panel.orderOut(nil) } }
+    // запись открыли клавишей — ввод сразу в окошке; закрыли — клавиатура возвращается программе, где работаешь
+    if !gate, t != was, show { if t { panel.makeKey(); panel.makeFirstResponder(web) } else if panel.isKeyWindow { panel.orderOut(nil); panel.orderFrontRegardless() } }
     title()
   }
 
@@ -135,9 +162,14 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
 
   func menuNeedsUpdate(_ m: NSMenu) {
     m.removeAllItems(); m.autoenablesItems = false
-    func add(_ t: String, _ s: Selector? = nil) { let i = NSMenuItem(title: t, action: s, keyEquivalent: ""); i.target = self; i.isEnabled = s != nil; m.addItem(i) }
+    func add(_ t: String, _ s: Selector? = nil, key: UInt32 = 0) {
+      let k = keys.first { $0.id == key && !keysBusy.contains(key) }
+      let i = NSMenuItem(title: t, action: s, keyEquivalent: k?.sign ?? ""); i.keyEquivalentModifierMask = [.control, .option]
+      i.target = self; i.isEnabled = s != nil; m.addItem(i)
+    }
     if let r = run {
-      add(r.name + "  " + clock(r)); add(r.paused > 0 ? "Продолжить" : "Пауза", #selector(pause)); add("Готово", #selector(done))
+      add(r.name + "  " + clock(r)); add(r.paused > 0 ? "Продолжить" : "Пауза", #selector(pause), key: 1); add("Готово", #selector(done), key: 2)
+      if r.ends > 0 { add("Ещё 5 минут", #selector(add5)); add("Ещё 15 минут", #selector(add15)) }
       if tucked { add("Показать окошко", #selector(reveal)) }
       if !next.isEmpty { m.addItem(.separator()); add("Следующие"); next.forEach { add("   " + $0) } }
       m.addItem(.separator())
@@ -146,12 +178,16 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     if !u.isEmpty { add("Сегодня по времени"); u.prefix(6).forEach { add("   \($0.at)   \($0.name)") } }
     add(left > 0 ? "Осталось дел на сегодня: \(left)" : gate ? "Войди в окошке, чтобы видеть дела" : "На сегодня дел нет")
     m.addItem(.separator())
+    if !gate { add("Записать дело", #selector(note), key: 3) }
     add("Открыть LifeOS", #selector(open))
     add("Запускать вместе с Mac", #selector(login)); m.items.last!.state = SMAppService.mainApp.status == .enabled ? .on : .off
     add("Выйти", #selector(quit))
   }
   @objc func pause() { js("mini.toggle()") }
   @objc func done() { js("mini.act('done')") }
+  @objc func add5() { js("mini.act('add',{min:5})") }
+  @objc func add15() { js("mini.act('add',{min:15})") }
+  @objc func note() { js("mini.note()") }
   @objc func reveal() { js("mini.reveal()") }
   @objc func open() {
     let a = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/LifeOS.app")

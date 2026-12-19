@@ -7,11 +7,15 @@ function mvCur(){const l=S.tasks.filter((t)=>t.tm&&!t.done&&!t.archived&&fsMode(
   return l.find((t)=>t.tm.run)||l.filter((t)=>dayOf(t.tm.at||t.tm.seg||0)===dayISO()).sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0]||null}
 function mvList(top){return top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
 function mvDoc(){
-  const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-20)};
+  const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-150),list:[],steps:[]};
   if(!t)return d;
   const top=t.link&&byId(t.link)||t,row=(x)=>({id:x.id,name:String(x.name||"Задача").slice(0,80),min:x.min||0});
   d.mode=top.routine||"focus";d.cur=Object.assign(row(t),timerOf(t));d.fin=null;
   const steps=top!==t&&top.box?kidsOf(top).filter((x)=>!x.done&&x!==t):[];
+  /* 19.12: весь набор с галочками и шаги текущей задачи — чек-лист или подзадачи оболочки */
+  d.list=mvList(top).filter((x)=>!x.archived&&(x.min>0||x.done)).slice(0,20).map((x)=>Object.assign(row(x),{done:!!x.done}));
+  d.steps=top!==t&&top.box?kidsOf(top).map((x)=>({id:x.id,text:String(x.name||"").slice(0,80),done:!!x.done})):(t.check||[]).map((c,i)=>({i,text:String(c.text||"").slice(0,80),done:!!c.done}));
+  d.steps=d.steps.filter((c)=>c.text).slice(0,30);d.top=top.id;
   d.next=steps.concat(mvList(top).filter((x)=>!x.done&&!x.archived&&x!==top&&x.min>0)).slice(0,2).map(row);
   return d}
 async function mvPush(){
@@ -30,12 +34,24 @@ function mvSync(){if(!window.claude)return;clearTimeout(MV.t);MV.t=setTimeout(mv
 function macActsApply(d){
   if(!d||!Array.isArray(d.items)||!S||!S.day)return;const seen=S.macSeen||(S.macSeen=[]);
   const fresh=d.items.filter((x)=>x&&x.id&&+x.at>0&&!seen.includes(x.id)).sort((a,b)=>a.at-b.at);if(!fresh.length)return;
-  fresh.forEach((x)=>{seen.push(x.id);const t=byId(x.item),late=NOW()-x.at>120000;if(!t||t.done||late&&dayOf(+x.at)!==dayISO())return;
+  fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
+    const t=byId(x.item),late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
+    if(t&&x.act==="untick"){if(t.done)reopen(t);return}
+    if(!t||t.done||late&&dayOf(+x.at)!==dayISO())return;
     if(x.act==="done"){if(late&&t.tm&&t.tm.run)mvPauseAt(t,+x.at);if(late&&!t.box){markDone(t);logA("готово в окошке "+nmq(t))}else complete(t)}
     else if(x.act==="pause"){if(t.tm&&t.tm.run&&(t.tm.at||0)<=x.at)mvPauseAt(t,+x.at)}
+    else if(x.act==="tick"){if((late||t.routine)&&!t.box)markDone(t);else complete(t,true)}   /* кружок в списке — только отметка: утром complete запустил бы следующую поверх идущей */
+    else if(x.act==="start"){if(!late)startT(t)}
+    else if(x.act==="add"){if(t.tm&&+x.min>0&&+x.min<=60)addT(t,+x.min)}
     else if(x.act==="resume"){if(!late&&t.tm&&!t.tm.run)startT(t)}});
-  if(seen.length>40)seen.splice(0,seen.length-40);
+  if(seen.length>200)seen.splice(0,seen.length-200);
   save();render()}
+/* быстрая запись: разбор как у поля новой задачи («позвонить 10 мин завтра в 9»). id из нажатия: два открытых LifeOS не создадут два дела */
+function mvNew(x){const id="mac-"+x.id,off=window.__off,sys=UI.sys;if(byId(id))return;let q;
+  /* LifeOS мог быть закрыт: «завтра» и «через час» считаются от времени записи; проекты — из Дел, какой бы раздел ни был открыт */
+  try{window.__off=(off||0)+Math.min(0,+x.at-NOW());UI.sys="дела";q=parseQuick(String(x.name||"").slice(0,300))}finally{window.__off=off;UI.sys=sys}
+  const t=task({id,name:q.name||String(x.name||"").trim().slice(0,300),at:q.at,min:q.min||0,project:q.pid},{type:"дела",where:"today",ord:S.tasks.length});if(!t.name)return;
+  S.tasks.push(t);if(q.due>dayISO())dueSync(t,q.due);else if(q.due)t.due=q.due;logA("записано в окошке "+nmq(t))}
 function mvPauseAt(t,at){const m=t.tm,n=Math.max(m.seg,Math.min(at,NOW()));
   pauseT(t);const over=NOW()-n;m.left+=over;t.acc=Math.max(0,(t.acc||0)-over);m.at=n}
 if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");if(!db)return;

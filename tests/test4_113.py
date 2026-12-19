@@ -24,7 +24,7 @@ with sync_playwright() as p:
     ev("()=>startT(byId('d'))"); m.wait_for_timeout(600); assert not card.is_visible()
     ev("()=>startT(byId('a'))"); card.wait_for(state='visible', timeout=3000)
     assert m.locator('#name').inner_text() == 'Монтаж' and m.locator('#time').inner_text().startswith(('59:', '60:'))
-    assert [x.split('\n') for x in m.locator('#next .line').all_inner_texts()] == [['Обложка', '30 мин'], ['Покупки', '40 мин']]
+    assert [x.split('\n') for x in m.locator('#next .tx').all_inner_texts()] == [['Обложка', '30 мин'], ['Покупки', '40 мин']]
     # кнопки — по наведению
     assert not m.locator('#done').is_visible(); m.evaluate("()=>mini.hover(true)"); assert m.locator('#done').is_visible()
     if os.environ.get('SHOT'): m.screenshot(path=os.environ['SHOT'])
@@ -52,6 +52,29 @@ with sync_playwright() as p:
     # утро: следующие — пункты утра
     ev("()=>{const t=(id,n)=>Object.assign(task({name:n,min:5}),{id,type:'дела',routine:'morning',where:'today'});S.tasks.push(t('m1','Душ'),t('m2','Чай'));S.day.phase='morning';F.on=false;saveF();startT(byId('m1'))}"); m.wait_for_timeout(700)
     assert m.locator('#name').inner_text() == 'Душ' and m.locator('#next').inner_text().startswith('Чай') and cloud('mac-view')['mode'] == 'morning'
+    # 19.12, первый набор: весь список, +5/+15, другая задача, шаги, быстрая запись
+    ev("""()=>{S.tasks=S.tasks.filter(t=>!t.routine);S.day.phase='day';F.on=true;['a','b','c'].forEach(i=>{const t=byId(i);t.done=false;t.doneAt=0;t.tm=null;t.acc=0});F.ids['дела']=['a','b','c'];
+      byId('a').check=[{text:'Склейка',done:false},{text:'Звук',done:false}];saveF();startT(byId('a'))}"""); m.wait_for_timeout(700); m.evaluate("()=>mini.hover(true)")
+    e0 = ev("()=>byId('a').tm.end"); m.click('#add5'); m.click('#add15'); m.wait_for_timeout(700); assert abs(ev("()=>byId('a').tm.end") - e0 - 12e5) < 1500
+    assert m.locator('#steps .item').count() == 2; m.click('#steps .item:nth-child(2) .dot'); assert 'done' in m.locator('#steps .item:nth-child(2)').get_attribute('class'); m.wait_for_timeout(700)
+    assert ev("()=>byId('a').check.map(c=>c.done)") == [False, True]
+    m.click('#size'); assert m.locator('#next .item').count() == 2 and m.locator('#end').is_visible()
+    m.click('#next .item:nth-child(2) .dot'); m.wait_for_timeout(700)   # кружок — только отметка, таймер идёт дальше
+    assert ev("()=>[byId('c').done,byId('a').tm.run,!!byId('b').tm]") == [True, True, False]
+    m.click('#next .item:nth-child(2) .dot'); m.wait_for_timeout(700); assert ev("()=>byId('c').done") is False
+    m.click('#next .item:nth-child(2) .tx'); assert m.locator('#name').inner_text() == 'Покупки'; m.wait_for_timeout(700)
+    assert ev("()=>[byId('a').tm.run,byId('c').tm.run]") == [False, True] and m.locator('#name').inner_text() == 'Покупки'
+    m.click('#size'); n = ev("()=>S.tasks.length")
+    m.evaluate("()=>mini.note()"); m.fill('#noteText', 'черновик'); m.keyboard.press('Escape'); assert card.is_visible(); m.click('#write'); assert m.input_value('#noteText') == 'черновик'
+    m.fill('#noteText', 'позвонить маме 10 мин завтра в 9'); m.keyboard.press('Enter'); assert 'Записал' in m.locator('#noteHint').inner_text(); m.wait_for_timeout(700)
+    r = ev("()=>{const t=S.tasks[S.tasks.length-1];return [S.tasks.length,t.name,t.at,t.min,t.where,t.due===dayOf(NOW()+864e5),byId('c').tm.run]}"); assert r == [n + 1, 'позвонить маме', '09:00', 10, 'tomorrow', True, True], r
+    card.wait_for(state='visible', timeout=3000)
+    # запись сделана вчера при закрытом LifeOS: «завтра» — это сегодня, и второй раз она не создаётся; таймер опоздавшим нажатием не запускается
+    r = ev("""()=>{const at=Date.now()-864e5,d={items:[{id:'n1',at,act:'new',name:'завтра купить хлеб'},{id:'s1',at,act:'start',item:'b'},{id:'x1',at:Date.now(),act:'new',name:'  '}]},k=S.tasks.length;macActsApply(d);S.macSeen=[];macActsApply(d);
+      const t=byId('mac-n1');return [S.tasks.length-k,t.name,t.where,t.due===dayISO(),byId('b').tm,window.__off||0]}"""); assert r == [1, 'купить хлеб', 'today', True, None, 0], r
+    ev("()=>{const t=(id,n)=>Object.assign(task({name:n,min:5}),{id,type:'дела',routine:'morning',where:'today'});S.tasks.push(t('m3','Душ'),t('m4','Чай'),t('m5','Зарядка'));S.day.phase='morning';F.on=false;saveF();startT(byId('m3'))}"); m.wait_for_timeout(700)
+    # утром кружок у другой задачи тоже не сбивает идущую
+    m.click('#size'); m.click('#next .item:nth-child(2) .dot'); m.wait_for_timeout(700); assert ev("()=>[byId('m5').done,byId('m3').tm.run,byId('m4').tm]") == [True, True, None]; m.click('#size')
     # другой браузер, где фокус не идёт, «ничего нет» поверх не пишет
     assert ev("()=>read('lifeos.v4.macview')") == 1
     # вход
