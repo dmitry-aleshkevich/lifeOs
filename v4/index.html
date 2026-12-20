@@ -2150,6 +2150,8 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
   .ln-now{order:1}.ln-qd{order:2;margin:0}.ln-lane{order:3}.ln-under{order:4;margin-top:4px}
   .ln-top{flex-wrap:wrap;gap:8px;margin:0 0 12px;min-height:0}
   .ln-top{gap:6px}.ln-top h2{font-size:22px;line-height:30px;margin-right:auto}.ln-top h2 small{font-size:22px;margin-left:7px}
+  /* кнопки всегда в первой строке: заголовок сжимается и при широком шрифте переносит время, а не «⋯» */
+  .ln-top h2{flex:1 1 0;min-width:0;white-space:normal}.ln-top h2 small{white-space:nowrap;display:inline-block}
   .ln-top .ln-reb,.ln-top .ln-more,.ln-top .pn-btn.icob{width:38px;height:38px;flex:none}
   .ln-top .ln-reb{padding:0;justify-content:center;gap:0}
   .ln-top .ln-reb>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -2160,6 +2162,13 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
   .toast{bottom:calc(76px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);box-sizing:border-box}
   body.skc-on .toast{bottom:calc(138px + env(safe-area-inset-bottom))}
   .toast-u{margin-left:4px;padding:6px 2px!important}
+  /* утро (body.lock): нижнего меню нет — «＋», значок курения и плашка опускаются к краю */
+  body.lock #addfab{bottom:calc(16px + env(safe-area-inset-bottom))}
+  body.lock .skc{bottom:calc(19px + env(safe-area-inset-bottom))}
+  body.lock .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+  body.lock.skc-on .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+  body.lock.skc-on{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  .ln-lane.morn header{flex-wrap:wrap;row-gap:8px}.ln-lane.morn header b{white-space:nowrap}.ln-lane.morn .ln-cap{width:100%}
 }
 @media (max-width:480px){
   .ln-now{padding:16px;border-radius:22px}
@@ -2216,7 +2225,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="3d82dbc3c8"</script>
+<script>window.LIFEOS_BUILD="187b1e88b7"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}

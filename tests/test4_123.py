@@ -20,8 +20,15 @@ with sync_playwright() as p:
     assert now[3] <= lane[1] and lane[3] <= under[1], (now, lane, under)                  # «Сейчас» → лента → привычки и прочее
     tops = ev("()=>[...document.querySelectorAll('.ln-now .lv-acts .lv-b')].map(b=>Math.round(b.getBoundingClientRect().top))")
     assert len(tops) == 3 and len(set(tops)) == 1, tops                                   # «Сделано», «Позже», «Не сегодня» в один ряд
-    head = ev("()=>[...document.querySelectorAll('.ln-top > h2, .ln-top > button')].map(b=>Math.round(b.getBoundingClientRect().top+b.offsetHeight/2))")
-    assert max(head) - min(head) <= 6, head                                               # день, «Перестроить», заметки и «⋯» — одной строкой
+    def head():
+        return ev("()=>{const h=document.querySelector('.ln-top > h2').getBoundingClientRect();return [Math.round(h.top),Math.round(h.bottom),[...document.querySelectorAll('.ln-top > button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.top),Math.round(r.right)]})]}")
+    def head_ok(hb, w):                                                                   # «Перестроить», заметки и «⋯» — в первой строке, рядом с днём
+        return len(hb[2]) == 3 and len(set(b[0] for b in hb[2])) == 1 and all(hb[0] - 8 <= b[0] < hb[1] and b[1] <= w for b in hb[2])
+    assert head_ok(head(), 390), head()
+    pg.add_style_tag(content='.ln-top h2{font-family:Verdana,"DejaVu Sans",sans-serif!important}')   # шрифт шире (как на GitHub): время уходит под день, кнопки не переезжают
+    pg.set_viewport_size(dict(width=360, height=844)); pg.clock.run_for(300)
+    assert head_ok(head(), 360), head()
+    pg.set_viewport_size(dict(width=390, height=844)); pg.clock.run_for(300)
     assert ev("()=>document.querySelector('.ln-reb').getAttribute('aria-label')||document.querySelector('.ln-reb').textContent") .strip() and ev("()=>document.querySelector('.ln-reb').title")
     for v in ['home', 'дела', 'работа', 'habits', 'stats']:
         ev("(k)=>{if(k==='дела'||k==='работа'){UI.sys=k;UI.view='tasks'}else UI.view=k;render()}", v); pg.clock.run_for(500)
@@ -41,6 +48,13 @@ with sync_playwright() as p:
     t, bar = ev(RECT, '#note2'), ev("()=>Math.round(document.getElementById('viewSeg').getBoundingClientRect().top+scrollY)")
     assert t[3] <= bar, (t, bar)                                                          # над нижним меню
     pg.click('#note2 .toast-u'); pg.clock.run_for(500); assert ev("()=>byId('e').min") == 90 and not pg.locator('#note2').count()
+    # утро и вечер — нижнего меню нет: «＋» и значок курения у нижнего края, а не над пустым местом
+    ev("()=>{S.day.phase='evening';render()}"); pg.clock.run_for(500)
+    assert ev("()=>document.body.classList.contains('lock')") and ev("()=>getComputedStyle(document.getElementById('bar1')).display") == 'none'
+    fb = ev("()=>Math.round(document.getElementById('addfab').getBoundingClientRect().bottom)"); assert fb >= 820, fb
+    sk = ev("()=>{const c=document.getElementById('skc');return c?Math.round(c.getBoundingClientRect().bottom):null}"); assert sk is None or sk >= 815, sk
+    assert ev("()=>document.documentElement.scrollWidth") <= 390
+    ev("()=>{S.day.phase='day';render()}"); pg.clock.run_for(300)
     # на Mac — как было: текст с Cmd+Z, без кнопки, обычная ширина без листа снизу
     mc = br.new_context(viewport=dict(width=1440, height=900)); m = mc.new_page(); m.on("pageerror", lambda e: errs.append(str(e)))
     m.add_init_script("localStorage.getItem('lifeos.v1')||localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")

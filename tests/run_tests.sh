@@ -12,7 +12,8 @@ one(){ f=$1
     out=$(limit 120 "$PY" $f 2>&1); last=$(echo "$out" | tail -1)
     if echo "$last" | grep -q "ERRORS: \[\]\|^\[\]$"; then ok=1; break; else ok=0; fi
   done
-  if [ $ok = 1 ]; then echo "PASS $f" > "$RES/$f"; else echo "FAIL $f :: $(echo "$out" | grep -m1 -E 'Error|assert' | cut -c1-120)" > "$RES/$f"; fi
+  # на GitHub (CI=true) у упавшего теста — ещё 15 последних строк вывода: одной строки мало, чтобы понять разовый сбой
+  if [ $ok = 1 ]; then echo "PASS $f" > "$RES/$f"; else { echo "FAIL $f :: $(echo "$out" | grep -m1 -E 'Error|assert' | cut -c1-120)"; if [ -n "$CI" ]; then echo "$out" | tail -15 | cut -c1-300 | sed 's/^/    | /'; fi; } > "$RES/$f"; fi
 }
 export -f one limit; export RES PY SKIP RETRY
 printf '%s\n' test*.py | xargs -P "${JOBS:-4}" -I{} bash -c 'one {}'
