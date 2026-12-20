@@ -15,8 +15,11 @@ function tabMore(onT){
   let f=document.getElementById("addfab");
   if(!f){f=button("addfab","＋");f.id="addfab";f.title="Новая задача";f.setAttribute("aria-label","Новая задача");f.onclick=addFab;document.body.appendChild(f)}
   f.hidden=UI.view==="map"}
-/* «＋»: открыть поле «Новая задача» в списке текущей системы (с Главной и других экранов — в Делах) */
+/* «＋»: открыть поле «Новая задача» в списке текущей системы (с Главной и других экранов — в Делах).
+   На экране «День» (21.12) — поле «Новое дело» в ленте: сегодняшнее живёт в ленте дня, переход в запас только сбивал */
 function addFab(){
+  const ln=UI.view==="home"&&document.querySelector(".ln-lane .ln-add-in");
+  if(ln){ln.scrollIntoView({block:"center"});ln.focus();return}
   if(!(UI.view==="tasks"&&UI.env==="list")){if(UI.view!=="tasks"){UI.sys=UI.sys==="работа"?"работа":"дела";UI.view="tasks"}UI.env="list";setEnvBy(UI.sys,"list");render()}
   document.body.classList.add("qa-on");scrollTo(0,0);
   const inp=document.querySelector('.qa[data-pos=top] input');if(inp)inp.focus()}

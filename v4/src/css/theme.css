@@ -1687,7 +1687,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 }
 /* ---------- 21.12 · «День» на телефоне: лента сразу под «Сейчас», карточка компактнее, шапка одной строкой; задача — нижним листом поверх меню ---------- */
 @media (max-width:600px){
-  .ln-cols{display:flex;flex-direction:column;gap:16px}
+  .ln-cols{display:flex;flex-direction:column;gap:16px;align-items:stretch}
   .ln-left{display:contents}.ln-cols>*,.ln-left>*{min-width:0}
   .ln-now{order:1}.ln-qd{order:2;margin:0}.ln-lane{order:3}.ln-under{order:4;margin-top:4px}
   .ln-top{flex-wrap:wrap;gap:8px;margin:0 0 12px;min-height:0}

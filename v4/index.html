@@ -2145,7 +2145,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 }
 /* ---------- 21.12 · «День» на телефоне: лента сразу под «Сейчас», карточка компактнее, шапка одной строкой; задача — нижним листом поверх меню ---------- */
 @media (max-width:600px){
-  .ln-cols{display:flex;flex-direction:column;gap:16px}
+  .ln-cols{display:flex;flex-direction:column;gap:16px;align-items:stretch}
   .ln-left{display:contents}.ln-cols>*,.ln-left>*{min-width:0}
   .ln-now{order:1}.ln-qd{order:2;margin:0}.ln-lane{order:3}.ln-under{order:4;margin-top:4px}
   .ln-top{flex-wrap:wrap;gap:8px;margin:0 0 12px;min-height:0}
@@ -2225,7 +2225,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="187b1e88b7"</script>
+<script>window.LIFEOS_BUILD="ed1c0eec2f"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -10102,8 +10102,11 @@ function tabMore(onT){
   let f=document.getElementById("addfab");
   if(!f){f=button("addfab","＋");f.id="addfab";f.title="Новая задача";f.setAttribute("aria-label","Новая задача");f.onclick=addFab;document.body.appendChild(f)}
   f.hidden=UI.view==="map"}
-/* «＋»: открыть поле «Новая задача» в списке текущей системы (с Главной и других экранов — в Делах) */
+/* «＋»: открыть поле «Новая задача» в списке текущей системы (с Главной и других экранов — в Делах).
+   На экране «День» (21.12) — поле «Новое дело» в ленте: сегодняшнее живёт в ленте дня, переход в запас только сбивал */
 function addFab(){
+  const ln=UI.view==="home"&&document.querySelector(".ln-lane .ln-add-in");
+  if(ln){ln.scrollIntoView({block:"center"});ln.focus();return}
   if(!(UI.view==="tasks"&&UI.env==="list")){if(UI.view!=="tasks"){UI.sys=UI.sys==="работа"?"работа":"дела";UI.view="tasks"}UI.env="list";setEnvBy(UI.sys,"list");render()}
   document.body.classList.add("qa-on");scrollTo(0,0);
   const inp=document.querySelector('.qa[data-pos=top] input');if(inp)inp.focus()}

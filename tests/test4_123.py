@@ -20,6 +20,9 @@ with sync_playwright() as p:
     assert now[3] <= lane[1] and lane[3] <= under[1], (now, lane, under)                  # «Сейчас» → лента → привычки и прочее
     tops = ev("()=>[...document.querySelectorAll('.ln-now .lv-acts .lv-b')].map(b=>Math.round(b.getBoundingClientRect().top))")
     assert len(tops) == 3 and len(set(tops)) == 1, tops                                   # «Сделано», «Позже», «Не сегодня» в один ряд
+    ev("()=>{byId('a').name='Тбанк';render()}"); pg.clock.run_for(300)                    # короткое название — карточка всё равно во всю ширину, как лента
+    assert ev("()=>Math.round(document.querySelector('.ln-now').getBoundingClientRect().width)") == ev("()=>Math.round(document.querySelector('.ln-lane').getBoundingClientRect().width)") == 366
+    ev("()=>{byId('a').name='Поставить приложение банка';render()}"); pg.clock.run_for(300)
     def head():
         return ev("()=>{const h=document.querySelector('.ln-top > h2').getBoundingClientRect();return [Math.round(h.top),Math.round(h.bottom),[...document.querySelectorAll('.ln-top > button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.top),Math.round(r.right)]})]}")
     def head_ok(hb, w):                                                                   # «Перестроить», заметки и «⋯» — в первой строке, рядом с днём
@@ -42,6 +45,12 @@ with sync_playwright() as p:
     assert ev("()=>!document.getElementById('skc')||getComputedStyle(document.getElementById('skc')).display==='none'")
     ev("()=>{UI.open=null;render()}"); pg.clock.run_for(500)
     assert ev("()=>getComputedStyle(document.getElementById('addfab')).display") != 'none'
+    # «＋» на «Дне» — поле «Новое дело» в ленте, экран тот же; Enter — дело в ленте сегодня (раньше «＋» уводил в запас «Дел» или «Работы»)
+    pg.tap('#addfab'); pg.clock.run_for(300)
+    assert ev("()=>UI.view") == 'home' and ev("()=>!!document.activeElement&&document.activeElement.classList.contains('ln-add-in')")
+    pg.keyboard.type('Позвонить маме 10 мин'); pg.keyboard.press('Enter'); pg.clock.run_for(600)
+    assert ev("()=>S.tasks.some(t=>t.name.startsWith('Позвонить маме')&&t.min===10&&!t.done)") and 'Позвонить маме' in ev("()=>document.querySelector('.ln-lane').textContent")
+    ev("()=>{document.activeElement&&document.activeElement.blur();S.tasks=S.tasks.filter(t=>!t.name.startsWith('Позвонить маме'));save();render();scrollTo(0,0)}"); pg.clock.run_for(400)
     # плашка: «Cmd+Z вернёт» на телефоне — кнопка «Вернуть», она и отменяет
     ev("()=>{pushUndo();byId('e').min=91;save();render();note('Готово: 1 · Cmd+Z вернёт')}"); pg.clock.run_for(300)
     assert ev("()=>document.getElementById('note2').textContent") == 'Готово: 1Вернуть'
