@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#101212">
 <title>LifeOS — Beta 4</title>
 <style>
 :root{--pc-orange-bg:#FFE6D9;--pc-orange:#A8410F;--pc-red-bg:#FBE0DE;--pc-red:#A3261C;
@@ -2141,6 +2143,38 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
   .skpop,.skn{left:10px;right:10px;width:auto;bottom:calc(137px + env(safe-area-inset-bottom))}
   .skpop{max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px)}
 }
+/* ---------- 21.12 · «День» на телефоне: лента сразу под «Сейчас», карточка компактнее, шапка одной строкой; задача — нижним листом поверх меню ---------- */
+@media (max-width:600px){
+  .ln-cols{display:flex;flex-direction:column;gap:16px}
+  .ln-left{display:contents}.ln-cols>*,.ln-left>*{min-width:0}
+  .ln-now{order:1}.ln-qd{order:2;margin:0}.ln-lane{order:3}.ln-under{order:4;margin-top:4px}
+  .ln-top{flex-wrap:wrap;gap:8px;margin:0 0 12px;min-height:0}
+  .ln-top{gap:6px}.ln-top h2{font-size:22px;line-height:30px;margin-right:auto}.ln-top h2 small{font-size:22px;margin-left:7px}
+  .ln-top .ln-reb,.ln-top .ln-more,.ln-top .pn-btn.icob{width:38px;height:38px;flex:none}
+  .ln-top .ln-reb{padding:0;justify-content:center;gap:0}
+  .ln-top .ln-reb>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .ln-cap{order:9;width:100%;margin:2px 0 0}
+  /* лист задачи: снизу, во всю ширину, над меню и «＋» */
+  #peek,.lnpk #peek{left:0;right:0;top:calc(36px + env(safe-area-inset-top));bottom:0;width:auto;border-radius:24px 24px 0 0;z-index:70;border-bottom:0;padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -20px 60px #000c}
+  body.tpeek #addfab,body.tpeek .skc{display:none!important}
+  .toast{bottom:calc(76px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);box-sizing:border-box}
+  body.skc-on .toast{bottom:calc(138px + env(safe-area-inset-bottom))}
+  .toast-u{margin-left:4px;padding:6px 2px!important}
+}
+@media (max-width:480px){
+  .ln-now{padding:16px;border-radius:22px}
+  .ln-now h2{font-size:23px;line-height:28px;margin:8px 0 4px;-webkit-line-clamp:2}
+  .ln-k{font-size:13px;min-height:26px}
+  .ln-s{font-size:14px;line-height:19px}
+  .ln-tm{gap:12px;margin:14px 0 0}
+  .ln-tm .hero-play{width:52px;height:52px}
+  .ln-tm .hn-t{font-size:34px;line-height:36px}
+  .ln-tm small{font-size:12.5px;line-height:16px}
+  .ln-now .lv-acts{gap:8px;margin-top:14px;flex-wrap:nowrap}
+  .ln-now .lv-acts .lv-b{flex:1 1 0;min-width:0;height:44px;padding:0 8px;font-size:14px;justify-content:center;gap:6px}
+  .ln-now .lv-acts .lv-b .ico{flex:none}
+}
+@media (max-width:440px){.ln-now .lv-acts .lv-b .ico{display:none}.ln-now .lv-acts .lv-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
 .sk{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sk p{margin:0;color:var(--muted);line-height:1.35}
@@ -3963,7 +3997,7 @@ function migrate(v1){
 }
 
 let S=null;
-const UI=(()=>{const u={sys:"дела",env:"list",view:"tasks"},r=read("lifeos.v2b.ui")||{};if(["home","tasks","habits","stats","plan","scen","map","prog"].includes(r.view))u.view=r.view;
+const UI=(()=>{const u={sys:"дела",env:"list",view:"tasks"},r=read("lifeos.v2b.ui")||{};if(!r.view&&matchMedia("(max-width:600px)").matches)u.view="home";   /* 21.12: телефон впервые — сразу «День» */if(["home","tasks","habits","stats","plan","scen","map","prog"].includes(r.view))u.view=r.view;
   if(r.sys==="дела"||r.sys==="работа")u.sys=r.sys;if(["list","kanban","timeline","calendar"].includes(r.env))u.env=r.env;return u})();
 const ENVBY=(()=>{const e=read("lifeos.v2b.envby")||{};if(!e[UI.sys])e[UI.sys]=UI.env;return e})();
 const setEnvBy=(sys,env)=>{ENVBY[sys]=env;write("lifeos.v2b.envby",ENVBY)};
@@ -4353,8 +4387,12 @@ document.addEventListener("keydown",(e)=>{
   else if(!typing&&SEL.size&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();delSel()}
   else if(e.key==="Escape"&&SEL.size&&!typing){SEL.clear();render()}
   else if(e.key==="Escape"&&UI.open&&!document.querySelector(".pop")){UI.open=null;UI.sub=null;render()}});
-function note(text){const o=document.getElementById("note2");if(o)o.remove();
-  const n=icoLabel(el("div","toast"),text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+/* 21.12: на телефоне Cmd+Z нет — «… · Cmd+Z вернёт» становится кнопкой «Вернуть» на плашке */
+const CAN_KEYS=()=>!matchMedia("(hover:none) and (pointer:coarse)").matches;
+function note(text){const o=document.getElementById("note2");if(o)o.remove();const zr=/\s*·\s*Cmd\+Z вернёт\s*$/,un=!CAN_KEYS()&&zr.test(text);
+  const n=icoLabel(el("div","toast"),un?text.replace(zr,""):text);n.id="note2";
+  if(un){const b=button("toast-u","Вернуть");b.onclick=(e)=>{e.stopPropagation();n.remove();undoNow()};n.appendChild(b)}
+  document.body.appendChild(n);setTimeout(()=>n.remove(),un?6000:3500)}
 function delTask(t,e){
   /* у оболочки спрашиваем: удалить вместе с шагами или оставить шаги отдельными задачами */
   if(!t.link&&hasKids(t)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
@@ -9803,7 +9841,7 @@ function tpeekPaint(){let d=document.getElementById("peek");if(UI.open&&UI.view=
   ta.addEventListener("focus",pushUndo);ta.oninput=()=>{t.mat=ta.value;if(!t.mat)delete t.mat;save();ta.style.height="auto";ta.style.height=ta.scrollHeight+"px"};ta.onchange=()=>render();
   sc.append(mh);if(links.length)sc.append(lw);sc.append(ta);
   /* на «Дне» лента остаётся на месте: дело открывается слева, поверх «Сейчас» */
-  d.style.cssText="";if(lnL){const a=lnL.getBoundingClientRect(),z=lnL.nextSibling;if(z&&z.getBoundingClientRect().left>a.right-4)d.style.cssText="left:"+a.left+"px;right:auto;width:"+a.width+"px;top:"+Math.max(20,a.top)+"px"}
+  d.style.cssText="";if(lnL){const a=lnL.getBoundingClientRect(),z=lnL.nextSibling;if(a.width>0&&z&&z.getBoundingClientRect().left>a.right-4)d.style.cssText="left:"+a.left+"px;right:auto;width:"+a.width+"px;top:"+Math.max(20,a.top)+"px"}
   d.append(bar,sc);sc.scrollTop=keep;requestAnimationFrame(()=>{ta.style.height="auto";ta.style.height=Math.max(120,ta.scrollHeight)+"px"})}
 document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!document.body.classList.contains("tpeek"))return;
   const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable)){tg.blur();return}
@@ -10580,7 +10618,7 @@ function lnRebPaint(){const o=document.getElementById("lnreb");if(!LN_DLG||!S){i
       r.insertAdjacentHTML("beforeend",ico(at?"toRight":"toLeft",16));r.dataset.ln=x.id;r.title=lock?(x.id===c.run?"Идёт сейчас":"Стоит на своём месте"):at?(x.core?"Пропустить сегодня":"На завтра"):"Вернуть в сегодня";if(!lock)r.onclick=lnDo(()=>lnRebFlip(x.id));else r.disabled=true;return r},
     col=(t,n,l)=>{const s=el("section"),h=el("h3",null,t),z=el("div","ln-mvl");h.appendChild(el("span",null,n));z.append(...l);s.append(h,z);two.appendChild(s)};
   col("Сегодня",last?"до "+lnTm(last.to):"пусто",c.rows.map((r)=>mv(r.x,lnTm(r.from),r.x.fix!=null||r.cont||r.x.id===c.run)));col("На завтра",c.out.length?String(c.out.length):"пусто",c.out.map((x)=>mv(x,"",false)));
-  const ft=el("footer"),ok=button("lv-b main","Принять"),no=button("lv-b","Отмена");ok.onclick=lnDo(()=>{lnRebOk();const z=document.getElementById("lnreb");if(z)z.remove()});no.onclick=lnDo(lnRebClose);ft.append(ok,no,el("span",null,d.note||"Вернуть можно и потом: Cmd+Z"));
+  const ft=el("footer"),ok=button("lv-b main","Принять"),no=button("lv-b","Отмена");ok.onclick=lnDo(()=>{lnRebOk();const z=document.getElementById("lnreb");if(z)z.remove()});no.onclick=lnDo(lnRebClose);ft.append(ok,no,el("span",null,d.note||(CAN_KEYS()?"Вернуть можно и потом: Cmd+Z":"Вернуть можно кнопкой на плашке после")));
   b.append(hd,two,ft);v.appendChild(b);v.onclick=(e)=>{e.stopPropagation();if(e.target===v)lnRebClose()};if(o)o.replaceWith(v);else document.body.appendChild(v);
   if(top)v.querySelectorAll(".ln-mvl").forEach((x,i)=>{x.scrollTop=top[i]||0});if(!o)ok.focus()}
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&LN_DLG){e.stopPropagation();lnRebClose()}},true);

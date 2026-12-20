@@ -145,7 +145,7 @@ function lnRebPaint(){const o=document.getElementById("lnreb");if(!LN_DLG||!S){i
       r.insertAdjacentHTML("beforeend",ico(at?"toRight":"toLeft",16));r.dataset.ln=x.id;r.title=lock?(x.id===c.run?"Идёт сейчас":"Стоит на своём месте"):at?(x.core?"Пропустить сегодня":"На завтра"):"Вернуть в сегодня";if(!lock)r.onclick=lnDo(()=>lnRebFlip(x.id));else r.disabled=true;return r},
     col=(t,n,l)=>{const s=el("section"),h=el("h3",null,t),z=el("div","ln-mvl");h.appendChild(el("span",null,n));z.append(...l);s.append(h,z);two.appendChild(s)};
   col("Сегодня",last?"до "+lnTm(last.to):"пусто",c.rows.map((r)=>mv(r.x,lnTm(r.from),r.x.fix!=null||r.cont||r.x.id===c.run)));col("На завтра",c.out.length?String(c.out.length):"пусто",c.out.map((x)=>mv(x,"",false)));
-  const ft=el("footer"),ok=button("lv-b main","Принять"),no=button("lv-b","Отмена");ok.onclick=lnDo(()=>{lnRebOk();const z=document.getElementById("lnreb");if(z)z.remove()});no.onclick=lnDo(lnRebClose);ft.append(ok,no,el("span",null,d.note||"Вернуть можно и потом: Cmd+Z"));
+  const ft=el("footer"),ok=button("lv-b main","Принять"),no=button("lv-b","Отмена");ok.onclick=lnDo(()=>{lnRebOk();const z=document.getElementById("lnreb");if(z)z.remove()});no.onclick=lnDo(lnRebClose);ft.append(ok,no,el("span",null,d.note||(CAN_KEYS()?"Вернуть можно и потом: Cmd+Z":"Вернуть можно кнопкой на плашке после")));
   b.append(hd,two,ft);v.appendChild(b);v.onclick=(e)=>{e.stopPropagation();if(e.target===v)lnRebClose()};if(o)o.replaceWith(v);else document.body.appendChild(v);
   if(top)v.querySelectorAll(".ln-mvl").forEach((x,i)=>{x.scrollTop=top[i]||0});if(!o)ok.focus()}
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&LN_DLG){e.stopPropagation();lnRebClose()}},true);

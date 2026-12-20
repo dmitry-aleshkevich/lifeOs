@@ -45,7 +45,7 @@ function tpeekPaint(){let d=document.getElementById("peek");if(UI.open&&UI.view=
   ta.addEventListener("focus",pushUndo);ta.oninput=()=>{t.mat=ta.value;if(!t.mat)delete t.mat;save();ta.style.height="auto";ta.style.height=ta.scrollHeight+"px"};ta.onchange=()=>render();
   sc.append(mh);if(links.length)sc.append(lw);sc.append(ta);
   /* на «Дне» лента остаётся на месте: дело открывается слева, поверх «Сейчас» */
-  d.style.cssText="";if(lnL){const a=lnL.getBoundingClientRect(),z=lnL.nextSibling;if(z&&z.getBoundingClientRect().left>a.right-4)d.style.cssText="left:"+a.left+"px;right:auto;width:"+a.width+"px;top:"+Math.max(20,a.top)+"px"}
+  d.style.cssText="";if(lnL){const a=lnL.getBoundingClientRect(),z=lnL.nextSibling;if(a.width>0&&z&&z.getBoundingClientRect().left>a.right-4)d.style.cssText="left:"+a.left+"px;right:auto;width:"+a.width+"px;top:"+Math.max(20,a.top)+"px"}
   d.append(bar,sc);sc.scrollTop=keep;requestAnimationFrame(()=>{ta.style.height="auto";ta.style.height=Math.max(120,ta.scrollHeight)+"px"})}
 document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!document.body.classList.contains("tpeek"))return;
   const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable)){tg.blur();return}

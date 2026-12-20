@@ -20,8 +20,12 @@ document.addEventListener("keydown",(e)=>{
   else if(!typing&&SEL.size&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();delSel()}
   else if(e.key==="Escape"&&SEL.size&&!typing){SEL.clear();render()}
   else if(e.key==="Escape"&&UI.open&&!document.querySelector(".pop")){UI.open=null;UI.sub=null;render()}});
-function note(text){const o=document.getElementById("note2");if(o)o.remove();
-  const n=icoLabel(el("div","toast"),text);n.id="note2";document.body.appendChild(n);setTimeout(()=>n.remove(),3500)}
+/* 21.12: на телефоне Cmd+Z нет — «… · Cmd+Z вернёт» становится кнопкой «Вернуть» на плашке */
+const CAN_KEYS=()=>!matchMedia("(hover:none) and (pointer:coarse)").matches;
+function note(text){const o=document.getElementById("note2");if(o)o.remove();const zr=/\s*·\s*Cmd\+Z вернёт\s*$/,un=!CAN_KEYS()&&zr.test(text);
+  const n=icoLabel(el("div","toast"),un?text.replace(zr,""):text);n.id="note2";
+  if(un){const b=button("toast-u","Вернуть");b.onclick=(e)=>{e.stopPropagation();n.remove();undoNow()};n.appendChild(b)}
+  document.body.appendChild(n);setTimeout(()=>n.remove(),un?6000:3500)}
 function delTask(t,e){
   /* у оболочки спрашиваем: удалить вместе с шагами или оставить шаги отдельными задачами */
   if(!t.link&&hasKids(t)&&!(e&&e.keep)){const x=e&&e.clientX||innerWidth/2-100,y=e&&e.clientY||innerHeight/3;
