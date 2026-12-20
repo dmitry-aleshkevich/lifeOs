@@ -31,7 +31,7 @@ with sync_playwright() as p:
     assert keys() == ['min', 'todo', 'doing', 'wait', 'done']
     pg.reload(); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(800)
     ev("()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;UI.sys='работа';UI.view='tasks';UI.env='kanban';render()}"); pg.clock.run_for(300)
-    assert keys() == ['min', 'todo', 'doing', 'wait', 'done']   # порядок запомнен
+    assert keys() == ['min', 'todo', 'doing', 'wait', 'done'], (keys(), ev("()=>localStorage.getItem('lifeos.v4.kbord')"))   # порядок запомнен
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

@@ -52,7 +52,7 @@ with sync_playwright() as p:
     pg.evaluate(BACK);pg.clock.run_for(3000)
     assert pg.evaluate("()=>S.tasks.filter(t=>t.name==='Купить батарейки').length")==1
     pg.reload();pg.wait_for_selector('#viewSeg button');pg.clock.run_for(3000)
-    assert pg.evaluate("()=>S.tasks.filter(t=>t.name==='Купить батарейки').length")==1,"применилось повторно после перезагрузки"
+    assert pg.evaluate("()=>S.tasks.filter(t=>t.name==='Купить батарейки').length")==1,("применилось повторно после перезагрузки",pg.evaluate("()=>[S.tasks.filter(t=>t.name==='Купить батарейки').map(t=>t.id),S.opsSeen]"))
     # «в проект …» без дня — внутрь проекта (Работа без статуса, Дела в «Дела»); с днём — как раньше
     pg.evaluate("""()=>{S.projects.push({id:'pw',name:'Модный код',type:'работа'},{id:'pd',name:'Дом',type:'дела'});save();
       window.__db['bot-ops']={schema:1,items:[{id:'o2',at:Date.now(),ops:[{op:'create',name:'Клинап',min:20,project:'pw',type:'работа'},
