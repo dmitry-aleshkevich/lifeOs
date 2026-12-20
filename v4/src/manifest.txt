@@ -63,6 +63,8 @@ features/dial.js
 features/board.js
 features/hero.js
 features/live.js
+features/lane-core.js
+features/lane.js
 features/views64.js
 features/evening.js
 features/nowbar.js
@@ -81,6 +83,7 @@ features/tags.js
 features/pencil.js
 features/projinfo.js
 features/macfocus.js
+screens/day.js
 screens/stats4.js
 core/backup.js
 core/boot.js

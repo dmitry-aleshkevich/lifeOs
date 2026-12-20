@@ -6,6 +6,7 @@ V1={"tasks":[{"id":"a","name":"Сегодняшняя","where":"today"},{"id":"b
 with sync_playwright() as p:
     b=p.chromium.launch()
     pg=b.new_context(viewport=dict(width=1300,height=1000)).new_page();errs=[]
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): новый день открывает экран «День» — здесь проверяются «Дела»
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
     pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)

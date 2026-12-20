@@ -16,6 +16,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.route("**/@supabase/supabase-js@*", lambda r: r.fulfill(body=FAKE, content_type="application/javascript"))
     pg.clock.install(time="2026-12-02T14:00:00")
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): этот тест про прежнюю Главную
     pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));"
                        "localStorage.setItem('__fakedb',%s);localStorage.setItem('__fakesess',%s)}"
                        % (json.dumps(json.dumps({"bot-finance": DOC})), json.dumps(json.dumps({"user": {"id": "u"}}))))

@@ -13,7 +13,7 @@ function mzPlace(t){const k=placeOf(t),b=button("mzpl",MZ_PL[k]);b.title="Где
   b.onclick=(e)=>{e.stopPropagation();const ks=Object.keys(MZ_PL);t.place=ks[(ks.indexOf(k)+1)%ks.length];save();render()};return b}
 function mzPaint(){
   let w=document.getElementById("mzw");
-  const hide=!S||(S.day&&(morningOn()||S.day.phase==="closed"||(S.day.phase==="evening"&&!peekOn())));
+  const hide=!S||UI.view==="home"&&HOME_DAY()||(S.day&&(morningOn()||S.day.phase==="closed"||(S.day.phase==="evening"&&!peekOn())));
   const all=S?S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived):[];
   if(hide||!all.length){if(w)w.hidden=true;document.body.classList.remove("mz-on");return}
   if(!w){w=el("div","mzw");w.id="mzw";document.body.appendChild(w)}

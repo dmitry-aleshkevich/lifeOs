@@ -86,7 +86,7 @@ function pickNew(type,mode,x,y,old){closePop();
   i.onkeydown=(e)=>{if(e.key==="Escape"){e.stopPropagation();shut()}
     else if(e.key==="Enter"&&i.value.trim()){const q=parseQuick(i.value);if(!q.name)return;pushUndo();
       const pj=q.pid&&(S.projects||[]).find((x)=>x.id===q.pid),ty=type==="all"?(pj&&pj.type==="работа"?"работа":"дела"):type;
-      const t=makeTask({name:q.name,at:q.at,min:q.min||0,project:q.pid},{where:ty==="дела"?"today":"",status:ty==="работа"?"todo":""});t.type=ty;
+      const t=makeTask({name:q.name,at:q.at,min:q.min||0,project:q.pid,till:q.till,fix:q.fix},{where:ty==="дела"?"today":"",status:ty==="работа"?"todo":""});t.type=ty;
       if(q.due)dueSync(t,q.due);if(old)setPick(old,null,true);setPick(t,mode,true);shut();save();render()}}}
 function pickChoose(type,mode,x,y,old){const day=dayISO(),ty=pkTypes(type);
   const cand=S.tasks.filter((t)=>ty.includes(t.type)&&!t.done&&live(t)&&!isPick(t,day)&&

@@ -4,6 +4,7 @@ from paths import URL
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=1200, height=900)).new_page()
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): новый день открывает экран «День» — здесь проверяются «Дела»
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-11-30T12:00:00")

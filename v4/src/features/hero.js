@@ -41,7 +41,7 @@ function hwHero(w){const mode=heroMode();
     const sb=el("div","hero-sub");if(p){const d=el("i");d.style.background="var(--pc-"+(p.color||"gray")+")";sb.appendChild(d)}sb.appendChild(document.createTextNode(bits.join(" · ")||(t.type==="работа"?"Работа":"Дела")));b.appendChild(sb)}
   const row=el("div","hero-tm"),pl=button("hero-play");pl.innerHTML=ico(run?"pause":"play",26);pl.title=run?"Пауза":"Запустить таймер";pl.setAttribute("aria-label",pl.title);
   pl.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;toggleT(t);render()};
-  const tx=el("div","hero-tx"),big=el("b","hn-t",t.tm?dlTimerTxt(t):t.min?(t.min>=60?Math.floor(t.min/60)+":"+pad2(t.min%60)+":00":t.min+":00"):"—");if(run)big.dataset.ntid=t.id;
+  const tx=el("div","hero-tx"),big=el("b","hn-t",t.tm?dlTimerTxt(t):t.min?(t.min>=60?Math.floor(t.min/60)+":"+pad2(t.min%60)+":00":t.min+":00"):"—");if(run)big.dataset.lntm=t.id;
   tx.append(big,el("small",late?"late":"",at!=null?(late?"было в "+t.at:"по плану "+t.at+(t.min?"–"+heroHM(at+t.min):"")):"без времени"));
   row.append(pl,tx);b.append(row,lvActs(t));
   const rest=L.all.filter((x)=>x!==t),nx=el("div","hero-nx");

@@ -20,10 +20,13 @@ function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.
   else if(t.acc)o.spent=pvMin(t.acc);
   if(t.files&&t.files.length)o.files=t.files;if(t.look)o.look=true;
   if(t.push)o.push=+t.push.before||0;
+  if(lvFixed(t))o.fix=true;if(t.till)o.till=t.till;if(t.moved)o.moved=+t.moved;   /* 20.12 (п. 149) */
   /* 12.12 (п. 78): часть проекта (сектор) и временные теги — именами */
   {const parts=t.project?projParts(t.project):null;if(parts)o.part=(parts.find((x)=>x.id===partOf(t,parts))||{}).name||""}
   {const gs=tagsOf(t);if(gs.length)o.tags=gs.map((g)=>g.name)}
   return o}
+/* сегодняшняя лента: когда вечер, очередь и что не влезает */
+function pvLane(){const c=lnCalc();return {evening:lnTm(c.end),order:lnOrder(c),over:c.over.map((o)=>o.x.id)}}
 function plannerView(now){
   const from=addDays(dayISO(),-PV_DAYS);
   const want=(t)=>(t.type==="дела"||t.type==="работа")&&!t.archived&&!t.routine&&!t.tpl&&!t.tplVer&&
@@ -36,6 +39,7 @@ function plannerView(now){
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{}),...(p.info?{info:piView(p)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
+    lane:pvLane(),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
 
@@ -52,7 +56,7 @@ const poDay=(x)=>/^\d{4}-\d\d-\d\d$/.test(String(x||""))?String(x):"";
 /* порядок: задачи из списка встают в этом порядке на те же места (ord и место в массиве), остальные не двигаются */
 function poOrder(ids){const ts=ids.map((id)=>byId(String(id))).filter((t,i,a)=>t&&a.indexOf(t)===i);if(ts.length<2)return 0;
   const ords=ts.map((t,i)=>Number.isFinite(t.ord)?t.ord:S.tasks.indexOf(t)).sort((a,b)=>a-b),pos=ts.map((t)=>S.tasks.indexOf(t)).sort((a,b)=>a-b);
-  ts.forEach((t,i)=>{t.ord=ords[i]});pos.forEach((p,i)=>{S.tasks[p]=ts[i]});return ts.length}
+  ts.forEach((t,i)=>{t.ord=ords[i]});pos.forEach((p,i)=>{S.tasks[p]=ts[i]});lnReorder(ts.map((t)=>t.id));return ts.length}
 /* новый шаг задачи: после последнего шага (или после after), длительность и время — как скажут */
 function poStep(par,o){const nm=String(o.name||"").trim().slice(0,200);if(!nm)return null;
   if(!par.box&&!hasKids(par))par.box=1;
@@ -77,6 +81,9 @@ function poEdit(t,o){
     else if(/^\d{4}-\d\d-\d\d$/.test(o.day)){const d=o.day<dayISO()?dayISO():o.day;dueSync(t,d);
       if(t.type==="работа"&&!["todo","doing","wait"].includes(t.status))t.status="todo";if(d!==dayISO())delete t.carry}}
   if(o.time!==undefined){if(/^\d\d:\d\d$/.test(o.time||"")){t.at=o.time;delete t.aa}else if(!o.time){t.at="";delete t.aa}}
+  /* 20.12 (п. 149): «успеть до» и «ровно» */
+  if(o.till!==undefined){if(/^\d\d:\d\d$/.test(o.till||"")){t.till=o.till;delete t.fix;if(o.time===undefined){t.at="";delete t.aa}}else delete t.till}
+  if(o.fix!==undefined){if(o.fix===true){t.fix=true;delete t.till}else if(dlFixed(t))t.fix=false;else delete t.fix}
   if(o.push!==undefined){if(o.push===null||o.push===false)delete t.push;else if(+o.push>=0)t.push={before:+o.push}}
   if(o.part!==undefined&&t.project)poPart(t,o.part);
   if(Array.isArray(o.tags)){const ns=o.tags.map((x)=>String(x||"").trim()).filter(Boolean).slice(0,8);

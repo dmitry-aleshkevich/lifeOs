@@ -6,6 +6,7 @@ with sync_playwright() as p:
     pg = br.new_page(viewport=dict(width=1500, height=1000))
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): этот тест про прежнюю Главную
     pg.add_init_script("localStorage.setItem('lifeos.v4.homelay',JSON.stringify('old'));/* прежняя Главная: с 15.12 по умолчанию новая */localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button')
@@ -30,7 +31,7 @@ with sync_playwright() as p:
     assert pg.locator(".hcnt.v-ring").count() == 1 and pg.locator(".hcnt .hvs-b.on[data-v=ring]").count() == 1
     # панель «Виджеты на Главной»: включатели, выключенный пропадает, включённый возвращается
     pg.click(".hw-edit")
-    assert pg.locator(".hbpop .hb-tg:not(.hb-lay)").count() == 11
+    assert pg.locator(".hbpop .hb-tg:not(.hb-lay)").count() == 12
     assert pg.locator(".hbpop .hb-tg.on[data-kind=now]").count() == 1
     pg.click(".hbpop .hb-tg[data-kind=now]")
     assert pg.locator(".hnow").count() == 0 and pg.locator(".hbpop .hb-tg.on[data-kind=now]").count() == 0

@@ -37,6 +37,7 @@ function taskMenu(t,x,y){
       const list=PUSH_OPTS.map((m)=>[mark(m)+pushLabel(m),()=>setPush(t,m)]);
       list.push(["Своё число…",()=>{const v=askMin(10);if(v)setPush(t,v)}],"-",[mark(null)+"Без пуша",()=>setPush(t,null)]);return list}]);
     items.push(["⏰ Перенести ›",null,()=>lvMoveItems(t,x,y)]);
+    if(!t.link&&!t.done&&!lvDaily(t)){const r=lnRuleTxt(t);items.push(["🎯 "+(r?r[0].toUpperCase()+r.slice(1):"По очереди")+" ›",null,()=>lnRuleItems(t,x,y)])}   /* 20.12 (п. 149): ровно, успеть до, по очереди */
   }
   const setMin=(m)=>{pushUndo();t.min=m;save();render()};
   if(!t.done)items.push(["⏱ Длительность: "+(t.min?t.min+" мин":"без времени")+" ›",null,()=>{

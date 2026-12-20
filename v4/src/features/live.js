@@ -2,9 +2,9 @@
    Ответ на дело всегда один из трёх: «Сделано», «Позже» (через 30 минут / после следующего / вечером) или «Не сегодня»
    (завтра, день, без даты, «Жду», не нужно). Одни и те же ответы на «Сейчас», в меню карточки и в окне на Mac (mac-acts: later, out).
    Несделанное со вчера остаётся в «Сегодня», но с вопросом: S.day.ask {k:"left", rows:[{id,v}]} — на месте «Сейчас» и утром.
+   Тем же списком спрашиваем «Что успел?» после отлучки и про дела, время которых прошло (features/lane.js).
    У задачи: moved — сколько раз её переносили на другой день; tm.off — отложена, таймер на паузе её «текущей» больше не делает. */
 const LV_THIRD=3;   /* каждый третий перенос спрашивает, что с делом не так */
-const lvUp5=(m)=>Math.ceil(m/5)*5,lvAir=(m)=>m>=30?10:5;
 /* у шага отвечают за задачу, в которой он лежит; утро и вечер (routine) живут по своим правилам */
 const lvTop=(t)=>t&&t.link&&byId(t.link)||t;
 const lvOk=(t)=>{t=lvTop(t);return !!t&&!t.done&&!t.archived&&!t.routine&&!t.tplVer&&!t.link&&(t.type==="дела"||t.type==="работа")};
@@ -18,19 +18,17 @@ const lvNth=(t)=>(+t.moved||0)+(+t.carry||0)+(t.type==="работа"&&t.due&&t.
 const lvUnpick=(t)=>{if(t.pick&&t.pick.day<=dayISO())delete t.pick};
 function lvSlip(t,add){const n=lvNth(t)+(add||0);if(n)t.moved=n;else delete t.moved;delete t.carry}
 
-/* что стоит сразу за делом: идущее, потом по времени, потом без времени */
-function lvNext(t){const L=heroList(),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),r=run&&lvTop(run);return r&&r!==t&&lvOk(r)?r:L.all.find((x)=>x!==t)||null}
-/* во сколько встанет: {m} — минуты дня LifeOS, {why} — почему нельзя */
-function lvLaterAt(t,mode){const f=dlFrame(dayISO()),now=f.now,eve=dlM(f.eve),bed=dlM(f.bed),len=t.min||15;
-  if(mode==="30"){const m=lvUp5(now+30);return m<Math.max(eve,bed)?{m}:{why:"уже ночь"}}
-  let m;
-  if(mode==="eve")m=Math.max(1200,lvUp5(now+60));
-  else{const n=lvNext(t);if(!n)return {why:"дальше пусто"};
-    const a=hmOf(n.at),left=n.tm&&n.tm.run&&!n.tm.sw?Math.max(0,Math.ceil(leftOf(n)/6e4)):n.min||15,from=n.tm&&n.tm.run||a==null?now:Math.max(now,dlM(a));m=lvUp5(from+left+lvAir(left))}
-  return m+len<=eve?{m}:{why:"не влезет до вечера"}}
-function lvLaterOpts(t){const n=lvNext(t),eve=planNow()<1140;
-  return [["30","Через 30 минут"],["after",n?"После «"+(n.name.length>22?n.name.slice(0,21).trim()+"…":n.name)+"»":"После следующего"],["eve",eve?"Вечером":"Через час"]]
-    .map(([k,l])=>Object.assign({k,l},lvLaterAt(t,k)))}
+/* во сколько встанет, если отложить: считает лента (features/lane-core.js, lnLater). {m, from, after} или {why} — почему нельзя */
+function lvLaterAt(t,k){const c=lnCalc();if(k==="after"&&!HOME_DAY())return lvAfterOld(t,c);const x=c.list.find((y)=>y.id===t.id)||lnItem(t,c.now,0),l=c.list.includes(x)?c.list:[x,...c.list],r=lnLater(c.now,l,c.run,c.end,t.id,k);if(r)return r;
+  if(k==="30"&&x.till==null){const m=lnUp5(c.now+30);return m<1260+bedRel()?{m,from:m,after:""}:{why:"уже ночь"}}   /* до вечера не влезает, но ещё не отбой: можно */
+  if(k==="after"&&!l.some((y)=>y!==x))return {why:"дальше пусто"};
+  return {why:x.till!=null&&x.till<c.end?"не успеешь до "+lnTm(x.till):"не влезет до вечера"}}
+/* прежняя Главная показывает день по времени: «после следующего» там — время сразу за ним */
+function lvAfterOld(t,c){const run=lnLive(),n=run&&run!==t?run:heroList().all.find((x)=>x!==t);if(!n)return {why:"дальше пусто"};
+  const a=lnAt(n),len=lnLen(n),m=lnUp5((n===run||a==null?c.now:Math.max(c.now,a))+len+(len>=30?10:5));return m+lnLen(t)<=c.end?{m,from:m,after:n.id}:{after:n.id,why:"не влезет до вечера"}}
+const lvCut=(s,n)=>s.length>n?s.slice(0,n-1).trim()+"…":s;
+function lvLaterOpts(t){return [["30","Через 30 минут"],["after","После следующего"],["eve",planNow()<1140?"Вечером":"Через час"]].map(([k,l])=>{const o=lvLaterAt(t,k),n=k==="after"&&(byId(o.after)||(lnCalc().rows.find((r)=>r.x&&r.x.id!==t.id)||{x:{}}).x.t);
+  return Object.assign({k,l:n?"После «"+lvCut(n.name,22)+"»":l},o)})}
 
 /* остановить таймер отложенного дела: «В процессе» остаётся как было (пауза кнопкой переводит Работу в «Жду») */
 function lvStop(t){[t,...kidsOf(t)].forEach((x)=>{if(!x.tm)return;const st=x.status;if(x.tm.run)pauseT(x);x.status=st;x.tm.off=1})}
@@ -39,13 +37,19 @@ function lvWas(t){const d=dayISO(),w=S.day.was&&S.day.was.d===d?S.day.was:S.day.
 const lvAskDrop=(id)=>{const a=S.day.ask;if(a&&a.rows.some((r)=>r.id===id)){a.rows=a.rows.filter((r)=>r.id!==id);if(!a.rows.length)S.day.ask=null}};
 /* ответ из окошка на Mac (INTEGRATION.md п. 0.17): сохраняет и перерисовывает тот, кто зовёт; Cmd+Z возвращает */
 function lvMacAct(t,x){pushUndo();const b=BATCH,to=String(x.to||"");BATCH=true;
-  try{if(x.act==="later"){if(dayOf(+x.at)===dayISO())lvLater(t,String(x.time||""))}else if(lvIso(to)||["none","wait","del"].includes(to))lvOut(t,to)}finally{BATCH=b}}
+  try{if(x.act==="later"){if(dayOf(+x.at)===dayISO())lvLater(t,String(x.time||""),{k:x.k,after:String(x.after||""),from:hmOf(x.from)==null?null:dlM(hmOf(x.from))})}else if(lvIso(to)||["none","wait","del"].includes(to))lvOut(t,to)}finally{BATCH=b}}
 const lvSay=(s)=>{if(!BATCH){save();render();note(s+" · Cmd+Z вернёт")}};
 
-function lvLater(t,hm){t=lvTop(t);if(!lvOk(t)||hmOf(hm)==null)return false;
-  pushUndo();lvWas(t);lvStop(t);lvSlip(t);t.at=hm;delete t.aa;delete t.nolate;
+const lnAfterAll=(t)=>{const r=lnCalc().rows.find((x)=>x.x&&x.x.id===t.id);return r?lnTm(r.from):""};
+/* o — чем ответили: k "30" — место держим, "after" — встаёт следом за o.after, иначе время «не раньше» */
+function lvLater(t,hm,o){t=lvTop(t);if(!lvOk(t)||hmOf(hm)==null)return false;o=o||{};
+  pushUndo();lvWas(t);lvStop(t);lvSlip(t);delete t.aa;delete t.nolate;
+  const L=lnCalc().list.filter((x)=>x.id!==t.id),aft=o.k==="after"&&L.some((x)=>x.id===o.after)?o.after:"",ids=lnPlace(lnFree(lnHead(L)),{id:t.id,from:o.from},aft).map((x)=>x.id);lnUnhold(t.id);
+  if(HOME_DAY()&&aft&&!lvFixed(t)){t.at=o.from!=null?heroHM(o.from):"";if(t.at)lnHold(t.id,"by",[aft,t.at]);lnSetLine(ids)}
+  else{t.at=o.from!=null&&!lvFixed(t)?heroHM(o.from):hm;lnOffLine(t.id);if(o.k==="30")lnHold(t.id,"at",t.at)}
   if(t.type==="дела"){if(t.where!=="today"||t.due&&t.due!==dayISO())dueSync(t,dayISO())}
   else{if(t.due&&t.due!==dayISO())t.due=dayISO();if(t.status!=="doing")t.status="todo"}
+  if(!aft&&HOME_DAY()&&!lvFixed(t)&&lnAfterAll(t)!==hm)lnSetLine(ids);   /* порядок руками увёл бы его в другое время: ставим ровно туда, куда обещали */
   lvAskDrop(t.id);logA("позже: "+nmq(t)+" → "+hm);lvSay("«"+t.name+"» — в "+hm);return true}
 /* to: день ГГГГ-ММ-ДД, "none" — без даты, "wait" — «Жду», "del" — не нужно */
 function lvOut(t,to,e){t=lvTop(t);if(!lvOk(t))return false;const day=dayISO(),work=t.type==="работа",nm="«"+t.name+"» — ";
@@ -62,7 +66,7 @@ function lvOut(t,to,e){t=lvTop(t);if(!lvOk(t))return false;const day=dayISO(),wo
   logA((to==="wait"?"жду ":"без даты ")+nmq(t));lvSay(nm+(to==="wait"?"в «Жду»":"без даты, в «Делах»"));return true}
 
 /* ---------- меню «Позже» и «Не сегодня»: одно и то же на «Сейчас» и в карточке ---------- */
-const lvLaterItems=(t)=>lvLaterOpts(lvTop(t)).map((o)=>[o.l,()=>lvLater(t,heroHM(o.m)),null,o.m!=null?{hint:heroHM(o.m)}:{hint:o.why,off:1}]);
+const lvLaterItems=(t)=>lvLaterOpts(lvTop(t)).map((o)=>[o.l,()=>lvLater(t,heroHM(o.m),o),null,o.m!=null?{hint:heroHM(o.m)}:{hint:o.why,off:1}]);
 function lvOutItems(t,x,y){const tom=dlTom(),go=(to)=>()=>lvMove(t,to,x,y);if(lvDaily(lvTop(t)))return [["Пропустить сегодня",()=>lvOut(t,"del"),null,{ic:"skip",hint:"завтра вернётся само"}]];
   return [["Завтра",go(tom),null,{ic:"next",hint:WDF[fromISO(tom).getDay()]}],{days:[2,3,4,5,6].map((i)=>{const d=addDays(dayISO(),i);return [WD2[fromISO(d).getDay()],go(d),WDF[fromISO(d).getDay()]+", "+dm(d)]})},"-",
     ["Без даты",go("none"),null,{ic:"list",hint:"в «Дела»"}],["Жду кого-то",()=>lvWaitAsk(t,x,y),null,{ic:"stWait"}],["Уже не нужно",()=>lvOut(t,"del",{clientX:x,clientY:y}),null,{ic:"close"}]]}
@@ -89,7 +93,7 @@ function lvWaitAsk(t,x,y){const p=lvTop(t);lvInput(x,y,"Кого или чего
 const lvSplitAsk=(t,x,y)=>lvInput(x,y,"Какой первый шаг минут на десять?","Например, найти документы",(v)=>lvSplit(t,v));
 
 /* три кнопки ответа: «Сейчас» на Главной и в экране «День» */
-function lvActs(t){const w=el("div","lv-acts"),stop=(f)=>(e)=>{e.stopPropagation();if(!UI.homeEdit)f(e)},ok=icoTxt(button("lv-b main ok"),"check","Сделано",18);ok.onclick=stop(()=>complete(t));w.appendChild(ok);
+function lvActs(t){const w=el("div","lv-acts"),stop=(f)=>(e)=>{e.stopPropagation();if(!UI.homeEdit)f(e)},ok=icoTxt(button("lv-b main ok"),"check","Сделано",18);ok.onclick=stop(()=>{pushUndo();complete(t)});w.appendChild(ok);
   if(!lvOk(t))return w;
   const mk=(cls,ic,label,menu)=>{const b=icoTxt(button("lv-b "+cls),ic,label,18);b.insertAdjacentHTML("beforeend",ico("chev",15));b.setAttribute("aria-haspopup","menu");
     b.onclick=stop(()=>{const r=b.getBoundingClientRect(),on=b.getAttribute("aria-expanded")==="true";closePop();if(on)return;menu(t,r.left,r.bottom+8);b.setAttribute("aria-expanded","true")});return b};
@@ -99,41 +103,51 @@ function lvActs(t){const w=el("div","lv-acts"),stop=(f)=>(e)=>{e.stopPropagation
 /* зовёт dayRoll до переноса дел на новый день: что осталось несделанным со вчера и с прошедших дат */
 function lvLeft(iso){const out=S.tasks.filter((t)=>!t.done&&live(t)&&!t.habit&&t.min!==1&&(t.type==="дела"?t.where==="today"&&t.due!==iso||!!t.due&&t.due<iso&&t.where!=="wait":t.type==="работа"&&(t.status==="todo"||t.status==="doing")&&(t.due?t.due<iso:!!t.at)));
   return out.sort((a,b)=>(b.type==="дела")-(a.type==="дела")||(+b.carry||0)-(+a.carry||0))}
-function lvLeftAsk(list){S.day.ask=list.length?{k:"left",at:NOW(),rows:list.map((t)=>({id:t.id,v:"today"}))}:null}
-/* живые строки вопроса: сделанное, удалённое и уже перенесённое в другом месте выпадает само */
-function lvAskRows(){const a=S.day&&S.day.ask;if(!a)return [];const day=dayISO();
-  return a.rows.map((r)=>({r,t:byId(r.id)})).filter(({t})=>lvOk(t)&&!lvDaily(t)&&(t.type==="работа"?["todo","doing"].includes(t.status)&&(!t.due||t.due<=day):t.where==="today"||!!t.due&&t.due<=day&&t.where!=="wait"))}
-function lvAskApply(rows){pushUndo();const b=BATCH,n={done:0,today:0,out:0,step:0};BATCH=true;
+function lvLeftAsk(list){S.day.ask=list.length?{k:"left",at:NOW(),rows:list.map((t)=>({id:t.id,v:lvFixed(t)?"done":"today"}))}:null}   /* вчерашний созвон скорее состоялся */
+/* живые строки вопроса: сделанное, удалённое и уже перенесённое в другом месте выпадает само; «Состоялось?» и «не успел» — прямо из ленты */
+function lvAskRows(){const a=S.day&&S.day.ask,day=dayISO();if(!S.day)return [];
+  const out=(a?a.rows:[]).map((r)=>({r,t:byId(r.id)})).filter(({t})=>lvOk(t)&&(lvDaily(t)?a.k==="back"&&(t.tplDay||t.hday)===day:t.type==="работа"?["todo","doing"].includes(t.status)&&(!t.due||t.due<=day):t.where==="today"||!!t.due&&t.due<=day&&t.where!=="wait"));
+  return out.concat(lnMissRows(out.map(({t})=>t.id)))}
+function lvAskApply(rows){const back=!!S.day.ask&&S.day.ask.k==="back";pushUndo();const b=BATCH,n={done:0,today:0,out:0,step:0};BATCH=true;
   try{rows.forEach(({r,t})=>{const v=r.v,day=dayISO();
       if(v==="done"){if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});markDone(t);n.done++}
       else if(v==="today"||v==="small"||v==="split"){if(v==="split"&&r.x)lvSplit(t,r.x);else if(v==="small")lvSmall(t);
         /* «Сегодня» — осознанный ответ: метка «просрочено» снимается, прошедший час тоже (будущий остаётся планом) */
-        if(v==="today")lvSlip(t);if(t.due&&t.due<day||t.type==="дела"&&t.where!=="today")dueSync(t,day);
+        if(v==="today"&&!back&&!r.k)lvSlip(t);if(t.due&&t.due<day||t.type==="дела"&&t.where!=="today")dueSync(t,day);
         if(t.pick&&t.pick.day<day)setPick(t,t.pick.star&&!pickList("all").some((x)=>x.pick.star)?"star":"imp",true);   /* вчера было главным — остаётся главным, если место свободно */
-        const a=hmOf(t.at);if(a!=null&&!lvFixed(t)&&dlM(a)<planNow()){t.at="";delete t.aa}n.today++}
+        /* не успел, но ещё сегодня: срок снимается, дело встаёт первым */
+        if(v==="today"){const x=lnItem(t,planNow());if(t.till&&lnGone(x,planNow())){delete t.till;lnFront(t)}else if(back&&lnStale(x,planNow()))lnFront(t)}   /* забытый обед — тоже первым, иначе снова уйдёт в «Не отмечено» */
+        const a=hmOf(t.at);if(!back&&a!=null&&!lvFixed(t)&&dlM(a)<planNow()){t.at="";delete t.aa}n.today++}
       else{lvOut(t,v);n.out++}})}
   finally{BATCH=b}
-  S.day.ask=null;UI.askTop=0;logA("вчера осталось: "+rows.length);lvSay([n.done&&"сделано "+n.done,n.today&&"сегодня "+n.today,n.out&&"убрал с сегодня "+n.out].filter(Boolean).join(" · ")||"Разобрал")}
+  S.day.ask=null;UI.askTop=0;logA((back?"что успел: ":"разобрано: ")+rows.length);lvSay([n.done&&"сделано "+n.done,n.today&&"сегодня "+n.today,n.out&&"убрал с сегодня "+n.out].filter(Boolean).join(" · ")||"Разобрал")}
 const lvFixed=(t)=>hmOf(t.at)!=null&&(t.fix===true||t.fix!==false&&dlFixed(t));
+/* вид вопроса: со вчера (left), вернулся (back), прошло время (miss) */
+function lvAskHead(rows){const a=S.day.ask,n=rows.length,n1=n===1,k=a&&rows.some(({r})=>!r.k)?a.k:"miss";
+  return {k,t:k==="left"?["Со вчера",n1?"Осталось одно дело":"Осталось "+n+" "+plRu(n,["дело","дела","дел"]),"Реши один раз, и "+(n1?"оно больше не висит":"они больше не висят")+". Если молчать, останутся в «Сегодня»."]
+    :k==="back"?["С возвращением","Прошло "+hmTxt((NOW()-a.since)/6e4).replace(/ м$/," мин")+". Что успел?","Отметь сделанное. Остальное само встанет дальше по дню."]
+    :["Время прошло",n1?"Как с этим делом?":"Как с этими делами?","Ответь, и лента пересчитается."]}}
 function lvAskCard(){const rows=lvAskRows();if(!rows.length)return null;
-  const n=rows.length,w=el("section","lv-ask"+(n>4?" many":"")),ul=el("div","lv-l"),tom=dlTom();
+  const n=rows.length,H=lvAskHead(rows),w=el("section","lv-ask"+(n>4?" many":"")),ul=el("div","lv-l"),tom=dlTom();w.dataset.k=H.k;
   const again=()=>{save();const x=lvAskCard();if(x)w.replaceWith(x);else render()},edge=()=>ul.classList.toggle("more",ul.scrollHeight-ul.clientHeight-ul.scrollTop>4);
   ul.onscroll=()=>{UI.askTop=ul.scrollTop;edge()};requestAnimationFrame(()=>{ul.scrollTop=UI.askTop||0;edge()});
-  w.append(el("div","lv-k","Со вчера"),el("b","lv-h",n===1?"Осталось одно дело":"Осталось "+n+" "+plRu(n,["дело","дела","дел"])),el("p","lv-p","Реши один раз, и "+(n===1?"оно больше не висит":"они больше не висят")+". Если молчать, останутся в «Сегодня»."));
-  rows.forEach(({r,t})=>{const nth=lvNth(t),hot=nth>=LV_THIRD-1,row=el("div","lv-r"+(hot?" hot":"")),tx=el("div","lv-t"),p=t.project&&(S.projects||[]).find((x)=>x.id===t.project);row.dataset.lid=t.id;
+  w.append(el("div","lv-k",H.t[0]),el("b","lv-h",H.t[1]),el("p","lv-p",H.t[2]));
+  rows.forEach(({r,t})=>{const own=r.k||"",day=lvDaily(t),met=own==="fix"||!own&&H.k==="left"&&lvFixed(t),nth=lvNth(t),hot=H.k==="left"&&!own&&!met&&nth>=LV_THIRD-1,
+      row=el("div","lv-r"+(hot?" hot":"")),tx=el("div","lv-t"),p=t.project&&(S.projects||[]).find((x)=>x.id===t.project);row.dataset.lid=t.id;
     const nm=el("b",null,t.name);nm.title="Открыть задачу";nm.onclick=()=>hOpenTask(t);
-    const was=t.due&&t.due<dayISO()&&t.due!==addDays(dayISO(),-1)?"было "+dm(t.due):t.at&&!t.aa?"было в "+t.at:"";
-    tx.append(nm,el("small",null,hot?(nth+1)+"-й день подряд. Может, начать с 10 минут или разбить?":[p?p.name:t.type==="работа"?"Работа":"",t.min?hmTxt(t.min):"",was].filter(Boolean).join(" · ")));
+    const was=t.till?(own==="till"||lnGone(lnItem(t,planNow()),planNow())?"хотел до ":"успеть до ")+t.till:t.due&&t.due<dayISO()&&t.due!==addDays(dayISO(),-1)?"было "+dm(t.due):t.at&&!t.aa?(met||H.k!=="back"?"было в ":"по плану ")+t.at:"";
+    tx.append(nm,el("small",null,hot?(nth+1)+"-й день подряд. Может, начать с 10 минут или разбить?":[p?p.name:t.type==="работа"?"Работа":"",t.min?icoMin(t.min):"",was].filter(Boolean).join(" · ")));
     const sg=el("div","lv-sg"),put=(v,l,c)=>{const b=button((r.v===v?"on "+(c||""):"").trim()||null,l);b.dataset.v=v;b.setAttribute("aria-pressed",r.v===v?"true":"false");b.onclick=(e)=>{e.stopPropagation();r.v=v;delete r.x;again()};sg.appendChild(b);return b};
-    put("done","Сделано","ok");put("today","Сегодня");
-    if(hot){put("small","10 минут");const s=put("split",r.v==="split"&&r.x?"Шаг: "+(r.x.length>16?r.x.slice(0,15)+"…":r.x):"Разбить");s.onclick=(e)=>{e.stopPropagation();const q=s.getBoundingClientRect();lvInput(q.left,q.bottom+6,"Какой первый шаг минут на десять?","Например, найти документы",(v)=>{r.v="split";r.x=v;again()})}}
-    put(tom,"Завтра");
-    {const own=!["done","today","small","split",tom].includes(r.v),lab={none:"Без даты",wait:"Жду",del:"Не нужно"}[r.v]||(lvIso(r.v)?lvDayIn(r.v):""),b=button("lv-mo"+(own?" on":""),own?lab:"Ещё");b.insertAdjacentHTML("beforeend",ico("chev",13));b.setAttribute("aria-pressed",own?"true":"false");b.setAttribute("aria-haspopup","menu");
+    put("done",met?"Состоялось":"Сделано","ok");if(!met)put("today","Сегодня");
+    if(hot){put("small","10 минут");const s=put("split",r.v==="split"&&r.x?"Шаг: "+lvCut(r.x,16):"Разбить");s.onclick=(e)=>{e.stopPropagation();const q=s.getBoundingClientRect();lvInput(q.left,q.bottom+6,"Какой первый шаг минут на десять?","Например, найти документы",(v)=>{r.v="split";r.x=v;again()})}}
+    if(day)put("del","Пропустить");else{put(tom,"Завтра");if(met)put("del","Отменилось")}
+    if(!day){const own=!["done","today","small","split",tom].includes(r.v)&&!(met&&r.v==="del"),lab={none:"Без даты",wait:"Жду",del:"Не нужно"}[r.v]||(lvIso(r.v)?lvDayIn(r.v):""),b=button("lv-mo"+(own?" on":""),own?lab:"Ещё");b.insertAdjacentHTML("beforeend",ico("chev",13));b.setAttribute("aria-pressed",own?"true":"false");b.setAttribute("aria-haspopup","menu");
       b.onclick=(e)=>{e.stopPropagation();const q=b.getBoundingClientRect(),set=(v)=>()=>{r.v=v;delete r.x;again()};
         popup(q.left,q.bottom+6,[{days:[2,3,4,5,6].map((i)=>{const d=addDays(dayISO(),i);return [WD2[fromISO(d).getDay()],set(d),WDF[fromISO(d).getDay()]+", "+dm(d)]})},"-",["Без даты",set("none"),null,{ic:"list",hint:"в «Дела»"}],["Жду кого-то",set("wait"),null,{ic:"stWait"}],["Уже не нужно",set("del"),null,{ic:"close"}]])};sg.appendChild(b)}
     row.append(tx,sg);ul.appendChild(row)});
   const ft=el("div","lv-f"),ok=button("lv-b main","Готово");ok.onclick=(e)=>{e.stopPropagation();lvAskApply(lvAskRows())};ft.appendChild(ok);
-  if(n>1){const all=button("lv-b","Всё на завтра");all.onclick=(e)=>{e.stopPropagation();const rs=lvAskRows();rs.forEach(({r})=>{r.v=tom});lvAskApply(rs)};ft.appendChild(all)}
+  if(n>1&&H.k!=="miss"){const v=H.k==="back"?"done":tom,all=button("lv-b",v==="done"?"Всё сделал":"Всё на завтра");all.onclick=(e)=>{e.stopPropagation();const rs=lvAskRows();rs.forEach(({r})=>{r.v=v});lvAskApply(rs)};ft.appendChild(all)}
+  if(S.day.phase==="day"&&planNow()>=lnEnd()){const e=icoTxt(button("lv-b"),"moon","Начать вечер",18);e.onclick=(ev)=>{ev.stopPropagation();eclStart()};ft.appendChild(e)}   /* вечер вопросом не загораживаем */
   w.append(ul,ft);return w}
 /* «Перенести ›» в меню карточки: сегодняшнему — все ответы, остальным — вернуть на сегодня или на другой день; шагам и привычкам — как раньше */
 function lvMoveItems(t,x,y){const hour=["На 1 час",()=>plusHour(t)];if(t.link||!lvOk(t))return [hour,["На завтра",()=>toTomorrow(t)]];

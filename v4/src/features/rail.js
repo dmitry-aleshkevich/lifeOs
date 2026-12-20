@@ -80,7 +80,7 @@ function railPinMenu(x,y){const cur=eveRel(),def=eveDef(),base=Math.max(0,bedRel
   popup(x,y,items)}
 function railPaint(){
   const r=document.getElementById("rail");if(!r||!S)return;
-  const show=matchMedia("(min-width:1100px)").matches&&(!UI.view||UI.view==="tasks"||UI.view==="home")&&   /* 15.12 (аудит Д2): лента дня — только на Главной, в Делах и Работе */
+  const show=matchMedia("(min-width:1100px)").matches&&!(UI.view==="home"&&HOME_DAY())&&(!UI.view||UI.view==="tasks"||UI.view==="home")&&   /* 15.12 (аудит Д2): лента дня — только на Главной, в Делах и Работе */
     !((!UI.view||UI.view==="tasks")&&UI.env==="week")&&!(S.day&&(morningOn()||S.day.phase==="closed"));
   r.hidden=!show;document.body.classList.toggle("norail",!show);document.body.classList.toggle("railshut",show&&railIsShut());if(!show){r.innerHTML="";return}
   if(railIsShut()){r.innerHTML="";const o=button("rl-open");o.title="Показать таймлайн дня";o.setAttribute("aria-label",o.title);

@@ -3,26 +3,28 @@
    показывает это поверх окон и пишет mac-acts: «Готово», «Пауза», «Продолжить». Приложение применяет каждое нажатие один раз. */
 const MV={t:null,last:"",fin:null};
 const MV_MINE="lifeos.v4.macview";   /* фокус живёт в браузере: «ничего не идёт» пишет только тот, кто писал «идёт», иначе телефон погасил бы окошко Mac */
-function mvCur(){const l=S.tasks.filter((t)=>t.tm&&!t.tm.off&&!t.done&&!t.archived&&(fsMode(t)||macOwn(t)));
+function mvCur(){const l=S.tasks.filter((t)=>t.tm&&!t.tm.off&&!t.done&&!t.archived&&(fsMode(t)||macOwn(t)||mvDay(t)));
   return l.find((t)=>t.tm.run)||l.filter((t)=>dayOf(t.tm.at||t.tm.seg||0)===dayISO()).sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0]||null}
 /* задача, запущенная из карточки «Через 10 минут», видна в окошке, даже если она вне набора Фокуса */
 const macOwn=(t)=>!!S.macRun&&(t.id===S.macRun||t.link===S.macRun);
+/* 20.12 (п. 149): день живёт лентой — в окошке видно любое идущее дело из неё, а «дальше» — то, что дальше в ленте */
+const mvDay=(t)=>HOME_DAY()&&!fsMode(t)&&!!lnTop(t);
 /* когда напомнить о вечере (20.12, п. 147): at — булавка 🌙 на сегодня, usual — обычная; n и min — сколько осталось */
 function macEve(){const l=rItems("evening").filter((t)=>!t.done),c=S.day&&S.day.close;
   return {on:notifyCfg().evening.on&&!!S.day&&S.day.phase!=="evening"&&S.day.phase!=="closed",at:eveHm(eveRel()),usual:eveHm(eveDef()),bed:eveHm(bedRel()),n:l.length,
     min:l.reduce((a,t)=>a+(t.min||0),0)+(c&&c.done?0:eclSteps().reduce((a,x)=>a+x[2],0))}}
-function mvList(top){return macOwn(top)&&!fsMode(top)&&!F.on?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
+function mvList(top){if(mvDay(top))return lnCalc().rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x.t);return macOwn(top)&&!fsMode(top)&&!F.on?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
 function mvDoc(){
   const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-150),list:[],steps:[]};
   if(!t)return d;
   const top=t.link&&byId(t.link)||t,row=(x)=>({id:x.id,name:String(x.name||"Задача").slice(0,80),min:x.min||0});
-  d.mode=top.routine||"focus";d.cur=Object.assign(row(t),timerOf(t));d.fin=null;
+  const lane=mvDay(top);d.mode=top.routine||(lane?"day":"focus");d.cur=Object.assign(row(t),timerOf(t));d.fin=null;
   const steps=top!==t&&top.box?kidsOf(top).filter((x)=>!x.done&&x!==t):[];
   /* 19.12: весь набор с галочками и шаги текущей задачи — чек-лист или подзадачи оболочки */
-  d.list=mvList(top).filter((x)=>!x.archived&&(x.min>0||x.done)).slice(0,20).map((x)=>Object.assign(row(x),{done:!!x.done}));
+  d.list=mvList(top).filter((x)=>!x.archived&&(lane||x.min>0||x.done)).slice(0,20).map((x)=>Object.assign(row(x),{done:!!x.done}));
   d.steps=top!==t&&top.box?kidsOf(top).map((x)=>({id:x.id,text:String(x.name||"").slice(0,80),done:!!x.done})):(t.check||[]).map((c,i)=>({i,text:String(c.text||"").slice(0,80),done:!!c.done}));
   d.steps=d.steps.filter((c)=>c.text).slice(0,30);d.top=top.id;
-  d.next=steps.concat(mvList(top).filter((x)=>!x.done&&!x.archived&&x!==top&&x.min>0)).slice(0,2).map(row);
+  d.next=steps.concat(mvList(top).filter((x)=>!x.done&&!x.archived&&x!==top&&(lane||x.min>0))).slice(0,2).map(row);
   return d}
 async function mvPush(){
   if(!S||!S.day)return;const d=mvDoc(),key=JSON.stringify(d);if(key===MV.last)return;
@@ -40,6 +42,7 @@ function mvSync(){if(!window.claude)return;clearTimeout(MV.t);MV.t=setTimeout(mv
 function macActsApply(d){
   if(!d||!Array.isArray(d.items)||!S||!S.day)return;const seen=S.macSeen||(S.macSeen=[]);
   const fresh=d.items.filter((x)=>x&&x.id&&+x.at>0&&!seen.includes(x.id)).sort((a,b)=>a.at-b.at);if(!fresh.length)return;
+  if(fresh.some((x)=>NOW()-x.at<3e5))lnTouch();   /* ответил в окошке — значит, за компьютером: «Что успел?» не нужно */
   fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
     if(x.act==="evening"){if(NOW()-x.at<18e5&&S.day.phase!=="evening"&&S.day.phase!=="closed"){UI.view="tasks";eclStart()}return}
     const t=byId(x.item),late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
@@ -61,7 +64,7 @@ function mvNew(x){const id="mac-"+x.id,off=window.__off,sys=UI.sys;if(byId(id))r
   /* LifeOS мог быть закрыт: «завтра» и «через час» считаются от времени записи; проекты — из Дел, какой бы раздел ни был открыт */
   try{window.__off=(off||0)+Math.min(0,+x.at-NOW());UI.sys="дела";q=parseQuick(String(x.name||"").slice(0,300))}finally{window.__off=off;UI.sys=sys}
   const t=task({id,name:q.name||String(x.name||"").trim().slice(0,300),at:q.at,min:q.min||0,project:q.pid},{type:"дела",where:"today",ord:S.tasks.length});if(!t.name)return;
-  S.tasks.push(t);if(q.due>dayISO())dueSync(t,q.due);else if(q.due)t.due=q.due;logA("записано в окошке "+nmq(t))}
+  qkRule(t,q);S.tasks.push(t);if(q.due>dayISO())dueSync(t,q.due);else if(q.due)t.due=q.due;logA("записано в окошке "+nmq(t))}
 function mvPauseAt(t,at){const m=t.tm,n=Math.max(m.seg,Math.min(at,NOW()));
   pauseT(t);const over=NOW()-n;m.left+=over;t.acc=Math.max(0,(t.acc||0)-over);m.at=n}
 if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");if(!db)return;

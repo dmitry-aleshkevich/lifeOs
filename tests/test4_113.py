@@ -13,6 +13,7 @@ else window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{sessi
   from:()=>({select:()=>({in:async(_,ids)=>({data:ids.map(id=>({id,data:get(id)})).filter(r=>r.data)})}),upsert:async(r)=>{put(r.id,r.data);return{}}})})}})()"""
 with sync_playwright() as p:
     br = p.chromium.launch(); cx = br.new_context(viewport=dict(width=1400, height=900)); cx.set_default_timeout(8000); cx.add_init_script(CLOUD)
+    cx.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь окошко Фокуса с прежней Главной; с лентой дня — test4_115
     cx.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body="", content_type="text/javascript")); errs = []
     a = cx.new_page(); a.on("pageerror", lambda e: errs.append("app " + str(e))); a.goto(URL + "/v4/build.html"); a.wait_for_selector('#viewSeg button'); a.wait_for_timeout(500)
     a.evaluate("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();const T=(id,n,m,x)=>Object.assign(task({name:n,min:m}),{id,type:'дела',where:'today'},x||{});
@@ -95,7 +96,7 @@ with sync_playwright() as p:
     assert ev("()=>[byId('a').tm.run,byId('d').tm.run]") == [False, True] and m.locator('#name').inner_text() == 'Созвон' and cloud('mac-view')['cur']['id'] == 'd'
     ev("()=>complete(byId('d'))"); m.wait_for_timeout(800); assert ev("()=>byId('a').tm.run") is True and m.locator('#name').inner_text() == 'Монтаж'
     # крестик прячет: до начала дела, после начала — на час (п. 149, подробно — test4_115)
-    ev("()=>{const t=byId('c');t.at=(%s)(3e5);save()}" % hm); n1.wait_for(state='visible', timeout=8000); n1.locator('.ic').click(); m.wait_for_timeout(1200); assert not n1.is_visible()
+    ev("()=>{const t=byId('c');t.at=(%s)(3e5);t.fix=true;save()}" % hm); n1.wait_for(state='visible', timeout=8000); n1.locator('.ic').click(); m.wait_for_timeout(1200); assert not n1.is_visible()
     # вечер: ждёт конца фокуса, потом «Начать вечер» открывает «Закрыть день»
     assert ev("()=>{const e=macEve();return [e.on,e.at===eveHm(eveRel()),e.min>=7]}") == [True, True, True]; m.wait_for_timeout(2500)
     eve = "()=>{const d=__cloud.get('bot-app');d.updatedAt=Date.now();d.eve={on:true,at:(%s)(-6e4),usual:'21:00',n:2,min:40};__cloud.put('bot-app',d)}" % hm

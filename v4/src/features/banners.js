@@ -49,7 +49,7 @@ function evScale(e){
     +'<div class="dlb">'+lb+'</div><div class="dlg"><span>прошло</span><span>свободно</span><span>нужно на дела</span></div>'}
 function dnbData(){
   if(!S||!S.day||DNB.off)return null;   /* «×» — убрать окно до завтра */
-  if(UI.eveView||(UI.view&&UI.view!=="tasks"&&UI.view!=="home"))return null;   /* 11.12: и на Главной — там кнопка «Закрыть день» */
+  if(UI.eveView||(UI.view&&UI.view!=="tasks"&&(UI.view!=="home"||HOME_DAY())))return null;   /* 11.12: и на Главной — там кнопка «Закрыть день» */
   const ph=S.day.phase;if(ph==="closed"||morningOn())return null;
   let nx=null;
   /* 4.0: баннер «До · задача» убран — время до начала и опоздание видны на самой карточке */

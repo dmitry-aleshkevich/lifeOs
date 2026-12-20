@@ -87,6 +87,7 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
   if(pj)t.project=pj.id;
   if(!none){if(work)t.due=day;else dueSync(t,day)}
   if(x.push!==undefined&&x.push!==null&&at&&+x.push>=0)t.push={before:+x.push};
+  if(/^\d\d:\d\d$/.test(x.till||""))t.till=x.till;else if(x.fix===true&&at)t.fix=true;   /* 20.12 (п. 149): «успеть до» и «ровно» */
   if(x.main&&!none&&day===today)t.pick={day,star:true,at:NOW()};
   if(x.note)t.desc=String(x.note);
   if(x.prio==="hi"||x.prio==="lo")t.prio=x.prio;

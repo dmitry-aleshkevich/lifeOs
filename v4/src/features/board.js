@@ -49,6 +49,7 @@ function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
 /* «Изменить» — список включателей: какие виджеты на доске */
 function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return pencilPair(b)}
 function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop");p.appendChild(el("b",null,"Виджеты на Главной"));
+  {const r=button("hb-tg hb-day");r.append(el("span",null,"Экран «День»"),el("i","hb-sw"));r.title="Вернуть ленту дня вместо плиток";r.onclick=(e)=>{e.stopPropagation();p.remove();write("lifeos.v4.homeday","on");render()};p.appendChild(r)}
   {const nw=HOME_NEW(),r=button("hb-tg hb-lay"+(nw?"":" on"));r.append(el("span",null,"Прежняя Главная"),el("i","hb-sw"));r.title="Вернуть раскладку с отдельными «Сейчас», «Дальше» и кругом";r.onclick=(e)=>{e.stopPropagation();write("lifeos.v4.homelay",nw?"old":"new");render();hbPanel()};p.appendChild(r)}
   hbBands().forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
     r.append(el("span",null,HB_NAMES[k]||HW[k].t),el("i","hb-sw"));r.setAttribute("aria-pressed",on?"true":"false");
@@ -151,8 +152,8 @@ setInterval(()=>{if(!S)return;document.querySelectorAll(".hnow .hn-t[data-ntid]"
    (раньше стояли до первого клика). Не мешаем: не перерисовываем, пока тянут ручку, держат кнопку мыши, печатают или открыто меню */
 let HM_MIN=0,HM_DOWN=false;
 document.addEventListener("pointerdown",()=>{HM_DOWN=true},true);["pointerup","pointercancel"].forEach((t)=>document.addEventListener(t,()=>{HM_DOWN=false},true));
-setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
-  if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
+setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard,.ln-day"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
+  if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&!(a.classList.contains("ln-add-in")&&!a.value)&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
   if(document.querySelector(".pop,.npop,#peek.open,#dpop,.prgsheet,.smx,.wmo,#fsf"))return;HM_MIN=m;render()},5000);   /* открытое меню, окно или полноэкранный фокус не закрываются сами */
 function hwNow(){const b=hNow(),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;
   if(!b.querySelector(".hn-e"))return b;const t=hNowPick();if(!t)return b;const nx={t,dl:startDelta(t)};

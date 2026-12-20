@@ -25,7 +25,7 @@ function tpeekPaint(){let d=document.getElementById("peek");const t=UI.open&&tpe
   if(t.type==="работа"){const st=PEEK_ST[t.done?"done":t.status]||PEEK_ST.todo,c=chip(st[0],"st",(c)=>{const r=c.getBoundingClientRect();
       popup(r.left,r.bottom+6,Object.keys(PEEK_ST).filter((k)=>k!=="done").map((k)=>[PEEK_ST[k][0],()=>{pushUndo();t.status=k;save();render()}]))},"Статус");c.style.setProperty("--k","var(--pc-"+st[1]+")");c.classList.add("icl");c.insertAdjacentHTML("afterbegin",ico(KB_ICO[t.done?"done":t.status]||"stTodo",14))}
   if(p){const c=chip(p.name,"pr",null,"Проект");c.style.setProperty("--k","var(--pc-"+(p.color||"gray")+")")}
-  chip("📅 "+((t.at||t.due)?dateLabel(t):""),"",()=>{UI.dt=t.id;UI.dtd=null;render()},"Дата и время");
+  chip("📅 "+((t.at||t.due||t.till)?dateLabel(t):""),"",()=>{UI.dt=t.id;UI.dtd=null;render()},"Дата и время");
   {const spent=Math.round(((t.acc||0)+(t.tm&&t.tm.run?NOW()-t.tm.seg:0))/6e4);
     chip("⏱ "+(spent?spent+" / ":"")+(t.min?t.min:"—"),"",null,"Потрачено / оценка, мин")}
   if(!t.done){const r=t.tm&&t.tm.run;const gc=chip(r?"❚❚":"▶","go",()=>{toggleT(t);render()},r?"Пауза":"Старт");gc.setAttribute("aria-label",gc.title)}

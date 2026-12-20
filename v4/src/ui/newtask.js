@@ -3,38 +3,45 @@ function makeTask(f,ctx,at){
   const name=String(f.name||"").trim();if(!name)return null;
   pushUndo();
   const t=task(Object.assign({},f,{name}),Object.assign({type:UI.sys,ord:S.tasks.length},ctx));
-  if(at==="top")S.tasks.unshift(t);else if(typeof at==="number")S.tasks.splice(at,0,t);else S.tasks.push(t);
+  qkRule(t,f);if(at==="top")S.tasks.unshift(t);else if(typeof at==="number")S.tasks.splice(at,0,t);else S.tasks.push(t);
   logA("создана "+nmq(t));save();return t}
 /* ---------- быстрый ввод новой задачи ---------- */
 UI.qa={top:{txt:"",dur:0},bottom:{txt:"",dur:0}};
 const PARTS=[["m","Утро","08:00"],["d","День","13:00"],["e","Вечер","19:00"]];
 const partT=(k)=>{const d=PARTS.find((x)=>x[0]===k)[2];return (typeof S!=="undefined"&&S&&S.parts&&/^\d\d:\d\d$/.test(S.parts[k]||""))?S.parts[k]:d};
-/* время текстом: «завтра в 9», «в пт 18:00», «через 2 часа» → {rest,at,due}; ничего не нашли — at/due пустые */
+/* время текстом: «завтра в 9», «в пт 18:00», «через 2 часа» → {rest,at,due}; ничего не нашли — at/due пустые.
+   20.12 (п. 149): «до 18:00», «не позже 16» → till (успеть до); «ровно в 16:30» → fix */
 const WDAY={"пн":1,"вт":2,"ср":3,"чт":4,"пт":5,"сб":6,"вс":0,"понедельник":1,"вторник":2,"среда":3,"среду":3,"четверг":4,"пятница":5,"пятницу":5,"суббота":6,"субботу":6,"воскресенье":0};
 function parseWhen(txt){
-  let s=" "+String(txt||"")+" ",at="",due="";const pad=pad2,plusDays=(n)=>addDays(dayOf(NOW()),n);
+  let s=" "+String(txt||"")+" ",at="",due="",till="",fix=false,min=0;const pad=pad2,plusDays=(n)=>addDays(dayOf(NOW()),n);
   s=s.replace(/\s(?:через)\s+(\d+)\s*(минуты|минуту|минут|мин|м|часов|часа|час|ч)(?=\s)/i,(m,n,u)=>{
     const d=new Date(NOW()+(+n)*(/^ч/i.test(u)?60:1)*6e4);at=pad(d.getHours())+":"+pad(d.getMinutes());due=dayOf(d.getTime());return " "});
   s=s.replace(/\s(послезавтра|завтра|сегодня)(?=\s)/i,(m,w)=>{due=plusDays({"сегодня":0,"завтра":1,"послезавтра":2}[w.toLowerCase()]);return " "});
   s=s.replace(/\sв\s+(понедельник|вторник|среду|среда|четверг|пятницу|пятница|субботу|суббота|воскресенье|пн|вт|ср|чт|пт|сб|вс)(?=\s)/i,(m,w)=>{
     const cur=fromISO(dayOf(NOW())).getDay();due=plusDays(((WDAY[w.toLowerCase()]-cur+7)%7)||7);return " "});
   s=s.replace(/\s(утром|днем|днём|вечером)(?=\s)/i,(m,w)=>{if(!at)at=partT({"утром":"m","днем":"d","днём":"d","вечером":"e"}[w.toLowerCase()]);return " "});
-  s=s.replace(/\sв\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,(m,h,mi,ap)=>{
-    let H=+h;const M=mi?+mi:0;if(H>23||M>59)return m;
-    if(ap){ap=ap.toLowerCase();if((ap==="вечера"||ap==="дня")&&H<12)H+=12;else if(ap==="ночи"&&H===12)H=0}
-    at=pad(H)+":"+pad(M);return " "});
-  return {rest:s.replace(/\s+/g," ").trim(),at,due}}
+  const hm=(h,mi,ap)=>{let H=+h;const M=mi?+mi:0;if(H>23||M>59)return "";
+    if(ap){ap=ap.toLowerCase();if((ap==="вечера"||ap==="дня")&&H<12)H+=12;else if(ap==="ночи"&&H===12)H=0}return pad(H)+":"+pad(M)},dead=(m,h,mi,ap)=>{const v=hm(h,mi,ap);if(!v)return m;till=v;return " "};
+  s=s.replace(/\sс\s+(\d{1,2})(?:[:.](\d{2}))?\s+до\s+(\d{1,2})(?:[:.](\d{2}))?(?=\s)/i,(m,h,mi,h2,m2)=>{const a=hm(h,mi),z=hm(h2,m2),d=a&&z?(hmOf(z)-hmOf(a)+1440)%1440:0;if(!d)return m;at=a;min=d;return " "});
+  s=s.replace(/\s(?:успеть\s+до|до|к|не\s+позже|не\s+позднее)\s+(\d{1,2})[:.](\d{2})()(?=\s)/i,dead);
+  if(!till)s=s.replace(/\s(?:успеть\s+до|до|не\s+позже|не\s+позднее)\s+(\d{1,2})()\s+(утра|вечера|дня|ночи)(?=\s)/i,dead);
+  if(!till)s=s.replace(/\s(?:успеть\s+до|до|не\s+позже|не\s+позднее)\s+(\d{1,2})()(?:\s*(утра|вечера|дня|ночи|часов))?(?=\s*$|\s+[#\d])/i,dead);
+  s=s.replace(/\sровно(?=\s+(?:в\s+)?\d{1,2}(?:[:.]\d{2})?(?=\s*$|\s+[#\d]|\s))/i,()=>{fix=true;return " "});
+  s=s.replace(/\sв\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,(m,h,mi,ap)=>{const v=hm(h,mi,ap);if(!v)return m;at=v;return " "});
+  return {rest:s.replace(/\s+/g," ").trim(),at,due,till,fix,min}}
+/* правило из быстрого ввода — задаче */
+const qkRule=(t,q)=>{if(q.till)t.till=q.till;if(q.fix&&q.at)t.fix=true;return t};
  function parseQuick(txt){
-  const w=parseWhen(txt);let name=w.rest,at=w.at,min=0,pid="";
+  const w=parseWhen(txt);let name=w.rest,at=w.at,min=w.min,pid="";
   name=name.replace(/(^|\s)(\d{1,2}):(\d{2})(?=\s|$)/,(m,a,h,mi)=>{at=String(h).padStart(2,"0")+":"+mi;return a});
   /* длительность: «2 часа», «1 час 30 минут», «10 мин»; «в 10 часов» — это не длительность */
   [[/(^|\s)(в\s+)?(\d+)\s*(часов|часа|час|ч|h)(?=[\s,.!?)]|$)/i,60],[/(^|\s)(в\s+)?(\d+)\s*(минуты|минуту|минута|минут|мин|м|m)(?=[\s,.!?)]|$)/i,1]].forEach(([re,k])=>{
     name=name.replace(re,(m,a,v,n)=>{if(v)return m;min+=(+n)*k;return a})});
   name=name.replace(/(^|\s)#(\S+)/,(m,a,w)=>{const pj=S.projects.find((x)=>x.type===UI.sys&&x.name.toLowerCase().startsWith(w.toLowerCase()));if(pj)pid=pj.id;return pj?a:m});
-  return {name:name.replace(/\s+/g," ").trim(),at,min,pid,due:w.due}}
+  return {name:name.replace(/\s+/g," ").trim(),at,min,pid,due:w.due,till:w.till,fix:w.fix&&!!at}}
 function addQuick(pos,start){
   const st=UI.qa[pos],q=parseQuick(st.txt);if(!q.name)return null;
-  const t=makeTask({name:q.name,at:q.at,min:q.min||st.dur||0,project:q.pid},
+  const t=makeTask({name:q.name,at:q.at,min:q.min||st.dur||0,project:q.pid,till:q.till,fix:q.fix},
     {where:UI.sys==="дела"?"today":"",status:UI.sys==="работа"?"todo":""},pos==="top"?"top":undefined);
   if(q.due)dueSync(t,q.due);
   st.txt="";st.dur=0;UI.qaFocus=pos;save();

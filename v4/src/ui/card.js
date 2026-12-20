@@ -34,6 +34,7 @@ function untilInfo(t){
   return null}   /* 08.12: опоздание не показываем — время видно в ленте дня, таймер в кнопке */
 function atSpan(t,opt){
   if(opt&&opt.noAt)return null;
+  if(t.till&&!t.done&&!t.tm&&!t.archived){const x=el("span","at cdn tdl"+(dlOnDay(t,dayISO())&&planNow()>=lnLast({till:lnTill(t),min:lnLen(t)})-60?" soon":""),"до "+t.till);x.title="Успеть до "+t.till;return x}   /* 20.12 (п. 149) */
   const u=untilInfo(t);if(!u)return null;
   const sp=el("span","at cdn"+(u.late?" late":"")+(u.soon?" soon":""),u.txt);sp.dataset.cd=t.id;sp.title=u.late?"Опоздание · нажми: перенести или убрать метку":"До времени начала ("+t.at+")";
   if(u.late)sp.onclick=(e)=>{e.stopPropagation();const r=sp.getBoundingClientRect();popup(r.left,r.bottom+4,[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};

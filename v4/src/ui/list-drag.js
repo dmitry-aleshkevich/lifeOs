@@ -234,7 +234,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
   let L=null;
   document.addEventListener("pointerdown",(e)=>{
     const rail=e.target.closest&&e.target.closest("#rail .rl-b");
-    if(e.pointerType!=="mouse"||e.button!==0||(!rail&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
+    if(e.pointerType!=="mouse"||e.button!==0||UI.view==="home"&&HOME_DAY()||(!rail&&UI.view!=="scen"&&UI.env!=="list"&&UI.env!=="kanban"))return;
     if(e.target.closest(".card,button,input,textarea,select,.ghead,h3,.qa,.rhead,.evb,.panel,.radd,#fbdock,#ppop,#fab,#selbar,.seg,.pop,details,label,.ecl"))return;
     L={x:e.clientX,y:e.clientY,rail:!!rail,on:false,base:(e.shiftKey||e.metaKey||e.ctrlKey)?new Set(SEL):new Set(),box:null}});
   document.addEventListener("pointermove",(e)=>{

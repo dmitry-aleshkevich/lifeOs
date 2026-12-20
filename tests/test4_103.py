@@ -12,6 +12,7 @@ with sync_playwright() as p:
     pg = br.new_context(viewport=dict(width=1700, height=1100)).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): этот тест про прежнюю Главную
     pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.clock.install(time=datetime.datetime(2026, 12, 15, 14, 0))   # день в разгаре: задачи «через час» остаются сегодняшними
     pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(400)

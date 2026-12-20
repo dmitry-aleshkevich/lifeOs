@@ -79,7 +79,7 @@ function hHabits(w){if(w&&w.size&&w.size!=="S")return hHabitsWeek();
 function homeNextT(){let best=null;S.tasks.forEach((t)=>{if(t.tpl||t.routine)return;const dl=startDelta(t);if(dl===null||dl<0||dl>6*36e5)return;if(!best||dl<best.dl)best={t,dl}});
   if(!best)return null;const u=untilInfo(best.t);return u?{t:best.t,u}:null}
 function homeNext(){const n=homeNextT();return n?n.t.name+" "+n.u.txt:null}
-function renderHome(v){ensureExtras();
+function renderHome(v){ensureExtras();if(HOME_DAY()){lnDay(v);return}   /* 20.12 (п. 149): экран «День» — screens/day.js */
   const g=el("div","hgreet"),d0=fromISO(dayISO());g.append(el("h2",null,HOME_GREET()),el("small",null,WD[d0.getDay()]+", "+d0.getDate()+" "+MONN[d0.getMonth()]));
   g.appendChild(hwEditBtn());v.appendChild(g);
   /* 08.12: «Дальше» — отдельная полоса под приветствием: задача, отсчёт и запуск */

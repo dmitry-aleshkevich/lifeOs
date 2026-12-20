@@ -7,11 +7,13 @@ const nmq=(t)=>"«"+String(t&&t.name||"").slice(0,40)+"»";
 let BATCH=false;
 const undo=[];
 /* 13.12: в снимке и порядок этапов проектов (p.parts) — перестановку этапов тоже отменяет Cmd+Z */
-const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null]),dy:S.day?{i:S.day.iso,ask:S.day.ask||null}:null});   /* 14.12: и страница проекта (p.info) */
+const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null]),dy:S.day?{i:S.day.iso,ask:S.day.ask||null,line:S.day.line||null,hold:S.day.hold||null,was:S.day.was||null,eve:S.eve||null}:null});   /* 14.12: и страница проекта (p.info) */
 function pushUndo(){if(BATCH)return;const j=snap();if(undo[undo.length-1]!==j){undo.push(j);if(undo.length>20)undo.shift()}}
 function undoNow(){const j=undo.pop();if(!j)return;logA("отмена");const o=JSON.parse(j);
   if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa,inf])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts;if(inf!==undefined){if(inf)p.info=inf;else delete p.info}});
-  if(o.dy&&S.day&&o.dy.i===S.day.iso)S.day.ask=o.dy.ask}save();render()}   /* 20.12: и вопрос «Вчера осталось» */
+  /* 20.12: и день — вопрос «Вчера осталось», порядок ленты, сдвиг вечера */
+  if(o.dy&&S.day&&o.dy.i===S.day.iso){["ask","line","hold","was"].forEach((k)=>{S.day[k]=o.dy[k]||null});
+    if(JSON.stringify(S.eve||null)!==JSON.stringify(o.dy.eve||null)){if(o.dy.eve)S.eve=o.dy.eve;else delete S.eve;eveSyncPush()}}}save();render()}
 document.addEventListener("keydown",(e)=>{
   const tg=e.target,typing=tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable);
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undoNow()}
@@ -35,7 +37,7 @@ function editName(span,t,isNew,next){
     if(isNew&&(!ok||!v||v===t.name)){S.tasks=S.tasks.filter((x)=>x!==t);undo.pop();save();if(document.activeElement&&document.activeElement!==inp&&document.activeElement.classList.contains("nmi"))document.querySelectorAll('.card[data-cid="'+t.id+'"]').forEach((n)=>n.remove());else render();return}
     if(ok&&v&&v!==t.name){logA("переименована "+nmq(t)+" → «"+v.slice(0,40)+"»");pushUndo();
       const q=isNew?parseQuick(v):null;t.name=q&&q.name?q.name:v;
-      if(q&&q.name){if(q.min)t.min=q.min;if(q.at){t.at=q.at;delete t.aa}if(q.pid)t.project=q.pid;if(q.due)dueSync(t,q.due)}
+      if(q&&q.name){if(q.min)t.min=q.min;if(q.at){t.at=q.at;delete t.aa}qkRule(t,q);if(q.pid)t.project=q.pid;if(q.due)dueSync(t,q.due)}
       save()}render()};
   inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();fin(true);if(next&&S.tasks.includes(t))next()}else if(e.key==="Escape"){e.stopPropagation();fin(false)}};
   /* в цепочке «+ Задача» клик мимо сначала срабатывает сам, потом поле закрывается — клик не пропадает */
@@ -73,4 +75,4 @@ function dateLabel(t){
   if(t.due){const td=dayISO();
     if(t.due===td)d="сегодня";else if(t.due===addDays(td,1))d="завтра";
     else{const [y,m,dd]=t.due.split("-").map(Number);d=dd+" "+["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"][m-1]}}
-  return [d,t.at?(t.aa?"~":"")+t.at:""].filter(Boolean).join(" · ")}
+  return [d,t.at?(t.aa?"~":"")+(t.fix?"ровно ":"")+t.at:"",t.till?"до "+t.till:""].filter(Boolean).join(" · ")}

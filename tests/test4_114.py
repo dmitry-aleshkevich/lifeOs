@@ -9,6 +9,7 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.habits=[]
 with sync_playwright() as p:
     br = p.chromium.launch(); pg = br.new_context(viewport=dict(width=1500, height=1000)).new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): этот тест про прежнюю Главную
     pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.clock.install(time=datetime.datetime(2026, 12, 21, 13, 10)); pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(400)
     pg.set_default_timeout(6000); ev = pg.evaluate; w = lambda ms=300: pg.clock.run_for(ms); H = '#view .hero-now'; name = lambda: pg.locator(H + ' .hero-n').inner_text()
@@ -29,7 +30,7 @@ with sync_playwright() as p:
     pg.click(H + ' .hero-play'); w(1300); assert T('cut', 'status') == ['doing']; later('Вечером'); assert T('cut', 'at', 'status') == ['20:00', 'doing'] and name() == 'Сходить в банк'
     ev("()=>startT(byId('bank'))"); assert ev("()=>'off' in byId('bank').tm") is False
     # не влезает до вечера — вариант виден, но с причиной
-    ev("()=>{byId('cut').min=900;pauseT(byId('bank'));save();render()}"); w(); assert ev("()=>lvLaterOpts(byId('cut')).map(o=>o.why||0)") == [0, 'не влезет до вечера', 'не влезет до вечера']
+    ev("()=>{byId('cut').min=900;byId('cut').tm=null;pauseT(byId('bank'));save();render()}"); w(); assert ev("()=>lvLaterOpts(byId('cut')).map(o=>o.why||0)") == [0, 'не влезет до вечера', 'не влезет до вечера']
     ev("()=>{const t=byId('cut');t.min=120;t.tm=null;t.status='todo';byId('bank').tm=null;save();render()}"); w()
     # «Не сегодня»: завтра — с прежним временем из плана, счёт переносов
     assert name() == 'Сходить в банк'; pg.click(H + ' .lv-b.out'); w(); assert pg.locator('.pop .pop-d button').all_inner_texts() == ['ср', 'чт', 'пт', 'сб', 'вс'] and 'вторник' in item('Завтра').inner_text()

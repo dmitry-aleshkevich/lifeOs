@@ -44,14 +44,14 @@ function panel(t){
   cl.appendChild(nw);p.appendChild(cl);
   // подвал: дата и время; удаление и календарь — в меню «⋯»
   const r3=el("div","row pfoot");
-  const dtb=button("dtbtn"+((t.at||t.due)?" set":""),(t.at||t.due)?dateLabel(t):null);if(!(t.at||t.due))dtb.innerHTML=ico("cal",15);
+  const when=!!(t.at||t.due||t.till),dtb=button("dtbtn"+(when?" set":""),when?dateLabel(t):null);if(!when)dtb.innerHTML=ico("cal",15);
   dtb.title="Дата и время";const opn=()=>{if(UI.dt===t.id)return;UI.dt=t.id;UI.dtd=null;render()};dtb.onclick=opn;let hv=0;dtb.onmouseenter=()=>{clearTimeout(hv);hv=setTimeout(opn,180)};dtb.onmouseleave=()=>clearTimeout(hv);r3.appendChild(dtb);
   p.appendChild(r3);
   if(UI.dt===t.id){
     const bx=el("div","dtbox dtp");
     const okT=(v)=>{const d=String(v).replace(/\D/g,"");let h,m;if(d.length===4){h=+d.slice(0,2);m=+d.slice(2)}else if(d.length===3){h=+d[0];m=+d.slice(1)}else if(d.length>=1&&d.length<=2){h=+d;m=0}else return "";return h<24&&m<60?String(h).padStart(2,"0")+":"+String(m).padStart(2,"0"):""};
     const pd2=pad2,kOf=isoOf;
-    const DT=UI.dtd&&UI.dtd.id===t.id?UI.dtd:(UI.dtd={id:t.id,due:t.due||dayISO(),at:t.at||"",vm:(t.due||dayISO()).slice(0,7)});
+    const DT=UI.dtd&&UI.dtd.id===t.id?UI.dtd:(UI.dtd={id:t.id,due:t.due||dayISO(),at:t.till||t.at||"",k:lnRuleOf(t),vm:(t.due||dayISO()).slice(0,7)});
     const close=()=>{UI.dt=null;UI.dtd=null;render()};
     const top=el("div","dtp-top");
     const calw=el("div","dtp-cal"),sl=el("div","dtp-slots");
@@ -87,17 +87,20 @@ function panel(t){
       b.onclick=()=>{DT.at=partT(k);DT.chosen=true;render()};
       onMenu(b,()=>{const v=prompt("Время для «"+lab+"» (ЧЧ:ММ):",partT(k));const n=v&&okT(v);if(n){S.parts=Object.assign({},S.parts||{});S.parts[k]=n;save();render()}});prow.appendChild(b)});
     bx.appendChild(prow);
+    /* 20.12 (п. 149): что значит это время — лента дня держит его по-разному */
+    if(DT.at){const rl=el("div","lv-sg dtp-rule");rl.setAttribute("role","group");rl.setAttribute("aria-label","Что значит это время");
+      [["from","Не раньше","Начать можно с этого времени или позже"],["fix","Ровно","Созвон, запись: время не сдвигается"],["till","Успеть до","Закончить к этому времени"]].forEach(([k,l,tip])=>{const b=button(DT.k===k?"on":null,l);b.dataset.k=k;b.title=tip;b.setAttribute("aria-pressed",DT.k===k?"true":"false");b.onclick=()=>{DT.k=k;DT.chosen=true;render()};rl.appendChild(b)});bx.appendChild(rl)}
     const bot=el("div","dtp-bot");
     const di=el("input","pdate");di.type="date";di.value=DT.due;di.onchange=()=>{if(di.value){DT.due=di.value;DT.chosen=true;DT.vm=di.value.slice(0,7);DT.busy=null;render()}};bot.appendChild(di);
-    const readWhen=(v)=>{const w=parseWhen(v);if(w.at||w.due)return {at:w.at,due:w.due};return {at:okT(v),due:""}};
+    const readWhen=(v)=>{const w=parseWhen(v);if(w.till)return {at:w.till,due:w.due,k:"till"};if(w.at||w.due)return {at:w.at,due:w.due,k:w.fix?"fix":""};return {at:okT(v),due:"",k:""}};
     const ti=el("input","ptime");ti.type="text";ti.placeholder="16:20 · завтра в 9";ti.maxLength=30;ti.value=DT.at;
-    const putW=(r)=>{DT.chosen=true;if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at};
+    const putW=(r)=>{DT.chosen=true;if(r.due){DT.due=r.due;DT.vm=r.due.slice(0,7);DT.busy=null}if(r.at)DT.at=r.at;if(r.k)DT.k=r.k};
     ti.onkeydown=(e)=>{e.stopPropagation();if(e.key==="Enter"){const r=readWhen(ti.value);if(r.at||r.due){putW(r);ap.click()}}};
     ti.onchange=()=>{const r=readWhen(ti.value);if(r.at||r.due){putW(r);render()}else ti.value=DT.at};bot.appendChild(ti);
     const td=button("chipb","Сегодня");td.onclick=()=>{DT.due=dayISO();DT.chosen=true;DT.vm=DT.due.slice(0,7);DT.busy=null;render()};bot.appendChild(td);
-    if(t.at||t.due){const c=button("chipb","Убрать");c.onclick=()=>{pushUndo();t.at="";t.due="";delete t.aa;save();close()};bot.appendChild(c)}
+    if(when){const c=button("chipb","Убрать");c.onclick=()=>{pushUndo();lnRulePut(t,"","");t.due="";save();close()};bot.appendChild(c)}
     const cn=button("chipb","Отмена");cn.onclick=close;bot.appendChild(cn);
-    const ap=button("chipb dtp-ap","Применить");ap.onclick=()=>{const r=readWhen(ti.value);if(r.due)DT.due=r.due;const n=r.at||DT.at;pushUndo();dueSync(t,DT.due);t.at=n||"";delete t.aa;save();close()};bot.appendChild(ap);
+    const ap=button("chipb dtp-ap","Применить");ap.onclick=()=>{const r=readWhen(ti.value);if(r.due)DT.due=r.due;pushUndo();dueSync(t,DT.due);lnRulePut(t,r.k||DT.k,r.at||DT.at,!!t.till);save();close()};bot.appendChild(ap);
     bx.appendChild(bot);
     p.appendChild(bx)}
   return p}

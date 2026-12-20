@@ -136,7 +136,7 @@ function eclTom(b,view){const tom=dlTom(),cols=el("div","ecl-cols");b.appendChil
   eclDropZone(M,(t)=>{if(!dlOnDay(t,tom))eclToTom(t)});
   const inp=el("input","ecl-in");inp.placeholder="Что ещё завтра? Enter — добавить";inp.id="eclin";
   inp.onkeydown=(e)=>{if(e.key!=="Enter")return;e.preventDefault();e.stopPropagation();const v=inp.value.trim();if(!v)return;const p=parseWhen(v);
-    const t=makeTask({name:(p.rest||v).trim()||v,at:p.at||""},{type:"дела",where:"tomorrow"});if(t){if(p.due&&p.due!==tom)dueSync(t,p.due);save();render();const q=document.getElementById("eclin");if(q)q.focus()}};
+    const t=makeTask({name:(p.rest||v).trim()||v,at:p.at||"",min:p.min||0,till:p.till,fix:p.fix},{type:"дела",where:"tomorrow"});if(t){if(p.due&&p.due!==tom)dueSync(t,p.due);save();render();const q=document.getElementById("eclin");if(q)q.focus()}};
   const iw=el("div","ecl-inw");iw.appendChild(icoEl("plus",16));iw.appendChild(inp);M.appendChild(iw);
   const tri=el("div","ecl-tri");tri.appendChild(el("h4",null,"Тройка завтра"));const picks=pickList("all",tom),imps=picks.filter((t)=>!t.pick.star);
   [picks.find((t)=>t.pick.star),imps[0],imps[1]].forEach((t,i)=>{const mode=i?"imp":"star";

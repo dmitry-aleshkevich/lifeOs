@@ -65,6 +65,8 @@ const ICO={
  flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
  late:'<path d="M3.5 6.5v11l7.5-5.5zM12 6.5v11l7.5-5.5z"/>',
  chev:'<path d="m7 10 5 5 5-5"/>',
+ pin:'<path d="M9 4h6l-.8 6.2 3 2.8H6.8l3-2.8zM12 13v7"/>',
+ toRight:'<path d="m10 6 6 6-6 6"/>',toLeft:'<path d="m14 6-6 6 6 6"/>',
  more:'<circle cx="6" cy="12" r="1.4" '+ICF+'/><circle cx="12" cy="12" r="1.4" '+ICF+'/><circle cx="18" cy="12" r="1.4" '+ICF+'/>'
 };
 /* иконка строкой (для innerHTML) и узлом */
@@ -75,7 +77,7 @@ function icoBtn(cls,n,label,s){const b=button((cls?cls+" ":"")+"icob");b.innerHT
 /* иконка + текст: в узел x кладёт иконку и подпись */
 function icoTxt(x,n,txt,s){x.textContent="";x.classList.add("icl");x.insertAdjacentHTML("beforeend",ico(n,s||15));x.appendChild(el("span",null,txt));return x}
 /* эмодзи в начале подписи → иконка (меню, кнопки, заголовки виджетов) */
-const ICO_LEAD=[["🚭","cig"],["📅","cal"],["🔥","flame"],["⚡","bolt"],["🗑","trash"],["👁","eye"],["🙈","eyeOff"],["✨","spark"],["🎤","mic"],["⏱","clock"],["⏰","clock"],
+const ICO_LEAD=[["🚭","cig"],["📅","cal"],["🎯","pin"],["🔥","flame"],["⚡","bolt"],["🗑","trash"],["👁","eye"],["🙈","eyeOff"],["✨","spark"],["🎤","mic"],["⏱","clock"],["⏰","clock"],
  ["⚙","tune"],["❚❚","pause"],["⏸","pause"],["▶","play"],["📝","note"],["🔗","link"],["💰","wallet"],["⟳","auto"],["☀️","sun"],["☀","sun"],["🌙","moon"],["💭","chat"],["🔔","bell"],
  ["⧉","copy"],["★","star"],["◆","imp"],["＋","plus"],["✓","check"],["✕","close"]];
 function icoSplit(s){s=String(s==null?"":s);for(const [e,n] of ICO_LEAD)if(s.startsWith(e))return [n,s.slice(e.length).replace(/^[️\s]+/,"")];return [null,s]}
