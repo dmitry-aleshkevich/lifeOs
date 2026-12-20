@@ -62,6 +62,7 @@ features/home47.js
 features/dial.js
 features/board.js
 features/hero.js
+features/live.js
 features/views64.js
 features/evening.js
 features/nowbar.js

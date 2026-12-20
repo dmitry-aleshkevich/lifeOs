@@ -6,7 +6,7 @@ function hOpenTask(t){UI.sys=t.type==="работа"?"работа":"дела";U
 
 /* «Сейчас»: идущая (или последняя на паузе) задача — название, таймер, пауза, готово, полоска прогресса */
 function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
-    t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0],b=hBox("Сейчас","","hnow");
+    t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.tm.off&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0],b=hBox("Сейчас","","hnow");
   if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
   b.classList.toggle("paused",!run);
   const n=el("b","hn-n"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
@@ -24,7 +24,7 @@ function hNextList(){return S.tasks.filter((t)=>!t.done&&!t.tpl&&t.at).map((t)=>
   .filter((x)=>x.dl!==null&&x.dl>-(x.t.min||0)*6e4&&x.dl<20*36e5).sort((a,c)=>a.dl-c.dl)}
 /* «Сейчас» без таймера показывает крупно ближайшее дело (board.js) — «Дальше» его не повторяет */
 function hNowPick(){if(!hwList().some((w)=>w.kind==="now"))return null;
-  if(S.tasks.some((x)=>x.tm&&!x.done&&(x.tm.run||x.tm.at&&NOW()-x.tm.at<12*36e5)))return null;
+  if(S.tasks.some((x)=>x.tm&&!x.done&&!x.tm.off&&(x.tm.run||x.tm.at&&NOW()-x.tm.at<12*36e5)))return null;
   const nx=hNextList().find((x)=>x.dl>=0&&!x.t.routine);return nx?nx.t:null}
 function hNext(w){const b=hBox("Дальше","","hnx"),skip=hNowPick(),list=hNextList().filter((x)=>x.t!==skip),max=w&&w.size!=="S"?9:4;
   if(!list.length){b.appendChild(el("div","hn-e","Со временем на сегодня больше ничего"));return b}

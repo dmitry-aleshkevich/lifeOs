@@ -1,6 +1,6 @@
 /* ---------- 15.12 (OPEN п. 112, макеты mockups/home-v5.png и home-v6.png) · новая Главная ----------
    Верхний большой блок (место круга) — с переключателем «Сейчас / Круг»:
-     «Сейчас» — задача, большой таймер, «Сделано» / «Позже», что дальше; «Круг» — круг дня (features/dial.js) с днём по порядку и полоской загрузки.
+     «Сейчас» — задача, большой таймер, «Сделано» / «Позже» / «Не сегодня» (features/live.js), что дальше; «Круг» — круг дня (features/dial.js) с днём по порядку и полоской загрузки.
    Отдельные плитки «Сейчас» и «Дальше» в новой раскладке не нужны; пустые «Программы» и «Финансы» не показываются.
    Прежняя раскладка — в «Виджеты на Главной» → «Прежняя Главная» (помнит устройство, lifeos.v4.homelay). */
 const HOME_NEW=()=>read("lifeos.v4.homelay")!=="old";
@@ -12,7 +12,7 @@ const HB_BANDS_NEW=[
 const hbBands=()=>HOME_NEW()?HB_BANDS_NEW:HB_BANDS;
 const HB_HIDE_EMPTY={prog:1,fin:1};
 /* какой вид открыт: выбор руками помнится до конца дня; иначе до полудня, пока ничего не сделано и таймер не шёл, — «Круг», потом «Сейчас» */
-function heroMode(){const v=read("lifeos.v4.hero")||{},day=dayISO();if(v.day===day&&(v.mode==="now"||v.mode==="dial"))return v.mode;
+function heroMode(){const v=read("lifeos.v4.hero")||{},day=dayISO();if(v.day===day&&(v.mode==="now"||v.mode==="dial"))return v.mode;if(lvAskRows().length)return "now";
   const fresh=!S.tasks.some((t)=>(t.tm&&t.tm.run)||(t.done&&t.doneAt&&dayOf(t.doneAt)===day));
   return fresh&&new Date(NOW()).getHours()<12&&new Date(NOW()).getHours()>=4?"dial":"now"}
 function heroSet(m){write("lifeos.v4.hero",{day:dayISO(),mode:m});render()}
@@ -23,18 +23,15 @@ function heroSeg(mode){const s=el("div","dl-seg hero-seg");[["now","Сейчас
 function heroList(){const day=dayISO(),all=dlTasks(day).filter((t)=>!t.done&&!t.tpl&&!t.link&&!t.archived),
     tm=all.filter((t)=>hmOf(t.at)!=null).sort((a,b)=>dlM(hmOf(a.at))-dlM(hmOf(b.at))),nt=all.filter((t)=>hmOf(t.at)==null).sort((a,b)=>(isPick(b,day)-isPick(a,day))||prioW(b)-prioW(a));
   return {tm,nt,all:[...tm,...nt]}}
-function heroCur(L){const live=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done)||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0];
+function heroCur(L){const live=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done)||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.tm.off&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,c)=>c.tm.at-a.tm.at)[0];
   return live||L.all[0]||null}
 const heroHM=(m)=>pad2(Math.floor(((m%1440)+1440)%1440/60))+":"+pad2(((m%1440)+1440)%1440%60);
-/* «Позже»: задача встаёт после следующей по времени; если следующей нет — на полчаса позже */
-function heroLater(t){const L=heroList(),f=dlFrame(dayISO()),cur=hmOf(t.at),n=L.tm.find((x)=>x!==t&&(cur==null||dlM(hmOf(x.at))>=dlM(cur))&&dlM(hmOf(x.at))+(x.min||15)>f.now);
-  pushUndo();if(t.tm&&t.tm.run)pauseT(t);t.at=heroHM(n?hmOf(n.at)+(n.min||15):Math.max(cur==null?0:dlM(cur),f.now)+30);if(t.aa)delete t.aa;
-  logA("позже: "+nmq(t)+" → "+t.at);save();render();note("«"+t.name+"» — на "+t.at)}
 function hwHero(w){const mode=heroMode();
   if(mode==="dial"){const b=hBox("День","","hdial dl-w hero hero-dial");b.querySelector(".hb-h").remove();const dv=dialView({hero:true});dv.querySelector(".dl-top").prepend(heroSeg(mode));
     b.appendChild(dv);requestAnimationFrame(()=>dlFit(b));return b}
-  const b=hBox("Сейчас","","hero hero-now"),day=dayISO(),L=heroList(),t=heroCur(L),f=dlFrame(day);b.querySelector(".hb-h").remove();
+  const b=hBox("Сейчас","","hero hero-now"),day=dayISO(),L=heroList(),t=heroCur(L),f=dlFrame(day),run0=S.tasks.some((x)=>x.tm&&x.tm.run&&!x.done);b.querySelector(".hb-h").remove();
   const top=el("div","hero-top");top.appendChild(heroSeg(mode));
+  if(!run0){const a=lvAskCard();if(a){b.classList.add("asking");b.append(top,a);return b}}   /* 20.12 (п. 149): сначала решить про вчерашнее; идёт таймер — не мешаем */
   {const left=L.all.filter((x)=>x!==t||!(t&&t.done)),mn=left.reduce((a,x)=>a+(x.min||0),0);top.appendChild(el("span","hero-left",left.length?"осталось "+left.length+" "+plRu(left.length,["задача","задачи","задач"])+(mn?" · "+hmTxt(mn):""):""))}
   b.appendChild(top);
   if(!t){b.classList.add("idle");b.appendChild(el("b","hero-n","На сегодня всё"));b.appendChild(el("div","hero-sub","Задач на сегодня нет. Собери день в «Круге» или добавь задачу в Делах."));return b}
@@ -45,15 +42,13 @@ function hwHero(w){const mode=heroMode();
   const row=el("div","hero-tm"),pl=button("hero-play");pl.innerHTML=ico(run?"pause":"play",26);pl.title=run?"Пауза":"Запустить таймер";pl.setAttribute("aria-label",pl.title);
   pl.onclick=(e)=>{e.stopPropagation();if(UI.homeEdit)return;toggleT(t);render()};
   const tx=el("div","hero-tx"),big=el("b","hn-t",t.tm?dlTimerTxt(t):t.min?(t.min>=60?Math.floor(t.min/60)+":"+pad2(t.min%60)+":00":t.min+":00"):"—");if(run)big.dataset.ntid=t.id;
-  tx.append(big,el("small",late?"late":"",at!=null?(late?"опоздание "+hmTxt(f.now-dlM(at))+" · ":"по плану ")+t.at+(t.min?"–"+heroHM(at+t.min):""):"без времени"));
-  const acts=el("div","hero-acts"),ok=icoTxt(button("hero-b ok"),"check","Сделано",15),lt=button("hero-b later","→ Позже");
-  ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};lt.title="Поставить после следующей задачи";lt.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)heroLater(t)};
-  acts.append(ok,lt);row.append(pl,tx,acts);b.appendChild(row);
+  tx.append(big,el("small",late?"late":"",at!=null?(late?"было в "+t.at:"по плану "+t.at+(t.min?"–"+heroHM(at+t.min):"")):"без времени"));
+  row.append(pl,tx);b.append(row,lvActs(t));
   const rest=L.all.filter((x)=>x!==t),nx=el("div","hero-nx");
-  rest.slice(0,6).forEach((x)=>{const a=hmOf(x.at),lx=a!=null&&dlM(a)<f.now,r=el("div","hero-r"+(lx?" late":"")+prioCls(x));r.dataset.hid=x.id;
-    r.append(el("span","hero-at",a!=null?x.at:"—"),el("b",null,(isPick(x,day)?(x.pick.star?"★ ":"◆ "):"")+x.name),el("small",null,lx?"опоздание "+hmTxt(f.now-dlM(a)):(x.min?hmTxt(x.min):"")+(a==null?" · без времени":"")));
+  rest.slice(0,5).forEach((x)=>{const a=hmOf(x.at),lx=a!=null&&dlM(a)<f.now,r=el("div","hero-r"+(lx?" late":"")+prioCls(x));r.dataset.hid=x.id;
+    r.append(el("span","hero-at",a!=null?x.at:"—"),el("b",null,(isPick(x,day)?(x.pick.star?"★ ":"◆ "):"")+x.name),el("small",null,(x.min?hmTxt(x.min):"")+(lx?" · не сделано":a==null?" · без времени":"")));
     r.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(x)};nx.appendChild(r)});
-  if(rest.length>6)nx.appendChild(el("small","hero-more","ещё "+(rest.length-6)));
+  if(rest.length>5)nx.appendChild(el("small","hero-more","ещё "+(rest.length-5)));
   if(rest.length)b.appendChild(nx);return b}
 /* «Круг» в новом блоке: вместо «Важного», «Без времени» и трёх цифр — день по порядку и полоска загрузки */
 function dlAgenda(s,f,stop){const day=f.day,all=dlTasks(day).filter((t)=>!t.tpl&&!t.link&&!t.archived),tm=all.filter((t)=>hmOf(t.at)!=null).sort((a,b)=>dlM(hmOf(a.at))-dlM(hmOf(b.at))),

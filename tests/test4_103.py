@@ -21,19 +21,19 @@ with sync_playwright() as p:
     assert pg.locator(H).count() == 1 and pg.locator('#view .hnow, #view .hnx').count() == 0
     # опоздавшее — первым и крупно; дальше по порядку, без времени — в конце
     assert pg.locator(H + ' .hero-n').inner_text() == 'Первое дело' and 'главное на сегодня' in pg.locator(H + ' .hero-sub').inner_text()
-    assert 'опоздание' in pg.locator(H + ' .hero-tx small').inner_text() and pg.locator(H + ' .hn-t').inner_text() == '30:00'
+    assert 'было в ' in pg.locator(H + ' .hero-tx small').inner_text() and pg.locator(H + ' .hn-t').inner_text() == '30:00'
     assert [r.split('\n')[1] for r in pg.locator(H + ' .hero-r').all_inner_texts()] == ['Второе дело', 'Третье дело', 'Без времени']
     assert 'осталось 4 задачи' in pg.locator(H + ' .hero-left').inner_text()
     # большой круг запускает таймер и не затирается тикающим временем
     pg.click(H + ' .hero-play'); pg.clock.run_for(1300)
     assert ev("()=>!!byId('a').tm.run") and pg.locator(H + ' .hero-n').inner_text() == 'Первое дело' and 'run' in pg.locator(H).get_attribute('class')
     pg.click(H + ' .hero-play'); w(); assert not ev("()=>byId('a').tm.run")
-    # «Позже» — после следующей задачи; Cmd+Z возвращает
-    at0 = ev("()=>byId('a').at"); pg.click(H + ' .hero-b.later'); w()
-    assert ev("()=>hmOf(byId('a').at)===hmOf(byId('b').at)+30") and pg.locator(H + ' .hero-n').inner_text() == 'Первое дело'   # таймер на паузе — задача остаётся текущей
+    # «Позже» — после следующей задачи (и перерыв после неё); отложенная перестаёт быть текущей; Cmd+Z возвращает. Подробно — test4_114
+    at0 = ev("()=>byId('a').at"); pg.click(H + ' .lv-b.later'); w(); pg.locator('.pop button', has_text='После «Второе дело»').click(); w()
+    assert ev("()=>hmOf(byId('a').at)===hmOf(byId('b').at)+40") and pg.locator(H + ' .hero-n').inner_text() == 'Второе дело'
     ev("()=>undoNow()"); w(); assert ev("()=>byId('a').at") == at0
     # «Сделано» — следующая становится текущей
-    pg.click(H + ' .hero-b.ok'); w()
+    pg.click(H + ' .lv-b.ok'); w()
     assert ev("()=>byId('a').done") and pg.locator(H + ' .hero-n').inner_text() == 'Второе дело'
     # «Круг»: тот же блок, день по порядку (сделанное бледное), полоска загрузки; ручки и строки круга на месте
     pg.click(H + ' [data-hero=dial]'); w()

@@ -28,7 +28,7 @@ function startT(t){if(t.box){const k=S.tasks.find((x)=>x.link===t.id&&!x.done);i
   if(!t.tm){const sw=!t.min;t.tm={run:true,sw,end:NOW()+(sw?0:t.min*60000),left:0,seg:NOW(),rang:false}}
   else if(!t.tm.run){t.tm.run=true;t.tm.end=NOW()+t.tm.left;t.tm.seg=NOW()}
   if(t.type==="работа"&&!t.done)t.status="doing";
-  t.tm.at=NOW();save();tick();if(t.type==="работа")render();
+  t.tm.at=NOW();delete t.tm.off;save();tick();if(t.type==="работа")render();
   else if(S&&UI.view==="home")render();   /* на Главной «Сейчас» и круг сразу показывают идущий таймер */
   try{nowPaint()}catch{}}
 function toggleT(t){logA((t.tm&&t.tm.run?"пауза ":"старт ")+nmq(t));if(t.tm&&t.tm.run){pauseT(t);save();tick();if(t.type==="работа")render()}else startT(t)}

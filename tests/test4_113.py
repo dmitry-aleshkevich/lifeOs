@@ -2,8 +2,8 @@
 import os
 from playwright.sync_api import sync_playwright
 from paths import URL
-CLOUD = """(()=>{const bc=new BroadcastChannel('fake'),subs={},K='fake:';bc.onmessage=(e)=>(subs[e.data]||[]).forEach(f=>f());
-const get=(id)=>{const r=localStorage.getItem(K+id);return r?JSON.parse(r):null},put=(id,d)=>{localStorage.setItem(K+id,JSON.stringify(d));bc.postMessage(id)};
+CLOUD = """(()=>{const bc=new BroadcastChannel('fake'),subs={},mem={},K='fake:';bc.onmessage=(e)=>{mem[e.data[0]]=e.data[1];(subs[e.data[0]]||[]).forEach(f=>f())};   /* документ едет в самом сообщении: localStorage в соседнюю страницу доходит позже сигнала */
+const get=(id)=>{const r=mem[id]||localStorage.getItem(K+id);return r?JSON.parse(r):null},put=(id,d)=>{const r=JSON.stringify(d);mem[id]=r;localStorage.setItem(K+id,r);bc.postMessage([id,r])};
 const on=(id,f)=>(subs[id]=subs[id]||[]).push(f);window.__cloud={get,put};
 if(location.pathname.includes('/v4/')){const doc=(id)=>({set:async(d)=>put(id,d),onSnapshot:(cb)=>{const f=()=>{const d=get(id);cb({exists:!!d,data:()=>d})};on(id,f);setTimeout(f,0);return()=>{}}});
   window.claude={use:async(n)=>n==='db'?{collection:()=>({doc,onSnapshot:()=>()=>{}})}:null};
@@ -70,7 +70,7 @@ with sync_playwright() as p:
     r = ev("()=>{const t=S.tasks[S.tasks.length-1];return [S.tasks.length,t.name,t.at,t.min,t.where,t.due===dayOf(NOW()+864e5),byId('c').tm.run]}"); assert r == [n + 1, 'позвонить маме', '09:00', 10, 'tomorrow', True, True], r
     card.wait_for(state='visible', timeout=3000)
     # запись сделана вчера при закрытом LifeOS: «завтра» — это сегодня, и второй раз она не создаётся; таймер опоздавшим нажатием не запускается
-    r = ev("""()=>{const at=Date.now()-864e5,d={items:[{id:'n1',at,act:'new',name:'завтра купить хлеб'},{id:'s1',at,act:'start',item:'b'},{id:'x1',at:Date.now(),act:'new',name:'  '}]},k=S.tasks.length;macActsApply(d);S.macSeen=[];macActsApply(d);
+    r = ev("""()=>{const at=Date.now()-864e5,d={items:[{id:'n1',at,act:'new',name:'завтра купить хлеб'},{id:'s1',at,act:'start',item:'b'},{id:'x1',at:Date.now(),act:'new',name:'  '}]},k=S.tasks.length;macActsApply(d);const was=S.macSeen.slice();S.macSeen=[];macActsApply(d);S.macSeen=was;
       const t=byId('mac-n1');return [S.tasks.length-k,t.name,t.where,t.due===dayISO(),byId('b').tm,window.__off||0]}"""); assert r == [1, 'купить хлеб', 'today', True, None, 0], r
     ev("()=>{const t=(id,n)=>Object.assign(task({name:n,min:5}),{id,type:'дела',routine:'morning',where:'today'});S.tasks.push(t('m3','Душ'),t('m4','Чай'),t('m5','Зарядка'));S.day.phase='morning';F.on=false;saveF();startT(byId('m3'))}"); m.wait_for_timeout(700)
     # утром кружок у другой задачи тоже не сбивает идущую
@@ -94,13 +94,17 @@ with sync_playwright() as p:
     m.evaluate("()=>{memo={day:dayOf(now())};paint()}"); n1.locator('.ok').click(); assert m.locator('#name').inner_text() == 'Созвон' and not n1.is_visible(); m.wait_for_timeout(800)
     assert ev("()=>[byId('a').tm.run,byId('d').tm.run]") == [False, True] and m.locator('#name').inner_text() == 'Созвон' and cloud('mac-view')['cur']['id'] == 'd'
     ev("()=>complete(byId('d'))"); m.wait_for_timeout(800); assert ev("()=>byId('a').tm.run") is True and m.locator('#name').inner_text() == 'Монтаж'
-    # крестик убирает насовсем
+    # крестик прячет: до начала дела, после начала — на час (п. 149, подробно — test4_115)
     ev("()=>{const t=byId('c');t.at=(%s)(3e5);save()}" % hm); n1.wait_for(state='visible', timeout=8000); n1.locator('.ic').click(); m.wait_for_timeout(1200); assert not n1.is_visible()
     # вечер: ждёт конца фокуса, потом «Начать вечер» открывает «Закрыть день»
     assert ev("()=>{const e=macEve();return [e.on,e.at===eveHm(eveRel()),e.min>=7]}") == [True, True, True]; m.wait_for_timeout(2500)
     eve = "()=>{const d=__cloud.get('bot-app');d.updatedAt=Date.now();d.eve={on:true,at:(%s)(-6e4),usual:'21:00',n:2,min:40};__cloud.put('bot-app',d)}" % hm
     ev(eve); m.wait_for_timeout(700); assert 'вечер' not in m.locator('#notes').inner_text()
-    ev("()=>{pauseT(byId('a'));save()}"); m.wait_for_timeout(2500); ev(eve); n1.wait_for(state='visible', timeout=3000); assert 'Пора начинать вечер' in n1.inner_text() and '2 дела, примерно 40 мин' in n1.inner_text()
+    ev("()=>{pauseT(byId('a'));save()}"); m.wait_for_timeout(2500)
+    for _ in range(5):   # LifeOS сам пишет bot-app и может перекрыть подложенный вечер — подкладываем снова
+        ev(eve); m.wait_for_timeout(400)
+        if n1.is_visible(): break
+    assert 'Пора начинать вечер' in n1.inner_text() and '2 дела, примерно 40 мин' in n1.inner_text()
     n1.locator('.ok').click(); m.wait_for_timeout(800); assert ev("()=>[S.day.phase,!!S.day.close,macEve().on]") == ['evening', True, False] and not n1.is_visible()
     # LifeOS сегодня не открывали: вчерашнее «Завтра» — это сегодня, вчерашнее «Сегодня» не напоминает
     r = m.evaluate("()=>{const k=today;today={...k,day:plusDay(dayOf(now()),-1),eve:{on:false,at:'01:00',usual:'21:15',n:3,min:9},tasks:[{id:'q',name:'Врач',type:'дела',where:'tomorrow'},{id:'w',name:'Старое',type:'дела',where:'today'}]};const x=todays();today=k;return [x.tasks.map(t=>t.name),x.eve.at,x.eve.on]}"); assert r == [['Врач'], '21:15', True], r

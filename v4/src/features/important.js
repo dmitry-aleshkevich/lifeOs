@@ -123,7 +123,7 @@ function pickStrip(host,type,thin){
   for(let i=rest.length;i<2;i++)row.appendChild(slot(null,false));
   w.appendChild(row);
   const carry=pickCarry(type);
-  if(carry.length&&!(S.day.pkNo&&S.day.pkNo[type])){const c=el("div","pk-carry");
+  if(carry.length&&!lvAskRows().length&&!(S.day.pkNo&&S.day.pkNo[type])){   /* 20.12: пока открыт вопрос «Вчера осталось», второго не задаём */const c=el("div","pk-carry");
     c.appendChild(el("span",null,"Вчера не сделано: "+carry.map((t)=>t.name).join(", ")));
     const a=el("button","chipb on","Перенести в важные"),n=el("button","chipb","Нет");a.type=n.type="button";a.onclick=()=>pickCarryAll(type);n.onclick=()=>pickCarryNo(type);
     c.append(a,n);w.appendChild(c)}

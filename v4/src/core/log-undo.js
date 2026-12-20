@@ -7,10 +7,11 @@ const nmq=(t)=>"«"+String(t&&t.name||"").slice(0,40)+"»";
 let BATCH=false;
 const undo=[];
 /* 13.12: в снимке и порядок этапов проектов (p.parts) — перестановку этапов тоже отменяет Cmd+Z */
-const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null])});   /* 14.12: и страница проекта (p.info) */
+const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null]),dy:S.day?{i:S.day.iso,ask:S.day.ask||null}:null});   /* 14.12: и страница проекта (p.info) */
 function pushUndo(){if(BATCH)return;const j=snap();if(undo[undo.length-1]!==j){undo.push(j);if(undo.length>20)undo.shift()}}
 function undoNow(){const j=undo.pop();if(!j)return;logA("отмена");const o=JSON.parse(j);
-  if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa,inf])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts;if(inf!==undefined){if(inf)p.info=inf;else delete p.info}})}save();render()}
+  if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa,inf])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts;if(inf!==undefined){if(inf)p.info=inf;else delete p.info}});
+  if(o.dy&&S.day&&o.dy.i===S.day.iso)S.day.ask=o.dy.ask}save();render()}   /* 20.12: и вопрос «Вчера осталось» */
 document.addEventListener("keydown",(e)=>{
   const tg=e.target,typing=tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable);
   if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&!typing){e.preventDefault();undoNow()}

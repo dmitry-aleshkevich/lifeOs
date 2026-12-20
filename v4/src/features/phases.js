@@ -12,13 +12,14 @@ function dayRoll(){
     S.tasks.forEach((t)=>{const m=t.tm;if(!m||!m.run||t.routine)return;
       const cap=Math.max(0,(t.min||10)*60000-(t.acc||0));m.seg=Math.max(m.seg,NOW()-cap);pauseT(t);m.left=Math.max(0,m.left||0)});
     if(wasOpen){S.days=S.days||{};(S.days[S.day.iso]=S.days[S.day.iso]||{}).auto=1}}   /* вчерашний день закрылся сам */
-  if(S.day.iso){   /* новый день: «Завтра» и задачи с сегодняшней датой — в «Сегодня»; невыполненные со вчера остаются в «Сегодня» с красной пометкой */
+  const left=S.day.iso?lvLeft(iso):[];   /* 20.12 (п. 149): «Вчера осталось» — features/live.js */
+  if(S.day.iso){   /* новый день: «Завтра» и задачи с сегодняшней датой — в «Сегодня»; невыполненные со вчера остаются в «Сегодня» с пометкой и вопросом */
     const cand=(t)=>t.type==="дела"&&!t.done&&live(t);
     S.tasks.forEach((t)=>{if(cand(t)&&t.where==="today")t.carry=(+t.carry||0)+1});   /* 11.12: число — какой день переносится (вечер спросит на третий) */
     S.tasks.forEach((t)=>{if(cand(t)&&t.where!=="today"&&(t.where==="tomorrow"||t.due===iso)){t.where="today";if(t.due&&t.due<iso)t.due=iso}})}
   if(S.day.iso&&typeof pvRoutineRecord==="function")pvRoutineRecord(S.day.iso);   /* 12.12 (п. 75): рутины дня — в историю для планировщика */
   if(S.day.iso)S.tasks.filter((t)=>t.routine).forEach((t)=>Object.assign(t,{done:false,doneAt:0,spent:0,acc:0,sessions:0,tm:null,archived:false}));
-  S.day.iso=iso;S.day.back=wasOpen;S.day.mdone=0;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};S.day.close=null;S.day.plan=null;
+  S.day.iso=iso;S.day.back=wasOpen;S.day.mdone=0;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};S.day.close=null;S.day.plan=null;S.day.was=null;lvLeftAsk(left);
   /* 11.12 (п. 51): план со вчерашнего вечера — версии утра и вечера, отметка «решено вчера» */
   if(S.next&&S.next.d===iso){const nx=S.next;S.day.plan={at:+nx.at||0,morning:nx.morning||"",evening:nx.evening||""};
     ["morning","evening"].forEach((k)=>{const sc=(S.scen||[]).find((x)=>x.kind===k),v=sc&&nx[k]&&sc.versions.find((x)=>x.id===nx[k]);if(v)scenApply(sc,v,k==="evening",true)})}
@@ -70,7 +71,8 @@ function morningScreen(v){
   if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
   w.appendChild(el("div","hub-step","1 · Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
-  {const s2=el("div","hub-step","2 · Важное ");const i2=icoEl("info",14,"hs-i");i2.title="Одно главное и два важных";s2.appendChild(i2);w.appendChild(s2)}
+  {const a=lvAskCard();if(a){w.appendChild(el("div","hub-step","2 · Вчера осталось"));w.appendChild(a)}}   /* 20.12 (п. 149): сначала решить про вчерашнее, потом выбирать важное */
+  {const s2=el("div","hub-step",(lvAskRows().length?"3":"2")+" · Важное ");const i2=icoEl("info",14,"hs-i");i2.title="Одно главное и два важных";s2.appendChild(i2);w.appendChild(s2)}
   {const q=dailyQs();if(q)w.appendChild(q)}   /* 10.12: два вопроса дня — здесь, рядом с тройкой (с Главной убраны) */
   pickStrip(w,"all");try{morningPlanMarks(w)}catch(e){console.error(e)}
   const go=button("hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.id="mgo";go.onclick=morningStart;w.appendChild(go);

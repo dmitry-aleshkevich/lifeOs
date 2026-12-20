@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LifeOS 5.0 · живой макет «День»</title>
+<!-- Макет на выдуманных делах. Ничего не сохраняет и не связан с базой. Правила ленты — функция flow(): чистый расчёт, отдельно от экрана -->
+<style>
+:root{--bg:#101212;--p:#181b1b;--c:#1f2323;--c2:#262b2b;--ink:#f1f4f3;--mut:#a9b2b0;--dim:#818a88;--line:#ffffff14;--line2:#ffffff24;--acc:#F0703C;--work:#4C8DF0;--done:#6FD49B;--eve:#a98bff;--gold:#E8C547}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}svg{display:block;flex:none}
+#app{display:grid;grid-template-columns:72px minmax(0,1fr);gap:24px;max-width:1440px;margin:0 auto;padding:20px 24px 96px;min-height:100vh}
+.rail{background:var(--p);border:1px solid var(--line);border-radius:28px;padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:8px;position:sticky;top:20px;height:calc(100vh - 116px);min-height:420px}
+.rail span{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--dim)}.rail span.on{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--acc)}.rail span:last-child{margin-top:auto}
+.top{display:flex;align-items:center;gap:20px;margin:6px 0 20px;min-height:52px}.top h1{font-size:26px;line-height:32px;letter-spacing:-.02em;margin:0;font-weight:750}.top h1 small{color:var(--mut);font-size:26px;font-weight:400;margin-left:10px}
+.cap{margin-left:auto;width:330px}.cap p{margin:0 0 7px;display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.cap p b{color:var(--ink);font-weight:600}.cap p .bad{color:var(--acc);font-weight:650}
+.cap div{height:6px;border-radius:3px;background:#ffffff14;overflow:hidden;display:flex}.cap i{display:block;height:6px}.cap .w{background:var(--work)}.cap .d{background:var(--done)}.cap .x{background:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:21px;background:var(--c2);font-weight:650;font-size:14px;white-space:nowrap;transition:background .15s}.btn:hover{background:#323838}
+.btn.main{background:var(--ink);color:#101212}.btn.main:hover{background:#fff}.btn.hot{background:var(--acc);color:#1c0c05}.btn.line{background:none;box-shadow:inset 0 0 0 1px var(--line2)}.btn.line:hover{background:#ffffff0d}.btn .chv{opacity:.6;margin:0 -4px 0 -3px}
+.cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:20px;align-items:start}
+.now{border-radius:28px;border:1px solid color-mix(in srgb,var(--acc) 38%,transparent);background:radial-gradient(120% 150% at 0 0,color-mix(in srgb,var(--acc) 21%,transparent),transparent 60%),var(--p);padding:24px 28px 26px;position:relative}
+.now.calm{border-color:var(--line2);background:var(--p)}
+.kick{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:650;color:var(--acc);min-height:28px}.kick .chip{margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:13px;background:#ffffff12;color:var(--mut);font-size:13px;font-weight:550;white-space:nowrap}.chip.fix{color:var(--ink)}.chip.hot{background:color-mix(in srgb,var(--acc) 24%,transparent);color:#ffb493}
+.now h2{font-size:36px;line-height:42px;letter-spacing:-.022em;font-weight:780;margin:14px 0 6px;text-wrap:balance}.now .sub{color:var(--mut);font-size:16px;margin:0;min-height:22px}.now .sub em{font-style:normal;color:#ffb493}
+.tm{display:flex;align-items:center;gap:18px;margin:24px 0 26px}.play{width:64px;height:64px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center}.play.run{background:var(--acc);color:#1c0c05}.play:hover{filter:brightness(.94)}
+.tm b{display:block;font-size:46px;line-height:48px;font-weight:300}.tm small{display:block;color:var(--mut);font-size:14px;margin-top:3px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;position:relative}.acts .btn{height:46px;border-radius:23px;padding:0 20px;font-size:15px}
+.menu{position:absolute;z-index:20;top:calc(100% + 10px);left:0;width:344px;background:#232828;border:1px solid var(--line2);border-radius:20px;padding:8px;box-shadow:0 24px 60px #000a}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 14px;border-radius:13px;font-weight:600}.menu button:hover:not([disabled]){background:#ffffff12}.menu button span{flex:1}.menu button small{font-size:13px;font-weight:500;color:var(--mut)}.menu button[disabled]{cursor:default;color:var(--dim)}.menu button[disabled] small{color:var(--dim)}
+.menu .days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px 6px 8px}.menu .days button{min-height:38px;padding:0;justify-content:center;background:#ffffff0f;border-radius:11px;font-size:14px}.menu hr{border:0;border-top:1px solid var(--line);margin:6px 8px}
+.under{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;margin-top:20px}.box{background:var(--p);border:1px solid var(--line);border-radius:24px;padding:16px 20px 18px}.box h3{margin:0 0 12px;font-size:15px;font-weight:650;display:flex;justify-content:space-between}.box h3 span{color:var(--mut);font-weight:450}
+.hab{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;font-size:14px}.hab button{display:flex;align-items:center;gap:9px}.hab i,.ck{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #66706e;flex:none;display:grid;place-items:center;color:transparent}.hab .on i,.ck.on{background:var(--done);box-shadow:none;color:#0f2016}.hab .on{color:var(--mut)}
+.box p{margin:0;font-size:14px;line-height:20px;color:var(--mut)}.box p b{display:block;color:var(--ink);font-weight:600}
+.lane{background:var(--p);border:1px solid var(--line);border-radius:28px;padding:18px 12px 14px}
+.lane header{display:flex;align-items:center;justify-content:space-between;padding:0 12px 10px;font-weight:650;font-size:16px}.lane header button{color:var(--mut);font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+.nowline{display:flex;align-items:center;gap:10px;height:24px;margin:0 12px 6px;color:var(--acc);font-size:13px;font-weight:700}.nowline::after{content:"";flex:1;height:2px;border-radius:1px;background:var(--acc)}
+.row{display:grid;grid-template-columns:54px 4px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;padding:5px 12px;border-radius:14px;position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--p)}
+.row:hover{background:#ffffff0b}.row time{color:var(--mut);font-size:14px;text-align:right}.row.fix{cursor:default}.row.fix time{color:var(--ink);font-weight:650}.row>i{align-self:stretch;border-radius:2px;background:var(--done);min-height:24px;margin:3px 0}.row.work>i{background:var(--work)}
+.row .t{min-width:0}.row .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t b svg{display:inline;vertical-align:-2px;margin-right:5px;color:var(--acc)}.row .t small{display:block;font-size:13px;color:var(--mut);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .t small.hot{color:#ffb493}
+.row .e{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;white-space:nowrap}.row .q{display:none;gap:4px}.row:hover .q{display:flex}.row:hover .e>span:not(.keep){display:none}.q button{width:30px;height:30px;border-radius:15px;background:#ffffff14;display:grid;place-items:center;color:var(--ink)}.q button:hover{background:#ffffff2b}
+.row.cur{background:color-mix(in srgb,var(--acc) 13%,var(--p))}.row.drag{z-index:9;background:#2a3030;box-shadow:0 14px 34px #0009;cursor:grabbing}
+.gap{display:flex;align-items:center;gap:12px;padding:5px 12px 5px 78px;color:var(--dim);font-size:13px}.gap::after{content:"";flex:1;border-top:1px dashed #ffffff1f}
+.evening{display:flex;align-items:center;gap:10px;margin:8px 12px 2px;color:var(--eve);font-size:13px;font-weight:650}.evening::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--eve) 45%,transparent)}
+.over{margin:12px 4px 2px;border:1px dashed color-mix(in srgb,var(--acc) 55%,transparent);border-radius:18px;padding:12px 14px 10px}.over h4{margin:0 0 6px;font-size:14px;font-weight:650;display:flex;align-items:center;justify-content:space-between;color:#ffb493}.over h4 .btn{height:32px;font-size:13px;padding:0 14px;color:var(--ink)}.over div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}.over div small{color:var(--mut);font-size:13px;white-space:nowrap}
+.doneL{padding:0 12px 8px}.doneL div{display:flex;gap:12px;font-size:14px;color:var(--dim);padding:3px 0}.doneL div span:first-child{width:54px;text-align:right}.doneL div b{font-weight:450;text-decoration:line-through;flex:1}
+.ask h2{font-size:28px;line-height:34px;margin:10px 0 4px}.ask .sub{font-size:15px}.ask ul{list-style:none;margin:18px 0 18px;padding:0}.ask li{display:flex;align-items:center;gap:14px;padding:11px 0;border-top:1px solid var(--line)}.ask li>div:first-child{flex:1;min-width:0}.ask li b{display:block;font-weight:600;line-height:21px}.ask li small{color:var(--mut);font-size:13px}.ask li small.hot{color:#ffb493}
+.sg{display:inline-flex;background:#0f1111;border-radius:13px;padding:3px;gap:2px}.sg button{height:32px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}.sg button:hover{color:var(--ink)}.sg .on{background:var(--c2);color:var(--ink)}.sg .on.ok{background:color-mix(in srgb,var(--done) 26%,var(--c));color:#b4f0cd}
+.ask footer{display:flex;gap:10px}.many h2{font-size:26px}.many ul{margin:12px 0 14px}.many li{padding:5px 0}.many li>div:first-child{display:flex;align-items:baseline;gap:10px}.many li b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.many li small{white-space:nowrap}.many li.th>div:first-child{display:block}.many .sg button{height:29px;padding:0 10px}
+.veil{position:fixed;inset:0;background:#080909c9;z-index:40;display:grid;place-items:center;padding:24px}.dlg{width:min(920px,100%);background:#1b1f1f;border:1px solid var(--line2);border-radius:30px;padding:28px 30px 26px;box-shadow:0 40px 90px #000c}
+.dlg h2{margin:0 0 4px;font-size:28px;letter-spacing:-.02em}.dlg header{display:flex;align-items:flex-end;gap:20px;margin:0 0 20px}.dlg header p{margin:0;color:var(--mut)}.bed{margin-left:auto;flex:none}.bed small{display:block;font-size:13px;color:var(--mut);margin:0 0 6px 4px}.two{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.two section{background:var(--p);border:1px solid var(--line);border-radius:20px;padding:14px 8px 10px;min-height:300px}.two h3{margin:0 0 6px;padding:0 12px;font-size:15px;display:flex;justify-content:space-between}.two h3 span{color:var(--mut);font-weight:450;font-size:14px}
+.mv{display:grid;grid-template-columns:48px 4px minmax(0,1fr) auto 22px;gap:10px;align-items:center;width:100%;padding:8px 12px;border-radius:12px;font-size:14px}.mv:hover{background:#ffffff0d}.mv time{color:var(--mut);text-align:right}.mv i{width:4px;height:20px;border-radius:2px;background:var(--done)}.mv.work i{background:var(--work)}.mv b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mv b svg{display:inline;vertical-align:-2px;color:var(--acc);margin-right:4px}.mv small{color:var(--mut)}.mv>svg{color:var(--dim)}.mv:hover>svg{color:var(--ink)}.mv.lock>svg{visibility:hidden}.mv.tom{grid-template-columns:4px minmax(0,1fr) auto 22px}
+.dlg footer{display:flex;gap:10px;margin-top:20px;align-items:center}.dlg footer span{color:var(--mut);font-size:14px;margin-left:auto}
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);background:#2b3131;border:1px solid var(--line2);border-radius:22px;padding:10px 12px 10px 18px;display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:.22s;z-index:60;font-size:14px;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toast button{font-weight:650;color:var(--acc);padding:2px 8px}
+#demo{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#2d3434;border:1px solid #ffffff2e;border-radius:26px;padding:6px 8px 6px 18px;z-index:50;box-shadow:0 16px 44px #000a;font-size:14px;white-space:nowrap}#demo span{color:var(--mut);margin-right:6px}#demo button{height:38px;padding:0 14px;border-radius:19px;font-weight:600}#demo button:hover{background:#ffffff1c}
+body.shot #demo,body.shot #toast{display:none}body.shot #app{padding-bottom:20px}body.shot .rail{height:calc(100vh - 40px)}
+@media(max-width:1060px){.cols{grid-template-columns:1fr}.cap{width:220px}#demo{max-width:calc(100vw - 20px);overflow-x:auto}}
+@media(max-width:760px){#app{grid-template-columns:1fr;padding:12px 12px 100px}.rail{display:none}.top{flex-wrap:wrap}.cap{width:100%;margin:0}.under{grid-template-columns:1fr}.now{padding:18px}.now h2{font-size:28px;line-height:34px}.two{grid-template-columns:1fr}.dlg header{display:block}.bed{margin-top:14px}.ask li{flex-wrap:wrap}.top h1 small{display:block;margin:0;font-size:18px}.sg{flex-wrap:wrap}.ask li>div:first-child{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="app"></div><div id="layer"></div><div id="toast" role="status"></div>
+<div id="demo"><span>Макет. Что, если…</span><button data-d="30">прошло 30 мин</button><button data-d="60">прошёл час</button><button data-d="away">меня не было 2 часа</button><button data-d="skip">забил до 18:30</button><button data-d="next">новый день</button><button data-d="reset">сначала</button></div>
+<script>
+/* ===== Правила ленты (чистый расчёт, без экрана) =====
+   Дело: min — сколько длится; одно из трёх правил: fix — ровно в это время; till — успеть до; ничего — по очереди.
+   from — «не раньше» (после «Позже»); pin — «через 30 минут»; star — главное; carry — сколько дней переносится. Время — минуты от полуночи, вечер 25*60 = 01:00. */
+const END=25*60;
+const up5=(m)=>Math.ceil(m/5)*5,air=(t)=>t.min>=30?10:5,last=(t)=>t.till-t.min;
+function flow(now,tasks,run,end=END){
+  const open=tasks.filter((t)=>t.st==="open"),rows=[],over=[],r=run&&open.find((x)=>x.id===run);let t=now,rest=null;
+  const hard=open.filter((x)=>x.fix!=null&&x!==r).map((x)=>({x,at:x.fix})).sort((a,b)=>a.at-b.at);
+  const put=(x,at,o)=>{rows.push(Object.assign({t:x,from:at,to:at+x.min},o));t=Math.max(t,up5(at+x.min+air(x)))};
+  /* первое место, где дело длиной len помещается между жёсткими */
+  const slot=(z,len)=>{for(const h of hard)if(z+len>h.at&&z<h.at+h.x.min)z=up5(h.at+h.x.min+air(h.x));return z};
+  /* то, что делаешь сейчас; созвон разрезает его, остаток встаёт сразу после */
+  if(r){const h=hard.find((h)=>h.at>now&&h.at<now+r.min);
+    if(h){rows.push({t:r,from:now,to:h.at});rest=Object.assign({},r,{min:Math.max(5,r.min-(h.at-now)),cont:true,till:null,pin:null,from:null});t=h.at}else put(r,now)}
+  /* созвон, который уже идёт */
+  while(hard.length&&hard[0].at<=now){const h=hard.shift(),to=h.at+h.x.min;rows.push({t:h.x,from:now,to,clash:rows.length>0});if(!r)t=Math.max(t,up5(to+air(h.x)))}
+  const q=open.filter((x)=>x!==r&&x.fix==null);if(rest)q.unshift(rest);
+  /* «через 30 минут»: место держим, но созвон и срок важнее */
+  q.filter((x)=>x.pin!=null&&x.pin>t).sort((a,b)=>a.pin-b.pin).forEach((x)=>{const at=slot(Math.max(t,x.till!=null?Math.min(x.pin,last(x)):x.pin),x.min);
+    if(at+x.min<=end&&(x.till==null||at+x.min<=x.till)){hard.push({x,at});hard.sort((a,b)=>a.at-b.at);q.splice(q.indexOf(x),1)}});
+  /* успеют ли все «успеть до», если следующее свободное время — z */
+  const allIn=(z,skip)=>{for(const d of q.filter((x)=>x!==skip&&x.till!=null&&slot(t,x.min)+x.min<=x.till).sort((a,b)=>last(a)-last(b))){z=slot(Math.max(z,d.from||0),d.min);if(z+d.min>d.till)return false;z=up5(z+d.min+air(d))}return true};
+  let guard=0;while((hard.length||q.length)&&guard++<999){
+    const h=hard[0],lim=h?h.at:Infinity;
+    if(h&&t>=h.at){hard.shift();put(h.x,h.at,rows.some((p)=>p.to>h.at)?{clash:true}:null);continue}
+    const can=q.filter((x)=>(x.from||0)<=t&&t+x.min<=lim&&t+x.min<=end&&(x.till==null||t+x.min<=x.till));
+    /* порядок твой; меняем, только если иначе кто-то не успеет к своему сроку */
+    let x=can[0],why="";const ok=(c)=>allIn(up5(t+c.min+air(c)),c);
+    if(x&&!ok(x)){const u=can.filter((c)=>c.till!=null).sort((a,b)=>last(a)-last(b))[0],f=Math.min(...q.filter((c)=>c.till!=null&&c.from>t).map((c)=>c.from)),w=f<Infinity&&allIn(f,null);
+      const y=u&&u!==x&&ok(u)?u:can.find(ok)||(w?null:u);if(y&&y!==x&&y.till!=null)why="поднял: иначе не успеешь до "+hm(y.till);x=y}
+    if(x){q.splice(q.indexOf(x),1);put(x,t,why?{why}:null);continue}
+    const nx=Math.min(lim,...q.map((c)=>c.from||0).filter((f)=>f>t));
+    if(nx<Infinity&&(nx<end||nx===lim)){if(nx-t>=15)rows.push({gap:true,from:t,to:nx});t=nx;continue}
+    q.forEach((c)=>over.push({t:c,late:c.till!=null&&t+c.min>c.till&&c.till<end}));q.length=0}
+  return {rows,over,end:t}}
+const hm=(m)=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const dur=(m)=>m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+String(m%60).padStart(2,"0"):"");
+/* время прошло, а ответа нет: ровно — кончилось; успеть до — уже не влезает */
+const gone=(t,now)=>t.st==="open"&&(t.fix!=null?now>=t.fix+t.min:t.till!=null&&now+t.min>t.till);
+/* «Перестроить»: текущее на месте, за ним главное, срочное и остальное в своём порядке; что не влезло — на завтра */
+function rebuildOrder(tasks,run){const k=(t)=>t.id===run?0:t.star?1:t.till!=null?2:3;return tasks.map((t,i)=>({t,i})).sort((a,b)=>k(a.t)-k(b.t)||(k(a.t)===2?last(a.t)-last(b.t):a.i-b.i)).map((x)=>x.t)}
+</script>
+<script>
+/* ===== Экран ===== */
+const I={home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',dela:'<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>',work:'<rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/>',habits:'<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4h-4"/><path d="m9 12 2 2 4-4"/>',stats:'<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="15.5" y="4.5" width="3" height="12.5" rx="1"/>',chat:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',next:'<path d="M5 12h13.5M13 6l6 6-6 6"/>',out:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15.2h6M12.8 13l2.2 2.2-2.2 2.2"/>',chev:'<path d="m7 10 5 5 5-5"/>',auto:'<path d="M4.5 12a7.5 7.5 0 0 1 13-5.1M19.5 12a7.5 7.5 0 0 1-13 5.1"/><path d="M17.8 3.5v3.6h-3.6M6.2 20.5v-3.6h3.6"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',pin:'<path d="M9 4h6l-.8 6.2 3 2.8H6.8l3-2.8zM12 13v7"/>',star:'<path d="m12 3.6 2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.6l-5.1 2.7.98-5.68L3.75 9.6l5.7-.83z" fill="currentColor"/>',play:'<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z" fill="currentColor" stroke="none"/>',pause:'<rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" stroke="none"/>',wait:'<path d="M7 3.5h10M7 20.5h10M8 3.5v2.3a4 4 0 0 0 1.6 3.2L12 11l2.4-2a4 4 0 0 0 1.6-3.2V3.5M8 20.5v-2.3a4 4 0 0 1 1.6-3.2L12 13l2.4 2a4 4 0 0 1 1.6 3.2v2.3"/>',box:'<path d="M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM3 4.5h18V8H3zM10 12h4"/>',close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',moon:'<path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/>',ar:'<path d="m10 6 6 6-6 6"/>',al:'<path d="m14 6-6 6 6 6"/>'};
+const ico=(n,s=18)=>'<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+"</svg>";
+const DAYS=["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"],SH=["пн","вт","ср","чт","пт","сб","вс"];
+const seed=()=>({now:680,day:0,end:END,run:null,sec:0,ask:null,menu:null,dlg:null,showDone:false,hab:[1,0,0,1],tasks:[
+  {id:"bank",n:"Сходить в банк",min:45,k:"dela",till:960,shut:"банк закроется"},
+  {id:"cut",n:"Монтаж: вторая сцена",min:120,k:"work",p:"Ролик",star:1},
+  {id:"eat",n:"Поесть",min:40,k:"dela",till:1020,daily:1},
+  {id:"app",n:"Установить приложение банка",min:10,k:"dela"},
+  {id:"mail",n:"Ответить на письма",min:20,k:"dela"},
+  {id:"call",n:"Созвон с клиентом",min:30,k:"work",p:"Ролик",fix:990},
+  {id:"gym",n:"Зал",min:90,k:"dela",till:1260},
+  {id:"cover",n:"Обложка ролика",min:60,k:"work",p:"Ролик"},
+  {id:"shop",n:"Купить продукты",min:40,k:"dela",till:1320},
+  {id:"wash",n:"Закинуть стирку",min:5,k:"dela"},
+  {id:"pics",n:"Разобрать фотографии",min:60,k:"dela",carry:2}].map((t)=>Object.assign({st:"open"},t))});
+let S=seed(),PREV=null;
+const by=(id)=>S.tasks.find((t)=>t.id===id),$=(q)=>document.querySelector(q);
+const cp=(o)=>JSON.parse(JSON.stringify(o));
+/* ответ «сегодня» на дело с прошедшим сроком: срок снимается, дело встаёт первым */
+const answered=(t,v)=>{const c=Object.assign({},t);if(v==="today"){if(gone(t,S.now)){delete c.till;delete c.fix;c.front=true}}else if(v==="small"){c.min=Math.min(t.min,10);c.carry=0}else if(v==="split"){c.n=t.n+": первый шаг";c.min=Math.min(t.min,15);c.carry=0}else return null;return c};
+const live=()=>{const a=new Map((S.ask?S.ask.rows:[]).map((r)=>[r.id,r.v])),l=S.tasks.map((t)=>a.has(t.id)?answered(t,a.get(t.id)):t).filter(Boolean);return l.filter((t)=>t.front).concat(l.filter((t)=>!t.front))};
+const lane=()=>flow(S.now,live(),S.run,S.end);
+const snap=()=>{PREV=cp(S)};
+let tt=0;function toast(m){const b=$("#toast");b.innerHTML="<span>"+m+'</span><button data-a="undo">Вернуть</button>';b.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>b.classList.remove("on"),5200)}
+const q=(s)=>"«"+s+"»";
+
+/* ---- действия ---- */
+function stopRun(){if(!S.run)return;const t=by(S.run);if(t&&S.sec){t.min=Math.max(5,t.min)}S.run=null;S.sec=0}
+function start(id){snap();stopRun();const t=by(id);delete t.from;delete t.pin;S.run=id;S.sec=0;S.menu=null;toFront(id);render()}
+function pause(){snap();S.run=null;render()}
+function toFront(id){const i=S.tasks.findIndex((t)=>t.id===id);S.tasks.unshift(S.tasks.splice(i,1)[0])}
+function done(id){snap();const t=by(id);t.st="done";t.at=S.now;if(S.run===id)S.run=null;S.menu=null;render();toast(q(t.n)+" — сделано")}
+function later(s,id,mode){const t=s.tasks.find((x)=>x.id===id);if(s.run===id)s.run=null;delete t.pin;delete t.from;
+  if(mode==="30")t.pin=up5(s.now+30);
+  else if(mode==="eve")t.from=Math.max(1200,up5(s.now+60));
+  else{const r=flow(s.now,s.tasks.filter((x)=>x.st==="open"&&x.id!==id),null,s.end).rows.find((x)=>x.t);const i=s.tasks.indexOf(t);s.tasks.splice(i,1);const j=r?s.tasks.findIndex((x)=>x.id===r.t.id):-1;s.tasks.splice(j+1,0,t);if(r&&r.t.fix!=null)t.from=r.to}
+  return t}
+function doLater(id,mode){snap();const t=later(S,id,mode);S.menu=null;render();const r=lane().rows.find((x)=>x.t&&x.t.id===id);toast(q(t.n)+" → "+(r?hm(r.from):"позже"))}
+/* во что выльется «Позже»: считаем на копии дня */
+function tryLater(id,mode){const s=cp(S);later(s,id,mode);const f=flow(s.now,s.tasks,null,s.end),r=f.rows.find((x)=>x.t&&x.t.id===id);return r?r.from:null}
+function away(id,where){const t=by(id);
+  if((t.carry||0)>=2&&where==="tom"&&!(S.ask&&S.ask.type==="third")){snap();S.menu=null;S.ask={type:"third",rows:[{id,v:"small",third:1}]};if(S.run===id)S.run=null;render();return}
+  snap();send(t,where);if(S.run===id)S.run=null;S.menu=null;render();toast(q(t.n)+" → "+({tom:"завтра",no:"без даты",gone:"убрано",wait:"«Жду»"}[where]||SH[+where.slice(1)]))}
+function send(t,where){delete t.pin;delete t.from;if(where==="tom"){t.st="tom";t.carry=(t.carry||0)+1}else if(where==="no")t.st="nodate";else if(where==="gone")t.st="gone";else if(where==="wait")t.st="wait";else{t.st="date";t.on=+where.slice(1)}}
+function pass(dt,isAway){snap();$("#toast").classList.remove("on");const f=lane(),t0=S.now;S.menu=null;S.dlg=null;
+  const was=f.rows.filter((r)=>r.t&&r.from<t0+dt).map((r)=>r.t.id);S.now+=dt;
+  if(S.run&&!isAway){const r=by(S.run);if(dt>r.min)r.late=(r.late||0)+dt-r.min;r.min=Math.max(5,r.min-dt);S.sec=0}
+  const old=S.ask?S.ask.rows:[],rows=old.slice(),add=(id,v)=>{if(!rows.some((r)=>r.id===id))rows.push({id,v})};
+  S.tasks.forEach((t)=>{if(gone(t,S.now)&&S.run!==t.id)add(t.id,t.fix!=null?"done":t.shut?"tom":"today")});
+  if(isAway){was.forEach((id)=>{const t=by(id);if(t&&t.st==="open")add(id,"today")});S.run=null}
+  if(rows.length)S.ask={type:isAway?"back":S.ask&&!(S.ask.type==="third"&&rows.length>old.length)?S.ask.type:"miss",gone:isAway?dt:0,rows};
+  render()}
+function nextDay(){snap();$("#toast").classList.remove("on");S.day++;S.now=660;S.run=null;S.menu=null;S.dlg=null;S.ask=null;S.end=END;S.tasks=S.tasks.filter((t)=>!t.daily);const left=S.tasks.filter((t)=>t.st==="open");
+  left.forEach((t)=>{t.carry=(t.carry||0)+1;delete t.fix;delete t.from;delete t.pin});S.tasks=S.tasks.filter((t)=>t.st!=="done"&&t.st!=="gone");S.tasks.forEach((t)=>{if(t.st==="tom"||t.st==="date"&&t.on===S.day%7){t.st="open";delete t.from;if(t.fix!=null&&t.fix<S.now)delete t.fix}});
+  /* ежедневное (еда) не переносится: вчерашний обед не догоняют, сегодня он новый */
+  S.tasks.splice(Math.min(2,S.tasks.length),0,...seed().tasks.filter((t)=>t.daily));
+  S.hab=[0,0,0,0];if(left.length)S.ask={type:"morning",rows:left.map((t)=>({id:t.id,v:t.carry>=3?"small":"today"}))};render()}
+function askOk(){const a=S.ask;snap();S.ask=null;let d=0,tm=0,td=0;const front=[];
+  a.rows.forEach((r)=>{const t=by(r.id);if(r.v==="done"){t.st="done";t.at=S.now;d++}else if(["today","small","split"].includes(r.v)){const c=answered(t,r.v);td++;if(c.front)front.push(t.id);delete c.front;S.tasks[S.tasks.indexOf(t)]=c}else if(r.v==="tom"){send(t,"tom");tm++}else send(t,r.v)});
+  front.reverse().forEach(toFront);render();toast([d&&"сделано "+d,td&&"сегодня "+td,tm&&"завтра "+tm].filter(Boolean).join(" · ")||"Разобрано")}
+function openRebuild(){S.menu=null;$("#toast").classList.remove("on");const c=lane().rows.find((r)=>r.t),s=rebuildOrder(live().filter((t)=>t.st==="open"),S.run||c&&c.t.id),end=S.end;S.dlg={order:s.map((t)=>t.id),tom:[],end,base:end,note:""};render()}
+function rebuilt(){const d=S.dlg,h=new Set(d.tom),list=d.order.map(by).filter((t)=>!h.has(t.id));return flow(S.now,list,S.run,d.end)}
+function dlgFlip(id){const d=S.dlg,fits=()=>!rebuilt().over.some((o)=>o.t.id===id);d.note="";
+  if(!d.tom.includes(id)&&fits()){d.tom.push(id);render();return}
+  /* вернуть в сегодня: встаёт как можно позже, но так, чтобы влезло; кого вытеснит, тот уйдёт на завтра */
+  d.tom=d.tom.filter((x)=>x!==id);const was=d.order,rest=was.filter((x)=>x!==id);
+  for(let i=rest.length;i>=0;i--){d.order=[...rest.slice(0,i),id,...rest.slice(i)];if(fits()){render();return}}
+  d.order=was;d.note=q(by(id).n)+" сегодня не влезет";render()}
+function dlgEnd(m){const d=S.dlg;d.end=d.base+(m==="1"?60:0);d.note="";render()}
+function dlgOk(){const d=S.dlg,f=rebuilt();const h=new Set([...d.tom,...f.over.map((o)=>o.t.id)]);PREV=cp(Object.assign({},S,{dlg:null}));S.dlg=null;S.end=d.end;const rest=S.tasks.filter((t)=>!d.order.includes(t.id));
+  S.tasks=d.order.map(by).concat(rest);h.forEach((id)=>send(by(id),"tom"));render();toast("День перестроен"+(h.size?" · на завтра "+h.size:""))}
+
+/* ---- рисование ---- */
+const chip=(t)=>t.fix!=null?'<span class="chip fix">'+ico("pin",14)+"ровно в "+hm(t.fix)+"</span>":t.till!=null?'<span class="chip'+(S.now>=last(t)-60?" hot":"")+'">'+ico("clock",14)+"успеть до "+hm(t.till)+"</span>":"";
+function nowCard(f){
+  if(S.ask)return askCard();
+  const r=f.rows.find((x)=>x.t),g=f.rows[0];
+  if(!r)return '<section class="now calm"><div class="kick" style="color:var(--done)">На сегодня всё</div><h2>Дальше только отдых</h2><p class="sub">'+(f.over.length?"Не влезло: "+f.over.length+". Кнопка «На завтра» справа.":"Новое дело можно взять из «Дел» или надиктовать планировщику.")+"</p></section>";
+  if(g.gap)return '<section class="now calm"><div class="kick" style="color:var(--done)">Свободно '+dur(g.to-g.from)+"</div><h2>До "+hm(g.to)+" ничего не горит</h2><p class=\"sub\">Дальше "+q(r.t.n)+'. Можно отдохнуть или начать раньше.</p><div class="acts" style="margin-top:24px"><button class="btn main" data-a="start" data-id="'+r.t.id+'">'+ico("play",16)+"Начать "+q(r.t.n)+"</button></div></section>";
+  const t=r.t,on=S.run===t.id,tight=t.till!=null&&S.now>=last(t)-60,m=S.menu;
+  const sub=on&&t.late?"<em>Идёт на "+dur(t.late)+" дольше плана, лента сдвинулась сама</em>":r.why?"<em>"+r.why[0].toUpperCase()+r.why.slice(1)+"</em>":t.till!=null?(tight?"<em>Начать до "+hm(last(t))+", потом "+(t.shut||"будет поздно")+"</em>":(t.k==="work"?t.p:"Дела")+" · начать не позже "+hm(last(t))):t.fix!=null?(t.p||"Дела")+(S.now<t.fix?" · через "+dur(t.fix-S.now):""):(t.k==="work"?t.p:"Дела")+(t.star?" · главное на сегодня":"");
+  return '<section class="now"><div class="kick">'+(on?"Идёт":"Сейчас")+chip(t)+"</div><h2>"+t.n+'</h2><p class="sub">'+sub+'</p><div class="tm"><button class="play'+(on?" run":"")+'" data-a="'+(on?"pause":"start")+'" data-id="'+t.id+'" aria-label="'+(on?"Пауза":"Начать")+'">'+ico(on?"pause":"play",26)+'</button><div><b class="num" id="clock">'+clock(t)+'</b><small class="num">'+(on?"закончишь в ":"если начать сейчас, закончишь в ")+hm(S.now+t.min)+"</small></div></div>"
+   +'<div class="acts"><button class="btn main" data-a="done" data-id="'+t.id+'">'+ico("check",18)+'Сделано</button><button class="btn" data-a="menu" data-m="later" aria-expanded="'+(m==="later")+'">'+ico("next",18)+"Позже"+'<span class="chv">'+ico("chev",16)+'</span></button><button class="btn" data-a="menu" data-m="out" aria-expanded="'+(m==="out")+'">'+ico("out",18)+"Не сегодня"+'<span class="chv">'+ico("chev",16)+"</span></button>"+(m==="later"?laterMenu(t,f):m==="out"?outMenu(t):"")+"</div></section>"}
+const clock=(t)=>{const s=Math.max(0,t.min*60-(S.run===t.id?S.sec:0));return (s>=3600?Math.floor(s/3600)+":"+String(Math.floor(s%3600/60)).padStart(2,"0"):Math.floor(s/60))+":"+String(s%60).padStart(2,"0")};
+function laterMenu(t,f){const nx=f.rows.filter((r)=>r.t&&r.t.id!==t.id)[0],o=[["30","Через 30 минут"],["after",nx?"После "+q(nx.t.n):"Ниже в очереди"],["eve","Вечером"]];
+  return '<div class="menu" style="left:124px">'+o.map(([k,l])=>{const at=tryLater(t.id,k);return '<button data-a="later" data-id="'+t.id+'" data-m="'+k+'"'+(at==null?" disabled":"")+"><span>"+l+"</span><small class=\"num\">"+(at==null?(t.till!=null?(t.shut||"будет поздно"):"не влезет"):hm(at))+"</small></button>"}).join("")+"</div>"}
+function outMenu(t){return '<div class="menu" style="left:250px"><button data-a="out" data-id="'+t.id+'" data-m="tom">'+ico("next",18)+"<span>Завтра</span><small>"+DAYS[(S.day+1)%7].toLowerCase()+'</small></button><div class="days">'+[2,3,4,5,6].map((i)=>'<button data-a="out" data-id="'+t.id+'" data-m="d'+((S.day+i)%7)+'">'+SH[(S.day+i)%7]+"</button>").join("")+'</div><hr><button data-a="out" data-id="'+t.id+'" data-m="no">'+ico("box",18)+'<span>Без даты</span><small>в «Дела»</small></button><button data-a="out" data-id="'+t.id+'" data-m="wait">'+ico("wait",18)+'<span>Жду кого-то</span></button><button data-a="out" data-id="'+t.id+'" data-m="gone">'+ico("close",18)+"<span>Уже не нужно</span></button></div>"}
+function askCard(){const a=S.ask,n=a.rows.length,H={back:["Вернулся","Тебя не было "+dur(a.gone||0)+". Что успел?","Отметь сделанное. Остальное само встанет дальше по дню."],miss:["Время прошло",n>1?"Как с этими делами?":"Как с этим делом?","Ответь, и лента пересчитается."],morning:["Доброе утро",n>1?"Вчера осталось "+n+" "+(n<5?"дела":"дел"):"Вчера осталось одно дело","Решаешь один раз, и они больше не висят."],third:["Третий перенос","Что с ним делать?","Дело, которое переносят три раза, обычно слишком большое или уже не нужно."]}[a.type];
+  return '<section class="now ask'+(n>4?" many":"")+'"><div class="kick">'+H[0]+"</div><h2>"+H[1]+'</h2><p class="sub">'+H[2]+"</p><ul>"+a.rows.map((r)=>{const t=by(r.id),th=r.third||(a.type==="morning"&&t.carry>=3);
+    const why=th?'<small class="hot">'+(r.third?"переносится третий раз":t.carry+"-й день подряд")+"</small>":t.fix!=null?"<small>было в "+hm(t.fix)+"</small>":gone(t,S.now)?"<small>"+(t.shut?(S.now<t.till?t.shut:t.shut.replace("закроется","закрылся"))+" в ":"хотел до ")+hm(t.till)+"</small>":"<small>"+dur(t.min)+(t.p?" · "+t.p:"")+"</small>";
+    const o=th?[["small","10 минут"],["split","Разбить"],["wait","Жду"],["gone","Убрать"],["tom","Завтра"]]:t.fix!=null?[["done","Состоялось","ok"],["tom","Завтра"],["gone","Отменилось"]]:[["done","Сделано","ok"],["today","Сегодня"],["tom","Завтра"],["gone","Убрать"]].filter((x)=>x[0]!=="today"||!(t.shut&&gone(t,S.now)));
+    return "<li"+(th?' class="th"':"")+"><div><b>"+t.n+"</b>"+why+'</div><div class="sg">'+o.map(([v,l,c])=>'<button data-a="ask" data-id="'+t.id+'" data-m="'+v+'" class="'+(r.v===v?"on "+(c||""):"")+'" aria-pressed="'+(r.v===v)+'">'+l+"</button>").join("")+"</div></li>"}).join("")+'</ul><footer><button class="btn main" data-a="askok">Готово</button>'+(a.type==="back"?'<button class="btn" data-a="askall" data-m="done">Всё сделал</button>':"")+(a.type==="morning"&&n>1?'<button class="btn" data-a="askall" data-m="tom">Всё на завтра</button>':"")+"</footer></section>"}
+function rowHtml(r,i){const t=r.t,cur=i===0&&r.from<=S.now;
+  return '<div class="row'+(t.k==="work"?" work":"")+(t.fix!=null?" fix":"")+(cur?" cur":"")+'" data-k="'+t.id+(t.cont?"-c":"")+'" data-id="'+t.id+'" style="min-height:'+Math.round(Math.min(72,40+t.min*.22))+'px"><time class="num">'+hm(r.from)+"</time><i></i><div class=\"t\"><b>"+(t.star?ico("star",14):"")+t.n+(t.cont?": остаток":"")+"</b>"+(r.clash?'<small class="hot">накладывается на другое</small>':r.why?'<small class="hot">'+r.why+"</small>":t.fix!=null?"<small>ровно</small>":t.till!=null?"<small"+(r.to>=t.till-30&&t.till<S.end?' class="hot"':"")+">успеть до "+hm(t.till)+"</small>":"")+'</div><div class="e"><span class="num">'+dur(t.min)+"</span>"+(cur||t.cont?"":'<div class="q"><button data-a="done" data-id="'+t.id+'" title="Сделано" aria-label="Сделано">'+ico("check",16)+'</button><button data-a="first" data-id="'+t.id+'" title="Сделать сейчас" aria-label="Сделать сейчас">'+ico("play",14)+'</button><button data-a="out" data-id="'+t.id+'" data-m="tom" title="На завтра" aria-label="На завтра">'+ico("next",16)+"</button></div>")+"</div></div>"}
+function laneHtml(f){let i=0;const d=S.tasks.filter((t)=>t.st==="done").sort((a,b)=>a.at-b.at);
+  return '<section class="lane"><header><span>Лента дня</span>'+(d.length?'<button data-a="showdone">'+ico("check",15)+"сделано "+d.length+"</button>":"")+"</header>"+(S.showDone?'<div class="doneL">'+d.map((t)=>'<div><span class="num">'+hm(t.at)+"</span><b>"+t.n+"</b></div>").join("")+"</div>":"")+'<div class="nowline num">'+hm(S.now)+"</div>"
+   +f.rows.map((r)=>r.gap?'<div class="gap" data-k="g'+r.from+'">свободно '+dur(r.to-r.from)+"</div>":rowHtml(r,i++)).join("")
+   +'<div class="evening num">'+ico("moon",14)+hm(S.end)+" вечер</div>"+(f.over.length?'<div class="over"><h4>Не влезает сегодня<button class="btn" data-a="overtom">На завтра</button></h4>'+f.over.map((o)=>"<div><span>"+o.t.n+"</span><small>"+(o.late?"не успеть до "+hm(o.t.till):dur(o.t.min))+"</small></div>").join("")+"</div>":"")+"</section>"}
+function capHtml(f){const L=f.rows.filter((r)=>r.t),w=L.filter((r)=>r.t.k==="work").reduce((a,r)=>a+r.to-r.from,0),d=L.reduce((a,r)=>a+r.to-r.from,0)-w,x=f.over.reduce((a,o)=>a+o.t.min,0),win=Math.max(1,S.end-S.now),tot=Math.max(win,w+d+x),spare=f.rows.filter((r)=>r.gap).reduce((a,r)=>a+r.to-r.from,0)+Math.max(0,S.end-f.end);
+  return '<div class="cap num"><p><span>Дел на <b>'+dur(w+d+x)+"</b></span>"+(x?'<span class="bad">не влезает '+dur(x)+"</span>":"<span>запас <b>"+dur(spare)+"</b></span>")+'</p><div><i class="w" style="width:'+w/tot*100+'%"></i><i class="d" style="width:'+d/tot*100+'%"></i><i class="x" style="width:'+x/tot*100+'%"></i></div></div>'}
+function dlgHtml(){const d=S.dlg;if(!d)return "";const f=rebuilt(),left=d.end-S.now,late=d.end>d.base,over=new Set(f.over.map((o)=>o.t.id)),tom=d.order.filter((id)=>d.tom.includes(id)||over.has(id)).map(by),L=f.rows.filter((r)=>r.t),need=d.order.map(by).reduce((a,t)=>a+t.min,0),fin=L.length?L[L.length-1].to:S.now;
+  const mv=(t,at,to)=>'<button class="mv'+(t.k==="work"?" work":"")+(to?"":" tom")+(t.fix!=null||t.cont?" lock":"")+'" data-a="flip" data-id="'+t.id+'">'+(to?'<time class="num">'+at+"</time>":"")+"<i></i><b>"+(t.star?ico("star",13):"")+t.n+"</b><small>"+dur(t.min)+"</small>"+ico(to?"ar":"al",16)+"</button>";
+  return '<div class="veil" data-a="dlgx"><div class="dlg" role="dialog" aria-label="Перестроить день"><header><div><h2>Перестроить с '+hm(S.now)+"</h2><p>До вечера "+dur(left)+", дел на "+dur(need)+". Нажми на дело, чтобы передвинуть.</p></div><div class=\"bed\"><small>Вечер начать</small><div class=\"sg\"><button data-a=\"bed\" data-m=\"0\" class=\""+(late?"":"on")+"\" aria-pressed=\""+!late+"\">в "+hm(d.base)+"</button><button data-a=\"bed\" data-m=\"1\" class=\""+(late?"on":"")+"\" aria-pressed=\""+late+"\">на час позже</button></div></div></header><div class=\"two\"><section><h3>Сегодня<span class=\"num\">до "+hm(fin)+"</span></h3>"+L.map((r)=>mv(r.t,hm(r.from),true)).join("")+'</section><section><h3>На завтра<span>'+(tom.length||"пусто")+"</span></h3>"+tom.map((t)=>mv(t,"",false)).join("")+'</section></div><footer><button class="btn main" data-a="dlgok">Принять</button><button class="btn line" data-a="dlgx">Отмена</button><span>'+(d.note||"Вернуть можно и потом: Cmd+Z")+'</span></footer></div></div>'}
+function render(noFlip){
+  const a=$("#app"),old=new Map();a.querySelectorAll("[data-k]").forEach((e)=>old.set(e.dataset.k,e.getBoundingClientRect().top));
+  const f=lane(),W=S.tasks.filter((t)=>t.st==="wait").reverse(),H=["Зарядка","Без алкоголя","Чтение","Отбой до 02:00"];
+  a.innerHTML='<nav class="rail">'+["home","dela","work","habits","stats"].map((n,i)=>'<span class="'+(i?"":"on")+'">'+ico(n,21)+"</span>").join("")+"<span>"+ico("chat",21)+'</span></nav><main><div class="top"><h1>'+DAYS[S.day%7]+'<small class="num">'+hm(S.now)+"</small></h1>"+capHtml(f)+'<button class="btn'+(f.over.length?" hot":"")+'" data-a="rebuild">'+ico("auto",18)+'Перестроить</button></div><div class="cols"><div>'+nowCard(f)
+   +'<div class="under"><div class="box"><h3>Привычки<span>'+S.hab.filter(Boolean).length+" из 4</span></h3><div class=\"hab\">"+H.map((h,i)=>'<button data-a="hab" data-id="'+i+'" class="'+(S.hab[i]?"on":"")+'" aria-pressed="'+!!S.hab[i]+'"><i>'+ico("check",13)+"</i>"+h+'</button>').join("")+'</div></div><div class="box"><h3>Жду<span>'+(1+W.length)+'</span></h3><p><b>'+(W.length?W[0].n:"Правки по обложке")+'</b>'+(W.length?"кого и чего, можно дописать":"от клиента, спросить в среду")+'</p></div></div></div>'+laneHtml(f)+"</div></main>";
+  $("#layer").innerHTML=dlgHtml();
+  if(!noFlip&&!matchMedia("(prefers-reduced-motion:reduce)").matches)a.querySelectorAll("[data-k]").forEach((e)=>{const y=old.get(e.dataset.k);if(y==null)return;const dy=y-e.getBoundingClientRect().top;if(Math.abs(dy)>2)e.animate([{transform:"translateY("+dy+"px)"},{transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"})})}
+
+/* ---- нажатия ---- */
+const ACT={start:(id)=>start(id),pause,done:(id)=>done(id),first:(id)=>{snap();delete by(id).from;delete by(id).pin;stopRun();toFront(id);render();toast(q(by(id).n)+" — сейчас")},menu:(_,m)=>{S.menu=S.menu===m?null:m;render(true)},later:(id,m)=>doLater(id,m),out:(id,m)=>away(id,m),ask:(id,m)=>{S.ask.rows.find((r)=>r.id===id).v=m;render(true)},askok:askOk,askall:(_,m)=>{S.ask.rows.forEach((r)=>{r.v=m});askOk()},rebuild:openRebuild,flip:(id)=>dlgFlip(id),bed:(_,m)=>dlgEnd(m),dlgok:dlgOk,dlgx:()=>{S.dlg=null;render(true)},showdone:()=>{S.showDone=!S.showDone;render(true)},hab:(i)=>{S.hab[i]=S.hab[i]?0:1;render(true)},overtom:()=>{snap();const o=lane().over;o.forEach((x)=>send(by(x.t.id),"tom"));render();toast("На завтра: "+o.length)},undo:()=>{if(PREV){S=PREV;PREV=null;$("#toast").classList.remove("on");render()}}};
+let dragged=false;
+document.addEventListener("click",(e)=>{if(dragged){dragged=false;return}const d=e.target.closest("[data-d]");if(d){const k=d.dataset.d;if(k==="reset"){S=seed();PREV=null;$("#toast").classList.remove("on");render()}else if(k==="next")nextDay();else if(S.dlg)return;else if(k==="away")pass(120,true);else if(k==="skip"){if(S.now<1110)pass(1110-S.now,false);else toast("Уже позже 18:30")}else if(S.now+ +k<S.end)pass(+k,false);return}
+  const b=e.target.closest("[data-a]");if(!b){if(S.menu){S.menu=null;render(true)}return}if(b.classList.contains("veil")&&e.target!==b)return;if(b.disabled)return;ACT[b.dataset.a](b.dataset.id,b.dataset.m)});
+document.addEventListener("keydown",(e)=>{if((e.metaKey||e.ctrlKey)&&e.code==="KeyZ"){e.preventDefault();ACT.undo()}if(e.key==="Escape"&&(S.menu||S.dlg)){S.menu=null;S.dlg=null;render(true)}});
+/* порядок — твой: строку ленты можно тянуть, время пересчитается */
+document.addEventListener("pointerdown",(e)=>{const r=e.target.closest(".row");if(!r||e.target.closest("button")||e.button||r.classList.contains("fix"))return;const id=r.dataset.id,y0=e.clientY,off=y0-r.getBoundingClientRect().top;let on=false;
+  const mv=(ev)=>{if(!on){if(Math.abs(ev.clientY-y0)<5)return;on=true;snap()}
+    const rows=[...document.querySelectorAll(".lane .row[data-id]")].filter((x)=>!x.classList.contains("fix")),me=rows.find((x)=>x.dataset.id===id);if(!me)return;me.style.transform="";
+    const over=rows.find((x)=>{if(x===me)return false;const b=x.getBoundingClientRect();return ev.clientY>b.top&&ev.clientY<b.bottom});
+    if(over){const t=by(id);delete t.from;delete t.pin;const a=rows.indexOf(me),b=rows.indexOf(over);S.tasks.splice(S.tasks.indexOf(t),1);const j=S.tasks.findIndex((x)=>x.id===over.dataset.id);S.tasks.splice(j+(b>a?1:0),0,t);render(true)}
+    const el=[...document.querySelectorAll(".lane .row")].find((x)=>x.dataset.id===id);if(el){el.classList.add("drag");el.style.transform="translateY("+(ev.clientY-off-el.getBoundingClientRect().top)+"px)"}};
+  const upH=()=>{document.removeEventListener("pointermove",mv);document.removeEventListener("pointerup",upH);if(on){dragged=true;setTimeout(()=>{dragged=false},0);render()}};
+  document.addEventListener("pointermove",mv);document.addEventListener("pointerup",upH)});
+setInterval(()=>{if(S.run&&!S.dlg){S.sec++;const c=$("#clock"),t=by(S.run);if(c&&t)c.textContent=clock(t)}},1000);
+render();
+</script></body></html>

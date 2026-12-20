@@ -157,7 +157,7 @@ function dlCenter(f){const c=el("div","dl-c");
     else c.appendChild(el("div","dl-e","Главное на завтра не выбрано"));
     return c}
   const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done&&!x.tpl),
-    t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,b)=>b.tm.at-a.tm.at)[0];
+    t=run||S.tasks.filter((x)=>x.tm&&!x.tm.run&&!x.tm.off&&!x.done&&x.tm.at&&NOW()-x.tm.at<12*36e5).sort((a,b)=>b.tm.at-a.tm.at)[0];
   const k=el("small","dl-k"+(t&&!run?" ps":""));k.appendChild(el("i"));k.appendChild(document.createTextNode(t&&!run?"на паузе":"сейчас"));c.appendChild(k);
   if(t){const n=el("b","dl-n"+(t.type==="работа"?" work":"")+prioCls(t),t.name);n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};c.appendChild(n);
     const tm=el("div","dl-tm",dlTimerTxt(t));tm.dataset.dtid=t.id;c.appendChild(tm);

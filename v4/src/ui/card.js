@@ -52,23 +52,23 @@ function ckGuard(t,e){const n=Date.now(),x=e.clientX||0,y=e.clientY||0;
   if(!hit)CKG={id:t.id,at:n,x,y};return hit}
 /* 17.12 (OPEN п. 137): просрочено и опоздание — дата или время серым рядом с проектом и цвет справа (theme.css, .cg).
    Просрочено — прошла дата задачи (t.due) или Дело переносится в «Сегодня» со вчера (t.carry — какой день); опоздание — время начала
-   сегодня прошло (до 3 часов), таймер не запущен. Важность — значок перед названием (CSS: ! / ↓), рамки больше нет. */
+   сегодня прошло, таймер не запущен; метка стоит, пока не ответишь (20.12, п. 149). Важность — значок перед названием (CSS: ! / ↓), рамки больше нет. */
 function overInfo(t){
   if(!t||t.done||t.archived||t.routine||t.tpl||t.habit||(t.type!=="дела"&&t.type!=="работа"))return null;
   const day=dayISO();let n=0;
   if(t.due&&t.due<day)n=daysSince(t.due,day);else if(t.carry&&t.where==="today")n=+t.carry||1;
   if(n>0)return {kind:"over",n,txt:"Просрочено · "+(n===1?"вчера":n+" дн")};
   if(t.nolate)return null;
-  const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1||m>180)return null;
+  const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1)return null;
   return {kind:"late",m,txt:"Опоздание · "+(m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":""))}}
 const MON3=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
 const metaOf=(li)=>{let m=li.querySelector(".meta");if(!m){m=el("div","meta");const x=li.querySelector(".txt");if(x)x.appendChild(m)}return m};
 const metaAdd=(li,n)=>{const m=metaOf(li),p=m.querySelector(".chip.pj");if(p)p.after(n);else m.prepend(n)};
 function overLine(t,li){const o=overInfo(t);if(!o)return;li.classList.add(o.kind==="over"?"ov":"lt");li.dataset.ov=o.kind;
   const from=t.due&&t.due<dayISO()?t.due:addDays(dayISO(),-(o.n||1));const b=button("ovl",o.kind==="over"?+from.slice(8)+" "+MON3[+from.slice(5,7)-1]:"в "+t.at);b.title=o.txt+" · нажми: перенести или убрать метку";b.setAttribute("aria-label",b.title);
-  b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect(),today=dayISO();
-    popup(r.left,r.bottom+4,o.kind==="over"?[["На сегодня",()=>{pushUndo();delete t.carry;if(t.due&&t.due<today)dueSync(t,today);save();render()}],["На завтра",()=>toTomorrow(t)]]
-      :[["⏰ На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)],"-",["Убрать метку",()=>{t.nolate=true;save();render()}]])};
+  b.onclick=(e)=>{e.stopPropagation();const r=b.getBoundingClientRect(),today=dayISO(),x=r.left,y=r.bottom+4;
+    popup(x,y,[["✓ Сделано",()=>complete(t,true)],...(o.kind==="over"?[["На сегодня",()=>{pushUndo();lvSlip(t);if(t.due&&t.due<today)dueSync(t,today);save();render()}]]:lvLaterItems(t)),["Не сегодня ›",null,()=>lvOutItems(t,x,y)],
+      ...(o.kind==="over"?[]:["-",["Убрать метку",()=>{t.nolate=true;save();render()}]])])};
   metaAdd(li,b)}
 function pillBtn(t,cls,title){const pl=button("mins"+cls,"");if(title)pl.title=title;pl.dataset.tid=t.id;wirePill(pl,t);return pl}
 function cardBase(t,opt={}){const li=cardCore(t,opt);if(!opt.rail&&!opt.noAt){li.dataset.ovc="1";overLine(t,li)}progChip(li,t,opt);tagChips(li,t);return li}

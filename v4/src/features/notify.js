@@ -36,7 +36,7 @@ function taskMenu(t,x,y){
       const cur=t.push?t.push.before:null,mark=(v)=>cur===v?"✓ ":"    ";
       const list=PUSH_OPTS.map((m)=>[mark(m)+pushLabel(m),()=>setPush(t,m)]);
       list.push(["Своё число…",()=>{const v=askMin(10);if(v)setPush(t,v)}],"-",[mark(null)+"Без пуша",()=>setPush(t,null)]);return list}]);
-    items.push(["⏰ Перенести ›",null,()=>[["На 1 час",()=>plusHour(t)],["На завтра",()=>toTomorrow(t)]]]);
+    items.push(["⏰ Перенести ›",null,()=>lvMoveItems(t,x,y)]);
   }
   const setMin=(m)=>{pushUndo();t.min=m;save();render()};
   if(!t.done)items.push(["⏱ Длительность: "+(t.min?t.min+" мин":"без времени")+" ›",null,()=>{

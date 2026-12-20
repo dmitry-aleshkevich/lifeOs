@@ -1,12 +1,16 @@
 /* ---------- всплывающее меню: ПКМ или долгое нажатие ---------- */
-function closePop(){document.querySelectorAll(".pop").forEach((n)=>n.remove())}
-/* пункт [название, действие] или [название, null, ()=>список]: список раскрывается при наведении рядом, на телефоне — по нажатию вместо меню */
+function closePop(){document.querySelectorAll(".pop").forEach((n)=>n.remove());document.querySelectorAll("[aria-haspopup][aria-expanded=true]").forEach((b)=>b.setAttribute("aria-expanded","false"))}
+/* пункт [название, действие] или [название, null, ()=>список]: список раскрывается при наведении рядом, на телефоне — по нажатию вместо меню.
+   20.12: четвёртым — {ic — иконка, hint — серым справа, off — нельзя}; вместо пункта — {head:"заголовок"} или {days:[[«пн», действие, подсказка]]} */
 function popup(x,y,items){closePop();
   const hover=window.matchMedia&&matchMedia("(hover:hover)").matches;let fly=null,tm=null;
   const shut=()=>{if(fly){fly.remove();fly=null}},keep=()=>clearTimeout(tm);
   const box=(list,main)=>{const p=el("div","pop");
     list.forEach((it)=>{if(it==="-"){p.appendChild(el("hr"));return}
-      const b=icoLabel(button(null),it[0]);const more=it[2];if(more)b.classList.add("has");
+      if(it.head){p.appendChild(el("div","pop-h",it.head));return}
+      if(it.days){const r=el("div","pop-d");it.days.forEach(([l,f,tip])=>{const b=button(null,l);b.title=tip;b.setAttribute("aria-label",tip);b.onclick=(e)=>{e.stopPropagation();closePop();f()};if(main&&hover)b.onmouseenter=()=>{keep();if(fly)tm=setTimeout(shut,250)};r.appendChild(b)});p.appendChild(r);return}
+      const o=it[3]||{},b=o.ic?icoTxt(button(null),o.ic,it[0],16):icoLabel(button(null),it[0]);const more=it[2];if(more)b.classList.add("has");
+      if(o.hint){b.classList.add("hinted");b.appendChild(el("small",null,o.hint))}if(o.off)b.disabled=true;
       const open=()=>{if(fly&&fly.of===b)return;shut();fly=box(it[2](),false);fly.classList.add("flyout");fly.of=b;fly.onmouseenter=keep;document.body.appendChild(fly);
         const r=p.getBoundingClientRect(),w=fly.offsetWidth,h=fly.offsetHeight;
         let left=r.right-2;if(left+w>innerWidth-8)left=r.left-w+2;

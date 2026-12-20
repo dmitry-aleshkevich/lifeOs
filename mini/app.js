@@ -66,59 +66,116 @@ const item = (cls, label, onDot, name, onName, right) => {
   if (right) { const b = document.createElement('small'); b.textContent = right; t.append(b); }
   l.append(t); return l;
 };
-/* ---- уведомления (20.12, п. 147): карточка за 10 минут до дела и «Пора начинать вечер». Через минуту без ответа — строка ---- */
+/* ---- уведомления (20.12, п. 147 и 149): карточка за 10 минут до дела и «Пора начинать вечер». Через минуту без ответа — строка.
+   Строка дела висит, пока на него не ответят: начать, сделано, позже, не сегодня ---- */
 const plusDay = (day, n) => { const [y, m, d] = day.split('-').map(Number); return dayOf(new Date(y, m - 1, d + n, 12).getTime()); };
 const msAt = (day, at) => { const [y, m, d] = day.split('-').map(Number), [h, mi] = at.split(':').map(Number); return new Date(y, m - 1, d, h < 4 ? h + 24 : h, mi).getTime(); };
-/* дела на сегодня; LifeOS сегодня ещё не открывали — вчерашнее «Завтра» и есть сегодня */
+/* дела на сегодня; LifeOS сегодня ещё не открывали — вчерашнее «Завтра» и есть сегодня. Сверху — свои ответы, которых он ещё не видел */
 function todays() {
   const d = dayOf(now()), old = !!today && plusDay(today.day, 1) === d;
-  if (!today || today.day !== d && !old) return { tasks: [], eve: null };
-  return { tasks: (today.tasks || []).filter((t) => t.type === 'дела' && !t.done && (t.where === 'today' && !old || t.where === 'tomorrow' && old)),
+  if (!today || today.day !== d && !old) return { tasks: [], eve: null, quiet: false };
+  const on = (t) => !t.done && (old ? t.where === 'tomorrow' || t.due === d : t.today === undefined ? t.type === 'дела' && t.where === 'today' : t.today);
+  const all = (today.tasks || []).map((t) => ({ ...t, on: on(t) })), seen = new Set(today.seen || view && view.seen || []);   // свой ответ держим, пока его нет в самом bot-app: mac-view приходит раньше
+  acts.forEach((a) => {
+    const t = !seen.has(a.id) && all.find((x) => x.id === a.item);
+    if (!t) return;
+    if (a.act === 'later') { if (dayOf(a.at) === d) { t.at = a.time; t.on = true; } } else if (a.act === 'out') t.on = a.to === d; else if (a.act === 'tick' || a.act === 'done') t.on = false;
+  });
+  return { tasks: all.filter((t) => t.on), quiet: !old && (today.phase === 'evening' || today.phase === 'closed'),
     eve: today.eve && (old ? { ...today.eve, on: true, at: today.eve.usual, n: 0 } : today.eve) };
 }
-const HM = /^\d\d:\d\d$/;
+const HM = /^\d\d:\d\d$/, HOUR = 36e5;
+const mins = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return (h < 4 ? h + 24 : h) * 60 + m; };
+const hhmm = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const byTime = (a, b) => mins(a.at) - mins(b.at);
+/* «Позже»: три ответа с готовым временем. Правила те же, что в LifeOS (v4/src/features/live.js, lvLaterAt) */
+function laterOpts(task, s) {
+  const { tasks, eve } = todays(), n = mins(hm(now())), up5 = (m) => Math.ceil(m / 5) * 5, len = task.min || 15;
+  const end = eve && HM.test(eve.at || '') ? mins(eve.at) : 1440, bed = eve && HM.test(eve.bed || '') ? mins(eve.bed) : 1560;
+  const fit = (m) => (m + len <= end ? { m } : { why: 'не влезет до вечера' }), rest = tasks.filter((x) => x.id !== task.id);
+  const run = s && s.cur && !s.cur.pausedAt && s.cur.id !== task.id && s.top !== task.id ? s.cur : null, top = run && rest.find((x) => x.id === s.top);
+  const score = (x) => (x.star ? 4 : 0) + ({ hi: 2, '': 1 }[x.prio || ''] || 0);
+  const next = run ? { name: (top || run).name } : rest.filter((x) => HM.test(x.at || '')).sort(byTime)[0] || rest.filter((x) => !x.at).sort((a, b) => score(b) - score(a))[0];
+  const left = run ? (run.endsAt ? Math.max(0, Math.ceil((run.endsAt - now()) / 6e4)) : 15) : next ? next.min || 15 : 0;
+  const soon = up5(n + 30);
+  return [
+    { name: 'Через 30 минут', ...(soon < Math.max(end, bed) ? { m: soon } : { why: 'уже ночь' }) },
+    next ? { name: 'После «' + next.name + '»', ...fit(up5((run || !HM.test(next.at || '') ? n : Math.max(n, mins(next.at))) + left + (left >= 30 ? 10 : 5))) } : { name: 'После следующего', why: 'дальше пусто' },
+    { name: n < 1140 ? 'Вечером' : 'Через час', ...fit(Math.max(1200, up5(n + 60))) },
+  ];
+}
 let memo = load('notes', {});
+let menu = null;                       // раскрытый список ответов: { id, k: 'later' | 'out' }
 const keep = (k, v) => { memo[k] = { ...memo[k], ...v }; store('notes', memo); };
 function notices(s) {
-  const n = now(), day = dayOf(n), { tasks, eve } = todays(), out = [];
+  const n = now(), day = dayOf(n), { tasks, eve, quiet } = todays(), out = [];
   if (memo.day !== day) memo = { day };
-  const seen = new Set(view && view.seen || []), busy = new Set(acts.filter((a) => !seen.has(a.id) && a.act !== 'new').map((a) => a.item));
-  const run = today && today.run && !today.run.pausedAt && today.run.id;
+  const seen = new Set(view && view.seen || []), busy = new Set(acts.filter((a) => a.act === 'start' && !seen.has(a.id) && n - a.at < 13e4).map((a) => a.item));
+  const run = today && today.run && !today.run.pausedAt && today.run.id, talk = !!(s && s.cur && !s.cur.pausedAt);
   tasks.filter((t) => HM.test(t.at || '')).forEach((t) => {
     const at = msAt(day, t.at), id = t.id + '@' + t.at;
-    if (n < at - 6e5 || n > at + 36e5 || busy.has(t.id) || run === t.id || s && s.cur && (s.cur.id === t.id || s.top === t.id)) return;
-    const m = Math.ceil((at - n) / 6e4);
-    out.push({ id, at, hm: t.at, task: t, name: t.name, head: m > 0 ? 'Через ' + m + ' ' + plural(m, 'минуту', 'минуты', 'минут') + ' · ' + t.at : 'Начало в ' + t.at,
-      sub: s && s.cur && !s.cur.pausedAt ? 'Сейчас идёт «' + s.cur.name + '»' : t.min ? dur(t.min * 6e4) : '', ok: '▶ Начать', later: m > 0 ? 'Напомнить в ' + t.at : 'Через 10 минут', until: m > 0 ? at : 0, gap: 6e5 });
+    if (n < at - 6e5 || quiet && n > at + HOUR || busy.has(t.id) || run === t.id || s && s.cur && (s.cur.id === t.id || s.top === t.id)) return;
+    const m = Math.ceil((at - n) / 6e4), past = m < -4;
+    out.push({ id, at, hm: t.at, task: t, name: t.name, past, head: m > 0 ? 'Через ' + m + ' ' + plural(m, 'минуту', 'минуты', 'минут') + ' · ' + t.at : past ? 'Было в ' + t.at : 'Начало в ' + t.at,
+      sub: talk ? 'Сейчас идёт «' + s.cur.name + '»' : t.min ? dur(t.min * 6e4) : '', ok: '▶ Начать', later: m > 0 ? 'Напомнить в ' + t.at : '', until: m > 0 ? at : n + HOUR });
   });
+  const free = (x) => n >= ((memo[x.id] || {}).until || 0) && !(memo[x.id] || {}).closed;
   // вечер ждёт, пока идёт таймер
-  if (eve && eve.on && HM.test(eve.at || '') && !(s && s.cur && !s.cur.pausedAt) && !acts.some((a) => a.act === 'evening' && !seen.has(a.id) && n - a.at < 18e5)) {
+  if (eve && eve.on && HM.test(eve.at || '') && !talk && !acts.some((a) => a.act === 'evening' && !seen.has(a.id) && n - a.at < 18e5)) {
     const at = msAt(day, eve.at);
-    if (n >= at && n < at + 108e5) out.push({ id: 'eve@' + eve.at, at, hm: eve.at, name: 'Пора начинать вечер', head: eve.at, sub: eve.n ? eve.n + ' ' + plural(eve.n, 'дело', 'дела', 'дел') + ', примерно ' + dur(eve.min * 6e4) : 'Закрыть день и отдыхать', ok: 'Начать вечер', later: 'Через 15 минут', until: 0, gap: 9e5 });
+    if (n >= at && n < at + 108e5) out.push({ id: 'eve@' + eve.at, at, hm: eve.at, name: 'Пора начинать вечер', head: eve.at, sub: eve.n ? eve.n + ' ' + plural(eve.n, 'дело', 'дела', 'дел') + ', примерно ' + dur(eve.min * 6e4) : 'Закрыть день и отдыхать', ok: 'Начать вечер', later: 'Через 15 минут', until: n + 9e5 });
   }
-  return out.sort((a, b) => a.at - b.at).filter((x) => { const m = memo[x.id] || {}; return !m.closed && n >= (m.until || 0); }).slice(0, 3).map((x) => {
-    if (!(memo[x.id] || {}).open) keep(x.id, { open: n });
-    else if (inside && n - memo[x.id].open < 6e4) memo[x.id].open = Math.max(memo[x.id].open, n - 5e4);   // указатель на окошке — не сворачиваем под рукой
-    return { ...x, fold: n - memo[x.id].open >= 6e4 };
-  });
+  const list = out.filter(free).sort((a, b) => a.at - b.at), opened = (x) => (memo[x.id] || {}).open || 0, fresh = (x) => n - opened(x) < 6e4;
+  // дело раскрывается карточкой по одному: подошло время или ещё ни разу не показано; пропущенное — раз в час, когда таймер не идёт
+  const mine = list.filter((x) => x.task);
+  let card = mine.filter(fresh).sort((a, b) => opened(b) - opened(a))[0];
+  if (!card) {
+    card = mine.filter((x) => !x.past && (!opened(x) || opened(x) < x.at && n >= x.at)).pop();
+    if (!card && !talk && n - (memo.last || 0) >= HOUR) card = mine.filter((x) => x.past && n - opened(x) >= HOUR).sort((a, b) => opened(a) - opened(b))[0];
+    if (card) { keep(card.id, { open: n }); if (card.past) { memo.last = n; store('notes', memo); } }
+  }
+  const eveCard = list.find((x) => !x.task);
+  if (eveCard && !opened(eveCard)) keep(eveCard.id, { open: n });
+  [card, eveCard].forEach((x) => { if (x && (inside || menu && menu.id === x.id) && fresh(x)) memo[x.id].open = Math.max(memo[x.id].open, n - 5e4); });   // указатель на окошке — не сворачиваем под рукой
+  if (menu && (!card || menu.id !== card.id)) menu = null;
+  const rows = mine.filter((x) => x !== card), shown = rows.slice(0, 2), show = (x, fold) => ({ ...x, fold, menu: !fold && menu && menu.id === x.id ? menu.k : '', opts: !fold && menu && menu.id === x.id && menu.k === 'later' ? laterOpts(x.task, s) : null });
+  return [...(card ? [show(card, false)] : []), ...(eveCard ? [show(eveCard, !fresh(eveCard))] : []), ...shown.map((x) => show(x, true)), ...(rows.length > 2 ? [{ id: 'more', more: rows.length - 2 }] : [])];
 }
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; if (tag === 'button') e.type = 'button'; return e; };
+const opt = (name, right, go) => { const b = el('button', 'opt'); b.append(el('span', '', name)); if (right) b.append(el('small', '', right)); if (go) b.onclick = go; else b.disabled = true; return b; };
+const WD = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'], WD2 = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+/* ответы «Не сегодня»: другой день, без даты, «Жду», не нужно; у привычки — только пропустить */
+function outOpts(x) {
+  const d = dayOf(now()), wd = (i) => new Date(now() - 4 * HOUR + i * 864e5).getDay(), go = (to) => () => { menu = null; push({ act: 'out', item: x.task.id, to }); };
+  if (x.task.daily) return [opt('Пропустить сегодня', 'завтра вернётся', go('del'))];
+  const days = el('div', 'days');
+  [2, 3, 4, 5, 6].forEach((i) => { const b = el('button', '', WD2[wd(i)]); b.title = WD[wd(i)]; b.setAttribute('aria-label', WD[wd(i)]); b.onclick = go(plusDay(d, i)); days.append(b); });
+  return [opt('Завтра', WD[wd(1)], go(plusDay(d, 1))), days, opt('Без даты', 'в «Дела»', go('none')), opt('Жду кого-то', '', go('wait')), opt('Уже не нужно', '', go('del'))];
+}
 let notesKey = '';
 function paintNotes(list) {
   const key = JSON.stringify(list);
   if (key === notesKey) return;
   notesKey = key;
   $('notes').replaceChildren(...list.map((x) => {
-    const eve = x.task ? '' : ' eve';
-    if (x.fold) { const b = el('button', 'note fold' + eve); b.append(el('i'), el('span', '', x.name), el('small', '', 'в ' + x.hm)); b.onclick = () => { keep(x.id, { open: now() }); paint(); }; return b; }
-    const c = el('section', 'note' + eve), r = el('div', 'row'), b = el('div', 'btns'), no = el('button', 'ic', '×'), later = el('button', '', x.later), ok = el('button', 'ok', x.ok);
-    no.setAttribute('aria-label', 'Убрать напоминание'); no.onclick = () => { keep(x.id, { closed: true }); paint(); };
-    later.onclick = () => { keep(x.id, { until: x.until > now() ? x.until : now() + x.gap, open: 0 }); paint(); };
+    if (x.more) { const b = el('button', 'note fold'); b.append(el('i'), el('span', '', 'Ещё ' + x.more + ' ' + plural(x.more, 'ждёт', 'ждут', 'ждут') + ' ответа'), el('small', '', 'открыть')); b.onclick = () => native({ app: 'open' }); return b; }
+    const eve = x.task ? '' : ' eve', hide = () => { keep(x.id, x.task ? { until: x.until } : { closed: true }); menu = null; paint(); };
+    if (x.fold) { const b = el('button', 'note fold' + eve); b.append(el('i'), el('span', '', x.name), el('small', '', (x.past ? 'было в ' : 'в ') + x.hm)); b.onclick = () => { keep(x.id, { open: now() }); paint(); }; return b; }
+    const c = el('section', 'note' + eve), r = el('div', 'row'), b = el('div', 'btns'), no = el('button', 'ic', '×'), ok = el('button', 'ok', x.ok);
+    no.title = x.task ? (x.later ? 'Спрятать до ' + x.hm : 'Спрятать на час') : 'Убрать напоминание'; no.setAttribute('aria-label', no.title); no.onclick = hide;
     ok.onclick = () => {
-      keep(x.id, { closed: true });
+      keep(x.id, x.task ? { until: now() + HOUR } : { closed: true }); menu = null;
       if (x.task) push({ act: 'start', item: x.task.id, name: x.task.name, min: x.task.min || 0 }); else { push({ act: 'evening' }); native({ app: 'open' }); }
     };
-    r.append(el('span', '', x.head), no); b.append(later, ok); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b); return c;
+    if (x.later) { const l = el('button', '', x.later); l.onclick = () => { keep(x.id, { until: x.until, open: 0 }); menu = null; paint(); }; b.append(l, ok); }
+    else { const d = el('button', '', '✓ Сделано'); d.onclick = () => { menu = null; push({ act: 'tick', item: x.task.id }); }; b.append(ok, d); }
+    r.append(el('span', '', x.head), no); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b);
+    if (x.task) {
+      const a = el('div', 'btns'), mk = (k, label) => { const m = el('button', x.menu === k ? 'on' : '', label + (x.menu === k ? ' ▴' : ' ▾')); m.setAttribute('aria-expanded', x.menu === k ? 'true' : 'false'); m.onclick = () => { menu = x.menu === k ? null : { id: x.id, k }; keep(x.id, { open: now() }); paint(); }; return m; };
+      a.append(mk('later', 'Позже'), mk('out', 'Не сегодня')); c.append(a);
+      if (x.menu) { const box = el('div', 'opts'); box.append(...(x.menu === 'out' ? outOpts(x) : x.opts.map((o) => opt(o.name, o.m ? hhmm(o.m) : o.why, o.m ? () => { menu = null; push({ act: 'later', item: x.task.id, time: hhmm(o.m) }); } : null)))); c.append(box); }
+    }
+    return c;
   }));
 }
 let rowsKey = '', sent = '', woken = '';
@@ -179,13 +236,13 @@ function paint() {
     show: !!r, top: t ? Math.ceil(t.height) : 0, w: r ? Math.ceil(r.width) : 0, h: r ? Math.ceil(r.height) : 0, gate, hidden: !!c && !!hiddenFor, typing: gate || writing === 1,
     cur: c ? { name: c.name, startedAt: c.startedAt, endsAt: c.endsAt, pausedAt: c.pausedAt || 0 } : null,
     next: (s && s.next || []).map((n) => n.name),
-    left: list.length, timed: list.filter((t) => /^\d\d:\d\d$/.test(t.at || '')).sort((a, b) => a.at.localeCompare(b.at)).map((t) => ({ name: t.name, at: t.at })).slice(0, 12),
+    left: list.length, timed: list.filter((t) => HM.test(t.at || '')).sort(byTime).map((t) => ({ name: t.name, at: t.at })).slice(0, 12),
   };
   const j = JSON.stringify(m);
   if (j !== sent) { sent = j; native(m); }
 }
 function push(a) {
-  const seen = new Set(view && view.seen || []);
+  const both = new Set(today && today.seen || view && view.seen || []), seen = new Set((view && view.seen || []).filter((id) => both.has(id)));
   // применённое LifeOS больше не шлём; записи не теряем, даже если он долго закрыт
   acts = acts.filter((x) => !seen.has(x.id) && (x.act === 'new' || now() - x.at < 3 * 864e5));
   acts = acts.filter((x, i) => x.act === 'new' || i >= acts.length - 60);
