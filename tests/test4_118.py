@@ -36,6 +36,8 @@ with sync_playwright() as p:
     v = ev("()=>{const d=plannerView(NOW());return [d.lane,d.tasks.find(x=>x.id==='n1').fix,d.tasks.find(x=>x.id==='n2').till]}"); assert v[0]['evening'] == ev('()=>lnTm(lnEnd())') and set(v[0]) == {'evening', 'order', 'over'} and v[1] is True and v[2] == '18:30', v
     # быстрая запись в ленте
     q = lambda s: ev("(s)=>{const q=parseQuick(s);return [q.name,q.at,q.till,q.fix,q.min]}", s); assert q('Позвонить в банк 10 мин до 16:00') == ['Позвонить в банк', '', '16:00', False, 10] and q('Созвон ровно в 16:30 30 мин') == ['Созвон', '16:30', '', True, 30], (q('Позвонить в банк 10 мин до 16:00'), q('Созвон ровно в 16:30 30 мин'))
+    # 21.12: «после 15:00» и «не раньше 3 дня» — время начала без «ровно», слово «после» в названии не остаётся
+    assert [q('Зал после 15:00'), q('Зал не раньше 3 дня 90 мин'), q('Поесть после 13 30 мин')] == [['Зал', '15:00', '', False, 0], ['Зал', '15:00', '', False, 90], ['Поесть', '13:00', '', False, 30]], [q('Зал после 15:00'), q('Зал не раньше 3 дня 90 мин')]
     pg.fill('.ln-add-in', 'Забрать ключи до 20:00'); pg.keyboard.press('Enter'); w(); assert ev("()=>{const t=S.tasks[S.tasks.length-1];return [t.name,t.till,t.at,t.where]}") == ['Забрать ключи', '20:00', '', 'today'] and ev("()=>document.activeElement.className") == 'ln-add-in'
     # окно даты: «Не раньше», «Ровно», «Успеть до»
     rule = pg.locator('.dtp-rule button.on'); ed = lambda i: (ev("(i)=>{const t=byId(i);UI.sys=t.type;UI.view='tasks';UI.env='list';UI.open=i;UI.dt=i;UI.dtd=null;render()}", i), w()); got = lambda i: ev("(i)=>{const t=byId(i);return [t.at||'',t.till||'',t.fix??null]}", i)

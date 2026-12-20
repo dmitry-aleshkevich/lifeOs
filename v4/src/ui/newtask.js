@@ -28,6 +28,10 @@ function parseWhen(txt){
   if(!till)s=s.replace(/\s(?:успеть\s+до|до|не\s+позже|не\s+позднее)\s+(\d{1,2})()(?:\s*(утра|вечера|дня|ночи|часов))?(?=\s*$|\s+[#\d])/i,dead);
   s=s.replace(/\sровно(?=\s+(?:в\s+)?\d{1,2}(?:[:.]\d{2})?(?=\s*$|\s+[#\d]|\s))/i,()=>{fix=true;return " "});
   s=s.replace(/\sв\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,(m,h,mi,ap)=>{const v=hm(h,mi,ap);if(!v)return m;at=v;return " "});
+  /* 21.12: «после 15:00», «не раньше 3 дня» — «не раньше» (время начала без «ровно»); слово в названии не остаётся */
+  const from=(m,h,mi,ap)=>{const v=hm(h,mi,ap);if(!v)return m;at=v;return " "};
+  if(!at)s=s.replace(/\s(?:после|не\s+раньше)\s+(\d{1,2})[:.](\d{2})()(?=\s)/i,from);
+  if(!at)s=s.replace(/\s(?:после|не\s+раньше)\s+(\d{1,2})()(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,from);
   return {rest:s.replace(/\s+/g," ").trim(),at,due,till,fix,min}}
 /* правило из быстрого ввода — задаче */
 const qkRule=(t,q)=>{if(q.till)t.till=q.till;if(q.fix&&q.at)t.fix=true;return t};

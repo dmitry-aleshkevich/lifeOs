@@ -45,6 +45,7 @@ function macActsApply(d){
   if(fresh.some((x)=>NOW()-x.at<3e5))lnTouch();   /* ответил в окошке — значит, за компьютером: «Что успел?» не нужно */
   fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
     if(x.act==="evening"){if(NOW()-x.at<18e5&&S.day.phase!=="evening"&&S.day.phase!=="closed"){UI.view="tasks";eclStart()}return}
+    if(x.act==="smoke"){const p=smokeOf();if(p&&Array.isArray(x.ev)){const d=smD(p);x.ev.slice(0,10).forEach((e)=>{if(e&&/^m/.test(String(e.id))&&["smoke","gum","skip"].includes(e.k))skApply(d,e)})}return}   /* 21.12: курение из окошка — время нажатия своё */
     const t=byId(x.item),late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
     if(t&&x.act==="untick"){if(t.done)reopen(t);return}
     if(!t||t.done)return;

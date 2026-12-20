@@ -1,5 +1,5 @@
 /* Окошко фокуса на Mac (OPEN п. 143, INTEGRATION.md п. 0.17). Живёт внутри программы «LifeOS Фокус» (tools/mac-focus).
-   Читает mac-view (фокус) и bot-app (дела на сегодня) — их пишет LifeOS. Пишет только mac-acts — свои нажатия. */
+   Читает mac-view (фокус), bot-app (дела на сегодня) и bot-smoke (курение) — их пишет LifeOS. Пишет только mac-acts — свои нажатия. */
 const $ = (id) => document.getElementById(id);
 const native = (m) => { try { window.webkit.messageHandlers.life.postMessage(m); } catch { /* открыто в обычном браузере */ } };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('lifeos.mini.' + k)) ?? d; } catch { return d; } };
@@ -12,6 +12,7 @@ const dur = (ms) => { const m = Math.round(ms / 6e4); return (m >= 60 ? Math.flo
 
 let view = null;                      // mac-view
 let today = null;                     // bot-app
+let smoke = null;                     // bot-smoke: v2 — данные программы «Курение», hide — значок скрыт до (мс)
 let acts = load('acts', []);          // свои нажатия
 let small = load('small', false);
 let big = load('big', false);           // «Весь список»
@@ -152,6 +153,7 @@ function notices(s, L) {
     const at = msAt(day, eve.at);
     if (n >= at && n < at + 108e5) dusk = { id: 'eve@' + eve.at, at, hm: eve.at, name: 'Пора начинать вечер', head: eve.at, sub: eve.n ? eve.n + ' ' + plural(eve.n, 'дело', 'дела', 'дел') + ', примерно ' + dur(eve.min * 6e4) : 'Закрыть день и отдыхать', side: 'в ' + eve.at, ok: 'Начать вечер', later: 'Через 15 минут', until: n + 9e5 };
   }
+  const sm = smokeCard(n);
   const mine = out.filter(free).sort((a, b) => KIND[a.k] - KIND[b.k] || b.at - a.at), opened = (x) => (memo[x.id] || {}).open || 0, fresh = (x) => n - opened(x) < 6e4;
   /* «Сейчас» раскрывается, когда дело постояло первым минуту: пока отмечаешь подряд несколько, карточки не мелькают */
   const first = out.find((x) => x.k === 'now'), fid = first ? first.id : '';
@@ -164,12 +166,13 @@ function notices(s, L) {
     if (!card && !talk && n - (memo.last || 0) >= HOUR) { card = mine.filter((x) => x.again && opened(x) && n - opened(x) >= HOUR).sort((a, b) => opened(a) - opened(b))[0]; if (card) memo.last = n; }
     if (card) keep(card.id, { open: n });
   }
-  const eveCard = dusk && free(dusk) ? dusk : null;
+  const eveCard = dusk && free(dusk) ? dusk : null, smCard = sm && free(sm) ? sm : null;
   if (eveCard && !opened(eveCard)) keep(eveCard.id, { open: n });
-  [card, eveCard].forEach((x) => { if (x && (inside || menu && menu.id === x.id) && fresh(x)) memo[x.id].open = Math.max(memo[x.id].open, n - 5e4); });   // указатель на окошке — не сворачиваем под рукой
+  if (smCard && !opened(smCard)) keep(smCard.id, { open: n });
+  [card, eveCard, smCard].forEach((x) => { if (x && (inside || menu && menu.id === x.id) && fresh(x)) memo[x.id].open = Math.max(memo[x.id].open, n - 5e4); });   // указатель на окошке — не сворачиваем под рукой
   if (menu && (!card || menu.id !== card.id)) menu = null;
   const rows = mine.filter((x) => x !== card && !x.once).reverse(), shown = rows.slice(0, 2), show = (x, fold) => ({ ...x, fold, menu: !fold && menu && menu.id === x.id ? menu.k : '', opts: !fold && menu && menu.id === x.id && menu.k === 'later' ? laterOpts(x.task, L) : null });
-  return [...(card ? [show(card, false)] : []), ...(eveCard ? [show(eveCard, !fresh(eveCard))] : []), ...shown.map((x) => show(x, true)), ...(rows.length > 2 ? [{ id: 'more', more: rows.length - 2 }] : [])];
+  return [...(card ? [show(card, false)] : []), ...(eveCard ? [show(eveCard, !fresh(eveCard))] : []), ...(smCard ? [show(smCard, !fresh(smCard))] : []), ...shown.map((x) => show(x, true)), ...(rows.length > 2 ? [{ id: 'more', more: rows.length - 2 }] : [])];
 }
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; if (tag === 'button') e.type = 'button'; return e; };
 const opt = (name, right, go) => { const b = el('button', 'opt'); b.append(el('span', '', name)); if (right) b.append(el('small', '', right)); if (go) b.onclick = go; else b.disabled = true; return b; };
@@ -189,9 +192,16 @@ function paintNotes(list) {
   notesKey = key;
   $('notes').replaceChildren(...list.map((x) => {
     if (x.more) { const b = el('button', 'note fold'); b.append(el('i'), el('span', '', 'Ещё ' + x.more + ' ' + plural(x.more, 'ждёт', 'ждут', 'ждут') + ' ответа'), el('small', '', 'открыть')); b.onclick = () => native({ app: 'open' }); return b; }
-    const eve = x.task ? '' : ' eve', hide = () => { keep(x.id, x.task ? { until: x.until } : { closed: true }); menu = null; paint(); };
+    const eve = x.task ? '' : x.smk ? ' smk' : ' eve', hide = () => { keep(x.id, x.task ? { until: x.until } : { closed: true }); menu = null; paint(); };
     if (x.fold) { const b = el('button', 'note fold' + eve); b.append(el('i'), el('span', '', x.name), el('small', '', x.side)); b.onclick = () => { keep(x.id, { open: now() }); paint(); }; return b; }
     const c = el('section', 'note' + eve), r = el('div', 'row'), b = el('div', 'btns'), no = el('button', 'ic', '×'), ok = el('button', 'ok', x.ok);
+    if (x.smk) {   // курение: «Покурил» / «Взял жвачку» и «Пропущу» — события того же вида, что у телефона, LifeOS применит их один раз
+      const tap = (key) => () => { keep(x.id, { closed: true }); menu = null; const d = smokeData(); if (d) push({ act: 'smoke', ev: skAct(d, key, now(), null, 'm').ev }); };
+      no.title = 'Убрать напоминание'; no.setAttribute('aria-label', no.title); no.onclick = hide; ok.onclick = tap(x.smk === 'go' ? 'smoke' : 'gum');
+      const skip = el('button', '', 'Пропущу'); skip.onclick = tap('skip'); b.append(ok, skip);
+      r.append(el('span', '', x.head), no); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b);
+      return c;
+    }
     no.title = x.task ? (x.later ? 'Спрятать до ' + hm(x.until) : 'Спрятать на час') : 'Убрать напоминание'; no.setAttribute('aria-label', no.title); no.onclick = hide;
     ok.onclick = () => {
       keep(x.id, x.task ? { until: now() + HOUR } : { closed: true }); menu = null;
@@ -276,6 +286,28 @@ function paint() {
   const j = JSON.stringify(m);
   if (j !== sent) { sent = j; native(m); }
 }
+/* 21.12: курение. Тот же расчёт, что в LifeOS (smoke-core.js, копию кладёт build_v4.py); свои нажатия, которых LifeOS ещё не видел, — поверх */
+function smokeData() {
+  const v = smoke && smoke.v2;
+  if (!v || typeof skInit !== 'function') return null;
+  const d = skInit(JSON.parse(JSON.stringify(v))), seen = new Set(view && view.seen || []);
+  acts.filter((a) => a.act === 'smoke' && !seen.has(a.id)).forEach((a) => (a.ev || []).forEach((e) => skApply(d, e)));
+  return d;
+}
+/* карточка «Можно курить» / «Пора жвачку» — один раз на шаг плана; в замер, пока не нажато «Проснулся» и когда значок в LifeOS скрыт — молчим */
+function smokeCard(n) {
+  if (!smoke || +smoke.hide > n) return null;
+  const d = smokeData();
+  if (!d) return null;
+  const s = skNow(d, n), pl = s.plan, st = s.st;
+  if (!st || st.k === 'm' || s.ask || s.gumOn) return null;
+  const card = (k, step, name, sub) => ({ id: 'smk@' + s.day + ':' + step, at: n, smk: k, name, head: 'Курение', sub, side: k === 'go' ? 'можно' : 'жвачка', ok: k === 'go' ? 'Покурил' : 'Взял жвачку' });
+  if (st.k === 0) return s.gumNext && s.gumNext <= n ? card('gum', 'z' + s.gumNext, 'Пора взять жвачку', 'Не жди, пока потянет') : null;
+  if (!s.wake || s.lapse || !pl || !pl.k || !pl.due) return null;
+  const next = pl.q[pl.i + 1] ? skHm(pl.k === 'c' ? n + pl.gap : pl.next + pl.gap) : '';
+  if (pl.k === 'c') return card('go', pl.i, 'Можно курить', next ? 'Потом ' + (pl.q[pl.i + 1] === 'g' ? 'жвачка' : 'сигарета') + ' в ' + next : 'Это последняя на сегодня');
+  return card('gum', pl.i, 'Пора жвачку', pl.nextC ? 'Сигарета в ' + skHm(pl.nextC) : 'Сигарет на сегодня больше нет');
+}
 function push(a) {
   const both = new Set(today && today.seen || view && view.seen || []), seen = new Set((view && view.seen || []).filter((id) => both.has(id)));
   // применённое LifeOS больше не шлём; записи не теряем, даже если он долго закрыт
@@ -303,7 +335,8 @@ window.mini = {
 const sb = window.supabase?.createClient('https://grdmuoeqxdcovgmxahmv.supabase.co', 'sb_publishable_tf9GYeFiGu3cw6hbDzs1Pg_i5EujOM4');
 const T = 'lifeos_docs';
 let uid = null, pulling = false, pulledAt = 0, chan = null;
-const take = (row) => { if (!row || !row.data) return; if (row.id === 'mac-view' && !(view && view.updatedAt > row.data.updatedAt)) view = row.data; if (row.id === 'bot-app' && !(today && today.updatedAt > row.data.updatedAt)) today = row.data; };
+const take = (row) => { if (!row || !row.data) return; if (row.id === 'mac-view' && !(view && view.updatedAt > row.data.updatedAt)) view = row.data; if (row.id === 'bot-app' && !(today && today.updatedAt > row.data.updatedAt)) today = row.data;
+  if (row.id === 'bot-smoke' && !(smoke && smoke.updatedAt > row.data.updatedAt)) smoke = row.data; };
 async function send() {
   clearTimeout(sendTimer);
   if (!uid) return;
@@ -324,7 +357,7 @@ async function pull() {
     if (error) throw error;
     if (!a.session) { uid = null; gate = true; return; }
     gate = false; uid = a.session.user.id; listen();
-    const r = await sb.from(T).select('id,data').in('id', ['mac-view', 'bot-app']);
+    const r = await sb.from(T).select('id,data').in('id', ['mac-view', 'bot-app', 'bot-smoke']);
     if (r.error) throw r.error;
     (r.data || []).forEach(take); offline = false;
     if (load('unsent', false)) send();
@@ -333,7 +366,7 @@ async function pull() {
 function listen() {
   if (chan) return;
   chan = sb.channel('mini-' + uid);
-  ['mac-view', 'bot-app'].forEach((id) => chan.on('postgres_changes', { event: '*', schema: 'public', table: T, filter: 'id=eq.' + id }, (p) => { take(p.new); paint(); }));
+  ['mac-view', 'bot-app', 'bot-smoke'].forEach((id) => chan.on('postgres_changes', { event: '*', schema: 'public', table: T, filter: 'id=eq.' + id }, (p) => { take(p.new); paint(); }));
   chan.subscribe();
 }
 $('gate').onsubmit = async (e) => {

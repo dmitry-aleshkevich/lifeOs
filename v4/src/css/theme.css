@@ -1634,3 +1634,54 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 /* 20.12: шапка утра — подпись у заголовка, воздух перед колонками; спад в «Итогах» без красного */
 .mscr.nt.hub .mh{margin-bottom:0}.mscr.nt.hub>.msub,.mscr.nt.hub>.muted{margin:0;font-size:14px}.mscr.nt.hub>.nt-two{margin-top:22px}
 .st5 .kd.kdn{color:var(--muted)}
+/* ---------- 21.12 · «Курение» на любом экране (features/smchip.js): Mac — кружок в левой полосе, узкое окно — слева внизу, телефон — полоска над меню ---------- */
+.skc{position:fixed;z-index:58;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 6px;border:1px solid var(--line);border-radius:23px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;text-align:left;box-shadow:0 10px 28px #0007;-webkit-tap-highlight-color:transparent}
+.skc:hover{background:#212626}
+.skc-r{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%}
+.skc-r .skc-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.skc-r circle{fill:none;stroke-width:3}.skc-r .tr{stroke:#ffffff17}.skc-r .pr{stroke:var(--done);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .6s ease}
+.skc-r i{display:grid;place-items:center;color:var(--muted);font-style:normal}
+.skc-v{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.skc-tx{display:none;min-width:0;flex:1}
+.skc-tx b{display:block;font-size:14px;font-weight:650;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skc-tx small{display:block;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* можно — мягкий зелёный, жвачка — сиреневый, ждём — спокойный серый; красного нет */
+.skc[data-k=go]{border-color:color-mix(in srgb,var(--done) 55%,transparent);background:color-mix(in srgb,var(--done) 16%,var(--surface-2))}
+.skc[data-k=go] .skc-r i,.skc[data-k=go] .skc-v,.skc[data-k=zero] .skc-r i,.skc[data-k=zero] .skc-v{color:var(--done)}
+.skc[data-k=gum],.skc[data-k=chew]{border-color:#a98bff66;background:color-mix(in srgb,#a98bff 14%,var(--surface-2))}
+.skc[data-k=gum] .skc-r i,.skc[data-k=gum] .skc-v,.skc[data-k=chew] .skc-r i{color:#c9b8ff}.skc[data-k=gum] .pr,.skc[data-k=chew] .pr{stroke:#a98bff}
+.skc[data-k=wait] .skc-v,.skc[data-k=done] .skc-v{color:var(--muted)}
+.skc[data-k=ask] .skc-r i,.skc[data-k=wake] .skc-r i{color:var(--accent)}
+.skc[data-k=go] .skc-r::after{content:"";position:absolute;inset:0;border-radius:50%;animation:skcPulse 2.4s ease-out infinite}
+@keyframes skcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--done) 45%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.skc[data-k=go] .skc-r::after{animation:none}.skc-r .pr{transition:none}}
+/* панель у значка и напоминание */
+.skpop,.skn{position:fixed;z-index:120;left:12px;bottom:66px;width:min(380px,calc(100vw - 24px));background:#1b1f1f;border:1px solid #ffffff24;box-shadow:0 30px 70px #000c}
+.skpop{max-height:calc(100vh - 90px);overflow:auto;border-radius:24px;padding:16px 18px 12px}
+.skpop-f{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.skpop-l{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-right:2px}
+.skpop-h,.skpop-p{height:30px;padding:0 12px;border:0;border-radius:15px;background:#ffffff12;color:var(--ink);font:inherit;font-size:13px!important;cursor:pointer}.skpop-h:hover{background:#ffffff24}
+.skpop-p{margin-left:auto;background:none;color:var(--muted)}.skpop-p:hover{color:var(--ink);background:#ffffff0d}
+.skn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 14px 14px 18px;border-radius:22px;border-color:color-mix(in srgb,var(--done) 55%,transparent);animation:sknIn .25s ease-out}
+.skn[data-k=gum]{border-color:#a98bff80}
+.skn-tx b{display:block;font-size:17px;font-weight:720;line-height:22px}.skn-tx small{display:block;color:var(--muted);font-size:13px;line-height:18px;margin-top:2px}
+.skn-b{grid-column:1/-1;display:flex;gap:8px}.skn-b .lv-b{height:38px;font-size:14px;padding:0 16px}
+.skn-x{grid-row:1;grid-column:2;width:30px;height:30px;border:0;border-radius:15px;background:#ffffff12;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}.skn-x:hover{color:var(--ink);background:#ffffff24}
+@keyframes sknIn{from{transform:translateY(10px)}to{transform:none}}
+.skc-back{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:6px 6px 6px 14px;border-radius:14px;background:#ffffff08;color:var(--muted);font-size:13px}.skc-back .lv-b{height:32px;font-size:13px;padding:0 14px}
+/* Mac: кружок в левой полосе, над чатом */
+@media (min-width:1100px){
+  .skc{left:calc(var(--s5) + 6px);top:360px;bottom:auto;width:52px;height:auto;flex-direction:column;gap:3px;padding:7px 0 6px;border:0;border-radius:16px;background:transparent;box-shadow:none;justify-content:center}
+  .skc:hover{background:#ffffff0d}
+  .skc[data-k=go],.skc[data-k=gum],.skc[data-k=chew]{background:transparent}
+  .skc .skc-v{font-size:11px;font-weight:600;max-width:52px;overflow:hidden;text-overflow:ellipsis}
+  .skpop,.skn{left:calc(var(--s5) + 84px);top:300px;bottom:auto}
+}
+/* телефон: полоска над нижним меню, справа от неё «＋» */
+@media (max-width:600px){
+  .skc{left:10px;right:82px;bottom:calc(81px + env(safe-area-inset-bottom));height:48px;border-radius:24px;padding:0 14px 0 7px;gap:10px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .skc .skc-tx{display:block}.skc .skc-v{display:none}
+  body.skc-on{padding-bottom:calc(142px + env(safe-area-inset-bottom))!important}
+  .skpop,.skn{left:10px;right:10px;width:auto;bottom:calc(137px + env(safe-area-inset-bottom))}
+  .skpop{max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px)}
+}

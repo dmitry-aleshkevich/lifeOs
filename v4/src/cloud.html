@@ -11,7 +11,7 @@
 <script>
 (function () {
   var URL_ = "https://grdmuoeqxdcovgmxahmv.supabase.co", KEY = "sb_publishable_tf9GYeFiGu3cw6hbDzs1Pg_i5EujOM4", T = "lifeos_docs", DOC = "os2", LK = "lifeos.v2b", AK = "lifeos.v2b.syncAt";
-  var sb = window.supabase.createClient(URL_, KEY), uid = null, subs = [], chan = null, armed = false, frozen = false, timer = null, lastInput = Date.now();
+  var sb = window.supabase.createClient(URL_, KEY), uid = null, subs = [], chan = null, armed = false, frozen = false, frozenFrom = null, timer = null, lastInput = Date.now();
   var rawSet = Storage.prototype.setItem;
   /* 08.12: защита от старых вкладок. Сборка знает свою версию (LIFEOS_BUILD), сайт — текущую (version.json).
      Вкладка со старым кодом перестаёт писать (и локально, и в облако), не разбирает документы бота и перезагружается на новую версию. */
@@ -78,7 +78,9 @@
   /* любое сохранение состояния Beta 2.0 (localStorage) уходит в облако с задержкой */
   Storage.prototype.setItem = function (k, v) {
     if (this === localStorage && k === LK) {
-      if (frozen) return;
+      /* 21.12: другое устройство записало облако, страница ждёт перезагрузки. Своё нажатие в это окно не теряем:
+         сливаем его с облачной копией (база — то, из чего выросло состояние в памяти), как обычные правки с двух устройств */
+      if (frozen) { if (frozenFrom && window.osMerge && !stale) try { var fm = window.osMerge(frozenFrom, JSON.parse(v), JSON.parse(localStorage.getItem(LK) || "null")); rawSet.call(this, LK, JSON.stringify(fm)); rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); } catch (x) {} return; }
       if (armed) { try { rawSet.call(this, AK, String(Date.now())); rawSet.call(this, DK, "1"); } catch (x) {} seq++; schedule(); }
     }
     return rawSet.call(this, k, v);
@@ -138,7 +140,9 @@
   function takeRemote(row) {
     if (!(row && row.data && row.data.s)) return false;
     if (curBase() ? row.data.at === curAt() : row.data.at <= localAt()) return false;   /* своё эхо или уже известное */
-    if (!window.LIFEOS_UNSAVED && (!dirty() || !getBase())) { applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
+    if (!window.LIFEOS_UNSAVED && (!dirty() || !getBase())) { if (!frozen) frozenFrom = getBase(); applyRemote(row.data); reloadSoon(); return true; }   /* здесь правок не было — просто берём облако */
+    /* 21.12: страница уже ждёт перезагрузки — состояние в памяти не трогаем, слитое кладём на диск (раньше оно терялось: запись на диск в это время отбрасывалась) */
+    if (frozen && !window.LIFEOS_UNSAVED) { var fm = window.osMerge ? window.osMerge(curBase(), JSON.parse(curRaw() || "null"), row.data.s) : row.data.s; rawSet.call(localStorage, LK, JSON.stringify(fm)); setBase(row.data.s, row.data.at); return false; }
     mergeIn(row.data.s, curBase()); if (window.LIFEOS_UNSAVED) mem = { s: row.data.s, at: row.data.at }; else setBase(row.data.s, row.data.at);   /* новая база — облако; слитое уйдёт следующей записью */
     return false;
   }

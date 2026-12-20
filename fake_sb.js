@@ -15,5 +15,5 @@ window.supabase = { createClient: () => {
     auth: { getSession: async () => ({ data: { session } }),
       signInWithPassword: async ({ email }) => { session = { user: { id: "u-" + email } }; localStorage.setItem("__fakesess", JSON.stringify(session)); return { data: { session }, error: null }; },
       signUp: async (a) => ({ data: { session: null }, error: null }), signOut: async () => { localStorage.removeItem("__fakesess"); } },
-    from: q, channel: () => ({ on() { return this; }, subscribe() { return this; } }) };
+    from: q, channel: () => ({ on(ev, f, cb) { (window.__rt = window.__rt || []).push(cb); return this; }, subscribe() { return this; } }) };   /* __rt — обработчики realtime: тест шлёт в них «запись другого устройства» */
 } };

@@ -34,7 +34,10 @@ setInterval(()=>{try{if(S)document.querySelectorAll(".sk-host").forEach(smTick)}
 function hSmoke(){const p=smokeOf(),b=hBox("🚭 Курение","","hsmoke");
   if(!p){b.appendChild(el("div","fin-empty","Запусти программу «Бросить курить» в «Программах»."));b.onclick=()=>{if(!UI.homeEdit)progOpen(null)};return b}
   const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.title="Открыть программу";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
-  b.appendChild(smPanel(p));return b}
+  b.appendChild(smPanel(p));
+  /* 21.12: значок курения скрыт на время — здесь его можно вернуть (features/smchip.js) */
+  if(skcHidden()){const r=el("div","skc-back"),bt=button("lv-b","Показать");r.appendChild(el("span",null,"Значок скрыт до "+skHm(S.smHide)));bt.onclick=(e)=>{e.stopPropagation();skcShowAgain()};r.appendChild(bt);b.appendChild(r)}
+  return b}
 HW.smoke={t:"Курение · программа",size:"L",make:(w)=>hwSmoke(w)};
 /* день в неделе: число, план, столбик. Серый — не отмечен */
 function smCell(p,day){const d=smD(p),today=dayISO(),fut=day>today,kn=skKnown(d,day),n=skN(d,day),st=skStage(d,day,today),plan=day>=SK.start&&st.k!=="m"?st.n:null;
@@ -82,7 +85,7 @@ function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
 /* ---------- обмен (INTEGRATION.md п. 0.13): bot-smoke пишет приложение, bot-smoke-log — бот, smoke-phone — страница телефона ---------- */
 function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const d=smD(p),today=dayISO(),pick=(a,ks)=>a.map((x)=>{const o={};ks.forEach((k)=>{if(x[k]!=null&&x[k]!=="")o[k]=x[k]});return o}),from=(o)=>Object.fromEntries(Object.entries(o).filter(([k])=>k>=SK.start));
   const old=NOW()-14*864e5,seen={};Object.keys(d.seen).forEach((k)=>{if(k[0]==="f"&&d.seen[k]>NOW()-60*864e5)seen[k]=d.seen[k]});
-  return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",days:[today,addDays(today,1)].map((day)=>{const st=skStage(d,day,today),cap=st.k==="m"?null:st.n;
+  return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",hide:+S.smHide>NOW()?+S.smHide:0,days:[today,addDays(today,1)].map((day)=>{const st=skStage(d,day,today),cap=st.k==="m"?null:st.n;
       return{day,stage:{k:st.k==="m"?0:st.k||4,name:st.k==="m"?"Замер":st.k?"Раз в "+skGap(st.gap):"Ноль",cap},rules:st.k==="m"?"Замер: отмечай каждую":st.k?"Одна раз в "+skGap(st.gap):"День без сигарет",n:skN(d,day),windows:[],checks:[]}}),
     v2:{v3:1,quit:d.quit,base:+d.base||0,plans:d.plans,ev:pick(d.ev.filter((e)=>e.day>=SK.start),["id","ts","day","why","est"]),adj:from(d.adj),ok:from(d.ok),
       ses:pick(d.ses.filter((x)=>x.day>=SK.start),["id","at","day","why","out"]),log:d.log.filter((x)=>x.ts>old),seen}}}

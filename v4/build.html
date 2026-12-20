@@ -2090,6 +2090,57 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 /* 20.12: шапка утра — подпись у заголовка, воздух перед колонками; спад в «Итогах» без красного */
 .mscr.nt.hub .mh{margin-bottom:0}.mscr.nt.hub>.msub,.mscr.nt.hub>.muted{margin:0;font-size:14px}.mscr.nt.hub>.nt-two{margin-top:22px}
 .st5 .kd.kdn{color:var(--muted)}
+/* ---------- 21.12 · «Курение» на любом экране (features/smchip.js): Mac — кружок в левой полосе, узкое окно — слева внизу, телефон — полоска над меню ---------- */
+.skc{position:fixed;z-index:58;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 6px;border:1px solid var(--line);border-radius:23px;background:var(--surface-2);color:var(--ink);font:inherit;cursor:pointer;text-align:left;box-shadow:0 10px 28px #0007;-webkit-tap-highlight-color:transparent}
+.skc:hover{background:#212626}
+.skc-r{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%}
+.skc-r .skc-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.skc-r circle{fill:none;stroke-width:3}.skc-r .tr{stroke:#ffffff17}.skc-r .pr{stroke:var(--done);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .6s ease}
+.skc-r i{display:grid;place-items:center;color:var(--muted);font-style:normal}
+.skc-v{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.skc-tx{display:none;min-width:0;flex:1}
+.skc-tx b{display:block;font-size:14px;font-weight:650;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skc-tx small{display:block;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* можно — мягкий зелёный, жвачка — сиреневый, ждём — спокойный серый; красного нет */
+.skc[data-k=go]{border-color:color-mix(in srgb,var(--done) 55%,transparent);background:color-mix(in srgb,var(--done) 16%,var(--surface-2))}
+.skc[data-k=go] .skc-r i,.skc[data-k=go] .skc-v,.skc[data-k=zero] .skc-r i,.skc[data-k=zero] .skc-v{color:var(--done)}
+.skc[data-k=gum],.skc[data-k=chew]{border-color:#a98bff66;background:color-mix(in srgb,#a98bff 14%,var(--surface-2))}
+.skc[data-k=gum] .skc-r i,.skc[data-k=gum] .skc-v,.skc[data-k=chew] .skc-r i{color:#c9b8ff}.skc[data-k=gum] .pr,.skc[data-k=chew] .pr{stroke:#a98bff}
+.skc[data-k=wait] .skc-v,.skc[data-k=done] .skc-v{color:var(--muted)}
+.skc[data-k=ask] .skc-r i,.skc[data-k=wake] .skc-r i{color:var(--accent)}
+.skc[data-k=go] .skc-r::after{content:"";position:absolute;inset:0;border-radius:50%;animation:skcPulse 2.4s ease-out infinite}
+@keyframes skcPulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--done) 45%,transparent)}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.skc[data-k=go] .skc-r::after{animation:none}.skc-r .pr{transition:none}}
+/* панель у значка и напоминание */
+.skpop,.skn{position:fixed;z-index:120;left:12px;bottom:66px;width:min(380px,calc(100vw - 24px));background:#1b1f1f;border:1px solid #ffffff24;box-shadow:0 30px 70px #000c}
+.skpop{max-height:calc(100vh - 90px);overflow:auto;border-radius:24px;padding:16px 18px 12px}
+.skpop-f{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.skpop-l{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;margin-right:2px}
+.skpop-h,.skpop-p{height:30px;padding:0 12px;border:0;border-radius:15px;background:#ffffff12;color:var(--ink);font:inherit;font-size:13px!important;cursor:pointer}.skpop-h:hover{background:#ffffff24}
+.skpop-p{margin-left:auto;background:none;color:var(--muted)}.skpop-p:hover{color:var(--ink);background:#ffffff0d}
+.skn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:14px 14px 14px 18px;border-radius:22px;border-color:color-mix(in srgb,var(--done) 55%,transparent);animation:sknIn .25s ease-out}
+.skn[data-k=gum]{border-color:#a98bff80}
+.skn-tx b{display:block;font-size:17px;font-weight:720;line-height:22px}.skn-tx small{display:block;color:var(--muted);font-size:13px;line-height:18px;margin-top:2px}
+.skn-b{grid-column:1/-1;display:flex;gap:8px}.skn-b .lv-b{height:38px;font-size:14px;padding:0 16px}
+.skn-x{grid-row:1;grid-column:2;width:30px;height:30px;border:0;border-radius:15px;background:#ffffff12;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}.skn-x:hover{color:var(--ink);background:#ffffff24}
+@keyframes sknIn{from{transform:translateY(10px)}to{transform:none}}
+.skc-back{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:6px 6px 6px 14px;border-radius:14px;background:#ffffff08;color:var(--muted);font-size:13px}.skc-back .lv-b{height:32px;font-size:13px;padding:0 14px}
+/* Mac: кружок в левой полосе, над чатом */
+@media (min-width:1100px){
+  .skc{left:calc(var(--s5) + 6px);top:360px;bottom:auto;width:52px;height:auto;flex-direction:column;gap:3px;padding:7px 0 6px;border:0;border-radius:16px;background:transparent;box-shadow:none;justify-content:center}
+  .skc:hover{background:#ffffff0d}
+  .skc[data-k=go],.skc[data-k=gum],.skc[data-k=chew]{background:transparent}
+  .skc .skc-v{font-size:11px;font-weight:600;max-width:52px;overflow:hidden;text-overflow:ellipsis}
+  .skpop,.skn{left:calc(var(--s5) + 84px);top:300px;bottom:auto}
+}
+/* телефон: полоска над нижним меню, справа от неё «＋» */
+@media (max-width:600px){
+  .skc{left:10px;right:82px;bottom:calc(81px + env(safe-area-inset-bottom));height:48px;border-radius:24px;padding:0 14px 0 7px;gap:10px;background:color-mix(in srgb,var(--surface-2) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .skc .skc-tx{display:block}.skc .skc-v{display:none}
+  body.skc-on{padding-bottom:calc(142px + env(safe-area-inset-bottom))!important}
+  .skpop,.skn{left:10px;right:10px;width:auto;bottom:calc(137px + env(safe-area-inset-bottom))}
+  .skpop{max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px)}
+}
 /* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
 .sk{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sk p{margin:0;color:var(--muted);line-height:1.35}
@@ -4531,6 +4582,10 @@ function parseWhen(txt){
   if(!till)s=s.replace(/\s(?:успеть\s+до|до|не\s+позже|не\s+позднее)\s+(\d{1,2})()(?:\s*(утра|вечера|дня|ночи|часов))?(?=\s*$|\s+[#\d])/i,dead);
   s=s.replace(/\sровно(?=\s+(?:в\s+)?\d{1,2}(?:[:.]\d{2})?(?=\s*$|\s+[#\d]|\s))/i,()=>{fix=true;return " "});
   s=s.replace(/\sв\s+(\d{1,2})(?:[:.](\d{2}))?(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,(m,h,mi,ap)=>{const v=hm(h,mi,ap);if(!v)return m;at=v;return " "});
+  /* 21.12: «после 15:00», «не раньше 3 дня» — «не раньше» (время начала без «ровно»); слово в названии не остаётся */
+  const from=(m,h,mi,ap)=>{const v=hm(h,mi,ap);if(!v)return m;at=v;return " "};
+  if(!at)s=s.replace(/\s(?:после|не\s+раньше)\s+(\d{1,2})[:.](\d{2})()(?=\s)/i,from);
+  if(!at)s=s.replace(/\s(?:после|не\s+раньше)\s+(\d{1,2})()(?:\s*(утра|вечера|дня|ночи))?(?=\s*$|\s+[#\d])/i,from);
   return {rest:s.replace(/\s+/g," ").trim(),at,due,till,fix,min}}
 /* правило из быстрого ввода — задаче */
 const qkRule=(t,q)=>{if(q.till)t.till=q.till;if(q.fix&&q.at)t.fix=true;return t};
@@ -5519,7 +5574,7 @@ function render(){if(DL_DRAG.on){DL_DRAG.pend=true;return}   /* пока тян�
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(S&&UI.eveView&&!peekOn())closeDayScreen(v);else if(xv)VIEWS[UI.view](v);else{ENVS[UI.env].render(v)}document.body.classList.toggle("eclon",!!v.querySelector(".ecl"));selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);lnFlip(lnPos);
   if(UI.qaFocus){const q=v.querySelector('.qa[data-pos="'+UI.qaFocus+'"] input');UI.qaFocus=null;if(q)q.focus()}
-  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();piPaint();
+  railPaint();nowPaint();if(typeof tpeekPaint==="function")tpeekPaint();piPaint();try{skcPaint()}catch(e){console.error(e)}   /* 21.12: «Курение» на любом экране (features/smchip.js) */
   if(UI.focusNew){const q=document.querySelector("#peek .cl-new")||v.querySelector(".cl-new");UI.focusNew=null;if(q)q.focus()}
 }
 /* ---------- «Баг» и «Заметка»: справа две кнопки, окошко, экспорт сообщения в буфер ---------- */
@@ -7753,7 +7808,10 @@ setInterval(()=>{try{if(S)document.querySelectorAll(".sk-host").forEach(smTick)}
 function hSmoke(){const p=smokeOf(),b=hBox("🚭 Курение","","hsmoke");
   if(!p){b.appendChild(el("div","fin-empty","Запусти программу «Бросить курить» в «Программах»."));b.onclick=()=>{if(!UI.homeEdit)progOpen(null)};return b}
   const h3=b.querySelector(".hb-h h3");h3.style.cursor="pointer";h3.title="Открыть программу";h3.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();progOpen(p)};
-  b.appendChild(smPanel(p));return b}
+  b.appendChild(smPanel(p));
+  /* 21.12: значок курения скрыт на время — здесь его можно вернуть (features/smchip.js) */
+  if(skcHidden()){const r=el("div","skc-back"),bt=button("lv-b","Показать");r.appendChild(el("span",null,"Значок скрыт до "+skHm(S.smHide)));bt.onclick=(e)=>{e.stopPropagation();skcShowAgain()};r.appendChild(bt);b.appendChild(r)}
+  return b}
 HW.smoke={t:"Курение · программа",size:"L",make:(w)=>hwSmoke(w)};
 /* день в неделе: число, план, столбик. Серый — не отмечен */
 function smCell(p,day){const d=smD(p),today=dayISO(),fut=day>today,kn=skKnown(d,day),n=skN(d,day),st=skStage(d,day,today),plan=day>=SK.start&&st.k!=="m"?st.n:null;
@@ -7801,7 +7859,7 @@ function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
 /* ---------- обмен (INTEGRATION.md п. 0.13): bot-smoke пишет приложение, bot-smoke-log — бот, smoke-phone — страница телефона ---------- */
 function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const d=smD(p),today=dayISO(),pick=(a,ks)=>a.map((x)=>{const o={};ks.forEach((k)=>{if(x[k]!=null&&x[k]!=="")o[k]=x[k]});return o}),from=(o)=>Object.fromEntries(Object.entries(o).filter(([k])=>k>=SK.start));
   const old=NOW()-14*864e5,seen={};Object.keys(d.seen).forEach((k)=>{if(k[0]==="f"&&d.seen[k]>NOW()-60*864e5)seen[k]=d.seen[k]});
-  return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",days:[today,addDays(today,1)].map((day)=>{const st=skStage(d,day,today),cap=st.k==="m"?null:st.n;
+  return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",hide:+S.smHide>NOW()?+S.smHide:0,days:[today,addDays(today,1)].map((day)=>{const st=skStage(d,day,today),cap=st.k==="m"?null:st.n;
       return{day,stage:{k:st.k==="m"?0:st.k||4,name:st.k==="m"?"Замер":st.k?"Раз в "+skGap(st.gap):"Ноль",cap},rules:st.k==="m"?"Замер: отмечай каждую":st.k?"Одна раз в "+skGap(st.gap):"День без сигарет",n:skN(d,day),windows:[],checks:[]}}),
     v2:{v3:1,quit:d.quit,base:+d.base||0,plans:d.plans,ev:pick(d.ev.filter((e)=>e.day>=SK.start),["id","ts","day","why","est"]),adj:from(d.adj),ok:from(d.ok),
       ses:pick(d.ses.filter((x)=>x.day>=SK.start),["id","at","day","why","out"]),log:d.log.filter((x)=>x.ts>old),seen}}}
@@ -7827,6 +7885,77 @@ async function smWanna(){if(!S)return;const p=smokeOf();if(!p||smD(p).ws||typeof
   try{const rows=await window.lifeosWanna();const r=smWannaApply(p,rows);save();render();if(r.days||r.ses)note("Перенесено из Wanna smoke: дней "+r.days+", тяг "+r.ses)}catch(e){console.error(e)}}
 if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db"),on=(id,f)=>db.collection().doc(id).onSnapshot((snap)=>{if(snap&&snap.exists)try{f(snap.data())}catch(e){console.error(e)}});
   on("bot-smoke-log",smLogApply);on("smoke-phone",smPhoneApply);smWanna()}catch{}},0);
+/* ---------- 21.12 · «Курение» на любом экране (слово Дмитрия: «визуально, чтоб я понимал, когда курить, когда не курить, прям в LifeOS на любом экране, с возможностью временно скрыть») ----------
+   Значок: на Mac — кружок в левой полосе над чатом, в узком окне — слева внизу, на телефоне — полоска над нижним меню (как мини-плеер).
+   Состояние — features/smoke-core.js (skNow, skView): кольцо наполняется к следующей сигарете; «можно» — мягкий зелёный, «ждём» — спокойный серый, красного нет.
+   Нажатие — та же панель программы (skPaint, те же кнопки, что в виджете) и «Скрыть на 1 ч / 3 ч / до утра».
+   Скрыто — S.smHide (мс, до которого): общее для Mac и телефона; окошко на Mac видит его в bot-smoke.hide (INTEGRATION п. 0.13).
+   Напоминание — карточка у значка один раз на шаг плана: «Можно курить», «Пора жвачку». Без звука, через минуту сворачивается в значок.
+   Замер (до начала плана) — без напоминаний: курить можно всегда, значок показывает, сколько отмечено сегодня. */
+const SKC_SAID="lifeos.v4.smsaid";
+const skcHidden=()=>!!(S&&+S.smHide>NOW());
+const skcMin=(ms)=>{const m=Math.max(1,Math.ceil(ms/6e4));return m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+String(m%60).padStart(2,"0"):"")};
+/* что показать: k — состояние, t — коротко (на кружке), title и sub — полоской на телефоне и в подсказке, ring — доля пути к следующей сигарете */
+function skcInfo(now){const p=typeof smokeOf==="function"&&S?smokeOf():null;if(!p||p.paused)return null;
+  const d=smD(p),s=skNow(d,now),st=s.st,pl=s.plan,V=skView(d,now,SM_C);let k,t,title,sub="",ring=null;
+  if(SM_C){k="crave";t=V.big;title="Хочу курить";sub="обычно отпускает за 5 минут";ring=V.bar}
+  else if(s.gumOn){k="chew";t=V.big;title="Жвачка";sub="жуй медленно, без кофе и еды";ring=V.bar}
+  else if(s.ask){k="ask";t="?";title=V.mid||"Сколько было сигарет?";sub=(V.title?V.title+" · ":"")+"ответь примерно"}
+  else if(s.lapse){k="lapse";t="держись";title="Следующую не курим";sub="чистые дни остаются в счёте"}
+  else if(st.k==="m"){k="m";t=String(s.n);title="Замер · "+s.n+" "+skCig(s.n)+" сегодня";sub="кури как обычно, отмечай каждую"}
+  else if(st.k===0){const due=s.gumNext&&s.gumNext<=now;k=due?"gum":"zero";t=due?"жвачка":V.big;title=due?"Пора взять жвачку":"Без сигарет · "+V.big;sub=due?"не жди, пока потянет":V.lines[0]||"";ring=due?null:V.bar}
+  else if(!s.wake){k="wake";t="утро";title="Доброе утро";sub="нажми «Проснулся» — план пойдёт от этой минуты"}
+  else if(!pl||!pl.k){k="done";t="всё";title="План на сегодня выполнен";sub="дальше до утра без сигарет"}
+  else if(pl.due&&pl.k==="c"){k="go";t="можно";title="Можно курить";sub=V.lines[0]||""}
+  else if(pl.due){k="gum";t="жвачка";title="Пора жвачку";sub=pl.nextC?"сигарета в "+skHm(pl.nextC):""}
+  else{const at=pl.nextC||pl.next;k="wait";t=skcMin(at-now);title=(pl.nextC?"Сигарета через ":"Жвачка через ")+t;
+    sub=(pl.nextC?"в "+skHm(at):"сигарет на сегодня больше нет")+(pl.k==="g"&&pl.nextC?" · сначала жвачка в "+skHm(pl.next):"");ring=V.bar==null?null:V.bar}
+  return{p,k,t,title,sub,ring,step:s.day+":"+(pl?pl.i:"-")+":"+k}}
+const SKC_ICO={wait:"ban",done:"ban",zero:"ban",lapse:"ban",wake:"sun",crave:"wind"};
+function skcPaint(){if(!document.body)return;let w=document.getElementById("skc");const x=S?skcInfo(NOW()):null,show=!!x&&!skcHidden();
+  document.body.classList.toggle("skc-on",show);
+  if(!show){if(w)w.remove();skcClose();sknClose();return}
+  if(!w){w=document.createElement("button");w.type="button";w.id="skc";w.className="skc";
+    w.innerHTML='<span class="skc-r"><svg class="skc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="tr" cx="18" cy="18" r="15.5"/><circle class="pr" cx="18" cy="18" r="15.5" pathLength="100"/></svg><i></i></span><span class="skc-tx"><b></b><small></small></span><span class="skc-v"></span>';
+    w.onclick=(e)=>{e.stopPropagation();skcOpen()};document.body.appendChild(w)}
+  if(w.dataset.k!==x.k){w.dataset.k=x.k;w.querySelector(".skc-r i").innerHTML=ico(SKC_ICO[x.k]||"cig",15)}
+  const put=(sel,v)=>{const n=w.querySelector(sel);if(n.textContent!==v)n.textContent=v};put(".skc-tx b",x.title);put(".skc-tx small",x.sub);put(".skc-v",x.t);
+  const pr=w.querySelector(".pr"),f=x.ring==null?(x.k==="go"||x.k==="gum"?100:0):Math.round(Math.max(0,Math.min(1,x.ring))*100);if(pr.dataset.f!==String(f)){pr.dataset.f=f;pr.setAttribute("stroke-dasharray",f+" 100")}
+  const lab="Курение: "+x.title+(x.sub?" · "+x.sub:"");if(w.title!==lab){w.title=lab;w.setAttribute("aria-label",lab)}skcPlace(w)}
+/* Mac (≥1100): кружок сразу под значками левой полосы — внизу полосы живёт меню «Баг / Идея», оно раскрывается вверх */
+function skcPlace(w){let t="";if(innerWidth>=1100){const b=[...document.querySelectorAll("#viewSeg button")].filter((x)=>x.offsetParent).pop();if(b)t=Math.round(b.getBoundingClientRect().bottom+18)+"px"}if(w.style.top!==t)w.style.top=t}
+/* панель и напоминание на Mac — справа от кружка, по его высоте, не выходя за экран */
+function skcNear(o){if(innerWidth<1100)return;const c=document.getElementById("skc");if(!c)return;const r=c.getBoundingClientRect();o.style.top=Math.max(12,Math.min(r.top-8,innerHeight-o.offsetHeight-12))+"px";o.style.bottom="auto"}
+/* ---------- панель у значка ---------- */
+function skcClose(){const o=document.getElementById("skpop");if(o)o.remove();removeEventListener("pointerdown",skcOut,true)}
+function skcOut(e){const o=document.getElementById("skpop");if(o&&!o.contains(e.target)&&!e.target.closest("#skc"))skcClose()}
+function skcUntilMorning(now){const d=new Date(now);if(d.getHours()>=4)d.setDate(d.getDate()+1);d.setHours(4,0,0,0);return d.getTime()}
+function skcHide(ms){pushUndo();S.smHide=ms;save();skcClose();sknClose();render();note("Значок курения скрыт до "+skHm(ms)+(dayOf(ms)!==dayOf(NOW())?" утра":"")+". Вернуть — в виджете «Курение»")}
+function skcShowAgain(){pushUndo();S.smHide=0;save();render()}
+function skcOpen(){if(document.getElementById("skpop")){skcClose();return}sknClose();const x=skcInfo(NOW());if(!x)return;
+  const w=el("div","skpop");w.id="skpop";const h=el("div","sk-host");w.appendChild(h);smTick(h);
+  const f=el("div","skpop-f"),now=NOW(),hb=(t,ms)=>{const b=button("skpop-h",t);b.onclick=(e)=>{e.stopPropagation();skcHide(ms)};return b};
+  f.append(icoTxt(el("span","skpop-l"),"eyeOff","Скрыть",14),hb("на 1 ч",now+36e5),hb("на 3 ч",now+3*36e5),hb("до утра",skcUntilMorning(now)));
+  const pg=button("skpop-p","Программа");pg.title="Открыть программу «Бросить курить»";pg.onclick=(e)=>{e.stopPropagation();skcClose();progOpen(x.p)};f.appendChild(pg);
+  w.appendChild(f);document.body.appendChild(w);skcNear(w);setTimeout(()=>addEventListener("pointerdown",skcOut,true),0)}
+addEventListener("keydown",(e)=>{if(e.key==="Escape"&&document.getElementById("skpop")){e.stopPropagation();skcClose()}},true);
+/* ---------- напоминание: один раз на шаг плана ---------- */
+function sknClose(){const o=document.getElementById("skn");if(o){clearTimeout(o._t);o.remove()}}
+function sknShow(x){sknClose();const w=el("div","skn");w.id="skn";w.dataset.k=x.k;w.setAttribute("role","status");
+  const tx=el("div","skn-tx");tx.append(el("b",null,x.title),el("small",null,x.sub));w.appendChild(tx);
+  const r=el("div","skn-b"),B=(t,k,main)=>{const b=button("lv-b"+(main?" main":""),t);b.onclick=(e)=>{e.stopPropagation();sknClose();smAct(x.p,k)};r.appendChild(b)};
+  if(x.k==="go"){B("Покурил","smoke",1);B("Пропущу","skip")}else{B("Взял жвачку","gum",1);B("Пропущу","skip")}
+  const cl=button("skn-x","");cl.innerHTML=ico("close",16);cl.title="Закрыть";cl.setAttribute("aria-label","Закрыть");cl.onclick=(e)=>{e.stopPropagation();sknClose()};
+  w.append(r,cl);document.body.appendChild(w);skcNear(w);w._t=setTimeout(sknClose,60000)}
+function sknCheck(){const x=skcInfo(NOW());if(!x||skcHidden()||!(x.k==="go"||x.k==="gum"))return;
+  let said="";try{said=localStorage.getItem(SKC_SAID)||""}catch{}if(said===x.step)return;try{localStorage.setItem(SKC_SAID,x.step)}catch{}
+  if(document.getElementById("skpop"))return;
+  /* панель курения и так видна целиком (виджет на «Дне», страница программы) — карточка не нужна, кружок и так зелёный */
+  const v=[...document.querySelectorAll("#view .sk-host")].some((h)=>{const r=h.getBoundingClientRect();return r.height>0&&r.top>=0&&r.bottom<=innerHeight});
+  if(!v)sknShow(x)}
+/* SKC_H — было ли скрыто на прошлой секунде: время «скрыть» вышло — перерисовать экран, чтобы и в виджете ушла строка «Значок скрыт» */
+let SKC_H=null;
+setInterval(()=>{if(!S)return;try{const h=skcHidden();if(SKC_H===true&&!h){SKC_H=h;render();return}SKC_H=h;skcPaint();sknCheck()}catch(e){console.error(e)}},1000);
 /* ---------- 11.12 (OPEN п. 47) · Главная по макету v4: «Сейчас» с кнопками, «Дальше» списком, круг «День» с ручками, подробные привычки ---------- */
 const hmTxt=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r:""):r+" м"};
 const hm2=(m)=>{m=((Math.round(m)%1440)+1440)%1440;return pad2(Math.floor(m/60))+":"+pad2(m%60)};
@@ -10279,6 +10408,7 @@ function macActsApply(d){
   if(fresh.some((x)=>NOW()-x.at<3e5))lnTouch();   /* ответил в окошке — значит, за компьютером: «Что успел?» не нужно */
   fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
     if(x.act==="evening"){if(NOW()-x.at<18e5&&S.day.phase!=="evening"&&S.day.phase!=="closed"){UI.view="tasks";eclStart()}return}
+    if(x.act==="smoke"){const p=smokeOf();if(p&&Array.isArray(x.ev)){const d=smD(p);x.ev.slice(0,10).forEach((e)=>{if(e&&/^m/.test(String(e.id))&&["smoke","gum","skip"].includes(e.k))skApply(d,e)})}return}   /* 21.12: курение из окошка — время нажатия своё */
     const t=byId(x.item),late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
     if(t&&x.act==="untick"){if(t.done)reopen(t);return}
     if(!t||t.done)return;

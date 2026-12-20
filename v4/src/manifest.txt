@@ -58,6 +58,7 @@ features/homegrid.js
 features/programs.js
 features/smoke-core.js
 features/smoke.js
+features/smchip.js
 features/home47.js
 features/dial.js
 features/board.js
