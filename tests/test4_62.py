@@ -18,7 +18,7 @@ with sync_playwright() as p:
     ev("""()=>{const p=smokeOf();p.start='2026-12-10';p.d={ev:[{id:'o1',ts:+new Date('2026-12-10T12:00'),day:'2026-12-10',v:'bb'}],adj:{'2026-12-12':12},bf:{'2026-12-16':1},ck:{},ladder:[{k:2,a:'2026-12-14',b:'2026-12-17',bb:1,cap:null}],lv2:1,cfg:{base:20},q:1,ses:[{id:'s1',at:+new Date('2026-12-11T12:00'),day:'2026-12-11',strength:3,why:'привычка',plan:'вода',out:'passed',dur:1}]};save()}""")
     pg.reload(); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(800)
     ev("()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;UI.view='prog';UI.progId='smoke';render()}"); pg.clock.run_for(300)
-    assert 'Замер' in pg.inner_text('.smc') and ev("()=>[smN(smokeOf(),'2026-12-10'),smN(smokeOf(),'2026-12-12'),smokeOf().d.ses.length,smokeOf().d.quit]") == [1, 12, 1, '2026-12-26']
+    assert 'Замер' in pg.inner_text('.smc') and ev("()=>[smN(smokeOf(),'2026-12-10'),smN(smokeOf(),'2026-12-12'),smokeOf().d.ses.length,smokeOf().d.quit]") == [1, 12, 1, '2027-01-01']
     ev("()=>{UI.smWk=-1;render()}"); assert '12' in pg.inner_text('.sm-week')
     assert pg.locator('#smq').count() == 0      # всплывающей плашки «Сколько сегодня?» больше нет
     ev("()=>{S.programs=S.programs.filter(q=>q.kind!=='smoke');S.home.ws=hwList().filter(x=>x.kind!=='smoke');save()}")

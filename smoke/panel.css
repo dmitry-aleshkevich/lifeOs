@@ -6,6 +6,10 @@
 .sk-big{font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sk-mid{font-size:20px;font-weight:700;line-height:1.25}
 .sk-bar{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden;flex:none}.sk-bar i{display:block;height:100%;border-radius:8px;background:var(--accent)}.sk.good .sk-bar i{background:var(--done)}
+.sk-path{display:flex;align-items:center;justify-content:space-between;height:26px;flex:none;padding:0 2px}
+.sk-path i,.sk-list i{display:block;flex:none;width:7px;height:20px;border-radius:4px;background:#e0b92f}.sk-path i.g,.sk-list i.g{width:13px;height:13px;border-radius:50%;background:#2fb585}
+.sk-path i.ok{opacity:.4}.sk-path i.miss{opacity:.15}.sk-path i.now{box-shadow:0 0 0 2px var(--surface-2,var(--bg)),0 0 0 4px var(--ink)}
+.sk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px}.sk-list>span{display:flex;align-items:center;gap:10px;height:24px}.sk-list b{width:44px;font-variant-numeric:tabular-nums}.sk-list i{height:16px;margin:0 3px}.sk-list i.g{margin:0}.sk-list span span{color:var(--muted)}
 .sk-card{background:var(--surface);border-radius:var(--r-card);padding:10px 14px}.sk-card b{display:block;font-weight:600}.sk-card small{color:var(--muted)}
 .sk-chips,.sk-btns{display:flex;flex-wrap:wrap;gap:8px}
 .sk-chip,.sk-btn{font:inherit;font-weight:700;color:var(--ink);background:var(--surface-3);border:0;border-radius:var(--r-pill);min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
@@ -16,6 +20,7 @@
 /* виджет: высота плитки задана доской, поэтому плотнее */
 .hsmoke .sk{flex:1;min-height:0;gap:5px;font-size:13px}.hsmoke .sk-host .sk-big{font-size:38px}.hsmoke .sk-mid{font-size:17px}
 .hsmoke .sk-btn,.hsmoke .sk-chip{min-height:34px;padding:0 10px;font-size:13px}.hsmoke .sk-chips,.hsmoke .sk-btns{gap:6px}
+.hsmoke .sk-list{display:none}.hsmoke .sk-path{height:22px}
 .hsmoke .sk-card{padding:6px 12px}.hsmoke .sk-foot{gap:2px}
 /* страница программы */
 .sm-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);align-items:stretch}@media (max-width:900px){.sm-cols{grid-template-columns:minmax(0,1fr)}}

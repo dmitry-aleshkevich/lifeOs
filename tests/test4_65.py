@@ -11,29 +11,30 @@ with sync_playwright() as p:
     cx.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body=fake, content_type="text/javascript"))
     pg = cx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.clock.install(time="2026-12-19T10:00:00")
-    db = {"bot-smoke": {"schema": 1, "v2": {"quit": "2026-12-26", "base": 0, "plans": {"кофе": "мой план"}, "ev": [{"id": "a1", "ts": 1, "day": "2026-12-17"}], "adj": {"2026-12-17": 19}, "ok": {"2026-12-18": 1}, "ses": [], "log": [], "seen": {}}}}
+    pg.clock.install(time="2026-12-26T08:00:00")
+    db = {"bot-smoke": {"schema": 1, "v2": {"quit": "2026-12-26", "base": 0, "plans": {"кофе": "мой план"}, "ev": [{"id": "a1", "ts": 1, "day": "2026-12-17"}], "adj": {"2026-12-17": 19}, "ok": {"2026-12-%d" % i: 1 for i in range(18, 26)}, "ses": [], "log": [], "seen": {}}}}
     pg.add_init_script("localStorage.getItem('__fakedb')||localStorage.setItem('__fakedb',%s)" % json.dumps(json.dumps(db)))
     pg.goto(URL + "/smoke/index.html"); pg.clock.run_for(500)
     ev = pg.evaluate
     pg.fill('#email', 'a@b.c'); pg.fill('#password', 'x'); pg.click('#login button'); pg.clock.run_for(800)
-    assert pg.locator('#gate').is_hidden() and 'Можно одну' in pg.inner_text('#panel'), pg.inner_text('#panel')
+    assert pg.locator('#gate').is_hidden() and 'Доброе утро' in pg.inner_text('#panel'), pg.inner_text('#panel')
     tap = lambda t: (pg.locator('#panel').get_by_text(t, exact=True).click(), pg.clock.run_for(900))
     phone = lambda: ev("()=>(JSON.parse(localStorage.__fakedb)['smoke-phone']||{events:[]}).events.map(e=>e.k)")
-    tap('Покурил'); assert 'Следующая в 11:15' in pg.inner_text('#panel') and phone() == ['smoke'], phone()
+    tap('Проснулся'); assert 'Сигарета в 08:30' in pg.inner_text('#panel') and phone() == ['wake'], phone()
+    tap('Покурил'); assert 'сначала жвачка в' in pg.inner_text('#panel') and phone() == ['wake', 'smoke'], (phone(), pg.inner_text('#panel'))
     assert ev("()=>Object.keys(window.__db)") == ['bot-smoke', 'smoke-phone']      # чужие документы не пишет
     # без сети: хранится в телефоне, переживает перезапуск, потом уходит
     ev("()=>Object.defineProperty(navigator,'onLine',{get:()=>!window.__offline,configurable:true})"); ev("()=>{window.__offline=1}")
-    tap('Взял жвачку'); assert phone() == ['smoke'] and 'сохранены в телефоне' in pg.inner_text('#status'), (phone(), pg.inner_text('#status'))
+    tap('Взял жвачку'); assert phone() == ['wake', 'smoke'] and 'сохранены в телефоне' in pg.inner_text('#status'), (phone(), pg.inner_text('#status'))
     pg.reload(); pg.clock.run_for(900)
-    assert 'Жуй медленно' in pg.inner_text('#panel') and phone() == ['smoke', 'gum']
-    tap('Закончил'); tap('Хочу курить'); tap('кофе'); assert 'мой план' in pg.inner_text('#panel')
+    assert 'Жуй медленно' in pg.inner_text('#panel') and phone() == ['wake', 'smoke', 'gum']
+    tap('Закончил'); tap('Хочу раньше'); tap('кофе'); assert 'мой план' in pg.inner_text('#panel')
     assert ev("()=>document.documentElement.scrollWidth<=innerWidth")
     tap('Отпустило')
     tap('Отменить последнюю отметку'); assert phone()[-1] == 'del'
     # LifeOS взял события и убрал сигарету у себя — телефон не возвращает её
     ev("()=>{const b=window.__db['bot-smoke'].v2;window.__db['smoke-phone'].events.forEach(e=>b.seen[e.id]=e.at);window.__save();return sync()}"); pg.clock.run_for(300)
-    assert ev("()=>skN(d,'2026-12-19')") == 0 and 'Можно одну' in pg.inner_text('#panel')
+    assert ev("()=>skN(d,'2026-12-26')") == 0 and 'Доброе утро' in pg.inner_text('#panel')
     assert errs == [], errs
     print("ERRORS:", errs)
     br.close()

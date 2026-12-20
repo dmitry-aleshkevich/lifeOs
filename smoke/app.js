@@ -60,7 +60,7 @@ async function sync() {
     save('mine', mine);
     const sent = mine.length;
     if (mine.some((e) => !there.has(e.id))) {
-      const w = await sb.from(T).upsert({ user_id: auth.session.user.id, id: 'smoke-phone', data: { schema: 1, updatedAt: Date.now(), events: mine }, updated_at: new Date().toISOString() });
+      const w = await sb.from(T).upsert({ user_id: auth.session.user.id, id: 'smoke-phone', data: { schema: 1, updatedAt: Date.now(), events: [...mine] }, updated_at: new Date().toISOString() });
       if (w.error) throw w.error;
     }
     if (mine.length === sent) { unsent = false; save('unsent', false); } else again = true;

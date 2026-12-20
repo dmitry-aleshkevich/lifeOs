@@ -11,7 +11,7 @@ function smokeAdd(){let p=smokeOf();if(p)return p;
 const smD=(p)=>skInit(p.d=p.d||{});
 const smN=(p,day)=>skN(smD(p),day);
 /* для вечера и списка программ: n — сколько сегодня, cap — сколько по плану (null — замер) */
-function smNow(p){const s=skNow(smD(p),NOW()),v=skView(smD(p),NOW(),null);return{day:s.day,n:s.n,cap:s.st.k==="m"?null:s.st.n,tx:v.title+(v.mid?" · "+v.mid:v.big&&!s.wait?" · "+v.big:s.wait?" · следующая в "+skHm(s.next):"")}}
+function smNow(p){const s=skNow(smD(p),NOW()),v=skView(smD(p),NOW(),null);return{day:s.day,n:s.n,cap:s.st.k==="m"?null:s.st.n,tx:v.title+(v.mid?" · "+v.mid:s.wait?" · сигарета в "+skHm(s.next):v.big?" · "+v.big:"")}}
 /* автозапуск (просьба Дмитрия 10.12): программа появляется сама один раз; удалил — не возвращается (флаг S.smAuto) */
 function smAuto(){if(!S.smL){S.smL=1;const w=hwList().find((x)=>x.kind==="smoke");if(w)w.size="L"}if(S.smAuto)return false;S.smAuto=1;if(!smokeOf())smokeAdd();return true}
 /* ---------- нажатия ---------- */
@@ -54,7 +54,7 @@ function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
   const base=skBase(d,today);
   skPlan(d,today).forEach((s)=>{const r=el("div","sm-l"+(s.k===st.k&&s.a<=today?" now":s.b<today?" past":""));
     r.append(el("b",null,s.k===0?"с "+skDm(s.a):s.a===s.b?skDm(s.a):+s.a.slice(8)+(s.a.slice(0,7)===s.b.slice(0,7)?"":" "+skDm(s.a).split(" ")[1])+"–"+skDm(s.b)),
-      el("span",null,s.k==="m"?"замер: отмечай каждую":s.k===0?"ноль, жвачка по часам":"раз в "+skGap(s.gap)+", около "+s.n+" в день"));R.appendChild(r)});
+      el("span",null,s.k==="m"?"замер: отмечай каждую":s.k===0?"ноль, жвачка по часам":s.n+" "+skCig(s.n)+(s.g?" и "+s.g+" "+skPl(s.g,"жвачка","жвачки","жвачек"):"")));R.appendChild(r)});
   const set=el("div","prg-btns"),bq=button("prg-b","Дата нуля: "+skDm(d.quit)),bb=button("prg-b","В день: "+base);
   bq.onclick=()=>{const x=prompt("Первый день без сигарет (ГГГГ-ММ-ДД)",d.quit);if(x==null)return;const m=x.trim();if(!/^\d{4}-\d\d-\d\d$/.test(m)||skIso(skDate(m))!==m||m<"2026-12-20"||m>"2027-01-31"){note("Дата — с 2026-12-20 по 2027-01-31");return}pushUndo();d.quit=m;save();render()};
   bb.onclick=()=>{const x=prompt("Сколько сигарет в день до начала плана? Пусто — по замеру",d.base||""),n=parseInt(x,10);if(x==null)return;if(x.trim()&&!(n>=3&&n<=80)){note("Число от 3 до 80");return}pushUndo();d.base=x.trim()?n:0;save();render()};
@@ -68,7 +68,7 @@ function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
   SK_WHYS.forEach((k)=>{const h=skHelp(d,k),r=button("sm-l");r.append(el("b",null,k),el("span",null,d.plans[k]),el("small",null,h.all?"помогло "+h.ok+" из "+h.all:""));
     r.title="Изменить план";r.onclick=()=>{const x=prompt("Если «"+k+"», то…",d.plans[k]);if(!x||!x.trim())return;pushUndo();d.plans[k]=x.trim().slice(0,80);save();render()};P.appendChild(r)});w.appendChild(P);
   const G=el("div","stat");G.appendChild(el("h3",null,"Жвачка"));
-  ["Жуй медленно до покалывания, потом положи за щёку. Покалывание прошло — жуй снова, всего около 30 минут.","За 15 минут до жвачки и пока она во рту — без кофе, еды и напитков.","До нуля — когда тянет раньше времени. После нуля — каждые 1–2 часа, не дожидаясь тяги; через 6 недель реже.","Дневной предел и противопоказания — в инструкции к твоей жвачке."].forEach((t)=>G.appendChild(el("p",null,t)));w.appendChild(G);
+  ["Жуй медленно до покалывания, потом положи за щёку. Покалывание прошло — жуй снова, всего около 30 минут.","За 15 минут до жвачки и пока она во рту — без кофе, еды и напитков.","До нуля — по расписанию дня и когда тянет раньше. После нуля — раз в полтора часа, не дожидаясь тяги; через 6 недель реже.","Дневной предел, противопоказания и можно ли жевать, пока ещё куришь, — в инструкции к твоей жвачке. Она важнее этого расписания."].forEach((t)=>G.appendChild(el("p",null,t)));w.appendChild(G);
   /* адрес — текстом и QR, не ссылкой: на Mac эту страницу открывать не нужно (п. 135) */
   const F=el("div","stat"),url="https://dmitry-aleshkevich.github.io/lifeOs/smoke/";F.append(el("h3",null,"Телефон"),smQr(url),el("p",null,"Наведи камеру iPhone, открой страницу в Safari и войди как в LifeOS. Потом «Поделиться» и «На экран „Домой“»."),el("p","sm-ws",url));w.appendChild(F);
   const sv=skSaved(d,today),cr=d.ses.filter((x)=>x.out==="passed").length;
@@ -84,7 +84,7 @@ function smBotDoc(){const p=smokeOf();if(!p||p.paused)return null;const d=smD(p)
   const old=NOW()-14*864e5,seen={};Object.keys(d.seen).forEach((k)=>{if(k[0]==="f"&&d.seen[k]>NOW()-60*864e5)seen[k]=d.seen[k]});
   return{schema:1,updatedAt:Date.now(),tz:"Asia/Ho_Chi_Minh",days:[today,addDays(today,1)].map((day)=>{const st=skStage(d,day,today),cap=st.k==="m"?null:st.n;
       return{day,stage:{k:st.k==="m"?0:st.k||4,name:st.k==="m"?"Замер":st.k?"Раз в "+skGap(st.gap):"Ноль",cap},rules:st.k==="m"?"Замер: отмечай каждую":st.k?"Одна раз в "+skGap(st.gap):"День без сигарет",n:skN(d,day),windows:[],checks:[]}}),
-    v2:{quit:d.quit,base:+d.base||0,plans:d.plans,ev:pick(d.ev.filter((e)=>e.day>=SK.start),["id","ts","day","why","est"]),adj:from(d.adj),ok:from(d.ok),
+    v2:{v3:1,quit:d.quit,base:+d.base||0,plans:d.plans,ev:pick(d.ev.filter((e)=>e.day>=SK.start),["id","ts","day","why","est"]),adj:from(d.adj),ok:from(d.ok),
       ses:pick(d.ses.filter((x)=>x.day>=SK.start),["id","at","day","why","out"]),log:d.log.filter((x)=>x.ts>old),seen}}}
 /* события телефона */
 function smPhoneApply(doc){const p=smokeOf();if(!p||!doc||!Array.isArray(doc.events))return;const d=smD(p);let ch=false;
