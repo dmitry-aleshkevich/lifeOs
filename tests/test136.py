@@ -5,6 +5,7 @@ SEED = "localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morn
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=1100, height=800)).new_page()
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("if(!localStorage.getItem('lifeos.v2b'))" + SEED)
@@ -48,6 +49,7 @@ with sync_playwright() as p:
     assert pg.get_attribute('#cbtn', 'aria-pressed') == 'true'
     # телефон: список по нажатию вместо меню
     m = b.new_context(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True).new_page()
+    m.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     m.on("pageerror", lambda e: errs.append(str(e)))
     m.add_init_script(SEED)
     m.goto(URL + "/v4/build.html")

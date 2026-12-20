@@ -19,8 +19,9 @@ function feedRender(host,items,ro){
 function ghSum(items){const m=items.reduce((a,t)=>a+(t.done?0:t.min||0),0),s=el("span","gsum",String(items.length));if(m){s.appendChild(document.createTextNode(" · "));s.insertAdjacentHTML("beforeend",ico("clock",13));s.appendChild(document.createTextNode(icoMin(m)))}return s}
 const ENVS={
   list:{name:"Список",render(host){
+    if(HOME_DAY()){zpRender(host);return}   /* 20.12 (п. 149): запас — screens/stock.js */
     host.appendChild(qaBox("top"));
-    if(F.on){focusEnsure(UI.sys);
+    if(fOn()){focusEnsure(UI.sys);
       const items=(F.ids[UI.sys]||[]).map(byId).filter(Boolean);
       const h=el("div","ghead");h.appendChild(el("span",null,"Фокус"));
       h.appendChild(el("span",null,items.length+" · "+items.reduce((a,t)=>a+(t.done?0:t.min),0)+" мин"));host.appendChild(h);
@@ -91,13 +92,13 @@ const ENVS={
   kanban:{name:"Канбан",render(host){
     const work=UI.sys==="работа";
     S.cols=S.cols||[];const hasCol=(t)=>S.cols.some((c)=>c.id===t.col);
-    const mz=MZ.show,MZC=["min","Минутка","yellow"];
+    const ln=HOME_DAY(),mz=MZ.show&&!ln,MZC=["min","Минутка","yellow"];
     const STAT=work?[["todo","В работу","blue"],...(mz?[MZC]:[]),["doing","В процессе","orange"],["wait","Жду","violet"],["done","Готово","green"]]
-      :[...(mz?[MZC]:[]),["today","Сегодня","orange"],["focus","Фокус","red"],["tomorrow","Завтра","blue"],["wait","Жду","violet"],["done","Готово","green"]]   /* 10.12, Дмитрий: «Нужно делать» — проект, Фокус — то, что прямо сейчас (часть «Сегодня») */
+      :[...(mz?[MZC]:[]),["today","Сегодня","orange"],...(ln?[]:[["focus","Фокус","red"]]),["tomorrow","Завтра","blue"],["wait","Жду","violet"],["done","Готово","green"]]   /* 10.12, Дмитрий: «Нужно делать» — проект, Фокус — то, что прямо сейчас (часть «Сегодня») */
     const STATO=kbOrder(STAT);
     const base=()=>mine().filter((t)=>!t.link&&!t.archived&&!t.tplVer);
-    const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:isMinT(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k==="focus"?(!t.done&&t.where==="today"&&!!t.focus):k==="today"?(!t.done&&t.where==="today"&&!t.focus):(!t.done&&(t.where||"")===k));
-    const inProj=(t,k)=>(t.project||"")===k&&(mz||!isMinT(t))&&(work?!t.status:(!t.done&&(!t.where||t.where==="backlog")));
+    const inStat=(t,k)=>k==="min"?isMinT(t)&&!t.done:mzCol(t)&&k!=="done"?false:work?t.status===k:(k==="done"?t.done:k==="focus"?(!t.done&&t.where==="today"&&!!t.focus):k==="today"?(!t.done&&t.where==="today"&&(ln||!t.focus)):(!t.done&&(t.where||"")===k));
+    const inProj=(t,k)=>(t.project||"")===k&&(mz||!mzCol(t))&&(work?!t.status:(!t.done&&(!t.where||t.where==="backlog")));
     const board=(label,id,cols,pick,addOpts,x)=>kbBoard(host,Object.assign({label,id,cols,pick,addOpts,base},x||{}));
     const colX=(h,k)=>{if(!k.startsWith("c:"))return;const c=S.cols.find((x)=>x.id===k.slice(2));if(!c)return;
       const tag=h.querySelector(".tag");const nm=el("input","hin vn");nm.type="text";nm.value=c.name;nm.maxLength=30;nm.setAttribute("aria-label","Название колонки");

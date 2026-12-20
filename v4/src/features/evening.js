@@ -11,7 +11,7 @@ const finMeasured=()=>!!(typeof FIN_DOC!=="undefined"&&FIN_DOC&&FIN_DOC.day===da
 /* 15.12 (п. 113): вечер в два шага — «Завтра» и «Отметить», потом итог. Шаги «Агент» и «Финансы» убраны
    (вопросы агента дублировали шаг «Завтра», финансы ведутся в чате); «лучшее за день» переехало в «Отметить» */
 const eclSteps=()=>ECL.filter(([k])=>k!=="fin"&&k!=="agent");
-const eclOpen=()=>!!(S&&S.day&&S.day.close&&!S.day.close.done);
+const eclOpen=()=>!!(S&&S.day&&S.day.close&&!S.day.close.done&&!HOME_DAY());   /* 20.12 (п. 149): в новом виде вечер — один экран, screens/night.js */
 const eclView=()=>!!UI.eveView&&!(eclOpen()&&S.day.phase==="evening");
 function eclCur(){const st=eclSteps(),k=eclView()?(UI.eveStep||"tom"):(S.day.close&&S.day.close.k)||"tom";
   if(st.some((x)=>x[0]===k))return k;const i=ECL.findIndex((x)=>x[0]===k);return (st.find((x)=>ECL.findIndex((y)=>y[0]===x[0])>i)||st[st.length-1])[0]}
@@ -20,7 +20,7 @@ const eclEl=(k)=>{const x=eclT(k);return x.acc+(x.seg?NOW()-x.seg:0)};
 function eclStop(){const c=S.day.close;if(!c||!c.k)return;const x=eclT(c.k);if(x.seg){x.acc+=Math.max(0,NOW()-x.seg);x.seg=0}}
 function eclRun(){const c=S.day.close,x=eclT(c.k);if(c.run&&!x.off&&!x.seg)x.seg=NOW()}
 /* старт и продолжение после паузы */
-function eclStart(){UI.eveView=false;UI.peek="";
+function eclStart(){if(HOME_DAY()){ntStart();return}UI.eveView=false;UI.peek="";
   if(!S.day.close||S.day.close.done)S.day.close={k:UI.eveStep&&ECL.some((x)=>x[0]===UI.eveStep)?UI.eveStep:"tom",run:true,t:{},ans:{},hide:[],at:NOW()};
   UI.eveStep="";S.day.close.run=true;S.day.phase="evening";S.day.evening=true;S.day.close.k=eclCur();eclRun();logA("закрыть день: старт");save();render()}
 function eclGo(k){if(eclView()){UI.eveStep=k;render();return}eclStop();S.day.close.k=k;eclRun();save();render();scrollTo(0,0)}
@@ -259,6 +259,6 @@ function eveInit(){if(!S||S.v51||!Array.isArray(S.scen))return;const sc=S.scen.f
 
 /* ---------- утро «План готов»: план со вчера, «выбрано вечером», «решено вчера» ---------- */
 function morningPlanMarks(w){const p=S.day.plan;if(!p)return;const h=w.querySelector(".mh");
-  if(h){const d=fromISO(dayISO()),s=el("p","msub",WDF[d.getDay()]+", "+d.getDate()+" "+MONN[d.getMonth()]+" · план со вчера"+(p.at?" · день закрыт в "+hm2(new Date(p.at).getHours()*60+new Date(p.at).getMinutes()):""));h.after(s)}
-  const ch=w.querySelector("#scchips");if(ch&&p.morning&&(S.day.scen||{}).morning===p.morning)ch.appendChild(icoTxt(el("span","eve-tag"),"moon","выбрано вечером",12));
-  const st=[...w.querySelectorAll(".hub-step")].find((x)=>/^2/.test(x.textContent));if(st&&pickList("all").length)st.appendChild(icoTxt(el("span","eve-tag"),"moon","решено вчера",12))}
+  if(h){const d=fromISO(dayISO()),s=el("p","msub",WDF[d.getDay()]+", "+d.getDate()+" "+MONN[d.getMonth()]+(HOME_DAY()?"":" · план со вчера")+(p.at?" · день закрыт в "+hm2(new Date(p.at).getHours()*60+new Date(p.at).getMinutes()):""));h.after(s)}
+  const ch=w.querySelector("#scchips");if(ch&&p.morning&&!p.auto&&(S.day.scen||{}).morning===p.morning)ch.appendChild(icoTxt(el("span","eve-tag"),"moon","выбрано вечером",12));
+  const st=[...w.querySelectorAll(".hub-step")].find((x)=>/^2/.test(x.textContent));if(st&&pickList("all").length&&!HOME_DAY())st.appendChild(icoTxt(el("span","eve-tag"),"moon","решено вчера",12))}

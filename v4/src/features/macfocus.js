@@ -13,7 +13,7 @@ const mvDay=(t)=>HOME_DAY()&&!fsMode(t)&&!!lnTop(t);
 function macEve(){const l=rItems("evening").filter((t)=>!t.done),c=S.day&&S.day.close;
   return {on:notifyCfg().evening.on&&!!S.day&&S.day.phase!=="evening"&&S.day.phase!=="closed",at:eveHm(eveRel()),usual:eveHm(eveDef()),bed:eveHm(bedRel()),n:l.length,
     min:l.reduce((a,t)=>a+(t.min||0),0)+(c&&c.done?0:eclSteps().reduce((a,x)=>a+x[2],0))}}
-function mvList(top){if(mvDay(top))return lnCalc().rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x.t);return macOwn(top)&&!fsMode(top)&&!F.on?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
+function mvList(top){if(mvDay(top))return lnCalc().rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x.t);return macOwn(top)&&!fsMode(top)&&!fOn()?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
 function mvDoc(){
   const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-150),list:[],steps:[]};
   if(!t)return d;

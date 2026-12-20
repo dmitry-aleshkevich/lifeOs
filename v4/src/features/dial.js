@@ -14,8 +14,8 @@ const dlFixed=(t)=>!!(t.gcal||DL_FIX.test(t.name||""));
 const dlM=(m)=>m<240?m+1440:m;
 function dlOnDay(t,day){
   if(t.tpl||t.routine||t.link||t.archived||t.habit||(t.type!=="дела"&&t.type!=="работа"))return false;
-  if(isPick(t,day))return true;
-  if(day===dayISO()){if(t.done)return !!t.doneAt&&dayOf(t.doneAt)===day;return planIsToday(t,day)}
+  if(isPick(t,day)&&!(day===dayISO()&&HOME_DAY()))return true;   /* 20.12: звёздочка больше не держит дело в сегодняшнем дне, если его перенесли */
+  if(day===dayISO()){if(t.done)return !!t.doneAt&&dayOf(t.doneAt)===day;return planIsToday(t,day)||t.type==="работа"&&!t.status&&t.due===day&&HOME_DAY()}   /* 20.12 (п. 149): срок у Работы — тоже план, даже если задача ещё лежит в проекте */
   if(t.done)return false;
   return t.type==="дела"?(t.where==="tomorrow"||t.due===day):t.due===day}
 const dlTasks=(day)=>S.tasks.filter((t)=>dlOnDay(t,day));
@@ -29,7 +29,7 @@ function dlVer(k,day){const sc=dlScen(k);if(!sc||!sc.versions.length)return null
 const dlVerMin=(k,day)=>{const sc=dlScen(k),v=dlVer(k,day);return sc&&v?scenSum(sc,v):0};
 function dlSetVer(k,day,v){const sc=dlScen(k);if(!sc||!v)return;
   if(day===dayISO()){if(k==="evening"){const mn=scenSum(sc,v);S.eve=Object.assign({},S.eve||{});if(mn>0)S.eve.day={d:day,m:Math.max(0,bedRel()-mn)};else delete S.eve.day}scenApply(sc,v,k==="evening");return}
-  S.next=Object.assign({},S.next&&S.next.d===day?S.next:{d:day},{[k]:v.id});logA((k==="morning"?"утро":"вечер")+" на завтра: "+v.name);save();render()}
+  S.next=Object.assign({},S.next&&S.next.d===day?S.next:{d:day},k==="morning"?{morning:v.id,auto:false}:{[k]:v.id});logA((k==="morning"?"утро":"вечер")+" на завтра: "+v.name);save();render()}
 function dlVerMenu(k,day,x,y){const sc=dlScen(k);if(!sc)return;const cur=dlVer(k,day);
   popup(x,y,sc.versions.map((v)=>[(cur&&cur.id===v.id?"✓ ":"")+v.name+" · "+scenSum(sc,v)+" мин",()=>dlSetVer(k,day,v)]))}
 /* рамка дня: подъём, утро, вечер, отбой (минуты от полуночи) и «сейчас» */

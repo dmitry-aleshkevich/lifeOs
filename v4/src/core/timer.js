@@ -53,7 +53,7 @@ function complete(t,quiet){
   {const par=t.link?byId(t.link):null;   /* закрыт шаг оболочки: идущий таймер переходит к следующему, последний закрывает оболочку */
     if(par&&par.box){const nx=S.tasks.find((x)=>x.link===par.id&&!x.done);if(nx){if(wasRun)startT(nx)}else markDone(par)}}
   save();render();
-  if(F.on){if(!quiet)nextInFocus(t)}else nextInRoutine(t)}
+  if(fOn()){if(!quiet)nextInFocus(t)}else nextInRoutine(t)}
 function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
   const m=Math.floor(s/60),r=s%60;if(m<60)return m+":"+String(r).padStart(2,"0")+" мин";return Math.floor(m/60)+" ч "+String(m%60).padStart(2,"0")+" мин"}
 function pillTime(t){const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}

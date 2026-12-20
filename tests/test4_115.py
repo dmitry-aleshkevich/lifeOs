@@ -49,6 +49,19 @@ with sync_playwright() as p:
     # LifeOS сегодня ещё не открывали: вчерашнее «Завтра» — сегодня, и ответ на него действует
     r = m.evaluate("""()=>{const k=today,d=dayOf(now());today={...k,day:plusDay(d,-1),phase:'closed',seen:[],tasks:[{id:'q',name:'Врач',type:'дела',where:'tomorrow',at:'10:00',today:false},{id:'j',name:'Ролик',type:'работа',where:'',due:d,at:'',today:false},{id:'w',name:'Старое',type:'дела',where:'today',today:true}]};
       const x=todays().tasks.map(t=>t.name),q=todays().quiet;acts.push({id:'t1',at:now(),act:'later',item:'q',time:'20:30'},{id:'t2',at:now(),act:'out',item:'j',to:'none'});const y=todays().tasks.map(t=>t.name+t.at),l=laneNow(shown()).rows.map(r=>lnTm(r.from)+r.x.name);acts.length-=2;today=k;return [x,q,y,l]}"""); assert r == [['Врач', 'Ролик'], False, ['Врач20:30'], ['20:30Врач']], r
+    # ответ из окошка LifeOS ещё не видел, а время там уже то же: порядок соседей — до остановки таймера; два «через 30 минут» на одно время в забитый вечер — место у первого
+    both = """(k)=>{const day=dayISO(),T=(id,at,min,x)=>Object.assign(task({name:id,min,at}),{id,type:'дела',where:'today'},x||{}),P=(left,ago)=>({tm:{run:false,sw:false,end:0,left:left*6e4,seg:0,at:NOW()-ago*6e4}});S.day.phase='day';S.day.ask=S.day.was=null;S.day.hold=null;S.day.line=null;S.eve=null;
+      if(k==='пауза'){S.tasks=[T('a','',95,P(9,5)),T('b','00:30',40,P(35,9)),T('c','22:00',55),T('d','19:00',80),T('e','',65),T('f','',90)];S.day.line={d:day,ids:['a','b','d','e','f'],at:{b:'00:30',d:'19:00'}}}
+      else{S.tasks=[T('a','',80),T('p','20:25',115),T('fx','22:30',115,{fix:true}),T('g','',95)];S.day.hold={d:day,at:{p:'20:25'}}}
+      const o=lvLaterAt(byId('a'),'30'),before=JSON.parse(JSON.stringify({day,phase:'day',seen:[],updatedAt:1,lane:lnDoc(),eve:{on:false,at:'21:00',usual:'21:00',bed:'01:00',n:0,min:0},tasks:lnTasks().map(y=>({id:y.id,name:y.name,type:y.type,where:y.where,at:y.at||'',min:y.min||0,today:true}))}));
+      BATCH=true;lvLater(byId('a'),heroHM(o.m),Object.assign({k:'30'},o));BATCH=false;const c=lnCalc();return {before,time:heroHM(o.m),from:heroHM(o.from),at:NOW(),rows:c.rows.filter(r=>r.x&&!r.cont).map(r=>lnTm(r.from)+' '+r.x.id),over:c.over.map(x=>x.x.id)}}"""
+    seen = {}
+    for k in ('пауза', 'забито'):
+        x = seen[k] = ev(both, k); w = m.evaluate("(x)=>{today=x.before;view={day:x.before.day,seen:[],mode:'day',cur:null,top:null,list:[],next:[],steps:[]};acts=[{id:'z1',at:x.at,act:'later',item:'a',time:x.time,k:'30',from:x.from}];const r=laneNow(shown()).rows.map(r=>lnTm(r.from)+' '+r.x.id);acts=[];return r}", x)
+        assert x['rows'] == w and x['time'] == '20:25', (k, x['rows'], w)
+    assert seen['пауза']['rows'][:3] == ['20:25 a', '20:40 b', '22:00 c'] and seen['забито']['rows'][0].endswith(' p') and 'a' in seen['забито']['over'], seen
+    # поставил дело после того, что кончается под утро: «05:10» был бы уже завтрашний день, поэтому просто по очереди
+    assert ev("()=>{S.day.hold=S.day.line=null;S.tasks=[['n','03:20',100,true],['y','',30]].map(([id,at,min,fix])=>Object.assign(task({name:id,min,at}),{id,type:'дела',where:'today'},fix?{fix}:{}));const d=lnDrop(lnCalc({end:1800}),'y',1);return [d.at,d.ids]}") == [None, ['n', 'y']]
     assert not errs, errs
     br.close()
 print("ERRORS:", errs)

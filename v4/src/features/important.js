@@ -38,10 +38,27 @@ function setPick(t,mode,quiet,on){   /* on — день (11.12, п. 51: трой
   logA((mode==="star"?"★ главное ":"◆ важное ")+nmq(t));
   if(!quiet){save();render()}return true}
 
+/* ---------- 20.12 (OPEN п. 149): одна звёздочка «главное» вместо тройки, «!», «Фокуса» и минутки ----------
+   Лежит там же, где и раньше: у дела на сегодня — pick (его знают история дня и бот), у остальных — prio:"hi". На экране «День» это одно и то же.
+   Звёздочка живёт, пока дело не сделано или её не сняли, и переезжает вместе с ним. На сегодня — не больше трёх несделанных. */
+const isMain=(t)=>!!t&&(t.prio==="hi"||!!t.pick&&(t.done||t.pick.day>=dayISO()));
+const mainToday=()=>dlTasks(dayISO()).filter((t)=>!t.done&&isMain(t));
+function setMain(t,on,quiet){
+  if(!t||t.type==="сценарий"||t.routine||t.link)return false;const was=isMain(t);on=on==null?!was:!!on;if(on===was)return false;
+  if(!on){if(t.done){if(!quiet)note("Сделанное главное уже засчитано");return false}
+    if(!quiet)pushUndo();delete t.pick;delete t.prio;logA("звёздочка снята "+nmq(t))}
+  else{const day=dayISO(),td=dlOnDay(t,day),l=mainToday();
+    if(td&&!t.done&&l.length>=PICK_GOAL){if(!quiet)note("Главных уже три: сними звёздочку с одного");return false}
+    if(!quiet)pushUndo();if(td){delete t.prio;t.pick={day,star:!l.some((x)=>isStar(x,day)),at:NOW()}}else{delete t.pick;t.prio="hi"}
+    logA("★ главное "+nmq(t))}
+  if(!quiet){save();render()}return true}
+/* дело ушло на другой день: день у звёздочки меняется, сама она остаётся */
+const mainKeep=(t)=>{if(isMain(t))t.prio="hi";delete t.pick};
+
 /* история дня: пишется вживую при каждом сохранении, вчерашние дни уже закрыты */
 function pickRecord(){if(!S)return;const day=dayISO();S.days=S.days||{};const d=S.days[day]||(S.days[day]={});
   Object.entries(PK_SYS).forEach(([type,k])=>{const s=pickStats(type,day),o=d[k]||{};d[k]=Object.assign(o,s)});
-  d.wdone=workDoneLive(day)}   /* работа в «Мои дни»: сколько рабочих задач сделано за день — в историю (задачу потом могут удалить) */
+  d.dn=[stList("дела",day).length,stList("работа",day).length];d.wdone=workDoneLive(day)}   /* работа в «Мои дни»: сколько рабочих задач сделано за день — в историю (задачу потом могут удалить) */
 const isWeekend=(day)=>{const w=fromISO(day).getDay();return w===0||w===6};
 /* серия «не зря»: дней подряд с хотя бы одним сделанным важным; сегодня, пока не сделано, серию не рвёт.
    У работы суббота/воскресенье без выбранных и сделанных — отдых */
@@ -62,11 +79,12 @@ function pickWeek(type){const out=[];for(let i=6;i>=0;i--){const d=addDays(dayIS
   const s=i===0?pickStats(type,d):pkHist(type,d);out.push({day:d,done:s.done||0,picked:s.picked||0,rest:type==="работа"&&isWeekend(d)&&!s.picked&&!s.done})}return out}
 
 /* награды: 1 — «не зря», 3 — «отлично» с конфетти, раз в день на систему */
-function pickAward(t){if(!isPick(t)||!PK_SYS[t.type])return;const day=dayISO();
+function pickAward(t){if(HOME_DAY()&&t.prio==="hi"&&!t.link&&!t.routine&&!isPick(t))t.pick={day:dayISO(),star:!S.tasks.some((x)=>x!==t&&isStar(x)),at:NOW()};   /* 20.12: сделанное главное — в историю дня, откуда бы ни пришла звёздочка */
+  if(!isPick(t)||!PK_SYS[t.type])return;const day=dayISO();
   pickRecord();const d=S.days[day].all,n=d.done;d.aw=d.aw||0;
   const name="";
   if(n>=PICK_GOAL&&d.aw<PICK_GOAL){d.aw=PICK_GOAL;confetti();note("🔥 Отличный день")}
-  else if(n>=1&&d.aw<1){d.aw=1;note("День не зря ✓ — первое важное")}}
+  else if(n>=1&&d.aw<1){d.aw=1;note("День не зря ✓ — первое "+(HOME_DAY()?"главное":"важное"))}}
 const _markDonePick=markDone;
 markDone=function(t){const was=t.done;_markDonePick(t);if(!was)pickAward(t)};
 
@@ -141,9 +159,10 @@ function pkDrop(b,mode){b.addEventListener("dragover",(e)=>e.preventDefault());b
 
 /* клавиши при наведении на карточку: S — главное, I — важное */
 let PK_HOVER=null;
-document.addEventListener("mouseover",(e)=>{const c=e.target.closest&&e.target.closest(".card[data-cid]");PK_HOVER=c?c.dataset.cid:null});
+document.addEventListener("mouseover",(e)=>{const c=e.target.closest&&e.target.closest(".card[data-cid],.ln-r[data-ln]");PK_HOVER=c?c.dataset.cid||c.dataset.ln:null});
 document.addEventListener("keydown",(e)=>{
   const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable)||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toLowerCase(),t=PK_HOVER&&byId(PK_HOVER);if(!t)return;
+  if(HOME_DAY()){if("sыiш".includes(k)){e.preventDefault();setMain(t)}return}
   if(k==="s"||k==="ы"){e.preventDefault();setPick(t,isStar(t)?"imp":"star")}
   else if(k==="i"||k==="ш"){e.preventDefault();setPick(t,isPick(t)?null:"imp")}});

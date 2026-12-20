@@ -13,6 +13,7 @@ function dayRoll(){
     S.tasks.forEach((t)=>{const m=t.tm;if(!m||!m.run||t.routine)return;
       const cap=Math.max(0,(t.min||10)*60000-(t.acc||0));m.seg=Math.max(m.seg,NOW()-cap);pauseT(t);m.left=Math.max(0,m.left||0)});
     if(wasOpen){S.days=S.days||{};(S.days[S.day.iso]=S.days[S.day.iso]||{}).auto=1}}   /* вчерашний день закрылся сам */
+  if(S.day.iso&&HOME_DAY())S.tasks.forEach((t)=>{if(!t.done&&t.pick&&t.pick.day>=S.day.iso&&t.pick.day<iso)mainKeep(Object.assign(t,{prio:"hi"}))});   /* 20.12 (п. 149): главное, которое не успел, остаётся главным */
   const left=S.day.iso?lvLeft(iso):[];   /* 20.12 (п. 149): «Вчера осталось» — features/live.js */
   if(S.day.iso){   /* новый день: «Завтра» и задачи с сегодняшней датой — в «Сегодня»; невыполненные со вчера остаются в «Сегодня» с пометкой и вопросом */
     const cand=(t)=>t.type==="дела"&&!t.done&&live(t);
@@ -22,13 +23,13 @@ function dayRoll(){
   if(S.day.iso)S.tasks.filter((t)=>t.routine).forEach((t)=>Object.assign(t,{done:false,doneAt:0,spent:0,acc:0,sessions:0,tm:null,archived:false}));
   S.day.iso=iso;S.day.back=wasOpen;S.day.mdone=0;S.day.evening=false;S.day.skipMorning="";S.day.bot={};S.day.botRun=0;S.day.marks={};S.day.close=null;S.day.plan=null;S.day.was=null;S.day.line=null;S.day.hold=null;lvLeftAsk(left);
   /* 11.12 (п. 51): план со вчерашнего вечера — версии утра и вечера, отметка «решено вчера» */
-  if(S.next&&S.next.d===iso){const nx=S.next;S.day.plan={at:+nx.at||0,morning:nx.morning||"",evening:nx.evening||""};
+  if(S.next&&S.next.d===iso){const nx=S.next;S.day.plan={at:+nx.at||0,morning:nx.morning||"",evening:nx.evening||"",auto:!!nx.auto};
     ["morning","evening"].forEach((k)=>{const sc=(S.scen||[]).find((x)=>x.kind===k),v=sc&&nx[k]&&sc.versions.find((x)=>x.id===nx[k]);if(v)scenApply(sc,v,k==="evening",true)})}
   if(S.next&&S.next.d<=iso)delete S.next;
   S.day.phase=S.morningOnly&&rItems("morning").length?"morning":"day";save();return true}
 function phaseCheck(){const p=S.day.phase;
   if(p==="morning"&&rItems("morning").every((t)=>t.done)){if(!S.day.mdone){S.day.mdone=1;save();confetti()}}
-  else if(p==="evening"&&rItems("evening").every((t)=>t.done)){S.day.phase="closed";bedMark();save();confetti()}}
+  else if(p==="evening"&&rItems("evening").every((t)=>t.done)){if(HOME_DAY()){ntFinish(true);return}S.day.phase="closed";bedMark();save();confetti()}}
 /* «Все дела» (UI.peek): из утра или вечера можно выйти на обычные экраны и вернуться плашкой; только на сессию, после перезапуска снова утро/вечер */
 const phaseRaw=()=>S&&S.day?(S.day.phase==="evening"?"evening":S.day.phase==="morning"&&S.morningOnly&&rItems("morning").length?"morning":""):"";
 function peekOn(){const r=phaseRaw();if(UI.peek&&UI.peek!==r)UI.peek="";return !!UI.peek}
@@ -63,13 +64,15 @@ function minMorningInit(){scenInit();if(S.minSeed)return;S.minSeed=1;
 function morningStart(){S.day.phase="day";wakeMark();save();render()}
 function morningScreen(v){
   minMorningInit();
-  const w=el("div","mscr hub"),back=!!S.day.back;const h=el("div","mh");h.appendChild(back?el("h2",null,"С возвращением"):icoTxt(el("h2","mh-t sun"),"sun","Доброе утро",26));
+  const ln=HOME_DAY(),w=el("div","mscr hub"+(ln?" nt":"")),back=!!S.day.back;const h=el("div","mh");h.appendChild(back?el("h2",null,"С возвращением"):icoTxt(el("h2","mh-t sun"),"sun","Доброе утро",26));
   /* 11.12 (п. 53): кнопки шапки — иконками с подсказкой; QR для телефона — в «⋯» */
   const sk=icoBtn("chipb","skip","Пропустить");sk.id="mskip";sk.onclick=morningStart;
   const pk=icoBtn("chipb","list","Все дела");pk.id="mpeek";pk.onclick=()=>{UI.peek="morning";render()};
   const qb=icoBtn("chipb"+(UI.mqr?" on":""),"more","Ещё");qb.id="mmore";qb.onclick=(e)=>{e.stopPropagation();const r=qb.getBoundingClientRect();popup(r.left,r.bottom+6,[[(UI.mqr?"Скрыть":"Показать")+" QR-код для телефона",()=>{UI.mqr=!UI.mqr;render()}]])};
   const hb=el("div","mhb");hb.append(qb,pk,sk);h.appendChild(hb);w.appendChild(h);if(UI.mqr)w.appendChild(qrBox());
   if(back)w.appendChild(el("p","muted","Вчера день закрылся сам в 04:00."));
+  if(ln){const a=el("div"),go=button("hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.id="mgo";go.onclick=morningStart;a.appendChild(el("div","hub-step","1 · Утро"));scenChips(a,"morning");routineGroup(a,"morning",true);wishCard(a);
+    ntMorning(w,a,go);try{morningPlanMarks(w)}catch(e){console.error(e)}v.appendChild(w);return}   /* 20.12 (п. 149): вместо «Важного» — лента дня со звёздочками, screens/night.js */
   w.appendChild(el("div","hub-step","1 · Утро"));
   scenChips(w,"morning");routineGroup(w,"morning",true);wishCard(w);
   {const a=lvAskCard();if(a){w.appendChild(el("div","hub-step","2 · Вчера осталось"));w.appendChild(a)}}   /* 20.12 (п. 149): сначала решить про вчерашнее, потом выбирать важное */
@@ -79,6 +82,7 @@ function morningScreen(v){
   const go=button("hub-go"+(S.day.mdone?" ready":""),"Приступить ко дню");go.id="mgo";go.onclick=morningStart;w.appendChild(go);
   v.appendChild(w)}
 function eveningScreen(v){
+  if(HOME_DAY())return ntEvening(v);
   if(eclOpen())return closeDayScreen(v);   /* 11.12 (п. 51): идёт «Закрыть день» — его шаги, рутина после них */
   const w=el("div","mscr");const h=el("div","mh");h.appendChild(icoTxt(el("h2","mh-t moon"),"moon","Вечер",24));
   const bk=icoBtn("chipb","back","Назад");bk.id="ebk";bk.onclick=()=>{S.day.phase="day";S.day.evening=false;save();render()};
@@ -87,6 +91,7 @@ function eveningScreen(v){
   scenChips(w,"evening");routineGroup(w,"evening",true);v.appendChild(w)}
 /* 11.12 (п. 51): после рутины — «Спокойной ночи»: итог одной строкой и завтра */
 function closedScreen(v){
+  if(HOME_DAY())return ntClosed(v);
   const w=el("div","mscr closed");w.appendChild(icoTxt(el("h2","mh-t moon"),"moon","Спокойной ночи",24));
   const t=S.tasks.filter((x)=>!x.routine&&!x.link&&x.done&&x.doneAt&&dayOf(x.doneAt)===S.day.iso);
   const sp=Math.round(t.reduce((m,x)=>m+(x.spent||0),0)/60000);

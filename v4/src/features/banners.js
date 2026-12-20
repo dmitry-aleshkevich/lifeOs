@@ -39,7 +39,7 @@ function evData(ph,items){
     head=tone==="hot"?(slack<0&&lm>30?"Всего не успеть — выбери главное":"Закрывай начатое"):tone==="warm"?"Пора собираться, закрывай главное":tone==="note"?"Вечер приближается":"Можно спокойно работать"}
   const gap=!left||over||tone==="go"?"":(slack>=0?" · запас "+evDur(slack):" · не хватает "+evDur(-slack));
   const nLeft=items.filter((t)=>!t.done).length,sub=inEv?(nLeft?"осталось пунктов: "+nLeft:items.length?"все пункты сделаны":"в рутине нет пунктов")   /* 13.12: заголовок уже «Вечерняя рутина» — не повторяем */
-    :(left?"Дел ещё на "+evDur(rest)+gap:"Дела закрыты — можно на вечернюю рутину")+" · важных "+pickStats("дела").done+" из 3";
+    :(left?"Дел ещё на "+evDur(rest)+gap:"Дела закрыты — можно на вечернюю рутину")+(HOME_DAY()?"":" · важных "+pickStats("дела").done+" из 3");
   return {ms,lbl,over,late:tone==="hot",go:ph==="day",sub,tone,p,head,rest,slack,rel,routMs,bedMs}}
 function evScale(e){
   const T=e.routMs/6e4,now=Math.max(0,Math.min(T,e.rel/6e4)),ns=T-Math.min(T,e.rest),pc=(v)=>(v/T*100).toFixed(2)+"%",nd=Math.max(ns,now);
@@ -87,11 +87,11 @@ function paintDnb(){
     if(DNB.open&&!DNB.min)w.querySelector(".dsc").innerHTML=evScale(d.ev);
     let g=re.querySelector("#evb");
     /* 11.12 (п. 51): «Закрыть день» — сценарий с таймерами; после паузы — «Продолжить вечер»; глаз — «Открыть вечер», только посмотреть */
-    const lab=eclOpen()?"🌙 Продолжить вечер":"🌙 Закрыть день";
-    if(d.ev.go&&!g){g=button("evb dgo");g.id="evb";g.onclick=(e)=>{e.stopPropagation();eclStart()};re.appendChild(g);
-      const vw=icoBtn("evv","eye","Открыть вечер — только посмотреть",15);vw.id="evv";vw.onclick=(e)=>{e.stopPropagation();UI.eveView=true;UI.eveStep="";render()};re.appendChild(vw)}
+    const lab=eclOpen()?"🌙 Продолжить вечер":HOME_DAY()?"🌙 Начать вечер":"🌙 Закрыть день";
+    if(d.ev.go&&!g){g=button("evb dgo");g.id="evb";g.onclick=(e)=>{e.stopPropagation();eclStart()};re.appendChild(g);if(!HOME_DAY()){
+      const vw=icoBtn("evv","eye","Открыть вечер — только посмотреть",15);vw.id="evv";vw.onclick=(e)=>{e.stopPropagation();UI.eveView=true;UI.eveStep="";render()};re.appendChild(vw)}}
     else if(!d.ev.go&&g){g.remove();const vw=re.querySelector("#evv");if(vw)vw.remove()}
-    if(g&&g.isConnected&&g.dataset.l!==lab){g.dataset.l=lab;icoLabel(g,lab,15);g.title=eclOpen()?"Вернуться к шагу «"+((ECL.find((x)=>x[0]===S.day.close.k)||[])[1]||"")+"»":"Завтра, отметки, итог · около 7 минут"}}
+    if(g&&g.isConnected&&g.dataset.l!==lab){g.dataset.l=lab;icoLabel(g,lab,15);g.title=eclOpen()?"Вернуться к шагу «"+((ECL.find((x)=>x[0]===S.day.close.k)||[])[1]||"")+"»":HOME_DAY()?"Что осталось и вечерняя рутина":"Завтра, отметки, итог · около 7 минут"}}
   else{w.classList.remove("late","tn","thin","open")}
   if(DNB.min)icoLabel(dm,(d.nx&&(d.nx.dl<0?"+":"")+hms(Math.abs(d.nx.dl)))||("🌙 "+(d.ev.over?"+":"")+hms(d.ev.ms)),13);
   /* на телефоне полоска занимает место сверху — сдвигаем содержимое */

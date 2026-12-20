@@ -10,6 +10,7 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=d
 with sync_playwright() as p:
     br = p.chromium.launch()
     pg = br.new_page(viewport=dict(width=1440, height=1000))
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")

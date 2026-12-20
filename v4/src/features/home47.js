@@ -2,7 +2,8 @@
 const hmTxt=(m)=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?h+" ч"+(r?" "+r:""):r+" м"};
 const hm2=(m)=>{m=((Math.round(m)%1440)+1440)%1440;return pad2(Math.floor(m/60))+":"+pad2(m%60)};
 const hmOf=(s)=>{const m=/^(\d{1,2}):(\d\d)/.exec(s||"");return m?(+m[1])*60+(+m[2]):null};
-function hOpenTask(t){UI.sys=t.type==="работа"?"работа":"дела";UI.view="tasks";UI.open=t.id;render()}
+function hOpenTask(t){if(HOME_DAY()&&(UI.view&&UI.view!=="tasks"||lockedPhase())){UI.sys=t.type==="работа"?"работа":"дела";UI.open=UI.open===t.id?null:t.id;UI.sub=null;UI.dt=null;render();return}
+  UI.sys=t.type==="работа"?"работа":"дела";UI.view="tasks";UI.open=t.id;render()}
 
 /* «Сейчас»: идущая (или последняя на паузе) задача — название, таймер, пауза, готово, полоска прогресса */
 function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),

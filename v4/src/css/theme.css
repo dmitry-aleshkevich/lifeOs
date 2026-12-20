@@ -921,12 +921,12 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
 /* ---------- 11.12 (OPEN п. 47) · канбан: край карточки цветом проекта; открытая задача — панель справа без затемнения ---------- */
 .kb .card[style*="--pjc"]{box-shadow:inset 3px 0 0 var(--pjc)}
 .kb .card.peeked{outline:2px solid var(--work,#4C8DF0);outline-offset:-1px}
-#peek{display:none}
 @media (min-width:1100px){
-  :root{--peek-w:540px}
-  body.tpeek{padding-right:calc(var(--peek-w) + var(--s6) + var(--s5))}
+  body.tpeek:not(.lnpk){padding-right:calc(540px + var(--s6) + var(--s5))}
   body.tpeek #rail{display:none}
-  #peek{display:flex;flex-direction:column;position:fixed;right:var(--s5);top:var(--s5);bottom:var(--s5);width:var(--peek-w);z-index:45;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:-18px 0 50px rgba(0,0,0,.35);overflow:hidden}
+}
+/* 20.12 (п. 149): на «Дне» панель открывается при любой ширине окна */
+  #peek{display:flex;flex-direction:column;position:fixed;right:var(--s5);top:var(--s5);bottom:var(--s5);width:min(540px,calc(100vw - 2*var(--s5)));z-index:45;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-block);box-shadow:-18px 0 50px rgba(0,0,0,.35);overflow:hidden}
   #peek .pe-bar{display:flex;align-items:center;gap:6px;padding:12px 14px 8px 22px;color:var(--muted);font-size:13px}
   #peek .pe-cr{margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #peek .pe-ib{width:32px;height:32px;border-radius:9px;border:0;background:transparent;color:var(--muted);font-size:15px;cursor:pointer;padding:0}
@@ -945,14 +945,11 @@ button.pw-open{border:0;background:transparent;color:inherit;font:inherit;text-a
   #peek .pe-ln{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
   #peek .pe-a{background:var(--soft);border-radius:9px;padding:6px 10px;font-size:13px;color:#7fb0ff;text-decoration:none}
   #peek .pe-mat{width:100%;min-height:120px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.5;resize:none;padding:0;outline:none}
-}
-@media (min-width:1100px){
   #peek .pe-bar{padding-right:64px}
   #peek .pe-clh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;color:var(--ink);padding:10px 0 6px;cursor:pointer;font-size:14px}
   #peek .pe-tw{width:12px;color:var(--muted);font-size:11px}
   #peek .cl .clt{background:transparent;border-color:transparent}#peek .cl .clt:hover,#peek .cl .clt:focus{border-color:var(--line)}
   #peek .cli.done .clt{text-decoration:line-through;color:var(--muted)}
-}
 
 /* ---------- 11.12 (OPEN п. 48) · «счёт или ▶»: цифры, при наведении на фишку/карточку — ▶ на их месте ---------- */
 .pgs{position:relative;display:inline-grid;place-items:center;min-width:34px;flex:none}
@@ -1366,7 +1363,7 @@ body.dl-drag,body.dl-drag *{cursor:grabbing!important;-webkit-user-select:none;u
 .pnpop{width:320px;padding:12px;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
 .pnpop .pn-h{color:var(--muted);font-size:12px;margin-top:-2px}
 .pnpop .pn-in{background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:8px 10px}
-.pnpop .pn-r{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pnpop .pn-r span{flex:1;min-width:0}
+.pnpop .pn-r{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.pnpop .pn-r span{flex:1;min-width:0}.pnpop .pn-r button{flex:none;display:grid;place-items:center;width:30px;height:30px;padding:0;color:var(--muted)}.pnpop .pn-r button:hover{color:var(--ink)}
 .pnpop .pn-e{color:var(--muted);font-size:13px;padding:6px 2px}
 /* 13.12 (полный дебаг): плашка тега без точки; «Финансы» на доске не вылезают из плитки; «Важное» в круге — одна метка */
 .chip.tagc::before{display:none}
@@ -1587,6 +1584,7 @@ body.xview #view:has(.ln-day){max-width:none}
 .ln-st{display:inline-block;vertical-align:-2px;margin-right:5px;color:var(--accent)}.ln-st .ico{display:block}
 .ln-e2{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;white-space:nowrap}.ln-q{display:none;gap:4px}.ln-r:hover .ln-q,.ln-q:focus-within{display:flex}.ln-r:hover .ln-q~span,.ln-r:not(.cur):not(.cont):hover .ln-e2>span{display:none}
 .ln-q button{width:30px;height:30px;border:0;border-radius:15px;background:#ffffff14;display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0}.ln-q button:hover{background:#ffffff2b}
+.ln-r.open{background:#262c2c;box-shadow:inset 0 0 0 1px #ffffff2b}.lnpk #peek{border-radius:28px;background:#1b1f1f;border-color:#ffffff24;z-index:46}.lnpk #peek .pe-bar{padding-right:16px}
 .ln-r.cur{background:color-mix(in srgb,var(--accent) 13%,var(--surface-2))}
 .ln-r.hole{opacity:.28;background:#ffffff0f}.ln-r.ghost{position:fixed;z-index:80;margin:0;background:#2a3030;box-shadow:0 14px 34px #0009;cursor:grabbing;pointer-events:none;opacity:1}.ln-r.ghost .ln-t{color:var(--accent);font-weight:700!important}
 body.ln-drag,body.ln-drag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}body.ln-drag .ln-lane .ln-q{display:none!important}body.ln-drag .ln-lane .ln-e2>span{display:inline!important}
@@ -1608,3 +1606,31 @@ body.ln-drag,body.ln-drag *{cursor:grabbing!important;user-select:none;-webkit-u
 @media (max-width:760px){.ln-top{flex-wrap:wrap}.ln-cap{width:100%;margin:0;order:9}.ln-top h2{margin-right:auto}.ln-under{columns:1}.ln-now{padding:18px}.ln-now h2{font-size:27px;line-height:33px}.ln-two{grid-template-columns:minmax(0,1fr)}.ln-dlg{padding:20px 16px}.ln-dlg header{display:block}.ln-bed{margin-top:14px}}
 .feed .cdn.tdl{display:inline}
 .dtp-rule{display:flex;margin:8px 0 2px;background:var(--surface-2)}.dtp-rule button{flex:1;justify-content:center}
+/* ---------- 20.12 (п. 149) · «Дела» и «Работа» списком: запас (screens/stock.js) ---------- */
+.zp{max-width:980px}
+#view .zp-day{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;margin:14px 0 6px;padding:0 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface-2);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#view .zp-day:hover{background:#212626}.zp-day b{display:inline-flex;align-items:center;gap:8px;font-weight:650;font-size:15px;color:var(--ink)}.zp-day b .ico{color:var(--accent)}.zp-day>span{color:var(--muted)}.zp-day em{margin-left:auto;display:inline-flex;flex-direction:row-reverse;align-items:center;gap:4px;font-style:normal;color:var(--muted)}.zp-day:hover em{color:var(--ink)}
+#view .zp .ghead.fold{margin:20px 0 6px 62px;font-size:14px;color:var(--ink)}.zp .ghead.fold .gt{margin-left:-18px;width:18px}.zp .ghead .gsum{color:var(--muted)}
+.zp .ftime{white-space:nowrap}.zp .ftime.past{color:#ffb493}.zp .ovl{display:none}
+@media (max-width:640px){#view .zp .ghead.fold{margin-left:44px}}
+/* ---------- 20.12 (п. 149) · вечер одним вопросом, утро с лентой (screens/night.js) ---------- */
+.mscr.nt{max-width:1180px}.mscr.nt .mh{align-items:flex-start;margin-bottom:16px}.mscr.nt .msub{margin:4px 0 0;font-size:14px}
+.nt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px;align-items:start}.nt-two>*{min-width:0}
+.nt-box{background:var(--surface-2);border:1px solid var(--line);border-radius:28px;padding:20px 22px 22px}.nt-two .lv-ask{border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);background:var(--surface-2);border-radius:28px;padding:20px 22px 22px}.nt-two .lv-ask.nt-box{border-color:var(--line)}.nt-two .lv-ask.nt-box .lv-k{color:#b9a2ff}
+.nt-two .lv-l{max-height:min(52vh,560px)}.nt-tom{margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:14.5px;line-height:20px}
+.nt-two .ghead.rhead{margin-top:4px}.mscr.nt .scchips{justify-content:flex-start}.mscr.nt .hub-go{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:20px;min-height:48px;border:0;border-radius:24px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:16px;cursor:pointer}
+.nt .nt-box .hub-go{background:#b9a2ff;color:#17131f}.mscr.nt.hub .hub-step{margin:0 4px 10px;font-size:15px;font-weight:650;color:var(--ink)}.mscr.nt.hub .nt-two>*>:not(:first-child).hub-step{margin-top:22px}
+.ln-lane.morn .ln-cap{width:290px;margin:0}.ln-sb{border:0;background:none;color:#ffffff4d;padding:2px;margin:-2px 5px -2px -4px;vertical-align:-3px;cursor:pointer;border-radius:8px}.ln-sb .ico{display:block}.ln-sb:hover{color:var(--ink)}.ln-sb.on{color:var(--accent)}
+@media (max-width:1000px){.nt-two{grid-template-columns:minmax(0,1fr)}.mscr.nt{max-width:640px}}
+#peek .lv-acts{margin:0 0 20px}
+/* ---------- 20.12 (п. 149) · «Итоги», мягкое «ждёт решения», Карандаш на «Дне» ---------- */
+body.lnew .card.cg.ov,body.lnew .card.cg.lt{--stc:#ffb493}body.lnew .at.cdn.late{color:#ffb493}body.lnew .card.cg.ov .ovl{color:#ffb493}
+.ln-top .pn-btn.icob{width:42px;height:42px;flex:none;border:0;background:var(--surface-3)}.ln-top .pn-btn.icob:hover{background:#363d3c}
+body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px;align-items:stretch}.st5 .st4-ch .hb-h{align-items:center;margin-bottom:10px}.st5 .st4-lg{margin-left:auto}
+.st4-log{min-height:0}.stl{overflow:auto;max-height:224px;margin:0 -8px;scrollbar-width:thin}.stl-d{display:flex;align-items:baseline;justify-content:space-between;padding:10px 8px 4px;color:var(--muted);font-size:13px}.stl-d:first-child{padding-top:2px}.stl-d b{color:var(--ink);font-weight:650}
+.stl-r{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer}.stl-r:hover{background:#ffffff0d}.stl-r i{flex:none;width:3px;height:16px;border-radius:2px;background:var(--done)}.stl-r.work i{background:var(--work)}.stl-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stl-r .ln-st{flex:none;color:var(--accent)}
+.st5-h{display:flex;align-items:center;justify-content:space-between;margin:10px 4px 0}.st5-h h3{margin:0;font-size:15px;font-weight:650}.st5-h .hw-edit{position:static}.st5 .hbsense{margin-top:-12px}
+.mscr.closed .mh-t.icl{justify-content:center}
+/* 20.12: шапка утра — подпись у заголовка, воздух перед колонками; спад в «Итогах» без красного */
+.mscr.nt.hub .mh{margin-bottom:0}.mscr.nt.hub>.msub,.mscr.nt.hub>.muted{margin:0;font-size:14px}.mscr.nt.hub>.nt-two{margin-top:22px}
+.st5 .kd.kdn{color:var(--muted)}

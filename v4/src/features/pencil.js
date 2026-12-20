@@ -12,12 +12,13 @@ function pencilPop(btn){closePop();const p=el("div","pop pnpop");p.appendChild(i
   const l=pencilAll();if(!l.length)p.appendChild(el("div","pn-e","Пусто"));
   l.slice(0,30).forEach((x)=>{const r=el("div","pn-r");r.appendChild(el("span",null,x.text));
     const go=icoBtn("pn-go","plus","В задачи",14),dl=icoBtn("pn-x","close","Убрать",14);
-    go.onclick=(e)=>{e.stopPropagation();pencilToTask(x);save();render();note("В задачах: склад Дел")};
+    go.onclick=(e)=>{e.stopPropagation();pencilToTask(x);save();render();note(HOME_DAY()?"Теперь это дело без даты, в «Делах»":"В задачах: склад Дел")};
     dl.onclick=(e)=>{e.stopPropagation();pushUndo();S.pencil=pencilAll().filter((y)=>y!==x);save();render();const b=document.querySelector(".pn-btn");if(b)pencilPop(b)};
     r.append(go,dl);p.appendChild(r)});
   p.addEventListener("click",(e)=>e.stopPropagation());document.body.appendChild(p);
   const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+"px";p.style.left=Math.max(8,r.right-320)+"px";setTimeout(()=>inp.focus(),0);
   const out=(e)=>{if(!p.isConnected||!p.contains(e.target)&&!e.target.closest(".pn-btn")){p.remove();document.removeEventListener("pointerdown",out,true)}};
   setTimeout(()=>document.addEventListener("pointerdown",out,true),0)}
-function pencilPair(b){const w=el("span","hw-pair"),n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
-  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};w.append(pb,b);return w}
+function pencilBtn(){const n=pencilAll().length,pb=icoBtn("pn-btn","note","Карандаш"+(n?": "+n:""),16);
+  if(n)pb.appendChild(el("em","pn-n",String(n)));pb.onclick=(e)=>{e.stopPropagation();pencilPop(pb)};return pb}
+function pencilPair(b){const w=el("span","hw-pair");w.append(pencilBtn(),b);return w}   /* 20.12 (п. 149): на «Дне» кнопка одна, без «Виджетов» — screens/day.js */

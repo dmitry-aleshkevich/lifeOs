@@ -3,6 +3,7 @@ from playwright.sync_api import sync_playwright
 from paths import URL
 with sync_playwright() as p:
     br = p.chromium.launch(); pg = br.new_page(viewport=dict(width=1700, height=1100)); errs = []
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.clock.install(time="2026-12-17T12:00:00")
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(800); ev = pg.evaluate

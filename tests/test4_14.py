@@ -11,6 +11,7 @@ SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=d
 with sync_playwright() as p:
     br = p.chromium.launch()
     pg = br.new_context(viewport=dict(width=1500, height=1000)).new_page()
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-12-02T08:30:00")

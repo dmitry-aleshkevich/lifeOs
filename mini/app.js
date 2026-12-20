@@ -102,7 +102,7 @@ function laneNow(s) {
     list = lnFree(lnHead(list.filter((y) => y !== x)));
     if (a.act !== 'later') return;
     const y = { ...x, front: 0, pin: null, from: null, after: '' }, go = mins(a.time), byHand = x.fix == null && a.k === 'after' && a.after;
-    if (x.fix != null) y.fix = go; else if (a.k === '30') y.pin = go; else { y.from = a.from ? mins(a.from) : byHand ? null : go; if (a.from && byHand) y.after = byHand; }
+    if (x.fix != null) y.fix = go; else if (a.k === '30') y.pin = a.from ? mins(a.from) : go; else { y.from = a.from ? mins(a.from) : byHand ? null : go; if (a.from && byHand) y.after = byHand; }
     list = lnPlace(list, y, byHand);
   });
   const c = s && s.cur, run = c && !c.pausedAt && list.find((x) => x.id === s.top || x.id === c.id) || null;
@@ -115,7 +115,7 @@ function laneNow(s) {
 function laterOpts(x0, L) {
   const x = L.list.find((y) => y.id === x0.id) || x0, list = L.list.includes(x) ? L.list : [x, ...L.list], nx = L.rows.find((r) => r.x.id !== x.id), m30 = lnUp5(L.n + 30);
   return [['30', 'Через 30 минут'], ['after', 'После следующего'], ['eve', L.n < 1140 ? 'Вечером' : 'Через час']].map(([k, name]) => {
-    const r = lnLater(L.n, list, L.run, L.end, x.id, k) || (k === '30' && x.till == null && m30 < L.bed ? { m: m30, from: m30 } : null), a = k === 'after' && (r ? list.find((y) => y.id === r.after) : nx && nx.x);
+    const r = lnLater(L.n, list, L.run, L.end, x.id, k) || (k === '30' && x.till == null && m30 < L.bed ? lnLate30(L.n, list, L.run, L.end, x.id) : null), a = k === 'after' && (r ? list.find((y) => y.id === r.after) : nx && nx.x);
     return { k, name: a ? 'После «' + a.name + '»' : name, ...(r || { why: k === '30' && x.till == null ? 'уже ночь' : k === 'after' && !nx ? 'дальше пусто' : x.till != null && x.till < L.end ? 'не успеешь до ' + hhmm(x.till) : 'не влезет до вечера' }) };
   });
 }

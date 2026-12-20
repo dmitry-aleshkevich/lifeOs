@@ -3,7 +3,7 @@ function render(){if(DL_DRAG.on){DL_DRAG.pend=true;return}   /* пока тян�
   if(S){dayRoll();planSync();try{routineHabits()}catch(e){console.error(e)}try{if(asksToTasks())save()}catch(e){console.error(e)}try{if(habitTasks())save()}catch(e){console.error(e)}try{if(typeof progTasks==="function"&&progTasks())save()}catch(e){console.error(e)}try{if(subNorm())save()}catch(e){console.error(e)}try{eveInit()}catch(e){console.error(e)}try{lnBack()}catch(e){console.error(e)}}   /* старые пред-/пост-задачи становятся шагами сразу при открытии */
   write("lifeos.v2b.ui",{sys:UI.sys,env:UI.env,view:UI.view})
   const onT=!UI.view||UI.view==="tasks";if(UI.view==="plan"){UI.view="scen";UI.scenTab="plan"}
-  seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render()});
+  VIEWS_NAV[0][1]=HOME_DAY()?"День":"Главная";seg(document.getElementById("viewSeg"),VIEWS_NAV,onT?UI.sys:UI.view,(k)=>{logA("вкладка: "+k);if(HOME_DAY()){UI.open=null;UI.dt=null}if(k==="дела"||k==="работа"){if(k!==UI.sys){setEnvBy(UI.sys,UI.env);UI.env=ENVBY[k]||"list"}UI.sys=k;UI.view="tasks"}else UI.view=k;render();if(HOME_DAY())scrollTo(0,0)});
   tabMore(onT);
   /* 08.12: заголовок — название экрана, а не «LifeOS»; на Главной его роль играет приветствие */
   {const hd=document.querySelector(".head h1"),nv=VIEWS_NAV.find((x)=>x[0]===(onT?UI.sys:UI.view));if(hd){hd.textContent=nv?nv[1]:"LifeOS";hd.parentNode.parentNode.hidden=UI.view==="home"}}
@@ -14,7 +14,7 @@ function render(){if(DL_DRAG.on){DL_DRAG.pend=true;return}   /* пока тян�
   paintFocusBtn();paintCoreBtn();
   moreClose();
   const v=document.getElementById("view");const sx=[...v.querySelectorAll(".kb")].map((k)=>k.scrollLeft),sy=scrollY,lnPos=lnGrab();v.innerHTML="";
-  const ph=S&&S.day&&S.day.phase;document.body.classList.toggle("lock",lockedPhase());const xv=!!(S&&UI.view&&UI.view!=="tasks"&&VIEWS[UI.view]);document.body.classList.toggle("xview",xv);
+  const ph=S&&S.day&&S.day.phase;document.body.classList.toggle("lock",lockedPhase());document.body.classList.toggle("lnew",HOME_DAY());const xv=!!(S&&UI.view&&UI.view!=="tasks"&&VIEWS[UI.view]);document.body.classList.toggle("xview",xv);
   document.querySelectorAll("#bar2 .pk").forEach((x)=>x.remove());   /* тонкая полоска «трёх дел» живёт в верхней панели */
   if(S&&morningOn())morningScreen(v);else if(S&&ph==="evening"&&!peekOn())eveningScreen(v);else if(S&&ph==="closed")closedScreen(v);else if(S&&UI.eveView&&!peekOn())closeDayScreen(v);else if(xv)VIEWS[UI.view](v);else{ENVS[UI.env].render(v)}document.body.classList.toggle("eclon",!!v.querySelector(".ecl"));selBar();fitDesc();paintDnb();paintPeek();try{mzPaint();mzBtnPaint()}catch(e){console.error(e)}
   v.querySelectorAll(".kb").forEach((k,i)=>{if(sx[i])k.scrollLeft=sx[i]});if(sy&&Math.abs(scrollY-sy)>1)scrollTo(scrollX,sy);lnFlip(lnPos);

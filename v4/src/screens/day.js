@@ -18,8 +18,8 @@ function lnDay(v){const c=lnCalc(),w=el("div","ln-day"),cols=el("div","ln-cols")
 /* ---------- сверху: день, влезает ли он, «Перестроить» ---------- */
 function lnTopBar(c){const w=el("div","ln-top"),d=fromISO(dayISO()),h=el("h2",null,lnCap1(WDF[d.getDay()]));h.title=d.getDate()+" "+MONN[d.getMonth()];h.appendChild(el("small",null,heroHM(c.now)));
   const b=lnBtn("ln-reb"+(c.over.length&&c.now<c.end?" hot":""),"auto","Перестроить",lnRebOpen);b.title="Лишнее на завтра или вечер на час позже";b.disabled=!c.list.length||c.now>=c.end;
-  const m=icoBtn("ln-more","more","Ещё",18);m.onclick=lnDo(()=>{const r=m.getBoundingClientRect();popup(r.right-240,r.bottom+6,[["Прежняя Главная",()=>{write("lifeos.v4.homeday","off");render()},null,{ic:"home"}],["Закрыть день",eclStart,null,{ic:"moon"}]])});
-  w.append(h,lnCapBar(c),b,m);return w}
+  const m=icoBtn("ln-more","more","Ещё",18);m.onclick=lnDo(()=>{const r=m.getBoundingClientRect();popup(r.right-240,r.bottom+6,[["Прежняя Главная",()=>{write("lifeos.v4.homeday","off");render()},null,{ic:"home"}],["Закрыть день",eclStart,null,{ic:"moon"}],["Дела со временем — в Google Календарь",gcalDay,null,{ic:"calPlus"}]])});
+  w.append(h,lnCapBar(c),b,pencilBtn(),m);return w}
 function lnCapBar(c){const w=el("div","ln-cap");if(c.now>=c.end)return w;
   const L=c.rows.filter((r)=>r.x),sum=(l)=>l.reduce((a,r)=>a+r.to-r.from,0),wk=sum(L.filter((r)=>r.x.t.type==="работа")),de=sum(L)-wk,x=c.over.reduce((a,o)=>a+o.x.min,0);if(!L.length&&!x)return w;
   const spare=c.rows.filter((r)=>r.gap).reduce((a,r)=>a+r.to-r.from,0)+Math.max(0,c.end-c.last),tot=Math.max(1,c.end-c.now,wk+de+x),p=el("p"),bar=el("div"),a=el("span",null,"Дел на "),z=el("span",x?"bad":null,x?"не влезает "+icoMin(x):"запас ");
@@ -68,33 +68,34 @@ function lnWait(){const l=S.tasks.filter((t)=>waitOn(t)&&!t.archived&&!t.link&&!
   l.slice(0,3).forEach((t)=>{const r=button("ln-wr"),x=waitList(t).find((y)=>!y.done);r.append(el("b",null,t.name),el("small",null,x?x.text:lnPj(t)||"кого и чего, можно дописать"));r.onclick=lnDo(()=>hOpenTask(t));onMenu(r,(x1,y1)=>taskMenu(t,x1,y1));g.appendChild(r)});
   if(l.length>3)g.appendChild(el("small","ln-mo","и ещё "+(l.length-3)));b.appendChild(g);return b}
 /* минутки — без времени и не в ленте: сделал и отметил */
-function lnMini(){const l=S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived&&!t.at&&!waitOn(t)&&!isPick(t));if(!l.length)return null;
+function lnMini(){const l=S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived&&!t.at&&!waitOn(t)&&!isMain(t));if(!l.length)return null;
   const b=lnBox("Минутки",String(l.length),()=>{UI.lnMini=!UI.lnMini;render()}),g=el("div","ln-hab");(UI.lnMini?l:l.slice(0,4)).forEach((t)=>{const x=button(),i=el("i");i.innerHTML=ico("check",13);x.append(i,el("span",null,t.name));x.title="Сделано: "+t.name;
     x.onclick=lnDo(()=>{pushUndo();complete(t,true);note("«"+t.name+"» — сделано · Cmd+Z вернёт")});onMenu(x,(x1,y1)=>taskMenu(t,x1,y1));g.appendChild(x)});
   b.appendChild(g);if(!UI.lnMini&&l.length>4)b.appendChild(el("small","ln-mo","и ещё "+(l.length-4)));return b}
 
 /* ---------- лента ---------- */
-function lnLane(c){const s=el("section","ln-lane");s.setAttribute("aria-label","Лента дня");lnFill(s,c);return s}
-function lnFill(s,c){const day=dayISO(),dn=S.tasks.filter((t)=>t.done&&t.doneAt&&dayOf(t.doneAt)===day&&!t.link&&!t.routine&&!t.tplVer&&(t.type==="дела"||t.type==="работа")).sort((a,b)=>a.doneAt-b.doneAt),old=s.querySelector(".ln-add-in"),txt=old?old.value:UI.lnTxt||"";
-  s.innerHTML="";const hd=el("header");hd.appendChild(el("b",null,"Лента дня"));
-  if(dn.length){const b=icoTxt(button("ln-dn"),"check","сделано "+dn.length,15);b.setAttribute("aria-expanded",UI.lnDone?"true":"false");b.onclick=lnDo(()=>{UI.lnDone=!UI.lnDone;render()});hd.appendChild(b)}s.appendChild(hd);
+/* cls "morn" — лента на утреннем экране: время от конца рутины, у строк звёздочки (screens/night.js) */
+function lnLane(c,cls){const s=el("section","ln-lane"+(cls?" "+cls:""));s.setAttribute("aria-label","Лента дня");lnFill(s,c);return s}
+function lnFill(s,c){const day=dayISO(),dn=S.tasks.filter((t)=>t.done&&t.doneAt&&dayOf(t.doneAt)===day&&!t.link&&!t.routine&&!t.tplVer&&(t.type==="дела"||t.type==="работа")).sort((a,b)=>a.doneAt-b.doneAt),old=s.querySelector(".ln-add-in"),txt=old?old.value:UI.lnTxt||"",mr=s.classList.contains("morn");
+  s.innerHTML="";const hd=el("header");hd.appendChild(el("b",null,"Лента дня"));if(mr)hd.appendChild(lnCapBar(c));
+  else if(dn.length){const b=icoTxt(button("ln-dn"),"check","сделано "+dn.length,15);b.setAttribute("aria-expanded",UI.lnDone?"true":"false");b.onclick=lnDo(()=>{UI.lnDone=!UI.lnDone;render()});hd.appendChild(b)}s.appendChild(hd);
   if(UI.lnDone&&dn.length){const l=el("div","ln-dl");dn.forEach((t)=>{const r=el("div"),u=button("ln-un");u.innerHTML=ico("check",12);u.title="Снять отметку";u.setAttribute("aria-label",u.title+": "+t.name);u.onclick=lnDo(()=>{pushUndo();reopen(t);save();render()});
     r.append(el("span",null,clock(t.doneAt)),el("b",null,t.name),u);l.appendChild(r)});s.appendChild(l)}
-  s.appendChild(el("div","ln-line",heroHM(c.now)));
-  let i=0;c.rows.forEach((r)=>{if(r.gap){const g=el("div","ln-gap","свободно "+icoMin(r.to-r.from));g.dataset.lk="g"+r.from;s.appendChild(g)}else s.appendChild(lnRow(r,i++,c))});
+  s.appendChild(el("div","ln-line",heroHM(c.now)+(mr&&c.now>planNow()?", после рутины":"")));
+  let i=0;c.rows.forEach((r)=>{if(r.gap){const g=el("div","ln-gap","свободно "+icoMin(r.to-r.from));g.dataset.lk="g"+r.from;s.appendChild(g)}else s.appendChild(lnRow(r,i++,c,mr))});
   if(!i)s.appendChild(el("p","ln-e",c.over.length?c.now>=c.end?"Уже вечер":"До вечера уже ничего не влезает":"На сегодня дел нет"));
   s.appendChild(lnAddBox(txt));
   {const e=icoTxt(button("ln-eve"),"moon",lnTm(c.end)+" вечер",14);e.title="Когда начинать вечер";e.setAttribute("aria-haspopup","menu");e.onclick=lnDo(()=>{const r=e.getBoundingClientRect();popup(r.left+60,r.bottom+4,lnEveItems())});s.appendChild(e)}
   if(c.over.length)s.appendChild(lnOver(c));const ask=new Set(S.day.ask?S.day.ask.rows.map((r)=>r.id):[]),lost=c.lost.filter((x)=>!ask.has(x.id));if(lost.length)s.appendChild(lnLost(lost))}
-function lnRow(r,i,c){const x=r.x,t=x.t,cur=i===0&&r.from<=c.now,lock=x.id===c.run||r.cont||x.fix!=null,w=el("div","ln-r"+(t.type==="работа"?" work":"")+(x.fix!=null?" fix":"")+(cur?" cur":"")+(lock?" lock":"")+(r.cont?" cont":""));
+function lnRow(r,i,c,mr){const x=r.x,t=x.t,cur=!mr&&i===0&&r.from<=c.now,lock=x.id===c.run||r.cont||x.fix!=null,w=el("div","ln-r"+(t.type==="работа"?" work":"")+(x.fix!=null?" fix":"")+(cur?" cur":"")+(lock?" lock":"")+(r.cont?" cont":"")+(UI.open===t.id&&!r.cont?" open":""));
   w.dataset.lk=x.id+(r.cont?"-c":"");w.dataset.ln=x.id;w.style.minHeight=Math.round(Math.min(72,40+(r.to-r.from)*.22))+"px";
   const tb=button("ln-t",lnTm(r.from));tb.title="Когда делать: ровно, успеть до или по очереди";tb.onclick=lnDo(()=>{if(lvDaily(t))return;const q=tb.getBoundingClientRect();popup(q.left,q.bottom+4,lnRuleItems(t,q.left,q.bottom+4))});
-  const n=el("div","ln-n"),nm=el("b");if(x.star)nm.appendChild(icoEl("starF",13,"ln-st"));nm.appendChild(document.createTextNode(t.name+(r.cont?": остаток":"")));n.appendChild(nm);
+  const n=el("div","ln-n"),nm=el("b");if(mr&&!lvDaily(t)&&!r.cont){const z=button("ln-sb"+(x.star?" on":""));z.innerHTML=ico(x.star?"starF":"star",15);z.title=x.star?"Снять звёздочку":"Главное на сегодня";z.setAttribute("aria-label",z.title+": "+t.name);z.onclick=lnDo(()=>setMain(t));nm.appendChild(z)}else if(x.star)nm.appendChild(icoEl("starF",13,"ln-st"));nm.appendChild(document.createTextNode(t.name+(r.cont?": остаток":"")));n.appendChild(nm);
   const hot=r.clash?"накладывается на другое":r.why||"",rule=x.fix!=null?"ровно":x.till!=null?"успеть до "+lnTm(x.till):x.after&&x.from>c.now&&byId(x.after)?"после «"+lvCut(byId(x.after).name,24)+"»":x.pin!=null||x.from!=null&&x.from>c.now&&!cur?"не раньше "+lnTm(x.pin!=null?x.pin:x.from):"",tight=x.till!=null&&x.till<c.end&&r.to>=x.till-30,
     sm=[hot||rule,hot?"":t.type==="работа"?lnPj(t):""].filter(Boolean).join(" · ");if(sm)n.appendChild(el("small",hot||tight?"hot":null,sm));
   const e=el("div","ln-e2");e.appendChild(el("span",null,icoMin(r.to-r.from)));
   if(!cur&&!r.cont){const q=el("div","ln-q"),b=(ic,l,f)=>{const y=icoBtn("",ic,l,16);y.onclick=lnDo(f);q.appendChild(y)};
-    b("check","Сделано",()=>{pushUndo();complete(t,true);note("«"+t.name+"» — сделано · Cmd+Z вернёт")});b("play","Начать сейчас",()=>{startT(lnStep(t));render()});b(x.core?"skip":"next",x.core?"Пропустить сегодня":"На завтра",()=>{if(x.core)lvOut(t,"del");else{const q2=q.getBoundingClientRect();lvMove(t,dlTom(),q2.left,q2.bottom+4)}});e.appendChild(q)}
+    b("check","Сделано",()=>{pushUndo();complete(t,true);note("«"+t.name+"» — сделано · Cmd+Z вернёт")});if(!mr)b("play","Начать сейчас",()=>{startT(lnStep(t));render()});b(x.core?"skip":"next",x.core?"Пропустить сегодня":"На завтра",()=>{if(x.core)lvOut(t,"del");else{const q2=q.getBoundingClientRect();lvMove(t,dlTom(),q2.left,q2.bottom+4)}});e.appendChild(q)}
   w.append(tb,el("i"),n,e);w.title=lnTm(r.from)+"–"+lnTm(r.to)+(lock?"":" · потяни, чтобы переставить");w.onclick=(ev)=>{if(ev.target.closest("button")||Date.now()-LN_UP<300)return;hOpenTask(t)};onMenu(w,(mx,my)=>taskMenu(t,mx,my));return w}
 function lnOver(c){const w=el("div","ln-over"),h=el("h4",null,c.now>=c.end?"Не успел сегодня":"Не влезает сегодня"),b=button("lv-b","На завтра");b.onclick=lnDo(()=>lnAwayAll(c.over.map((o)=>o.x)));h.appendChild(b);w.appendChild(h);
   c.over.forEach((o)=>{const r=button("ln-ov");r.append(el("span",null,o.x.t.name),el("small",null,o.late?"не успеть до "+lnTm(o.x.till):icoMin(o.x.min)));r.onclick=lnDo(()=>{const q=r.getBoundingClientRect();popup(q.left+20,q.bottom+2,lnOverItems(o.x.t,q.left+20,q.bottom+2))});onMenu(r,(mx,my)=>taskMenu(o.x.t,mx,my));w.appendChild(r)});return w}
@@ -117,13 +118,13 @@ function lnAdd(txt){const sys=UI.sys;let q;UI.sys="дела";try{q=parseQuick(tx
 let LN_UP=0;
 document.addEventListener("pointerdown",(e)=>{const row=e.target.closest&&e.target.closest(".ln-r[data-ln]");if(!row||e.button||e.pointerType==="touch"||row.classList.contains("lock")||e.target.closest("button,input"))return;
   const id=row.dataset.ln,sec=row.closest(".ln-lane"),box=row.getBoundingClientRect(),y0=e.clientY,s0=scrollY,off=y0-box.top;let c=null,spots=null,ghost=null,drop=null,k0=-1;
-  const move=(ev)=>{if(!c){if(Math.abs(ev.clientY-y0)<5)return;c=lnCalc();DL_DRAG.on=true;document.body.classList.add("ln-drag");
+  const move=(ev)=>{if(!c){if(Math.abs(ev.clientY-y0)<5)return;c=lnCalc(sec.classList.contains("morn")?{now:ntNow()}:{});DL_DRAG.on=true;document.body.classList.add("ln-drag");
       sec.getAnimations({subtree:true}).forEach((a)=>a.cancel());   /* строки ещё ехали на места — меряем уже стоящие */
       spots=[...sec.querySelectorAll(".ln-r[data-ln]")].filter((n)=>n.dataset.ln!==id&&!n.classList.contains("cont")).map((n)=>{const b=n.getBoundingClientRect();return b.top+b.height/2+scrollY});
       ghost=row.cloneNode(true);ghost.classList.add("ghost");ghost.style.cssText+=";width:"+box.width+"px;left:"+box.left+"px";document.body.appendChild(ghost)}
     ev.preventDefault();ghost.style.top=(ev.clientY-off)+"px";if(ev.clientY<70)scrollBy(0,-14);else if(ev.clientY>innerHeight-70)scrollBy(0,14);
     const mid=ev.clientY-off+box.height/2+scrollY,k=Math.max(c.run?1:0,spots.filter((m)=>m<mid).length);if(k===k0)return;k0=k;
-    drop=lnDrop(c,id,k);const n=Object.assign(lnCalc({list:drop.list}),{lost:c.lost}),pos=lnGrab(),r=n.rows.find((x)=>x.x&&x.x.id===id);lnFill(sec,n);lnFlip(pos);
+    drop=lnDrop(c,id,k);const n=Object.assign(lnCalc({list:drop.list,now:c.now}),{lost:c.lost}),pos=lnGrab(),r=n.rows.find((x)=>x.x&&x.x.id===id);lnFill(sec,n);lnFlip(pos);
     {const z=sec.querySelector('.ln-r[data-ln="'+id+'"]');if(z)z.classList.add("hole")}ghost.querySelector(".ln-t").textContent=r?lnTm(r.from):"не влезет"},
   end=(ok)=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",up);document.removeEventListener("pointercancel",no);document.removeEventListener("keydown",key,true);
     if(!c)return;DL_DRAG.on=false;DL_DRAG.pend=false;document.body.classList.remove("ln-drag");ghost.remove();LN_UP=Date.now();if(ok&&drop&&drop.ids.join()!==lnOrder(c).join()||ok&&drop&&drop.at!=null)lnDropOk(drop,id);else render()},

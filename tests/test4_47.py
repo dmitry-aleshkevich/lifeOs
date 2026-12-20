@@ -4,6 +4,7 @@ from paths import URL
 with sync_playwright() as p:
     br = p.chromium.launch()
     pg = br.new_context(viewport=dict(width=390, height=844), has_touch=True, is_mobile=True).new_page()
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.clock.install(time="2026-12-07T17:30:00")
@@ -35,6 +36,7 @@ with sync_playwright() as p:
     assert errs == [], errs
     # компьютер: как раньше
     pd = br.new_context(viewport=dict(width=1440, height=900)).new_page()
+    pd.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     pd.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pd.goto(URL + "/v4/build.html"); pd.wait_for_selector('#viewSeg button'); pd.wait_for_timeout(500)
     assert pd.locator('#addfab').is_hidden() and pd.locator('.fab').is_visible()

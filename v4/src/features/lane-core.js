@@ -72,6 +72,10 @@ function lnLater(now,list,run,end,id,k){
     if(after||row.from===lnKey(x))return {m:row.from,from:lnKey(x),after};
     x[k==="30"?"pin":"from"]=row.from}
   return null}
+/* «Через 30 минут», когда вечер уже забит: место просим через полчаса (from), а показываем, куда дело встанет на самом деле (m). Не встало никуда — уйдёт в «Не влезает» */
+function lnLate30(now,list,run,end,id){const x0=list.find((y)=>y.id===id),m=lnUp5(now+30);if(!x0)return {m,from:m,after:""};
+  const x=Object.assign({},x0,{pin:m,from:null,fix:null,front:0,after:""}),r=lnFlow(now,lnPlace(lnFree(lnHead(list.filter((y)=>y!==x0))),x,""),run===id?null:run,end).rows.find((y)=>y.x===x);
+  return {m:r?r.from:m,from:m,after:""}}
 /* «Перестроить»: порядок прежний, но главное и срочное, которым не хватило места, встают первыми — не влезает что-то другое */
 function lnRebuild(now,list,run,end){let l=list;const need=(f)=>f.over.map((o)=>o.x).filter((x)=>!x.cont&&(x.star||x.till!=null&&lnLast(x)>=now));
   for(const x of need(lnFlow(now,list,run,end)).reverse()){const rest=l.filter((y)=>y!==x),i=rest.length&&(rest[0].id===run||rest[0].front===1)?1:0,n=[...rest.slice(0,i),x,...rest.slice(i)];if(!lnFlow(now,n,run,end).over.some((o)=>o.x===x))l=n}

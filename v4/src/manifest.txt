@@ -84,6 +84,8 @@ features/pencil.js
 features/projinfo.js
 features/macfocus.js
 screens/day.js
+screens/stock.js
+screens/night.js
 screens/stats4.js
 core/backup.js
 core/boot.js

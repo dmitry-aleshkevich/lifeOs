@@ -9,6 +9,7 @@ SEED = """()=>{FS.id=null;fsPaint();closeToast();S.morningOnly=false;S.day.phase
 with sync_playwright() as p:
     br = p.chromium.launch()
     pg = br.new_page(viewport=dict(width=1440, height=1300))
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}));localStorage.setItem('lifeos.v4.fs','on')")

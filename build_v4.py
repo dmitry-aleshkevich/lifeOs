@@ -25,7 +25,12 @@ s = s.replace('/*@CSS*/', ''.join(rd(f) for f in files['css'])).replace('/*@LIB*
 (R / 'smoke' / 'panel.css').write_text('/* собрано build_v4.py из v4/src/css/smoke.css — править там */\n' + rd(d / 'css' / 'smoke.css'), 'utf8')
 # лента дня для окошка на Mac (/mini/): тот же расчёт, что в приложении
 (R / 'mini' / 'lane-core.js').write_text('/* собрано build_v4.py из v4/src/features/lane-core.js — править там */\n' + rd(d / 'features' / 'lane-core.js'), 'utf8')
-import hashlib, json
+import hashlib, json, re
+# номер версии у файлов окошка: страница и расчёт всегда приходят с сайта парой, а не один новый, другой из кэша
+mini = R / 'mini'; mv = hashlib.sha1(''.join(rd(mini / f) for f in ('style.css', 'lane-core.js', 'app.js')).encode('utf8')).hexdigest()[:8]
+html, n = re.subn(r'(href|src)="(style\.css|lane-core\.js|app\.js)(?:\?v=\w+)?"', lambda x: '%s="%s?v=%s"' % (x[1], x[2], mv), rd(mini / 'index.html'))
+assert n == 3, n
+(mini / 'index.html').write_text(html, 'utf8')
 build = hashlib.sha1((s + rd(d / 'cloud.html')).encode('utf8')).hexdigest()[:10]   # версия сборки: вкладка со старой версией не пишет и перезагружается (v4/src/cloud.html)
 cloud = '<script>window.LIFEOS_BUILD=%s</script>\n' % json.dumps(build) + rd(d / 'cloud.html')
 assert s.count('</head>') == 1 and s.count('<title>') == 1

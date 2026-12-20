@@ -3,9 +3,11 @@ const FK="lifeos.v2b.focus";
 const PRESETS=[["n3","Первые 3",{n:3}],["n5","Первые 5",{n:5}],["m30","30 мин",{m:30}],["m60","1 час",{m:60}],["m90","1,5 часа",{m:90}],["m120","2 часа",{m:120}]];
 const dayISO=()=>dayOf(NOW());
 let F=Object.assign({on:false,preset:"n3",day:"",ids:{}},read(FK)||{});
+/* 20.12 (п. 149): на экране «День» порядок задаёт лента, поэтому «Фокус» молчит; в прежнем виде работает как раньше */
+const fOn=()=>F.on&&!HOME_DAY();
 const saveF=()=>{write(FK,F);try{botSync()}catch{}};   /* 12.12: фокус виден и в Mini App (bot-app) */
 function workQueue(){
-  const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived&&!isMinT(t));
+  const w=S.tasks.filter((t)=>t.type==="работа"&&!t.link&&!t.done&&!t.archived&&!mzCol(t));
   const cur=w.filter((t)=>t.status==="doing"||(t.status==="wait"&&t.tm)),nxt=w.filter((t)=>t.status==="todo");
   return {cur,nxt,all:cur.concat(nxt)}}
 function candidates(sys){
@@ -16,7 +18,7 @@ function focusCompute(sys){
   if(pr.n)c.slice(0,pr.n).forEach((t)=>out.push(t.id));
   else{let sum=0;for(const t of c){if(sum+(t.min||0)>pr.m)break;sum+=t.min||0;out.push(t.id)}}
   F.ids[sys]=out;F.day=dayISO();saveF()}
-function focusEnsure(sys){if(F.on&&(F.day!==dayISO()||!F.ids[sys]))focusCompute(sys)}
+function focusEnsure(sys){if(fOn()&&(F.day!==dayISO()||!F.ids[sys]))focusCompute(sys)}
 function closeToast(){const o=document.getElementById("toast");if(o){clearTimeout(o._t);o.remove()}}
 function nextInFocus(done){
   const ids=F.ids[done.type]||[];autoNext(ids.map(byId).find((x)=>x&&!x.done&&x.min>0))}
@@ -32,8 +34,8 @@ function autoNext(n){
   tz._t=setTimeout(()=>tz.remove(),3000);document.body.appendChild(tz)}
 function paintFocusBtn(){
   aiPaint();
-  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=(UI.view||"tasks")!=="tasks";if(pl.hidden)planClose()}}
-  const b=document.getElementById("fbtn");b.hidden=UI.env!=="list"&&UI.env!=="kanban";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
+  {const pl=document.getElementById("plbtn");if(pl){pl.hidden=HOME_DAY()||(UI.view||"tasks")!=="tasks";if(pl.hidden)planClose()}}
+  const b=document.getElementById("fbtn");b.hidden=HOME_DAY()||UI.env!=="list"&&UI.env!=="kanban";const pb=document.getElementById("pbtn");if(pb)pb.hidden=UI.env!=="kanban";if(UI.env!=="kanban")projClose();
   const pr=PRESETS.find((p)=>p[0]===F.preset);
   b.classList.toggle("on",F.on);b.setAttribute("aria-pressed",F.on);
   /* 11.12 (п. 53): иконка с подсказкой; набор фокуса — в подсказке */

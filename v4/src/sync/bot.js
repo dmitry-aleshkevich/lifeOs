@@ -19,7 +19,7 @@ function botDocs(){
   return d}
 /* 12.12 (OPEN п. 56): витрина для Mini App в Telegram — дела на сегодня, фокус и идущий таймер (формат — INTEGRATION.md п. 0.16) */
 function botApp(now,day){
-  const today=dayISO(),star=(t)=>!!(t.pick&&t.pick.star&&t.pick.day===today);
+  const today=dayISO(),star=(t)=>HOME_DAY()?isMain(t)&&dlOnDay(t,today):!!(t.pick&&t.pick.star&&t.pick.day===today);   /* 20.12 (п. 149): звёздочек может быть до трёх */
   const want=(t)=>{if(t.archived||t.routine||t.tpl||t.tplVer||t.link||isMinT(t))return false;
     if(t.done)return (t.type==="дела"||t.type==="работа")&&t.doneAt&&dayOf(t.doneAt)===today;
     if(t.type==="дела")return t.where==="today"||t.where==="tomorrow";
@@ -30,7 +30,7 @@ function botApp(now,day){
   /* таймер — только задачи из списка (не рутина и не LifeCore): идущий, иначе последний на паузе. 12.12: в телефоне висел таймер без имени */
   const shown=new Set(tasks.map((t)=>t.id)),tmd=S.tasks.filter((t)=>t.tm&&!t.tm.off&&!t.done&&shown.has(t.id));
   const r=tmd.find((t)=>t.tm.run)||tmd.sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0];
-  return {schema:1,updatedAt:now,day:day,focus:{on:!!F.on,preset:F.preset,ids:{"дела":(F.ids["дела"]||[]).slice(),"работа":(F.ids["работа"]||[]).slice()}},
+  return {schema:1,updatedAt:now,day:day,focus:{on:!!fOn(),preset:F.preset,ids:{"дела":(F.ids["дела"]||[]).slice(),"работа":(F.ids["работа"]||[]).slice()}},
     run:r?Object.assign({id:r.id},timerOf(r)):null,tasks,eve:macEve(),lane:lnDoc(),phase:S.day&&S.day.phase||"day",seen:(S.macSeen||[]).slice(-60),
     /* проекты — агенту в телефоне: «в проект Модный код», «по дому» → задача внутрь проекта (12.12) */
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived&&!p.hidden).slice(0,100).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}))}}

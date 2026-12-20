@@ -43,7 +43,7 @@ function timerApply(t,r){const at=+r.at||0;
 function planApply(d){planItems(d);try{planOpsApply(d)}catch(e){console.error(e)}}   /* пункты плана, потом правки из чата-планировщика */
 function planItems(d){
   if(!d||!Array.isArray(d.proposals)||!S||!S.day)return;
-  const seen=S.planSeen||(S.planSeen={}),add=[];
+  const seen=S.planSeen||(S.planSeen={}),add=[],mine=[];
   /* 07.12, один раз: план из чата, принятый старой версией (открытая до обновления вкладка), стал весь «важным» — снять, кроме main */
   if(!S.plPickFix&&d.proposals.some((p)=>p&&p.src==="planner")){S.plPickFix=1;let n=0;
     d.proposals.forEach((p)=>{if(p&&p.src==="planner"&&Array.isArray(p.items))p.items.forEach((x)=>{const t=x&&!x.main&&byId(String(x.id));if(t&&t.pick&&!t.pick.star){delete t.pick;n++}})});
@@ -53,18 +53,22 @@ function planItems(d){
     if(!x||!x.id||!String(x.name||"").trim()||seen[x.id])return;seen[x.id]=NOW();
     if(byId(String(x.id)))return;
     const at=/^\d\d:\d\d$/.test(x.time||"")?x.time:"";
-    if(p.src==="planner"){add.push(planItemTask(x,p,at));return}
+    if(p.src==="planner"){const t=planItemTask(x,p,at);add.push(t);mine.push(t);return}
     /* 4.0: всё из «Плана дня» — важное на сегодня, главное — ★ */
     add.push(task({id:x.id,name:String(x.name).trim(),min:x.min,at},Object.assign({type:"дела",where:"today"},p.day===dayISO()?{pick:{day:p.day,star:!!x.main,at:NOW()}}:{})))}));
   /* память чистим, только когда пункта уже нет в документе: иначе удалённая задача вернулась бы через 30 дней (08.12) */
   const live=new Set();d.proposals.forEach((p)=>["items","projects","ops"].forEach((k)=>(p&&Array.isArray(p[k])?p[k]:[]).forEach((x)=>{if(x&&x.id)live.add(x.id)})));
   const old=NOW()-30*864e5;let ch=add.length>0||made>0;Object.keys(seen).forEach((k)=>{if(seen[k]<old&&!live.has(k)){delete seen[k];ch=true}});
   if(add.length){/* свежий план — сверху, главное дело первым */
-    const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);
+    const top=Math.min(0,...S.tasks.map((t)=>t.ord||0))-add.length;add.forEach((t,i)=>{t.ord=top+i});S.tasks.unshift(...add);if(HOME_DAY())planLane(mine);
     logA("план из бота: "+add.length)}
   if(ch){save();render()}
   if(add.length)note((d.proposals.some((p)=>p&&p.src==="planner")?"План из чата добавлен: ":"План из бота добавлен: ")+add.length+(made?" · проектов: "+made:""));
   else if(made)note("Из чата добавлено проектов: "+made)}
+/* 20.12 (п. 149): порядок пунктов плана — порядок в ленте дня; звёздочек на сегодня не больше трёх, первая из них — «то самое» главное дня */
+function planLane(l){const day=dayISO(),td=l.filter((t)=>dlOnDay(t,day));let st=td.filter(isMain);const x=mainToday().length-PICK_GOAL;
+  if(x>0){st.slice(-x).forEach((t)=>{delete t.pick;delete t.prio});st=st.slice(0,-x)}
+  const had=S.tasks.some((t)=>!td.includes(t)&&isStar(t,day));st.forEach((t,i)=>{if(t.pick)t.pick.star=!had&&!i});lnReorder(td.filter((t)=>!t.at).map((t)=>t.id))}
 /* 12.12 (INTEGRATION.md п. 6.1): чат-планировщик создаёт проекты — projects[{id,name,type,price}]; тёзку того же раздела не дублируем */
 const planProjFind=(ref,type)=>{const r=String(ref||"").trim().toLowerCase();if(!r)return null;
   return (S.projects||[]).find((p)=>p.id===ref)||(S.projects||[]).find((p)=>(p.type||"дела")===type&&String(p.name).trim().toLowerCase()===r)||null};
@@ -90,7 +94,7 @@ function planItemTask(x,p,at){const today=dayISO(),dd=/^\d{4}-\d\d-\d\d$/.test(x
   if(/^\d\d:\d\d$/.test(x.till||""))t.till=x.till;else if(x.fix===true&&at)t.fix=true;   /* 20.12 (п. 149): «успеть до» и «ровно» */
   if(x.main&&!none&&day===today)t.pick={day,star:true,at:NOW()};
   if(x.note)t.desc=String(x.note);
-  if(x.prio==="hi"||x.prio==="lo")t.prio=x.prio;
+  if(x.prio==="hi"||x.prio==="lo")t.prio=x.prio;else if(x.main&&!t.pick&&HOME_DAY())t.prio="hi";   /* 20.12: главное можно отметить и на другой день */
   /* 17.12 (п. 133): «посмотреть материал» — файлы и чат; такая рабочая задача сразу «В работу» */
   {const f=piFiles(x.files!==undefined?x.files:[]),c=piChatUrl(x.chat);if(f.length)t.files=f;if(c)t.chat=c;if(x.look||f.length){t.look=1;if(work)t.status="todo"}}
   return t}

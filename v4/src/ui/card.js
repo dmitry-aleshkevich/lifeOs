@@ -58,8 +58,8 @@ function overInfo(t){
   if(!t||t.done||t.archived||t.routine||t.tpl||t.habit||(t.type!=="дела"&&t.type!=="работа"))return null;
   const day=dayISO();let n=0;
   if(t.due&&t.due<day)n=daysSince(t.due,day);else if(t.carry&&t.where==="today")n=+t.carry||1;
-  if(n>0)return {kind:"over",n,txt:"Просрочено · "+(n===1?"вчера":n+" дн")};
-  if(t.nolate)return null;
+  if(n>0)return {kind:"over",n,txt:HOME_DAY()?"Ждёт решения "+(n===1?"со вчера":n+" "+plRu(n,["день","дня","дней"])):"Просрочено · "+(n===1?"вчера":n+" дн")};
+  if(t.nolate||HOME_DAY()&&!lvFixed(t))return null;   /* 20.12 (п. 149): опаздывает только то, что стоит «ровно», остальное лента сама передвинула */
   const dl=startDelta(t);if(dl===null||dl>=0)return null;const m=Math.ceil(-dl/60000);if(m<1)return null;
   return {kind:"late",m,txt:"Опоздание · "+(m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":""))}}
 const MON3=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
@@ -80,13 +80,13 @@ function cardCore(t,opt={}){
   li.appendChild(ck);
   const txt=el("div","txt"); txt.appendChild(el("span","nm",t.name||"Без названия"));
   /* 4.0: главное и важное — значок в кружке отметки (текст не сдвигается), главное — с подсветкой карточки, важное — с уголком */
-  if(isPick(t)){const st=!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
-    if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=st?"Главное дело дня":"Важное дело дня"}
+  const ln=HOME_DAY();if(ln?isMain(t):isPick(t)){const st=ln||!!t.pick.star;li.classList.add("picked",st?"pk-star":"pk-imp");
+    if(!t.done){ck.classList.add("pkc");ck.textContent=st?"★":"◆"}ck.title=ln?"Главное":st?"Главное дело дня":"Важное дело дня"}
   li.classList.add(t.type==="работа"?"is-work":"is-dela");
-  if(t.prio==="hi"||t.prio==="lo")li.classList.add("prio-"+t.prio);   /* 12.12 (OPEN п. 77): важность задачи — высокая / обычная / низкая */
+  if(!ln&&(t.prio==="hi"||t.prio==="lo"))li.classList.add("prio-"+t.prio);   /* 12.12 (OPEN п. 77): важность задачи — высокая / обычная / низкая */
   const quiet=!!opt.v&&t.type!=="сценарий"&&!t.routine;
   const meta=el("div","meta"); const p=proj(t.project);
-  if(isMinT(t)&&!t.done)meta.appendChild(mzPlace(t));
+  if(mzCol(t)&&!t.done)meta.appendChild(mzPlace(t));
   if(t.type==="дела"&&t.where==="backlog"&&t.col&&!t.done){const cc=(S.cols||[]).find((x)=>x.id===t.col);if(cc)meta.appendChild(el("span","chip pc-gray",cc.name))}
   if(p&&!opt.noProject){const c=el("span","chip pj pc-"+p.color,p.name);c.style.setProperty("--pjc","var(--pc-"+p.color+", var(--pc-gray))");meta.appendChild(c)}   /* 10.12: тихая плашка — серый текст и цветная точка */
   if(checkTxt(t)&&!opt.v)meta.appendChild(ckTag(t));
@@ -109,7 +109,7 @@ function cardCore(t,opt={}){
     li.classList.add("v");
     const top=el("div","top");top.appendChild(li.firstChild);top.appendChild(txt);
     if(!t.done&&!isCheck(t)&&!isLook(t))top.appendChild(pillBtn(t," kp","Старт/пауза. ПКМ — время"));
-    if(!t.done&&!t.min&&!t.link&&!isLook(t)&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
+    if(!ln&&!t.done&&!t.min&&!t.link&&!isLook(t)&&(t.type==="дела"||t.type==="работа")&&!t.routine)top.appendChild(mzZap(t));
     li.appendChild(top);
     {const l=opt.rail?null:lookLinks(t);if(l){l.classList.toggle("two",!isLook(t));top.appendChild(l)}if(isLook(t))li.classList.add("look")}   /* 17.12 (п. 133, 137): материалы и чат — значками справа */
     if(t.min){const pr=el("div","prog"),i=el("i");
@@ -129,7 +129,7 @@ function cardCore(t,opt={}){
   {const a=atSpan(t,opt);if(a)li.appendChild(a)}
   if(t.done){const sp=t.spent||0;
     if(sp>0||t.min){const c=el("span","mins done-t"+(t.min&&sp>t.min*60000?" late":" early"),fmtSpent(sp));li.appendChild(c)}}
-  else if(!isCheck(t)&&!isLook(t)){if(!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!opt.rail)li.appendChild(mzZap(t));li.appendChild(pillBtn(t,opt.hot?" hot":""))}
+  else if(!isCheck(t)&&!isLook(t)){if(!ln&&!t.min&&!t.link&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!opt.rail)li.appendChild(mzZap(t));li.appendChild(pillBtn(t,opt.hot?" hot":""))}
   return li;
 }
 

@@ -150,7 +150,7 @@ function dragMove(){const d=DR;if(!d||!d.active)return;
   d.line.hidden=false;d.line.style.left=r.left+"px";d.line.style.width=r.width+"px";d.line.style.top=(after?lb+1:r.top-3)+"px";
   /* подержал в середине карточки без шагов — вложить; до этого остаётся обычный порядок */
   const o=isHead?null:byId(best.dataset.cid);
-  if(listStepOk(o)&&!F.on&&d.group.every(listStepOk)&&!d.group.includes(o)&&listFam(view,o).length<2&&d.y>=r.top&&d.y<=r.bottom)nestAt(d,best,o);else d.nest=null}
+  if(listStepOk(o)&&!fOn()&&d.group.every(listStepOk)&&!d.group.includes(o)&&listFam(view,o).length<2&&d.y>=r.top&&d.y<=r.bottom)nestAt(d,best,o);else d.nest=null}
 /* 15.12 (п. 118): «Список» — те же правила, что в канбане: внутри цепочки бросок ставит шаг туда, где линия */
 const listStepOk=(t)=>!!t&&(t.type==="дела"||t.type==="работа")&&!t.routine&&!t.tpl;
 const listFam=(view,par)=>par?[...view.querySelectorAll(".card[data-cid]")].filter((n)=>{if(n.classList.contains("dragging"))return false;const x=byId(n.dataset.cid);return !!x&&(x===par||x.link===par.id)}):[];
@@ -188,7 +188,7 @@ function dragEnd(e,cancel){const d=DR;if(!d)return;d.alt=!!(e&&e.altKey);clearTi
         else if(d.tgt.kanban)dropKanban(d,t,o,after);else dropList(d,t,o,after,head,w);
         if(after||head){o=nx;after=true;head=false}})}
   }finally{BATCH=false}
-  if(F.on&&F.ids[UI.sys]){F.ids[UI.sys].sort((a,b)=>S.tasks.indexOf(byId(a))-S.tasks.indexOf(byId(b)));saveF()}
+  if(fOn()&&F.ids[UI.sys]){F.ids[UI.sys].sort((a,b)=>S.tasks.indexOf(byId(a))-S.tasks.indexOf(byId(b)));saveF()}
   if(kbx&&d.tgt.shut&&d.tgt.part){KSTF={part:d.tgt.part,at:Date.now()};setTimeout(()=>{if(!DR)render()},1700)}
   save();render();
   if((kbx||stp)&&G.some((t,i)=>sig(t)!==b4[i])){const t=G[0],who=G.length>1?G.length+" задачи":nmq(t);

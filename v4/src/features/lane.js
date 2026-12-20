@@ -15,7 +15,7 @@ function lnLen(t){const one=(x,d)=>x.tm&&!x.tm.sw?Math.max(1,leftOf(x)/6e4):x.mi
   return Math.max(5,Math.ceil(t.box?kidsOf(t).filter((k)=>!k.done&&!ownTime(k)).reduce((a,k)=>a+one(k,10),0)||15:one(t,15)))}
 /* дела дня: Дела и Работа на сегодня, обед и зал из LifeCore, привычки со временем. Минутки — отдельным списком, сценарии рутин — свои экраны */
 function lnTasks(){const day=dayISO(),run=lnLive(),l=S.tasks.filter((t)=>!t.done&&!t.archived&&!t.link&&!t.routine&&!t.tplVer&&
-    (t.tpl?t.tplDay===day&&!/рутин/i.test(t.name):t.habit?t.hday===day:dlOnDay(t,day)&&(!isMinT(t)||!!t.at||isPick(t,day))));
+    (t.tpl?t.tplDay===day&&!/рутин/i.test(t.name):t.habit?t.hday===day:dlOnDay(t,day)&&(!isMinT(t)||!!t.at||isMain(t))));
   return run&&!l.includes(run)?[run,...l]:l}
 /* очередь: то, что делаешь; дальше порядок ids, если его ставили руками; новое дело со временем встаёт по времени, без времени — в конец: главное, важное, обычное */
 function lnSort(items,ids){const of=new Map(items.map((x)=>[x.id,x])),fr=items.filter((x)=>x.front===1),hand=ids.map((id)=>of.get(id)).filter((x)=>x&&x.front!==1),free=items.filter((x)=>x.front!==1&&!hand.includes(x));
@@ -27,7 +27,7 @@ function lnHold(id,k,v){const d=dayISO(),H=S.day.hold&&S.day.hold.d===d?S.day.ho
 function lnUnhold(id){const H=S.day.hold,by=H&&H.d===dayISO()&&H.by,L=S.day.line;if(by)Object.keys(by).forEach((k)=>{if(by[k][0]!==id)return;const t=byId(k);if(t&&t.at===by[k][1]){t.at="";if(L&&L.at)delete L.at[k]}delete by[k]})}
 /* front: 1 — делаешь сейчас или на паузе, 2 — на паузе, но не первое */
 function lnItem(t,now,front){const day=dayISO(),a=lnAt(t),fx=lvFixed(t),H=S.day.hold,h=!fx&&a!=null&&H&&H.d===day?H:{},pin=(h.at||{})[t.id]===t.at&&!!t.at,by=(h.by||{})[t.id],after=!pin&&front!==1&&by&&by[1]===t.at?by[0]:"";
-  return {id:t.id,t,min:lnLen(t),star:isStar(t,day),core:lnCore(t),front,w:isStar(t,day)?9:isPick(t,day)?6:prioW(t),at:a,fix:fx?a:null,till:fx?null:lnTill(t),pin:pin?a:null,from:fx||pin||front===1?null:a,after}}
+  return {id:t.id,t,min:lnLen(t),star:isMain(t),core:lnCore(t),front,w:isStar(t,day)?9:isMain(t)?6:prioW(t),at:a,fix:fx?a:null,till:fx?null:lnTill(t),pin:pin?a:null,from:fx||pin||front===1?null:a,after}}
 function lnList(now){const day=dayISO(),L=S.day.line,ps=lnPaus(),cur=lnLive()||ps[0],nx=ps.find((t)=>t!==cur);
   const ids=L&&L.d===day?L.ids.filter((id)=>{const t=byId(id);return t&&((L.at||{})[id]||"")===(t.at||"")}):[];
   return lnSort(lnFree(lnTasks().map((t)=>lnItem(t,now,t===cur?1:t===nx?2:0))),ids)}
@@ -39,7 +39,7 @@ function lnCalc(o){o=o||{};const now=o.now!=null?o.now:planNow(),end=o.end||lnEn
 function lnDoc(){const run=lnLive(),step=run&&(run.tm&&run.tm.run?run:kidsOf(run).find((k)=>k.tm&&k.tm.run));
   return {end:lnEnd(),list:lnList(planNow()).slice(0,60).map((x)=>{const o={id:x.id,name:String(x.t.name||"").slice(0,80),min:x.min},r=x.t===run;
     if(r){o.min=x.t.min||0;o.rest=x.t.box?Math.max(0,lnLen(x.t)-Math.max(1,Math.ceil(step&&step.tm&&!step.tm.sw?leftOf(step)/6e4:step&&step.min||10))):0}
-    ["fix","till","pin","from"].forEach((k)=>{if(x[k]!=null)o[k]=x[k]});if(x.after)o.after=x.after;if(x.front)o.front=x.front;if(x.core)o.core=true;if(x.star)o.star=true;if(lvDaily(x.t))o.daily=true;return o})}}
+    ["fix","till","pin","from"].forEach((k)=>{if(x[k]!=null)o[k]=x[k]});if(x.after)o.after=x.after;if(x.front)o.front=x.front;if(x.core)o.core=true;if(x.star)o.star=true;if(lvSelf(x.t))o.daily=true;return o})}}
 /* порядок из чата: названные дела встают в ленте на свои же места, но в новом порядке */
 function lnReorder(ids){const l=lnOrder(lnCalc()),on=ids.filter((id)=>l.includes(id));if(on.length<2)return false;const at=on.map((id)=>l.indexOf(id)).sort((a,b)=>a-b);at.forEach((p,i)=>{l[p]=on[i]});lnSetLine(l);return true}
 const lnOrder=(c)=>[...new Set([...c.rows.filter((r)=>r.x).map((r)=>r.x.id),...c.over.map((o)=>o.x.id)])];
@@ -53,7 +53,8 @@ const lnOffLine=(id)=>{const L=S.day.line;if(L&&L.ids.includes(id))L.ids=L.ids.f
 function lnFront(t){lvWas(t);if(!lvFixed(t)){t.at="";delete t.aa}lnSetLine([t.id,...lnOrder(lnCalc()).filter((id)=>id!==t.id)])}
 /* перетащили дело id на место k среди строк: после дела, у которого своё время, — «не раньше» него, иначе просто по очереди */
 function lnDrop(c,id,k){const rows=c.rows.filter((r)=>r.x&&!r.cont&&r.x.id!==id),up=rows.slice(0,k),own=up.some((r)=>[r.x.fix,r.x.pin,r.x.from].some((m)=>m!=null&&m>c.now)),last=up[up.length-1],
-    at=own?lnUp5(last.to+lnAir(last.x)):null,ids=[...up.map((r)=>r.x.id),id,...rows.slice(k).map((r)=>r.x.id),...c.over.map((o)=>o.x.id).filter((x)=>x!==id)];
+    a0=own?lnUp5(last.to+lnAir(last.x)):null,at=a0!=null&&a0<1680?a0:null,   /* 1680 — 04:00, дальше уже следующий день */
+    ids=[...up.map((r)=>r.x.id),id,...rows.slice(k).map((r)=>r.x.id),...c.over.map((o)=>o.x.id).filter((x)=>x!==id)];
   return {at,ids,after:at==null?"":last.x.id,list:lnSort(lnHead(c.list.map((x)=>x.id===id?Object.assign({},x,{at,from:at,pin:null,fix:null,front:0,after:at==null?"":last.x.id}):x.after===id?Object.assign({},x,{at:null,from:null,after:""}):x.front&&x.id!==c.run&&ids.indexOf(id)<ids.indexOf(x.id)?lnItem(x.t,c.now,0):x)),ids)}}
 function lnDropOk(d,id){const t=byId(id),run=lnLive();if(!t)return;pushUndo();lvWas(t);lnPaus().forEach((p)=>{if(p!==run&&(p===t||d.ids.indexOf(id)<d.ids.indexOf(p.id)))lvStop(p)});   /* подвинул дело на паузе или поставил другое выше него: первым оно больше не прыгает */
   t.at=d.at==null?"":heroHM(d.at);delete t.aa;lnUnhold(id);if(d.at!=null)lnHold(id,"by",[d.after,t.at]);lnSetLine(d.ids);logA("лента: "+nmq(t)+(d.at==null?"":" → "+t.at));save();render()}

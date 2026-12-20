@@ -13,15 +13,15 @@ const HB_BANDS=[
 const HB_NAMES={now:"Сейчас",next:"Дальше",cnt:"Счётчик",dial:"Круг «День»",pk:"Тройка дня",hab:"Привычки",smoke:"Курение",cal:"Календарь",days:"Мои дни",prog:"Программы",fin:"Финансы"};
 const hbSize=(cw,h)=>h>=2?(cw>=4?"XL":"L"):(cw>=2?"M":"S");
 
-function renderHomeGrid(grid){const ws=hwList(),first={};ws.forEach((w)=>{if(!first[w.kind])first[w.kind]=w});
+function renderHomeGrid(grid,bands){const ws=hwList(),first={};ws.forEach((w)=>{if(!first[w.kind])first[w.kind]=w});
   grid.classList.add("hboard");
   const nw=HOME_NEW();grid.classList.toggle("hb-new",nw);
-  hbBands().forEach(([h,slots])=>{const on=slots.filter(([k])=>{if(!first[k]||!HW[k])return false;if(nw&&HB_HIDE_EMPTY[k]){try{if(HW_EMPTY[k]&&HW_EMPTY[k].e())return false}catch(e){}}return true});if(!on.length)return;
+  (bands||hbBands()).forEach(([h,slots])=>{const on=slots.filter(([k])=>{if(!first[k]||!HW[k])return false;if(nw&&HB_HIDE_EMPTY[k]){try{if(HW_EMPTY[k]&&HW_EMPTY[k].e())return false}catch(e){}}return true});if(!on.length)return;
     const tot=on.reduce((a,[,x])=>a+x,0),band=el("div","hband");band.dataset.h=h;
     band.style.height="calc(var(--hu,170px)*"+h+" + "+((h-1)*HB_G)+"px)";band.style.gridTemplateColumns=on.map(([,x])=>{const c=x*6/tot;return (c*HB_U+(c-1)*HB_G).toFixed(1)+"fr"}).join(" ");   /* fr от ширины в пикселях — клетки ровно 170 */
     on.forEach(([k,x])=>{const w=first[k],cw=Math.round(x*6/tot);
       if(k==="cnt"&&!w.cfg)w.cfg={name:"Счётчик",date:addDays(dayISO(),30)};
-      const vw=Object.assign({},w,{size:hbSize(cw,h),cw,ch:h});   /* копия: размер — от места на доске, настройки (cfg) — общие */
+      const vw=Object.assign({},w,{size:hbSize(cw,h),cw,ch:h,stat:!!bands});   /* копия: размер — от места на доске, настройки (cfg) — общие */
       let b,gh=null;try{gh=HW_EMPTY[k]&&HW_EMPTY[k].e()?HW_EMPTY[k]:null}catch(e){gh=null}
       try{b=gh?hGhost(gh):nw&&k==="dial"?hwHero(vw):HW[k].make(vw)}catch(e){console.error(e);b=hBox(HW[k].t,"")}
       b.classList.add("hw","hs-"+vw.size);b.dataset.wid=w.id;b.dataset.kind=k;b.dataset.cw=cw;b.dataset.ch=h;band.appendChild(b)});
@@ -48,10 +48,10 @@ function hgWatch(g){hgFit(g);if(typeof ResizeObserver==="undefined")return;
 
 /* «Изменить» — список включателей: какие виджеты на доске */
 function hwEditBtn(){const b=icoBtn("hw-edit","edit","Виджеты на Главной",16);b.onclick=(e)=>{e.stopPropagation();hbPanel()};return pencilPair(b)}
-function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop");p.appendChild(el("b",null,"Виджеты на Главной"));
-  {const r=button("hb-tg hb-day");r.append(el("span",null,"Экран «День»"),el("i","hb-sw"));r.title="Вернуть ленту дня вместо плиток";r.onclick=(e)=>{e.stopPropagation();p.remove();write("lifeos.v4.homeday","on");render()};p.appendChild(r)}
-  {const nw=HOME_NEW(),r=button("hb-tg hb-lay"+(nw?"":" on"));r.append(el("span",null,"Прежняя Главная"),el("i","hb-sw"));r.title="Вернуть раскладку с отдельными «Сейчас», «Дальше» и кругом";r.onclick=(e)=>{e.stopPropagation();write("lifeos.v4.homelay",nw?"old":"new");render();hbPanel()};p.appendChild(r)}
-  hbBands().forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
+function hbPanel(){closePop();const ws=hwList(),p=el("div","pop hbpop"),st=HOME_DAY();p.appendChild(el("b",null,st?"Плитки в «Итогах»":"Виджеты на Главной"));   /* 20.12 (п. 149): с экраном «День» плитки живут в «Итогах» */
+  if(!st){const r=button("hb-tg hb-day");r.append(el("span",null,"Экран «День»"),el("i","hb-sw"));r.title="Вернуть ленту дня вместо плиток";r.onclick=(e)=>{e.stopPropagation();p.remove();write("lifeos.v4.homeday","on");render()};p.appendChild(r)}
+  if(!st){const nw=HOME_NEW(),r=button("hb-tg hb-lay"+(nw?"":" on"));r.append(el("span",null,"Прежняя Главная"),el("i","hb-sw"));r.title="Вернуть раскладку с отдельными «Сейчас», «Дальше» и кругом";r.onclick=(e)=>{e.stopPropagation();write("lifeos.v4.homelay",nw?"old":"new");render();hbPanel()};p.appendChild(r)}
+  (st?ST_BANDS:hbBands()).forEach(([,sl])=>sl.forEach(([k])=>{if(!HW[k])return;const on=ws.some((w)=>w.kind===k),r=button("hb-tg"+(on?" on":""));r.dataset.kind=k;
     r.append(el("span",null,HB_NAMES[k]||HW[k].t),el("i","hb-sw"));r.setAttribute("aria-pressed",on?"true":"false");
     r.onclick=(e)=>{e.stopPropagation();if(on)S.home.ws=hwList().filter((w)=>w.kind!==k);
       else hwList().push({id:"w"+Date.now().toString(36),kind:k,size:HW[k].size,cfg:k==="cnt"?{name:"Новый год",date:(new Date(NOW()).getFullYear()+1)+"-01-01"}:null});
@@ -111,9 +111,9 @@ function hHabYear(cw,ch){const b=hBox("Привычки","","hyear hyc"),today=d
       mg.appendChild(c)}
     mb.appendChild(mg);g.appendChild(mb)}
   b.querySelector(".hb-h").appendChild(el("small",null,"полных дней "+full));b.appendChild(g);b.onclick=()=>{UI.view="habits";render()};return b}
-function hwHab(w){const v=hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
+function hwHab(w){const st=!!(w&&w.stat),v=st?hbV("habs","year"):hbV("hab","today"),cw=+(w&&w.cw)||2,ch=+(w&&w.ch)||2,b=v==="week"?hHabWeek():v==="year"?hHabYear(cw,ch):hHabToday();
   if(v==="year")hbTitle(b,"habits","Привычки");
-  hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet("hab"));return b}
+  hbVar(b,v,[["today","check","Сегодня"],["week","cal","Неделя"],["year","stats","Год"]],hbSet(st?"habs":"hab"));return b}
 
 /* Календарь: месяц / платежи (из bot-finance) */
 function hPay(){const t=dayISO(),d0=fromISO(t),b=hBox(MONTHS_RU[d0.getMonth()],"платежи","hcal hpay"),l=el("div","hp-l");
@@ -152,7 +152,7 @@ setInterval(()=>{if(!S)return;document.querySelectorAll(".hnow .hn-t[data-ntid]"
    (раньше стояли до первого клика). Не мешаем: не перерисовываем, пока тянут ручку, держат кнопку мыши, печатают или открыто меню */
 let HM_MIN=0,HM_DOWN=false;
 document.addEventListener("pointerdown",()=>{HM_DOWN=true},true);["pointerup","pointercancel"].forEach((t)=>document.addEventListener(t,()=>{HM_DOWN=false},true));
-setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard,.ln-day"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
+setInterval(()=>{if(!S||document.hidden||DL_DRAG.on||HM_DOWN||!document.querySelector(".hboard,.ln-day,.ln-lane"))return;const m=Math.floor(NOW()/6e4);if(m===HM_MIN)return;
   if(!HM_MIN){HM_MIN=m;return}const a=document.activeElement;if(a&&!(a.classList.contains("ln-add-in")&&!a.value)&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;
   if(document.querySelector(".pop,.npop,#peek.open,#dpop,.prgsheet,.smx,.wmo,#fsf"))return;HM_MIN=m;render()},5000);   /* открытое меню, окно или полноэкранный фокус не закрываются сами */
 function hwNow(){const b=hNow(),run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),tt=b.querySelector(".hn-t");if(tt&&run)tt.dataset.ntid=run.id;

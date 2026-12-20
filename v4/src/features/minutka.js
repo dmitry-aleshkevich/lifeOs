@@ -3,6 +3,8 @@
    Дома видно 🏠 и 💻, в кофейне — 💻, в пути — 🚶. Место и свёрнутость помнит устройство. Кнопка «⚡ Минутки» на канбане прячет их с досок */
 const MZ={show:read("lifeos.v4.mzshow")!==false,open:!!read("lifeos.v4.mzopen"),all:false,at:read("lifeos.v4.mzplace")||"дом"};
 const MZ_AT=[["дом","🏠 Дома",["дом","комп"]],["кофе","☕ Кофейня",["комп"]],["путь","🚶 В пути",["путь"]]];
+/* 20.12 (п. 149): на экране «День» минутки — свой список, отдельных колонки, виджета и значков у них нет: в «Делах» это обычные дела */
+const mzCol=(t)=>isMinT(t)&&!HOME_DAY();
 const mzList=()=>{const ok=(MZ_AT.find((x)=>x[0]===MZ.at)||MZ_AT[0])[2];
   return S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived&&ok.includes(placeOf(t)))};
 /* ⚡ у задачи без времени: сделать минуткой */
@@ -13,7 +15,7 @@ function mzPlace(t){const k=placeOf(t),b=button("mzpl",MZ_PL[k]);b.title="Где
   b.onclick=(e)=>{e.stopPropagation();const ks=Object.keys(MZ_PL);t.place=ks[(ks.indexOf(k)+1)%ks.length];save();render()};return b}
 function mzPaint(){
   let w=document.getElementById("mzw");
-  const hide=!S||UI.view==="home"&&HOME_DAY()||(S.day&&(morningOn()||S.day.phase==="closed"||(S.day.phase==="evening"&&!peekOn())));
+  const hide=!S||HOME_DAY()||(S.day&&(morningOn()||S.day.phase==="closed"||(S.day.phase==="evening"&&!peekOn())));
   const all=S?S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived):[];
   if(hide||!all.length){if(w)w.hidden=true;document.body.classList.remove("mz-on");return}
   if(!w){w=el("div","mzw");w.id="mzw";document.body.appendChild(w)}
@@ -33,6 +35,6 @@ function mzPaint(){
   if(list.length>3){
     if(!MZ.all){const t4=list[3],tz=el("div","mzi mztz");tz.appendChild(el("span","mznm",t4.name||""));ul.appendChild(tz)}
     const more=button("mzmore",MZ.all?"свернуть ▴":"ещё "+(list.length-3)+" ▾");more.onclick=()=>{MZ.all=!MZ.all;mzPaint()};w.appendChild(more)}}
-function mzBtnPaint(){const b=document.getElementById("mzbtn");if(!b)return;b.hidden=!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");
+function mzBtnPaint(){const b=document.getElementById("mzbtn");if(!b)return;b.hidden=HOME_DAY()||!((UI.view||"tasks")==="tasks"&&UI.env==="kanban");
   b.classList.toggle("on",MZ.show);b.setAttribute("aria-pressed",MZ.show);b.classList.add("icob");b.innerHTML=ico("bolt",17);const mt=MZ.show?"Минутки":"Минутки скрыты";b.appendChild(el("span","sr",mt));b.title=mt+" — показать или скрыть на канбане"}
 document.getElementById("mzbtn").onclick=()=>{MZ.show=!MZ.show;write("lifeos.v4.mzshow",MZ.show);render()};

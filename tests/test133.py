@@ -8,6 +8,7 @@ SEND = """([id,items,ago])=>{const at=Date.now()-ago,d=window.__db['bot-plan-pro
 with sync_playwright() as p:
     b = p.chromium.launch()
     pg = b.new_context(viewport=dict(width=1300, height=900)).new_page()
+    pg.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь прежний вид — список с «Сегодня», Фокус, минутка, таймлайн справа
     errs = []
     pg.clock.install()
     pg.on("pageerror", lambda e: errs.append(str(e)))

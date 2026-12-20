@@ -41,20 +41,21 @@ const qkRule=(t,q)=>{if(q.till)t.till=q.till;if(q.fix&&q.at)t.fix=true;return t}
   return {name:name.replace(/\s+/g," ").trim(),at,min,pid,due:w.due,till:w.till,fix:w.fix&&!!at}}
 function addQuick(pos,start){
   const st=UI.qa[pos],q=parseQuick(st.txt);if(!q.name)return null;
-  const t=makeTask({name:q.name,at:q.at,min:q.min||st.dur||0,project:q.pid,till:q.till,fix:q.fix},
-    {where:UI.sys==="дела"?"today":"",status:UI.sys==="работа"?"todo":""},pos==="top"?"top":undefined);
-  if(q.due)dueSync(t,q.due);
+  const ln=HOME_DAY(),t=makeTask({name:q.name,at:q.at,min:q.min||st.dur||0,project:q.pid,till:q.till,fix:q.fix},
+    ln?zpNew(q,start):{where:UI.sys==="дела"?"today":"",status:UI.sys==="работа"?"todo":""},pos==="top"?"top":undefined);
+  if(q.due){dueSync(t,q.due);if(ln&&t.type==="работа")t.status="todo"}
+  if(ln&&!start&&zpWhere(t)==="today")note("«"+t.name+"» — сегодня, в ленте дня");
   st.txt="";st.dur=0;UI.qaFocus=pos;save();
   if(start)startT(t);
   render();
-  if(F.on)note("Добавлено вне фокуса. ПКМ на «Фокус» → «Обновить набор».");
+  if(fOn())note("Добавлено вне фокуса. ПКМ на «Фокус» → «Обновить набор».");
   return t}
 function scenMatch(txt){const q=String(txt||"").trim().toLowerCase();if(q.length<2||!S)return [];scenInit();const out=[];
   S.scen.filter((sc)=>sc.kind==="custom").forEach((sc)=>{const nm=sc.name.replace(/[^\p{L}\p{N} ]/gu,"").trim().toLowerCase();if(!nm.startsWith(q))return;
     sc.versions.forEach((ver)=>{const n=scenTasks(sc,ver).length;if(n)out.push({sc,ver,n,min:scenSum(sc,ver)})})});return out}
 function qaBox(pos){
   const st=UI.qa[pos],w=el("div","qa");w.dataset.pos=pos;
-  const inp=el("input");inp.type="text";inp.placeholder=typeof window.lifeosAiPlan==="function"?"Новая задача или спроси ассистента":"Новая задача";inp.value=st.txt;inp.setAttribute("enterkeyhint","done");
+  const inp=el("input");inp.type="text";inp.placeholder=HOME_DAY()?"Новое дело в запас. Понимает «завтра», «в пятницу в 15:00»":typeof window.lifeosAiPlan==="function"?"Новая задача или спроси ассистента":"Новая задача";inp.value=st.txt;inp.setAttribute("enterkeyhint","done");
   const sug=el("div","qsug");sug.hidden=true;let ms=[],mi=0,off=false;
   const drawSug=()=>{sug.innerHTML="";ms=off?[]:scenMatch(inp.value);if(mi>=ms.length)mi=0;sug.hidden=!ms.length;
     ms.forEach((m,i)=>{const r=el("div","qs"+(i===mi?" on":""));r.dataset.sid=m.sc.id;r.dataset.ver=m.ver.id;
@@ -118,7 +119,7 @@ const KBF=read("lifeos.v4.kbfold")||{};
 const kbFolded=(fk)=>fk in KBF?!!KBF[fk]:/^status:done$/.test(fk);
 function kbFold(fk,v){KBF[fk]=v;write("lifeos.v4.kbfold",KBF);render()}
 /* 08.12: фокус на канбане — задачи вне набора бледнеют, но остаются на месте */
-function kbFocusDim(kb){if(!F.on)return;focusEnsure(UI.sys);const ids=new Set(F.ids[UI.sys]||[]);
+function kbFocusDim(kb){if(!fOn())return;focusEnsure(UI.sys);const ids=new Set(F.ids[UI.sys]||[]);
   kb.querySelectorAll(".card[data-cid]").forEach((c)=>{const t=byId(c.dataset.cid);if(!t)return;const top=t.link?byId(t.link)||t:t;
     if(!ids.has(t.id)&&!ids.has(top.id))c.classList.add("fdim")})}
 /* 11.12 (п. 53): у колонки статуса — своя иконка; «0:00» не пишем; «+ Задача» и ⠿ — при наведении на колонку */
@@ -207,7 +208,7 @@ function dropKanban(d,t,o,after){
   if(board==="scen"){const sid=col.dataset.sid;t.sc=sid;t.sv=key;S.tasks.forEach((x)=>{if(x.link===t.id){x.sc=sid;x.sv=key}});
     if(o)S.tasks.splice(S.tasks.indexOf(o)+(after?1:0),0,t);else S.tasks.push(t);return}
   if(board==="status"&&key==="min"){if(t.done)reopen(t);if(t.tm&&t.tm.run)pauseT(t);t.min=1;if(work)t.status="";else{t.where="";delete t.col;delete t.focus}}
-  else if(board==="status"){if(key!=="done"&&isMinT(t))t.min=0;
+  else if(board==="status"){if(key!=="done"&&mzCol(t))t.min=0;
     if(key==="done"){if(!t.done){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t)}}
     else{if(t.done)reopen(t);
       if(work){if(key==="wait"&&t.tm&&t.tm.run)pauseT(t);t.status=key}else if(key.startsWith("c:")){t.where="backlog";t.col=key.slice(2);delete t.focus}else if(key==="focus"){t.where="today";t.focus=true;delete t.col}else{t.where=key;delete t.col;delete t.focus}}}
@@ -223,7 +224,7 @@ function scenCopyTask(t,col,o,after){
   logA("копия "+nmq(t)+" → версия "+sv);
   const at=o&&S.tasks.indexOf(o)>=0?S.tasks.indexOf(o)+(after?1:0):S.tasks.length;S.tasks.splice(at,0,...all);return par}
 function dropList(d,t,o,after,head,w){
-  logA("перенос "+nmq(t)+(head?" → группа "+w:""));
+  logA("перенос "+nmq(t)+(head?" → группа "+w:""));if(HOME_DAY()){zpDrop(t,o,after,head,w);return}
   t.link="";t.rel="";S.tasks=S.tasks.filter((x)=>x!==t);let idx;
   if(head){t.where=w;const first=S.tasks.findIndex((x)=>x.type===t.type&&!x.link&&(x.where||"")===w);idx=first>=0?first:S.tasks.length}
   else if(!o){S.tasks.push(t);return}

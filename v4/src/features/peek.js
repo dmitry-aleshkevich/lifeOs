@@ -3,10 +3,13 @@
    Внутри: название, строка свойств, описание и чек-лист (общий panel()), «Материалы» — свободное поле t.mat со ссылками ---------- */
 const PEEK_ST={todo:["В работу","blue"],doing:["В процессе","orange"],wait:["Жду","violet"],done:["Готово","green"]};
 const PEEK_FOLD=read("lifeos.v4.peekfold")||{};
-function tpeekOn(){return innerWidth>=1100&&(!UI.view||UI.view==="tasks")&&UI.env==="kanban"}
+function tpeekOn(){if(HOME_DAY()&&(UI.view==="home"||lockedPhase()))return true;   /* 20.12 (п. 149): на «Дне», утром и вечером дело открывается рядом, экран не меняется */
+  return innerWidth>=1100&&(!UI.view||UI.view==="tasks")&&UI.env==="kanban"}
+/* открыли дело, карточки которого на этом экране нет (сегодняшнее из «Дел», сделанное из «Итогов», из проекта или пуша), — та же панель справа */
+const tpeekNeed=()=>tpeekOn()||HOME_DAY()&&!!UI.open&&!document.querySelector('#view .card[data-cid="'+UI.open+'"]');
 function tpeekClose(){UI.open=null;UI.sub=null;UI.dt=null;render()}
-function tpeekPaint(){let d=document.getElementById("peek");const t=UI.open&&tpeekOn()?byId(UI.open):null;
-  document.body.classList.toggle("tpeek",!!t);
+function tpeekPaint(){let d=document.getElementById("peek");if(UI.open&&UI.view==="home"&&HOME_DAY()&&(byId(UI.open)||{}).done)UI.open=null;const t=UI.open&&tpeekNeed()?byId(UI.open):null;
+  const lnL=t&&HOME_DAY()&&UI.view==="home"&&!lockedPhase()?document.querySelector(".ln-left"):null;document.body.classList.toggle("tpeek",!!t);document.body.classList.toggle("lnpk",!!lnL);
   if(!t){if(d)d.remove();return}
   const keep=d&&d.dataset.id===t.id?d.querySelector(".pe-sc").scrollTop:0;
   if(!d){d=el("aside");d.id="peek";d.setAttribute("aria-label","Задача");d.addEventListener("click",(e)=>e.stopPropagation());
@@ -29,7 +32,7 @@ function tpeekPaint(){let d=document.getElementById("peek");const t=UI.open&&tpe
   {const spent=Math.round(((t.acc||0)+(t.tm&&t.tm.run?NOW()-t.tm.seg:0))/6e4);
     chip("⏱ "+(spent?spent+" / ":"")+(t.min?t.min:"—"),"",null,"Потрачено / оценка, мин")}
   if(!t.done){const r=t.tm&&t.tm.run;const gc=chip(r?"❚❚":"▶","go",()=>{toggleT(t);render()},r?"Пауза":"Старт");gc.setAttribute("aria-label",gc.title)}
-  const pn=panel(t);sc.append(h,ch,pn);
+  const pn=panel(t);sc.append(h,ch);if(HOME_DAY()&&lvOk(t)&&!t.link&&dlOnDay(t,dayISO()))sc.append(lvActs(t));sc.append(pn);   /* 20.12 (п. 149): те же три ответа, что на «Сейчас» */
   /* чек-лист сворачивается (запоминается на устройстве) */
   {const cl=pn.querySelector(".cl"),n=(t.check||[]).length,dn=(t.check||[]).filter((c)=>c.done).length;
     if(cl&&n){const fold=!!PEEK_FOLD[t.id],hd=button("pe-clh"+(fold?" fold":""));hd.title="Чек-лист";hd.append(icoEl("list",15,"pe-cli"),el("span","sr","Чек-лист"),el("small",null,dn+"/"+n),el("span","pe-tw",fold?"▸":"▾"));
@@ -41,8 +44,10 @@ function tpeekPaint(){let d=document.getElementById("peek");const t=UI.open&&tpe
   const ta=el("textarea","pe-mat");ta.placeholder="Пиши здесь… ссылки, заметки, референсы";ta.value=t.mat||"";
   ta.addEventListener("focus",pushUndo);ta.oninput=()=>{t.mat=ta.value;if(!t.mat)delete t.mat;save();ta.style.height="auto";ta.style.height=ta.scrollHeight+"px"};ta.onchange=()=>render();
   sc.append(mh);if(links.length)sc.append(lw);sc.append(ta);
+  /* на «Дне» лента остаётся на месте: дело открывается слева, поверх «Сейчас» */
+  d.style.cssText="";if(lnL){const a=lnL.getBoundingClientRect(),z=lnL.nextSibling;if(z&&z.getBoundingClientRect().left>a.right-4)d.style.cssText="left:"+a.left+"px;right:auto;width:"+a.width+"px;top:"+Math.max(20,a.top)+"px"}
   d.append(bar,sc);sc.scrollTop=keep;requestAnimationFrame(()=>{ta.style.height="auto";ta.style.height=Math.max(120,ta.scrollHeight)+"px"})}
 document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!document.body.classList.contains("tpeek"))return;
   const tg=e.target;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.isContentEditable)){tg.blur();return}
   if(document.querySelector(".pop"))return;tpeekClose()});
-addEventListener("resize",()=>{if(UI.open&&!!document.getElementById("peek")!==tpeekOn())render()});
+addEventListener("resize",()=>{if(UI.open&&(!!document.getElementById("peek")!==tpeekNeed()||document.body.classList.contains("lnpk")))render()});

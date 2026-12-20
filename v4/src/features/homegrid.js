@@ -25,7 +25,7 @@ function hwSave(){save();render()}
 /* 08.12: виджет без данных — маленькая пунктирная плитка S с действием; данные появились — снова своего размера (размер в «Изменить» не меняется) */
 const hasPick=(type)=>pickList(type,dayISO()).length>0,pickGo=(type)=>(b)=>{const r=b.getBoundingClientRect();pickChoose(type,"star",r.left,r.bottom+6)};
 const HW_EMPTY={
-  prog:{e:()=>!progEnsure().some((p)=>!p.done),ic:"＋",t:"Программа",h:"напиши в чате, чему научиться",go:()=>progAdd()},
+  prog:{e:()=>!progEnsure().some((p)=>!p.done&&!p.kind),ic:"＋",t:"Программа",h:"напиши в чате, чему научиться",go:()=>progAdd()},
   pk:{e:()=>!hasPick("all"),ic:"star",t:"Тройка дня",h:"выбрать главное на сегодня",go:pickGo("all")},
   fin:{e:()=>!FIN_DOC,ic:"wallet",t:"Финансы",h:"после первого замера"},
   hab:{e:()=>!(S.habits||[]).length,ic:"habits",t:"Привычки",h:"добавить первую",go:()=>{UI.view="habits";render()}},

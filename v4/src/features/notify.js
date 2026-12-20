@@ -22,14 +22,15 @@ function setPrio(t,v){if(!t)return;pushUndo();if(v==="hi"||v==="lo")t.prio=v;els
 function taskMenu(t,x,y){
   const plain=t.type!=="сценарий"&&!t.routine,items=[];
   const eve=!!document.querySelector(".ecl"),on=eve?dlTom():dayISO(),when=eve?" завтра":" сегодня";   /* 14.12: на экране вечера тройка — завтрашняя */
-  if(plain&&!t.link){const d=t.done&&isPick(t,on),star=isStar(t,on),pick=isPick(t,on);
+  if(plain&&!t.link&&HOME_DAY()){if(!t.done)items.push([isMain(t)?"Снять звёздочку":"Главное",()=>setMain(t),null,{ic:isMain(t)?"star":"starF"}],"-")}   /* 20.12 (п. 149): одна звёздочка вместо ★, ◆ и «Важности» */
+  else if(plain&&!t.link){const d=t.done&&isPick(t,on),star=isStar(t,on),pick=isPick(t,on);
     if(!star&&!d)items.push(["★ Главное"+when,()=>setPick(t,"star",false,on)]);
     if(!pick||star&&!d)items.push([star?"◆ Сделать важным, не главным":"◆ Важное"+when,()=>setPick(t,"imp",false,on)]);
     if(pick&&!d)items.push(["Убрать из важных",()=>setPick(t,null,false,on)]);
     if(eve&&!t.done)items.push(["Убрать из планов",()=>eclDrop(t,dlOnDay(t,dlTom()))]);
     items.push("-")}
-  if(plain&&!t.link){const cur=t.prio||"",mk=(v)=>cur===v?"✓ ":"    ";
-    items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]]);
+  if(plain&&!t.link&&(!HOME_DAY()||tagAll().some((g)=>!g.done))){const cur=t.prio||"",mk=(v)=>cur===v?"✓ ":"    ";
+    if(!HOME_DAY())items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]]);
     {const gs=tagsOf(t);items.push(["Теги: "+(gs.length?gs.map((g)=>"#"+g.name).join(" "):"нет")+" ›",null,()=>tagMenuItems(t)])}}   /* 12.12 (п. 78) */
   if(plain){
     items.push(["🔔 Пуш в Telegram: "+(t.push?pushLabel(t.push.before):"нет")+" ›",null,()=>{

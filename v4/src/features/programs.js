@@ -4,7 +4,7 @@
 function progEnsure(){if(!Array.isArray(S.programs))S.programs=[];return S.programs}
 function progStep(p){return p.steps[Math.min(p.pos,p.steps.length-1)]}
 /* подходит ли сегодня шаг: дни недели (wd) и/или промежуток после прошлого раза (gap, дней) */
-function progToday(p,day){if(p.paused||p.done||p.pos>=p.steps.length)return false;if(p.start&&day<p.start)return false;
+function progToday(p,day){if(p.paused||p.done||p.skip===day||p.pos>=p.steps.length)return false;if(p.start&&day<p.start)return false;
   const s=progStep(p),wd=fromISO(day).getDay();if(Array.isArray(s.wd)&&s.wd.length&&!s.wd.includes(wd))return false;
   const last=(p.log||[]).filter((l)=>l.day<day).map((l)=>l.day).sort().pop();
   if(s.gap&&last&&Math.round((fromISO(day)-fromISO(last))/864e5)<s.gap)return false;
@@ -20,6 +20,8 @@ function progDayTasks(){if(!S||!Array.isArray(S.tasks))return false;const day=da
     S.tasks.push(t);ch=true});
   return ch}
 const progOf=(t)=>t&&t.prog?(S.programs||[]).find((p)=>p.id===t.prog):null;
+/* убрал сегодняшнюю задачу программы — сегодня она больше не появится, завтра придёт сама (20.12, п. 149) */
+const progSkip=(t)=>{const p=progOf(t);if(p)p.skip=t.pday||dayISO()};
 /* отметка задачи → шаг засчитан, потом «Как прошло?» */
 function progDone(t,fb){const p=progOf(t);if(!p)return;p.log=p.log||[];if(p.log.some((l)=>l.day===t.pday))return;
   p.log.push({i:t.pi,day:t.pday,fb:fb||""});p.pos=Math.min(p.steps.length,(t.pi|0)+1);if(p.pos>=p.steps.length)p.done=dayISO()}

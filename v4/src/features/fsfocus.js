@@ -6,7 +6,7 @@ const FSON=(()=>{try{const v=localStorage.getItem("lifeos.v4.fs");if(v)return v=
 const FS={id:null,quiet:false};
 function fsMode(t){const top=t.link&&byId(t.link)||t;
   if(top.routine)return !!S.day&&S.day.phase===top.routine;
-  const ids=F.on&&F.ids[top.type]||[];return ids.includes(top.id)||ids.includes(t.id)}
+  const ids=fOn()&&F.ids[top.type]||[];return ids.includes(top.id)||ids.includes(t.id)}
 function fsPaint(){
   let w=document.getElementById("fsf");const t=FS.id&&byId(FS.id);
   if(!t||t.done||!t.tm||t.archived){if(w)w.remove();FS.id=null;return}

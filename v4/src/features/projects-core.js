@@ -155,4 +155,4 @@ function planSync(force){ensureExtras();const today=dayISO();if(S.planGen===toda
 function dayTplApply(verId,which){ensureDayTpl();const today=dayISO(),iso=which==="tomorrow"?addDays(today,1):today;
   S.tplApplied=S.tplApplied||{};S.tplApplied[iso]=verId;pushUndo();tplPlace(iso,true);if(iso===today)S.planGen=today;logA("версия дня на "+iso);save();return iso}
 function paintCoreBtn(){const b=document.getElementById("cbtn");if(!b)return;
-  b.hidden=!(UI.sys==="дела"&&(UI.view||"tasks")==="tasks"&&UI.env!=="calendar");b.classList.toggle("on",CORE.show);b.setAttribute("aria-pressed",CORE.show)}
+  b.hidden=!(UI.sys==="дела"&&(UI.view||"tasks")==="tasks"&&UI.env!=="calendar"&&!(HOME_DAY()&&UI.env==="list"));b.classList.toggle("on",CORE.show);b.setAttribute("aria-pressed",CORE.show)}
