@@ -30,7 +30,7 @@ function botApp(now,day){
   const shown=new Set(tasks.map((t)=>t.id)),tmd=S.tasks.filter((t)=>t.tm&&!t.done&&shown.has(t.id));
   const r=tmd.find((t)=>t.tm.run)||tmd.sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0];
   return {schema:1,updatedAt:now,day:day,focus:{on:!!F.on,preset:F.preset,ids:{"дела":(F.ids["дела"]||[]).slice(),"работа":(F.ids["работа"]||[]).slice()}},
-    run:r?Object.assign({id:r.id},timerOf(r)):null,tasks,
+    run:r?Object.assign({id:r.id},timerOf(r)):null,tasks,eve:macEve(),
     /* проекты — агенту в телефоне: «в проект Модный код», «по дому» → задача внутрь проекта (12.12) */
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name&&!p.archived&&!p.hidden).slice(0,100).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||""}))}}
 async function botPush(){

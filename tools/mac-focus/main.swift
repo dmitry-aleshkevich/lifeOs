@@ -37,7 +37,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   var web: Web!
   var run: Run?, next: [String] = [], timed: [(name: String, at: String)] = []
   var left = 0, gate = false, tucked = false, shown = false, loaded = false, size = NSSize(width: 300, height: 120)
-  var typing = false, ticks = 0, activity: NSObjectProtocol?
+  var typing = false, cardHeight = 0.0, hovering = false, ticks = 0, activity: NSObjectProtocol?
 
   func applicationDidFinishLaunching(_ n: Notification) {
     activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "таймер фокуса")
@@ -49,7 +49,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     web.setValue(false, forKey: "drawsBackground")
     web.navigationDelegate = self
     panel.contentView!.addSubview(web)
-    panel.contentView!.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self))
+    panel.contentView!.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect], owner: self))
     panel.isOpaque = false; panel.backgroundColor = .clear; panel.hasShadow = true
     panel.level = .floating; panel.hidesOnDeactivate = false; panel.delegate = self
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
@@ -97,6 +97,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   }
   func userContentController(_ c: WKUserContentController, didReceive msg: WKScriptMessage) {
     guard msg.frameInfo.isMainFrame, let d = msg.body as? [String: Any] else { return }
+    if let a = d["app"] as? String { if a == "open" { open() } else { wake() }; return }
     func num(_ o: Any?) -> Double { (o as? NSNumber)?.doubleValue ?? 0 }
     if let r = d["cur"] as? [String: Any] { run = Run(name: r["name"] as? String ?? "", started: num(r["startedAt"]), ends: num(r["endsAt"]), paused: num(r["pausedAt"])) } else { run = nil }
     next = d["next"] as? [String] ?? []
@@ -104,7 +105,8 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     left = Int(num(d["left"])); gate = d["gate"] as? Bool ?? false; tucked = d["hidden"] as? Bool ?? false
     web.draggable = !gate && !(d["typing"] as? Bool ?? false)
     let show = d["show"] as? Bool ?? false
-    if show { size = NSSize(width: max(60, min(400, num(d["w"]))), height: max(30, min(500, num(d["h"])))); place() }
+    if show { size = NSSize(width: max(60, min(400, num(d["w"]))), height: max(30, min(900, num(d["h"])))); place() }
+    cardHeight = num(d["top"])
     let t = d["typing"] as? Bool ?? false, was = typing; typing = t
     if show != shown { shown = show; if show { panel.orderFrontRegardless() } else { panel.orderOut(nil) } }
     // запись открыли клавишей — ввод сразу в окошке; закрыли — клавиатура возвращается программе, где работаешь
@@ -130,8 +132,10 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   func windowDidMove(_ n: Notification) {
     if !placing, panel.isVisible { UserDefaults.standard.set([Double(panel.frame.maxX), Double(panel.frame.maxY)], forKey: "corner") }
   }
-  @objc func mouseEntered(with e: NSEvent) { js("mini.hover(true)") }
-  @objc func mouseExited(with e: NSEvent) { js("mini.hover(false)") }
+  @objc func mouseEntered(with e: NSEvent) { js("mini.inside(true)"); mouseMoved(with: e) }
+  /// кнопки таймера раскрываются, только когда указатель на нём, а не на карточке напоминания под ним
+  @objc func mouseMoved(with e: NSEvent) { if !hovering, panel.frame.height - e.locationInWindow.y < cardHeight { hovering = true; js("mini.hover(true)") } }
+  @objc func mouseExited(with e: NSEvent) { hovering = false; js("mini.inside(false),mini.hover(false)") }
 
   // MARK: строка рядом с часами
   func clock(_ r: Run) -> String {
@@ -189,7 +193,15 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   @objc func add15() { js("mini.act('add',{min:15})") }
   @objc func note() { js("mini.note()") }
   @objc func reveal() { js("mini.reveal()") }
+  /// LifeOS закрыт — открыть, не забирая экран у программы, где работаешь
+  func wake() {
+    let a = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/LifeOS.app")
+    guard !testing, let id = Bundle(url: a)?.bundleIdentifier, NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty else { return }
+    let c = NSWorkspace.OpenConfiguration(); c.activates = false
+    NSWorkspace.shared.openApplication(at: a, configuration: c)
+  }
   @objc func open() {
+    if testing { return }
     let a = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/LifeOS.app")
     if FileManager.default.fileExists(atPath: a.path) { NSWorkspace.shared.open(a) } else { NSWorkspace.shared.open(URL(string: "https://dmitry-aleshkevich.github.io/lifeOs/v4/")!) }
   }

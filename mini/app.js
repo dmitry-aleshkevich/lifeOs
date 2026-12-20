@@ -17,18 +17,21 @@ let small = load('small', false);
 let big = load('big', false);           // «Весь список»
 let writing = 0;                      // быстрая запись открыта; после Enter — когда закрыть
 let wrote = '';
+let wide = '';                        // время вышло: свёрнутое в строку окошко раскрыто, пока не свернёшь сам
+let inside = false;                   // указатель на окошке: карточки не сворачиваются
 let hiddenFor = '';                   // «×»: скрыто, пока таймер этой задачи не запустят заново
 let gate = false, offline = false, sendTimer = 0;
 
 /* то, что прислал LifeOS, плюс свои нажатия, которых он ещё не видел: окошко отвечает сразу, не дожидаясь облака */
 function shown() {
-  if (!view || view.day !== dayOf(now())) return null;
+  if (!view) return null;
+  const v = view.day === dayOf(now()) ? view : { seen: view.seen, mode: '' };
   const seen = new Set(view.seen || []);
-  let cur = view.cur && { ...view.cur }, steps = (view.steps || []).map((x) => ({ ...x })), next = (view.next || []).slice(), wait = 0, top = view.top;
-  const list = (view.list || []).map((x) => ({ ...x }));
+  let cur = v.cur && { ...v.cur }, steps = (v.steps || []).map((x) => ({ ...x })), next = (v.next || []).slice(), wait = 0, top = v.top;
+  const list = (v.list || []).map((x) => ({ ...x }));
   const row = (id) => list.find((x) => x.id === id);
   const run = (n, at) => { cur = n ? { ...n, at, startedAt: at, endsAt: n.min ? at + n.min * 6e4 : 0, pausedAt: 0 } : null; top = n && n.id; steps = []; if (n) next = list.filter((x) => !x.done && x.id !== n.id).slice(0, 2); };
-  acts.filter((a) => a.act !== 'new' && !seen.has(a.id) && now() - a.at < 12 * 36e5).forEach((a) => {
+  acts.filter((a) => a.act !== 'new' && !seen.has(a.id) && now() - a.at < (a.act === 'start' || a.act === 'evening' ? 13e4 : 12 * 36e5) && dayOf(a.at) === dayOf(now())).forEach((a) => {
     wait = wait || a.at;
     if (a.act === 'tick' || a.act === 'untick') {
       const x = row(a.item), st = steps.find((y) => y.id === a.item);
@@ -37,7 +40,7 @@ function shown() {
       if (a.act === 'tick' && !st && cur && (cur.id === a.item || top === a.item)) cur = null;
       return;
     }
-    if (a.act === 'start') { const x = row(a.item) || next.find((y) => y.id === a.item); if (x) run(x, a.at); return; }
+    if (a.act === 'start') { const x = row(a.item) || next.find((y) => y.id === a.item) || (a.name && { id: a.item, name: a.name, min: a.min || 0 }); if (x) run(x, a.at); return; }
     if (!cur || cur.id !== a.item) return;
     if (a.act === 'pause') cur.pausedAt = a.at;
     else if (a.act === 'resume') { const gap = a.at - cur.pausedAt; cur.startedAt += gap; if (cur.endsAt) cur.endsAt += gap; cur.pausedAt = 0; }
@@ -45,7 +48,7 @@ function shown() {
     else if (a.act === 'check') { const c = steps.find((x) => x.i === a.i); if (c) c.done = a.done; }
     else if (a.act === 'done') { const x = row(cur.id); if (x) x.done = true; const n = next[0]; run(n && (row(n.id) || n), a.at); }
   });
-  return { cur, next, list, steps, top, fin: cur ? null : view.fin, wait, mode: view.mode };
+  return { cur, next, list, steps, top, fin: cur ? null : v.fin, wait, mode: v.mode };
 }
 function clock(c) {
   const t = c.pausedAt || now(), spent = t - c.startedAt;
@@ -63,7 +66,62 @@ const item = (cls, label, onDot, name, onName, right) => {
   if (right) { const b = document.createElement('small'); b.textContent = right; t.append(b); }
   l.append(t); return l;
 };
-let rowsKey = '', sent = '';
+/* ---- уведомления (20.12, п. 147): карточка за 10 минут до дела и «Пора начинать вечер». Через минуту без ответа — строка ---- */
+const plusDay = (day, n) => { const [y, m, d] = day.split('-').map(Number); return dayOf(new Date(y, m - 1, d + n, 12).getTime()); };
+const msAt = (day, at) => { const [y, m, d] = day.split('-').map(Number), [h, mi] = at.split(':').map(Number); return new Date(y, m - 1, d, h < 4 ? h + 24 : h, mi).getTime(); };
+/* дела на сегодня; LifeOS сегодня ещё не открывали — вчерашнее «Завтра» и есть сегодня */
+function todays() {
+  const d = dayOf(now()), old = !!today && plusDay(today.day, 1) === d;
+  if (!today || today.day !== d && !old) return { tasks: [], eve: null };
+  return { tasks: (today.tasks || []).filter((t) => t.type === 'дела' && !t.done && (t.where === 'today' && !old || t.where === 'tomorrow' && old)),
+    eve: today.eve && (old ? { ...today.eve, on: true, at: today.eve.usual, n: 0 } : today.eve) };
+}
+const HM = /^\d\d:\d\d$/;
+let memo = load('notes', {});
+const keep = (k, v) => { memo[k] = { ...memo[k], ...v }; store('notes', memo); };
+function notices(s) {
+  const n = now(), day = dayOf(n), { tasks, eve } = todays(), out = [];
+  if (memo.day !== day) memo = { day };
+  const seen = new Set(view && view.seen || []), busy = new Set(acts.filter((a) => !seen.has(a.id) && a.act !== 'new').map((a) => a.item));
+  const run = today && today.run && !today.run.pausedAt && today.run.id;
+  tasks.filter((t) => HM.test(t.at || '')).forEach((t) => {
+    const at = msAt(day, t.at), id = t.id + '@' + t.at;
+    if (n < at - 6e5 || n > at + 36e5 || busy.has(t.id) || run === t.id || s && s.cur && (s.cur.id === t.id || s.top === t.id)) return;
+    const m = Math.ceil((at - n) / 6e4);
+    out.push({ id, at, hm: t.at, task: t, name: t.name, head: m > 0 ? 'Через ' + m + ' ' + plural(m, 'минуту', 'минуты', 'минут') + ' · ' + t.at : 'Начало в ' + t.at,
+      sub: s && s.cur && !s.cur.pausedAt ? 'Сейчас идёт «' + s.cur.name + '»' : t.min ? dur(t.min * 6e4) : '', ok: '▶ Начать', later: m > 0 ? 'Напомнить в ' + t.at : 'Через 10 минут', until: m > 0 ? at : 0, gap: 6e5 });
+  });
+  // вечер ждёт, пока идёт таймер
+  if (eve && eve.on && HM.test(eve.at || '') && !(s && s.cur && !s.cur.pausedAt) && !acts.some((a) => a.act === 'evening' && !seen.has(a.id) && n - a.at < 18e5)) {
+    const at = msAt(day, eve.at);
+    if (n >= at && n < at + 108e5) out.push({ id: 'eve@' + eve.at, at, hm: eve.at, name: 'Пора начинать вечер', head: eve.at, sub: eve.n ? eve.n + ' ' + plural(eve.n, 'дело', 'дела', 'дел') + ', примерно ' + dur(eve.min * 6e4) : 'Закрыть день и отдыхать', ok: 'Начать вечер', later: 'Через 15 минут', until: 0, gap: 9e5 });
+  }
+  return out.sort((a, b) => a.at - b.at).filter((x) => { const m = memo[x.id] || {}; return !m.closed && n >= (m.until || 0); }).slice(0, 3).map((x) => {
+    if (!(memo[x.id] || {}).open) keep(x.id, { open: n });
+    else if (inside && n - memo[x.id].open < 6e4) memo[x.id].open = Math.max(memo[x.id].open, n - 5e4);   // указатель на окошке — не сворачиваем под рукой
+    return { ...x, fold: n - memo[x.id].open >= 6e4 };
+  });
+}
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; if (tag === 'button') e.type = 'button'; return e; };
+let notesKey = '';
+function paintNotes(list) {
+  const key = JSON.stringify(list);
+  if (key === notesKey) return;
+  notesKey = key;
+  $('notes').replaceChildren(...list.map((x) => {
+    const eve = x.task ? '' : ' eve';
+    if (x.fold) { const b = el('button', 'note fold' + eve); b.append(el('i'), el('span', '', x.name), el('small', '', 'в ' + x.hm)); b.onclick = () => { keep(x.id, { open: now() }); paint(); }; return b; }
+    const c = el('section', 'note' + eve), r = el('div', 'row'), b = el('div', 'btns'), no = el('button', 'ic', '×'), later = el('button', '', x.later), ok = el('button', 'ok', x.ok);
+    no.setAttribute('aria-label', 'Убрать напоминание'); no.onclick = () => { keep(x.id, { closed: true }); paint(); };
+    later.onclick = () => { keep(x.id, { until: x.until > now() ? x.until : now() + x.gap, open: 0 }); paint(); };
+    ok.onclick = () => {
+      keep(x.id, { closed: true });
+      if (x.task) push({ act: 'start', item: x.task.id, name: x.task.name, min: x.task.min || 0 }); else { push({ act: 'evening' }); native({ app: 'open' }); }
+    };
+    r.append(el('span', '', x.head), no); b.append(later, ok); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b); return c;
+  }));
+}
+let rowsKey = '', sent = '', woken = '';
 function paintRows(s) {
   const key = JSON.stringify([big, s.steps, big ? s.list : s.next, s.top, s.cur.id]);
   if (key === rowsKey) return;
@@ -80,6 +138,10 @@ function paint() {
   const s = gate ? null : shown(), c = s && s.cur;
   const key = c ? c.id + ':' + c.startedAt : '';
   if (hiddenFor && c && !c.pausedAt && key !== hiddenFor) hiddenFor = '';
+  const late = c && !c.pausedAt && clock(c).over, upKey = late ? c.id + ':' + c.endsAt : '';
+  if (upKey && load('up', '') !== upKey) { store('up', upKey); hiddenFor = ''; wide = upKey; }   // время вышло: скрытое или свёрнутое окошко показывается снова, один раз
+  if (wide && wide !== upKey) wide = '';
+  const line = small && !wide;
   if (writing > 1 && now() > writing) closeNote();
   const note = !gate && !!writing, card = !note && !!c && !hiddenFor, fin = !note && !c && !!s && !!s.fin && now() - s.fin.at < 5000;
   $('gate').hidden = !gate; $('card').hidden = !card; $('fin').hidden = !fin; $('note').hidden = !note;
@@ -87,11 +149,15 @@ function paint() {
     const k = clock(c);
     text('name', c.name); text('time', k.text); text('noteName', c.name); text('noteTime', k.text);
     $('fill').style.width = (k.part * 100).toFixed(1) + '%';
-    [['over', k.over], ['paused', !!c.pausedAt], ['small', small]].forEach(([n, on]) => $('card').classList.toggle(n, on));
+    [['over', k.over], ['paused', !!c.pausedAt], ['small', line]].forEach(([n, on]) => $('card').classList.toggle(n, on));
     text('pause', c.pausedAt ? '▶ Продолжить' : '❚❚ Пауза');
     $('add5').hidden = $('add15').hidden = !c.endsAt;
     text('size', big ? '▴' : '▾'); $('size').title = big ? 'Только ближайшие' : 'Весь список'; $('size').setAttribute('aria-label', $('size').title);
     paintRows(s);
+    $('up').hidden = !late; $('steps').hidden = $('next').hidden = late && !big;
+    if (late) text('upNext', s.next[0] ? 'Дальше: ' + s.next[0].name + (s.next[0].min ? ', ' + s.next[0].min + ' мин' : '') : 'Это последняя задача');
+    const home = k.over ? $('extra') : $('buttons'), other = k.over ? $('buttons') : $('extra');   // время вышло: «Готово» в одном ряду с «+5» и «+15»
+    if ($('done').parentNode !== home) { home.append($('done')); other.append($('write')); }
     const rest = s.list.filter((x) => !x.done && x.id !== s.top && x.id !== c.id).reduce((a, x) => a + (x.min || 0), 0);
     $('end').hidden = !big || !c.endsAt;
     text('endTime', 'в ' + hm(Math.max(now(), now() + c.endsAt - (c.pausedAt || now())) + rest * 6e4));
@@ -104,10 +170,13 @@ function paint() {
     text('finTitle', { morning: 'Утро готово', evening: 'Вечер готов' }[s.fin.mode] || 'Фокус закончен');
     text('finCount', s.fin.n + ' ' + plural(s.fin.n, 'задача', 'задачи', 'задач')); text('finTime', dur(s.fin.ms));
   }
-  const el = gate ? $('gate') : note ? $('note') : card ? $('card') : fin ? $('fin') : null, r = el && el.getBoundingClientRect();
-  const list = today && today.day === dayOf(now()) ? (today.tasks || []).filter((t) => t.type === 'дела' && t.where === 'today' && !t.done) : [];
+  paintNotes(gate ? [] : notices(s));
+  const start = acts.length && acts[acts.length - 1];   // «Начать» из карточки, а LifeOS молчит: программа откроет его, если он закрыт
+  if (s && start && start.act === 'start' && start.name && s.wait && woken !== start.id && now() - start.at > 10000 && now() - start.at < 6e4) { woken = start.id; native({ app: 'wake' }); }
+  const any = $('notes').childElementCount > 0, top = gate ? $('gate') : note ? $('note') : card ? $('card') : fin ? $('fin') : null;
+  const t = top && top.getBoundingClientRect(), r = any ? $('all').getBoundingClientRect() : t, list = todays().tasks;
   const m = {
-    show: !!el, w: r ? Math.ceil(r.width) : 0, h: r ? Math.ceil(r.height) : 0, gate, hidden: !!c && !!hiddenFor, typing: gate || writing === 1,
+    show: !!r, top: t ? Math.ceil(t.height) : 0, w: r ? Math.ceil(r.width) : 0, h: r ? Math.ceil(r.height) : 0, gate, hidden: !!c && !!hiddenFor, typing: gate || writing === 1,
     cur: c ? { name: c.name, startedAt: c.startedAt, endsAt: c.endsAt, pausedAt: c.pausedAt || 0 } : null,
     next: (s && s.next || []).map((n) => n.name),
     left: list.length, timed: list.filter((t) => /^\d\d:\d\d$/.test(t.at || '')).sort((a, b) => a.at.localeCompare(b.at)).map((t) => ({ name: t.name, at: t.at })).slice(0, 12),
@@ -133,6 +202,7 @@ function closeNote() { writing = 0; $('noteText').blur(); paint(); }
 /* программа зовёт это из меню, по наведению и раз в несколько секунд, пока окошко скрыто */
 window.mini = {
   act: (k, more) => act(k, more), note: () => (writing === 1 ? closeNote() : openNote()), toggle: () => act((shown()?.cur || {}).pausedAt ? 'resume' : 'pause'),
+  inside: (on) => { inside = on; },
   hover: (on) => { document.body.classList.toggle('hover', on); paint(); },
   reveal: () => { hiddenFor = ''; small = false; store('small', small); paint(); },
   poke: () => { paint(); pull(); },
@@ -200,8 +270,8 @@ $('note').onsubmit = (e) => {
 };
 $('noteText').oninput = () => store('draft', $('noteText').value);   // Esc или случайное закрытие не теряют недописанное
 $('noteText').onkeydown = (e) => { if (e.key === 'Escape') { e.preventDefault(); closeNote(); } };
-$('card').ondblclick = (e) => { if (e.target.closest('button')) return; small = !small; store('small', small); paint(); };
-if (!window.webkit?.messageHandlers?.life) { document.addEventListener('mouseenter', () => window.mini.hover(true)); document.addEventListener('mouseleave', () => window.mini.hover(false)); }
+$('card').ondblclick = (e) => { if (e.target.closest('button')) return; if (wide) { wide = ''; small = true; } else small = !small; store('small', small); paint(); };
+if (!window.webkit?.messageHandlers?.life) { $('card').addEventListener('mouseenter', () => window.mini.hover(true)); document.addEventListener('mouseenter', () => window.mini.inside(true)); document.addEventListener('mouseleave', () => { window.mini.inside(false); window.mini.hover(false); }); }
 paint(); pull();
 setInterval(paint, 500);
 setInterval(pull, 10000);

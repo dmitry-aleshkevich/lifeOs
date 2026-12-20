@@ -3,9 +3,15 @@
    показывает это поверх окон и пишет mac-acts: «Готово», «Пауза», «Продолжить». Приложение применяет каждое нажатие один раз. */
 const MV={t:null,last:"",fin:null};
 const MV_MINE="lifeos.v4.macview";   /* фокус живёт в браузере: «ничего не идёт» пишет только тот, кто писал «идёт», иначе телефон погасил бы окошко Mac */
-function mvCur(){const l=S.tasks.filter((t)=>t.tm&&!t.done&&!t.archived&&fsMode(t));
+function mvCur(){const l=S.tasks.filter((t)=>t.tm&&!t.done&&!t.archived&&(fsMode(t)||macOwn(t)));
   return l.find((t)=>t.tm.run)||l.filter((t)=>dayOf(t.tm.at||t.tm.seg||0)===dayISO()).sort((a,b)=>(b.tm.at||0)-(a.tm.at||0))[0]||null}
-function mvList(top){return top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
+/* задача, запущенная из карточки «Через 10 минут», видна в окошке, даже если она вне набора Фокуса */
+const macOwn=(t)=>!!S.macRun&&(t.id===S.macRun||t.link===S.macRun);
+/* когда напомнить о вечере (20.12, п. 147): at — булавка 🌙 на сегодня, usual — обычная; n и min — сколько осталось */
+function macEve(){const l=rItems("evening").filter((t)=>!t.done),c=S.day&&S.day.close;
+  return {on:notifyCfg().evening.on&&!!S.day&&S.day.phase!=="evening"&&S.day.phase!=="closed",at:eveHm(eveRel()),usual:eveHm(eveDef()),n:l.length,
+    min:l.reduce((a,t)=>a+(t.min||0),0)+(c&&c.done?0:eclSteps().reduce((a,x)=>a+x[2],0))}}
+function mvList(top){return macOwn(top)&&!fsMode(top)&&!F.on?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
 function mvDoc(){
   const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-150),list:[],steps:[]};
   if(!t)return d;
@@ -35,13 +41,14 @@ function macActsApply(d){
   if(!d||!Array.isArray(d.items)||!S||!S.day)return;const seen=S.macSeen||(S.macSeen=[]);
   const fresh=d.items.filter((x)=>x&&x.id&&+x.at>0&&!seen.includes(x.id)).sort((a,b)=>a.at-b.at);if(!fresh.length)return;
   fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
+    if(x.act==="evening"){if(NOW()-x.at<18e5&&S.day.phase!=="evening"&&S.day.phase!=="closed"){UI.view="tasks";eclStart()}return}
     const t=byId(x.item),late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
     if(t&&x.act==="untick"){if(t.done)reopen(t);return}
     if(!t||t.done||late&&dayOf(+x.at)!==dayISO())return;
     if(x.act==="done"){if(late&&t.tm&&t.tm.run)mvPauseAt(t,+x.at);if(late&&!t.box){markDone(t);logA("готово в окошке "+nmq(t))}else complete(t)}
     else if(x.act==="pause"){if(t.tm&&t.tm.run&&(t.tm.at||0)<=x.at)mvPauseAt(t,+x.at)}
     else if(x.act==="tick"){if((late||t.routine)&&!t.box)markDone(t);else complete(t,true)}   /* кружок в списке — только отметка: утром complete запустил бы следующую поверх идущей */
-    else if(x.act==="start"){if(!late)startT(t)}
+    else if(x.act==="start"){if(!late){S.macRun=t.id;startT(t)}}
     else if(x.act==="add"){if(t.tm&&+x.min>0&&+x.min<=60)addT(t,+x.min)}
     else if(x.act==="resume"){if(!late&&t.tm&&!t.tm.run)startT(t)}});
   if(seen.length>200)seen.splice(0,seen.length-200);

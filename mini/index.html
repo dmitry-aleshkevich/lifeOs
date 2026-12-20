@@ -8,11 +8,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="all">
 <main id="card" hidden>
   <div class="row"><span id="name"></span><span id="time"></span>
     <button class="ic" id="size" type="button"></button><button class="ic" id="hide" type="button" aria-label="Скрыть окошко" title="Скрыть до следующего запуска">×</button></div>
   <div class="more">
     <div class="bar"><i id="fill"></i></div>
+    <div id="up" hidden><b>Время вышло</b><p id="upNext"></p></div>
     <div id="steps"></div>
     <div id="next"></div>
     <div id="end" class="line" hidden><span>Закончишь</span><b id="endTime"></b></div>
@@ -27,6 +29,7 @@
   <p id="noteHint" role="status"></p>
 </form>
 <main id="fin" hidden><b id="finTitle"></b><div class="line"><span id="finCount"></span><span id="finTime"></span></div></main>
+<div id="notes"></div>
 <form id="gate" hidden>
   <b>LifeOS Фокус</b>
   <p>Вход тот же, что в LifeOS. Нужен один раз.</p>
@@ -35,6 +38,7 @@
   <p id="gateError" role="alert"></p>
   <button type="submit">Войти</button>
 </form>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="app.js"></script>
 </body>
