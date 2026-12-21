@@ -153,7 +153,7 @@
 
 **Сервер (репозиторий morning-bot).** Функции Supabase `morning-bot` (утро, вечер, пуши задач, свои напоминания, «План дня», два вопроса), `finance-bot` (замер и подписки), `menubar` (данные и кнопки для плагина SwiftBar на Mac, секретный ключ).
 
-**Виджет Mac:** `morning-bot/swiftbar/lifeos.1s.py`, настройка и обновление — `swiftbar/setup.sh` (запускает Дмитрий).
+**Виджет Mac (SwiftBar):** `morning-bot/swiftbar/lifeos.1s.py`, настройка и обновление — `swiftbar/setup.sh` (запускает Дмитрий). С 21.12 выключен в SwiftBar по слову Дмитрия (файл на месте): у часов — программа «LifeOS Фокус» (`tools/mac-focus`, п. 143).
 
 **Общие помощники 4.0** — в `v4/src/core/head.js` (первый файл склейки): `read`/`write`/`writeRaw` (localStorage), `el`/`button` (элементы), даты `pad2`, `isoOf`, `dayOf` (день со сменой в 04:00), `fromISO`, `addDays`, `mondayOf`; в `core/timer.js` — `byId`, `kidsOf`, `hasKids`. Новый код берёт их, а не пишет свои копии. Все файлы склеиваются в один скрипт, поэтому проверки `typeof f==="function"` не нужны.
 
