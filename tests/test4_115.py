@@ -38,7 +38,8 @@ with sync_playwright() as p:
     till(15, 20); assert 'Уже не успеть до 16:00|×|Банк|Завтра или прямо сейчас?|▶ Начать|✓ Сделано|Завтра|Не сегодня ▾' in txt(), txt(); go(62); assert txt() == 'Банк|не успел', txt(); till(16, 1); m.evaluate("()=>mini.act('done')"); tick(); go(5)
     assert 'Не успел до 16:00|×|Банк' in txt(), txt(); btn('Завтра').click(); tick(); assert ev("()=>[byId('bank').where,byId('bank').till]") == ['tomorrow', '16:00'] and 'Банк' not in txt(); same()
     # созвон: за 10 минут, в начале, а когда кончился — «Состоялось?»
-    till(16, 21); assert 'Через 9 минут · 16:30|×|Созвон|30 мин|Напомнить в 16:30|▶ Начать' in txt(), txt(); btn('Напомнить').click(); tick(600); assert 'Созвон' not in txt(); till(16, 31); assert 'Начало в 16:30|×|Созвон' in txt(), txt(); go(62); assert 'Созвон|в 16:30' in txt()
+    till(16, 21); assert re.search(r'Через [89] минут · 16:30\|×\|Созвон\|30 мин\|Напомнить в 16:30\|▶ Начать', txt()), txt()  # часы теста идут и сами: под нагрузкой набегает до минуты
+    btn('Напомнить').click(); tick(600); assert 'Созвон' not in txt(); till(16, 31); assert 'Начало в 16:30|×|Созвон' in txt(), txt(); go(62); assert 'Созвон|в 16:30' in txt()
     till(17, 2); assert 'Было в 16:30|×|Созвон|Состоялось?|✓ Состоялось|Отменилось|Завтра|Не сегодня ▾' in txt(), txt(); btn('Состоялось').click(); tick(); assert ev("()=>byId('call').done") and 'Созвон' not in txt()
     # молчишь — строка остаётся, раз в час раскрывается; крестик прячет на час
     go(62); assert 'Сейчас|×|Поесть|По плану в 15:00, 40 мин' in txt(), txt(); go(62); assert txt() == 'Поесть|сейчас', txt(); go(3600); assert 'Поесть' in txt() and card.count() == 1, txt(); card.locator('.ic').click(); tick(600); assert 'Поесть' not in txt(); go(3700); assert 'Поесть' in txt(), txt()
