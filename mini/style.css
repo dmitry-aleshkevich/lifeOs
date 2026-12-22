@@ -44,6 +44,7 @@ button.note.fold{width:300px;display:flex;align-items:center;gap:10px;padding:9p
 #noteHint{margin:7px 0 0;color:#9aa3a1;font-size:13px;line-height:18px}
 button:active{opacity:.7}button:focus-visible,input:focus-visible{outline:2px solid #F0703C;outline-offset:1px}
 .over #time{color:#FF7B6B}.over .bar i{background:#FF7B6B}
+.soon #time{color:#e6b566}.soon .bar i{background:#e6b566}
 .paused #name,.paused #time{opacity:.6}.paused .bar i{background:#8f9896}
 .small{width:max-content;max-width:300px;border-radius:20px;padding:8px 15px}.small .more,.small .ic{display:none}.small #name{font-size:14px}.small #time,.hover .small #time{font-size:15px}
 #status{margin:8px 0 0;font-size:12px;line-height:16px;color:#E9C46A}

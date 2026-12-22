@@ -147,7 +147,7 @@ function hwCnt(w){const b=hCounter(w),c=w.cfg||{},rv=(b.className.match(/\bv-(\w
 /* «Сейчас», таймер идёт: время и полоса тикают каждую секунду (раньше стояли до следующей перерисовки) */
 setInterval(()=>{if(!S)return;document.querySelectorAll(".hnow .hn-t[data-ntid]").forEach((x)=>{const t=byId(x.dataset.ntid);if(!t||t.done||!t.tm||!t.tm.run)return;
   const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v;
-  const i=!t.tm.sw&&t.min?x.closest(".hnow").querySelector(".hn-p i"):null;if(i)i.style.width=(Math.min(1,Math.max(0,1-(leftOf(t)||0)/(t.min*6e4)))*100).toFixed(1)+"%"})},1000);
+  const i=!t.tm.sw&&t.min?x.closest(".hnow").querySelector(".hn-p i"):null;if(i)i.style.width=(lnPart(t)*100).toFixed(1)+"%"})},1000);
 /* Главная живёт по минутам: стрелка «сейчас» и часы в центре круга, «через 40 м», «Дальше» — перерисовка раз в минуту
    (раньше стояли до первого клика). Не мешаем: не перерисовываем, пока тянут ручку, держат кнопку мыши, печатают или открыто меню */
 let HM_MIN=0,HM_DOWN=false;

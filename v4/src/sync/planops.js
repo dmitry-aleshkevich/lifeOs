@@ -39,6 +39,7 @@ function plannerView(now){
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{}),...(p.info?{info:piView(p)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
+    habits:(S.habits||[]).filter((h)=>habitWaits(h,dayISO())&&!habitSoon(h)).map((h)=>({name:String(h.name||"").slice(0,80),at:h.at,min:h.min||15})),   /* 22.12 (п. 159): ещё встанут сегодня за час до своего времени */
     lane:pvLane(),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}

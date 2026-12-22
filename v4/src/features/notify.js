@@ -52,7 +52,7 @@ function lineSync(li,t){
   let l=li.querySelector(":scope>.tline");
   if(!(t&&t.tm&&!t.tm.sw&&!t.done&&t.min)){if(l)l.remove();return}
   if(!l){l=el("div","tline");l.appendChild(el("i"));li.appendChild(l)}
-  const left=leftOf(t),done=spentOf(t),over=left<0,w=over?100:Math.min(100,Math.max(0,done/(done+left||1)*100));
+  const left=showLeft(t),done=spentOf(t),over=left<0,w=over?100:Math.min(100,Math.max(0,done/(done+left||1)*100));
   l.classList.toggle("over",over);l.classList.toggle("pause",!t.tm.run&&!over);
   l.firstChild.style.width=w.toFixed(1)+"%"}
 const lineTick=()=>document.querySelectorAll(".card[data-cid]:not(.v)").forEach((c)=>lineSync(c,byId(c.dataset.cid)));

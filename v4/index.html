@@ -2022,6 +2022,8 @@ body.xview #view:has(.ln-day){max-width:none}
 .ln-now h2{font-size:34px;line-height:40px;letter-spacing:-.022em;font-weight:780;margin:12px 0 6px;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.ln-now:not(.calm) h2{cursor:pointer}.ln-now:not(.calm) h2:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .ln-s{color:var(--muted);font-size:16px;line-height:22px;margin:0;min-height:22px}.ln-s.hot{color:#ffb493}
 .ln-tm{display:flex;align-items:center;gap:18px;margin:24px 0 2px}.ln-tm .hero-play{font-size:0}.ln-now.run .hero-play{background:var(--accent);color:#1c0c05}.ln-tm .hn-t{display:block;font-size:46px;line-height:48px;font-weight:300;font-variant-numeric:tabular-nums}.ln-tm small{display:block;color:var(--muted);font-size:14px;margin-top:3px}
+/* 22.12 (п. 160): отсчёт до срока; последние 15 минут — мягкий цвет */
+.ln-due{height:6px;border-radius:4px;background:#ffffff1c;overflow:hidden;margin:18px 0 0}.ln-due i{display:block;height:100%;border-radius:4px;background:var(--go,#6fcf9f);transition:width .5s linear}.ln-now.soon .ln-due i{background:#e6b566}.ln-now.soon .ln-tm .hn-t{color:#e6b566}
 .ln-add{margin-left:auto;display:flex;gap:8px}.ln-add .lv-b{height:38px;padding:0 14px;border-radius:19px;font-size:14px;color:var(--muted)}.ln-add .lv-b:hover{color:var(--ink)}
 .ln-day .lv-b{font-size:15px;font-weight:650}.ln-day .ln-top .lv-b,.ln-day .ln-add .lv-b{font-size:14px}
 .ln-qd{margin:16px 0 0}
@@ -2182,6 +2184,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
   .ln-now .lv-acts{gap:8px;margin-top:14px;flex-wrap:nowrap}
   .ln-now .lv-acts .lv-b{flex:1 1 0;min-width:0;height:44px;padding:0 8px;font-size:14px;justify-content:center;gap:6px}
   .ln-now .lv-acts .lv-b .ico{flex:none}
+  .ln-now.out .lv-acts .lv-b{flex:1 1 auto}
 }
 @media (max-width:440px){.ln-now .lv-acts .lv-b .ico{display:none}.ln-now .lv-acts .lv-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 /* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
@@ -2225,7 +2228,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="ed1c0eec2f"</script>
+<script>window.LIFEOS_BUILD="301e46ddee"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -4402,6 +4405,12 @@ const byId=(id)=>S.tasks.find((t)=>t.id===id);
 const kidsOf=(t)=>S.tasks.filter((x)=>x.link===t.id);
 const hasKids=(t)=>S.tasks.some((x)=>x.link===t.id);
 const leftOf=(t)=>!t.tm?null:(t.tm.run?t.tm.end-NOW():t.tm.left);
+/* 22.12 (OPEN п. 160): у дела «успеть до» таймер показывает, сколько осталось до срока, — часы, а не минуты дела; пауза их не держит.
+   dueOf — срок в мс или 0. tm.dd — день запуска: забытый на ночь таймер не считает до завтрашнего срока. tm.nodl — с каким сроком запустили, когда он уже прошёл: тогда обычный таймер. Лента по-прежнему считает по минутам дела (leftOf) */
+function dueOf(t){const m=t&&t.tm;if(!m||m.off||!t.till||t.link||t.done||m.nodl===t.till||lvFixed(t)||t.due&&t.due>dayISO()||(m.dd||dayOf(m.seg))!==dayISO())return 0;
+  const a=lnTill(t);return a==null?0:fromISO(dayISO()).getTime()+a*60000}
+const showLeft=(t)=>{const d=dueOf(t);return d?d-NOW():leftOf(t)};
+const isSw=(t)=>!!t.tm.sw&&!dueOf(t);
 const spentOf=(t)=>t.done?(t.spent||0):(t.acc||0)+(t.tm&&t.tm.run?NOW()-t.tm.seg:0);
 let AC=null;
 function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch{}}
@@ -4424,12 +4433,13 @@ function startT(t){if(t.box){const k=S.tasks.find((x)=>x.link===t.id&&!x.done);i
   if(!t.tm){const sw=!t.min;t.tm={run:true,sw,end:NOW()+(sw?0:t.min*60000),left:0,seg:NOW(),rang:false}}
   else if(!t.tm.run){t.tm.run=true;t.tm.end=NOW()+t.tm.left;t.tm.seg=NOW()}
   if(t.type==="работа"&&!t.done)t.status="doing";
-  t.tm.at=NOW();delete t.tm.off;save();tick();if(t.type==="работа")render();
+  t.tm.at=NOW();delete t.tm.off;delete t.tm.nodl;t.tm.dd=dayISO();if(dueOf(t)&&dueOf(t)<=NOW())t.tm.nodl=t.till;save();tick();if(t.type==="работа")render();
   else if(S&&UI.view==="home")render();   /* на Главной «Сейчас» и круг сразу показывают идущий таймер */
   try{nowPaint()}catch{}}
 function toggleT(t){logA((t.tm&&t.tm.run?"пауза ":"старт ")+nmq(t));if(t.tm&&t.tm.run){pauseT(t);save();tick();if(t.type==="работа")render()}else startT(t)}
 function addT(t,min){const add=min*60000;
   if(!t.tm){t.min=(t.min||0)+min;save();render();return}
+  if(dueOf(t)){t.till=heroHM(Math.min(1679,Math.max(planNow(),lnTill(t))+min));save();tick();return}   /* отсчёт до срока: прибавить — значит сдвинуть срок */
   if(t.tm.sw)return;
   const l=leftOf(t);const nl=l<0?add:l+add;t.tm.left=nl;if(t.tm.run)t.tm.end=NOW()+nl;t.tm.rang=false;t.tm.at=NOW();save();tick()}
 function markDone(t){const was=t.done;
@@ -4452,13 +4462,13 @@ function complete(t,quiet){
   if(fOn()){if(!quiet)nextInFocus(t)}else nextInRoutine(t)}
 function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
   const m=Math.floor(s/60),r=s%60;if(m<60)return m+":"+String(r).padStart(2,"0")+" мин";return Math.floor(m/60)+" ч "+String(m%60).padStart(2,"0")+" мин"}
-function pillTime(t){const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}
+function pillTime(t){if(dueOf(t))return dlTimerTxt(t);const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}
 function pillText(t){
   /* значок ▶/❚❚ рисует стиль (кружок слева), в тексте только время */
   const m=t.tm;if(!m)return t.min?String(t.min):"старт";
   return pillTime(t)}
 function paintPill(b,t){
-  const m=t.tm,l=leftOf(t),over=!!m&&!m.sw&&l<0;
+  const m=t.tm,l=showLeft(t),over=!!m&&!isSw(t)&&l<0;
   b.classList.toggle("run",!!m&&m.run&&!over);b.classList.toggle("over",over);b.classList.toggle("pause",!!m&&!m.run);
   if(b.classList.contains("play")){const k=m&&m.run?"pause":"play";if(b.dataset.ic!==k||!b.firstElementChild){b.dataset.ic=k;b.innerHTML=ico(k,14)}return}
   if(!m){if(b.firstElementChild||!b.textContent)b.textContent=pillText(t);else if(b.textContent!==pillText(t))b.textContent=pillText(t);return}
@@ -4467,7 +4477,8 @@ function paintPill(b,t){
   if(!pi||!pt){b.textContent="";pi=el("span","pi");pt=el("span","pt");b.append(pi,pt)}
   const a=m.run?"pause":"play",x=pillTime(t);if(pi.dataset.ic!==a){pi.dataset.ic=a;pi.innerHTML=ico(a,10)}if(pt.textContent!==x)pt.textContent=x}
 function tick(){
-  S.tasks.forEach((t)=>{const m=t.tm;if(m&&m.run&&!m.sw&&!m.rang&&m.end-NOW()<=0){m.rang=true;save();ring()}});
+  S.tasks.forEach((t)=>{const m=t.tm,d=m&&m.run?dueOf(t):0;if(d){if(d<=NOW()&&m.rdl!==t.till){m.rdl=t.till;save();ring()}return}
+    if(m&&m.run&&!m.sw&&!m.rang&&m.end-NOW()<=0){m.rang=true;save();ring()}});
   document.querySelectorAll("[data-tid]").forEach((b)=>{const t=byId(b.dataset.tid);if(t&&!t.done)paintPill(b,t)})}
 setInterval(()=>{if(S){tick();const c=document.querySelector("#evb .cd");if(c)c.textContent=endOfDay();if(S.day&&S.day.iso!==dayISO())render()}},500);
 document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState==="visible")tick()});
@@ -6138,14 +6149,18 @@ function routineHabits(){
 
 /* привычка со временем (h.at «ЧЧ:ММ», h.min): в свой день падает обычной задачей в «Сегодня» — один раз за день, не переносится.
    Отметка задачи отмечает привычку и наоборот (setHabit). Задача, удалённая руками, в этот день не возвращается (S.habMade) */
+/* 22.12 (OPEN п. 159): дело появляется за час до времени привычки. Отметил раньше — не появляется вовсе; снял отметку — встанет в свой час */
+const HAB_LEAD=60,habitSoon=(h)=>{const a=hmOf(h.at);return a==null||planNow()>=dlM(a)-HAB_LEAD};
+const habitWaits=(h,day)=>!!h.at&&!h.auto&&!h.daily&&habitApplies(h,day)&&!((S.habMade||{}).day===day&&S.habMade.ids.includes(h.id))&&!habitDone(h.id,day);
+setInterval(()=>{try{if(S&&!document.querySelector(".pop,#view input:focus,#view textarea:focus")&&(S.habits||[]).some((h)=>habitWaits(h,dayISO())&&habitSoon(h)))render()}catch(e){console.error(e)}},20000);
 function habitTasks(){
   if(!S||!Array.isArray(S.habits)||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;
   const old=S.tasks.filter((t)=>t.habit&&t.hday<day&&!t.done);if(old.length){S.tasks=S.tasks.filter((t)=>!old.includes(t));ch=true}
   S.habMade=S.habMade&&S.habMade.day===day?S.habMade:{day,ids:[]};
-  S.habits.forEach((h)=>{if(!h.at||h.auto||h.daily||!habitApplies(h,day)||S.habMade.ids.includes(h.id))return;
+  S.habits.forEach((h)=>{if(!habitWaits(h,day)||!habitSoon(h))return;
     const id="hab-"+h.id+"-"+day;S.habMade.ids.push(h.id);ch=true;if(S.tasks.some((t)=>t.id===id))return;
     const t=Object.assign(task({name:h.name,min:h.min||15}),{id,type:"дела",where:"today",due:day,at:h.at,habit:h.id,hday:day});
-    if(habitDone(h.id,day)){t.done=true;t.doneAt=NOW()}S.tasks.push(t)});
+    S.tasks.push(t)});
   return ch}
 /* ---------- вкладки Beta 2.0 ---------- */
 const VIEWS_NAV=[["home","Главная"],["дела","Дела"],["работа","Работа"],["scen","Сценарии"],["habits","Привычки"],["stats","Итоги"],["map","Карта"]];
@@ -6157,7 +6172,7 @@ const xcard=(title,sum)=>{const c=el("div","xc");const h=el("div","xh");h.append
 /* ---------- привычки ---------- */
 let habEdit=false,habArm=null;
 /* правка времени/длительности сразу видна в сегодняшней задаче привычки (если она ещё не сделана) */
-function habTaskSync(h){const t=S.tasks.find((x)=>x.habit===h.id&&x.hday===dayISO()&&!x.done);if(!t)return;if(h.at){t.at=h.at;t.min=h.min||15}else S.tasks=S.tasks.filter((x)=>x!==t)}
+function habTaskSync(h){const t=S.tasks.find((x)=>x.habit===h.id&&x.hday===dayISO()&&!x.done);if(!t)return;if(h.at&&(habitSoon(h)||t.tm)){t.at=h.at;t.min=h.min||15}else{S.tasks=S.tasks.filter((x)=>x!==t);if(h.at&&S.habMade)S.habMade.ids=S.habMade.ids.filter((id)=>id!==h.id)}}   /* время сдвинули на потом — дело вернётся за час до него */
 function renderHabits(v){ensureExtras();
   const col=xcol(),today=dayISO(),mon=mondayOf(today),days=[0,1,2,3,4,5,6].map((i)=>addDays(mon,i));
   const c=xcard("Эта неделя",fromISO(mon).getDate()+" "+MONN[fromISO(mon).getMonth()]+" – "+fromISO(days[6]).getDate()+" "+MONN[fromISO(days[6]).getMonth()]);
@@ -6191,7 +6206,7 @@ function renderHabits(v){ensureExtras();
         b.onclick=()=>{const cur=new Set(h.days&&h.days.length?h.days:PLAN_ALL);cur.has(d)?cur.delete(d):cur.add(d);
           if(cur.size===0||cur.size===7)delete h.days;else h.days=PLAN_DAYS.filter((x)=>cur.has(x));save();render()};dr.appendChild(b)});
       if(!h.auto){const tw=el("span","htime");tw.appendChild(el("span","muted","Время:"));
-        const ti=el("input","hin hat");ti.type="text";ti.maxLength=5;ti.placeholder="—";ti.value=h.at||"";ti.setAttribute("aria-label","Время привычки");ti.title="ЧЧ:ММ — в свой день привычка встанет задачей в «Сегодня»";
+        const ti=el("input","hin hat");ti.type="text";ti.maxLength=5;ti.placeholder="—";ti.value=h.at||"";ti.setAttribute("aria-label","Время привычки");ti.title="ЧЧ:ММ — за час до этого времени привычка встанет делом в «Сегодня»";
         ti.onchange=()=>{const m=/^(\d{1,2})[:.]?(\d{2})$/.exec(ti.value.trim());if(m&&+m[1]<24&&+m[2]<60)h.at=String(+m[1]).padStart(2,"0")+":"+m[2];else delete h.at;habTaskSync(h);save();render()};
         const mi=el("input","hin hmin");mi.type="number";mi.min=1;mi.max=600;mi.placeholder="мин";mi.value=h.at?(h.min||15):"";mi.disabled=!h.at;mi.setAttribute("aria-label","Длительность, минут");
         mi.onchange=()=>{const n=Math.round(+mi.value);if(n>0)h.min=n;else delete h.min;habTaskSync(h);save()};
@@ -6824,6 +6839,7 @@ function plannerView(now){
     projects:(S.projects||[]).filter((p)=>p&&p.id&&p.name).map((p)=>({id:p.id,name:String(p.name).slice(0,60),type:p.type||"дела",price:p.price||"",archived:!!p.archived,...(Array.isArray(p.parts)&&p.parts.length?{parts:p.parts.map((x)=>x.name)}:{}),...(p.info?{info:piView(p)}:{})})),
     tags:tagAll().filter((g)=>!g.done).map((g)=>g.name),
     cols:(S.cols||[]).map((c)=>({id:c.id,name:c.name})),
+    habits:(S.habits||[]).filter((h)=>habitWaits(h,dayISO())&&!habitSoon(h)).map((h)=>({name:String(h.name||"").slice(0,80),at:h.at,min:h.min||15})),   /* 22.12 (п. 159): ещё встанут сегодня за час до своего времени */
     lane:pvLane(),
     pencil:pencilAll().slice(0,100).map((x)=>({id:x.id,text:x.text,at:x.at})),
     routines:{morning:rt("morning"),evening:rt("evening")},days}}
@@ -6996,7 +7012,7 @@ function lineSync(li,t){
   let l=li.querySelector(":scope>.tline");
   if(!(t&&t.tm&&!t.tm.sw&&!t.done&&t.min)){if(l)l.remove();return}
   if(!l){l=el("div","tline");l.appendChild(el("i"));li.appendChild(l)}
-  const left=leftOf(t),done=spentOf(t),over=left<0,w=over?100:Math.min(100,Math.max(0,done/(done+left||1)*100));
+  const left=showLeft(t),done=spentOf(t),over=left<0,w=over?100:Math.min(100,Math.max(0,done/(done+left||1)*100));
   l.classList.toggle("over",over);l.classList.toggle("pause",!t.tm.run&&!over);
   l.firstChild.style.width=w.toFixed(1)+"%"}
 const lineTick=()=>document.querySelectorAll(".card[data-cid]:not(.v)").forEach((c)=>lineSync(c,byId(c.dataset.cid)));
@@ -8245,13 +8261,13 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
   if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
   b.classList.toggle("paused",!run);
   const n=el("b","hn-n"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
-  const l=leftOf(t),sw=t.tm.sw;
+  const sw=t.tm.sw;
   /* время — как в круге: больше часа «1:05:09», перебор «+3:10»; секундомер на паузе стоит */
   const s=el("div","hn-t");s.textContent=dlTimerTxt(t);
   const row=el("div","hn-row"),ps=button("hn-b"),ok=button("hn-b ok");ps.innerHTML=ico(run?"pause":"play",15);ok.innerHTML=ico("check",18);ps.title=run?"Пауза":"Продолжить";ok.title="Готово";ps.setAttribute("aria-label",ps.title);ok.setAttribute("aria-label",ok.title);
   ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
   row.append(s,ps,ok);b.append(n,row);
-  if(!sw&&t.min){const f=Math.min(1,Math.max(0,1-(l||0)/(t.min*6e4))),p=el("div","hn-p"),i=el("i");i.style.width=(f*100).toFixed(1)+"%";p.appendChild(i);b.appendChild(p)}
+  if(!sw&&t.min){const f=lnPart(t),p=el("div","hn-p"),i=el("i");i.style.width=(f*100).toFixed(1)+"%";p.appendChild(i);b.appendChild(p)}
   return b}
 
 /* «Дальше»: сегодняшнее со временем, по порядку — время, название, длительность */
@@ -8401,7 +8417,7 @@ function dlLate(f){const l=dlTasks(f.day).filter((t)=>!t.done&&t.at&&!(t.tm&&t.t
   return {move:l.filter((t)=>!dlFixed(t)),stay:l.filter(dlFixed)}}
 function dlLateApply(f,d){const l=dlLate(f);if(!l.move.length)return;pushUndo();l.move.forEach((t)=>{t.at=hmShift(t.at,d)});
   DIAL.open="";logA("опаздываю +"+d+" мин: "+l.move.length);save();render();note("Сдвинул на "+hmTxt(d)+": "+l.move.length+" · Cmd+Z вернёт")}
-function dlTimerTxt(t){const sw=t.tm.sw,ms=sw?(t.tm.run?NOW()-t.tm.seg:0)+(t.acc||0):(leftOf(t)||0),sec=Math.round(Math.abs(ms)/1000),
+function dlTimerTxt(t){const sw=isSw(t),ms=sw?(t.tm.run?NOW()-t.tm.seg:0)+(t.acc||0):(showLeft(t)||0),sec=Math.round(Math.abs(ms)/1000),
     h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (!sw&&ms<0?"+":"")+(h?h+":"+pad2(m):m)+":"+pad2(s)}
 /* таймер в центре — data-dtid: по data-tid общий тикер кнопок (core/timer.js) превращал текст в «таблетку» с паузой, время мигало */
 setInterval(()=>{document.querySelectorAll(".dl-tm[data-dtid]").forEach((x)=>{const t=S&&byId(x.dataset.dtid);if(t&&t.tm){const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v}})},1000);
@@ -8731,7 +8747,7 @@ function hwCnt(w){const b=hCounter(w),c=w.cfg||{},rv=(b.className.match(/\bv-(\w
 /* «Сейчас», таймер идёт: время и полоса тикают каждую секунду (раньше стояли до следующей перерисовки) */
 setInterval(()=>{if(!S)return;document.querySelectorAll(".hnow .hn-t[data-ntid]").forEach((x)=>{const t=byId(x.dataset.ntid);if(!t||t.done||!t.tm||!t.tm.run)return;
   const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v;
-  const i=!t.tm.sw&&t.min?x.closest(".hnow").querySelector(".hn-p i"):null;if(i)i.style.width=(Math.min(1,Math.max(0,1-(leftOf(t)||0)/(t.min*6e4)))*100).toFixed(1)+"%"})},1000);
+  const i=!t.tm.sw&&t.min?x.closest(".hnow").querySelector(".hn-p i"):null;if(i)i.style.width=(lnPart(t)*100).toFixed(1)+"%"})},1000);
 /* Главная живёт по минутам: стрелка «сейчас» и часы в центре круга, «через 40 м», «Дальше» — перерисовка раз в минуту
    (раньше стояли до первого клика). Не мешаем: не перерисовываем, пока тянут ручку, держат кнопку мыши, печатают или открыто меню */
 let HM_MIN=0,HM_DOWN=false;
@@ -9078,7 +9094,11 @@ function lnRebuild(now,list,run,end){let l=list;const need=(f)=>f.over.map((o)=>
    На день: S.day.line {d, ids, at} — порядок руками (место держится, пока время дела не поменяли);
    S.day.hold {d, at:{id:«ЧЧ:ММ»}, by:{id:[после кого, «ЧЧ:ММ»]}} — «через 30 минут» держит место, «после такого-то» ждёт только его; S.day.ask {k:"back", since, rows} — «Что успел?». */
 const lnAt=(t)=>{const a=hmOf(t.at);return a==null?null:dlM(a)},lnTill=(t)=>{const a=hmOf(t.till);return a==null?null:dlM(a)};
-const lnEnd=()=>1260+eveRel(),lnCore=(t)=>!!(t.tpl||t.habit);
+/* 22.12 (п. 160): «успеть до 2 ночи» — значит, до двух работаю: день в ленте тянется до самого позднего ночного срока, даже если вечер обычно раньше */
+const lnEnd=()=>{const e=1260+eveRel();if(!HOME_DAY())return e;const n=planNow(),d=dayISO();return S.tasks.reduce((a,t)=>{const m=t.till&&!t.done&&!t.link&&!lvFixed(t)&&dlOnDay(t,d)?lnTill(t):null;return m!=null&&m>=1440&&m>n&&m>a?m:a},e)};
+/* сколько прошло, 0…1: до срока — от запуска, иначе — от минут дела */
+const lnPart=(t)=>{const d=dueOf(t),l=showLeft(t)||0,s=spentOf(t);return Math.min(1,Math.max(0,d?(l<=0?1:s/(s+l)):1-l/(t.min*6e4)))};
+const lnCore=(t)=>!!(t.tpl||t.habit);
 /* дело, за которое отвечает таймер: шаг → его задача; утро, вечер и сценарии — не из ленты */
 const lnTop=(x)=>{const t=x&&lvTop(x);return t&&!t.done&&!t.archived&&!t.routine&&!t.tplVer&&(t.type==="дела"||t.type==="работа")?t:null};
 const lnLive=()=>lnTop(S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done));
@@ -9177,7 +9197,7 @@ function lnRebOpen(){closePop();const c=lnCalc();LN_DLG={order:lnRebuild(c.now,c
 /* tom — убрал сам, auto — не влезло: обратно само не прыгает, только когда вечер стал позже */
 function lnRebFix(){const d=LN_DLG;lnRebCalc().over.forEach((o)=>{if(!o.x.cont&&!d.tom.includes(o.x.id)&&!d.auto.includes(o.x.id))d.auto.push(o.x.id)})}
 function lnRebLate(on){const d=LN_DLG;d.late=on;d.note="";d.auto=[];lnRebFix();lnRebPaint()}
-function lnRebCalc(){const d=LN_DLG,now=planNow(),all=lnCalc().list,h=new Set([...d.tom,...d.auto]),ids=[...new Set([...d.order.filter((id)=>all.some((x)=>x.id===id)),...all.map((x)=>x.id)])],list=lnSort(all.filter((x)=>!h.has(x.id)),ids),end=lnEnd()+(d.late?lnLateBy():0),run=lnLive(),f=lnFlow(now,list,run&&run.id,end);
+function lnRebCalc(){const d=LN_DLG,now=planNow(),all=lnCalc().list,h=new Set([...d.tom,...d.auto]),ids=[...new Set([...d.order.filter((id)=>all.some((x)=>x.id===id)),...all.map((x)=>x.id)])],list=lnSort(all.filter((x)=>!h.has(x.id)),ids),end=d.late?Math.max(lnEnd(),1260+eveRel()+lnLateBy()):lnEnd(),run=lnLive(),f=lnFlow(now,list,run&&run.id,end);
   const out=new Set([...h,...f.over.map((o)=>o.x.id)]);return {now,end,run:run&&run.id,all,rows:f.rows.filter((r)=>r.x),out:ids.filter((id)=>out.has(id)).map((id)=>all.find((x)=>x.id===id)),over:f.over}}
 const lnLateBy=()=>Math.max(0,Math.min(60,bedRel()-15-eveRel()));
 /* нажатие на дело: сегодня → завтра и обратно; обратно встаёт как можно позже, но так, чтобы влезло */
@@ -9186,6 +9206,9 @@ function lnRebFlip(id){const d=LN_DLG,fits=()=>!lnRebCalc().over.some((o)=>o.x.i
   const was={order:d.order,tom:d.tom,auto:d.auto},rest=d.order.filter((x)=>x!==id);d.tom=d.tom.filter((x)=>x!==id);d.auto=d.auto.filter((x)=>x!==id);
   for(let i=rest.length;i>=0;i--){d.order=[...rest.slice(0,i),id,...rest.slice(i)];if(fits()){lnRebFix();const p=d.auto.slice(n0).map((x)=>"«"+byId(x).name+"»");if(p.length)d.note="Вместо него на завтра: "+p.join(", ");lnRebPaint();return}}
   Object.assign(d,was);d.note="«"+byId(id).name+"» сегодня не влезет";lnRebPaint()}
+/* срок вышел, «К следующей»: дело без срока уходит в конец очереди, следующее запускается */
+function lnPass2(t,nx){pushUndo();const ids=lnOrder(lnCalc()).filter((id)=>id!==t.id&&id!==nx.id);lvWas(t);lvStop(t);delete t.till;t.at="";delete t.aa;lnUnhold(t.id);lnSetLine([nx.id,...ids,t.id]);
+  logA("срок вышел: "+nmq(t)+" → "+nmq(nx));startT(nx);lvSay("«"+t.name+"» — в конец очереди")}
 function lnAway(list){const tom=dlTom();list.forEach((x)=>lvOut(x.t,x.core?"del":tom))}
 function lnRebOk(){const d=LN_DLG,c=lnRebCalc();LN_DLG=null;pushUndo();const b=BATCH;BATCH=true;
   try{lnAway(c.out);
@@ -9975,7 +9998,7 @@ function fsPaint(){
   if(!w){w=el("div","fsf");w.id="fsf";w.innerHTML='<button class="fx" type="button" aria-label="Закрыть" title="Закрыть — вернуться к списку">×</button><div class="fn"></div><div class="ft"></div><div class="fb"></div>';
     w.querySelector(".fx").onclick=()=>{FS.id=null;fsPaint()};document.body.appendChild(w)}
   w.querySelector(".fn").textContent=t.name||"Задача";
-  w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",leftOf(t)<0&&!t.tm.sw);
+  w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",showLeft(t)<0&&!isSw(t));
   const b=w.querySelector(".fb");const run=!!t.tm.run;
   if(b.dataset.run!==String(run)){b.dataset.run=String(run);b.innerHTML="";
     const p=icoLabel(button("chipb"),run?"❚❚ Пауза":"▶ Продолжить");p.id="fspause";p.onclick=()=>{const c=FS.id&&byId(FS.id);if(c)toggleT(c);fsPaint()};
@@ -10660,7 +10683,7 @@ function mvDoc(){
   const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-150),list:[],steps:[]};
   if(!t)return d;
   const top=t.link&&byId(t.link)||t,row=(x)=>({id:x.id,name:String(x.name||"Задача").slice(0,80),min:x.min||0});
-  const lane=mvDay(top);d.mode=top.routine||(lane?"day":"focus");d.cur=Object.assign(row(t),timerOf(t));d.fin=null;
+  const lane=mvDay(top);d.mode=top.routine||(lane?"day":"focus");d.cur=Object.assign(row(t),timerOf(t));{const du=dueOf(t);if(du)d.cur.dueAt=du}d.fin=null;
   const steps=top!==t&&top.box?kidsOf(top).filter((x)=>!x.done&&x!==t):[];
   /* 19.12: весь набор с галочками и шаги текущей задачи — чек-лист или подзадачи оболочки */
   d.list=mvList(top).filter((x)=>!x.archived&&(lane||x.min>0||x.done)).slice(0,20).map((x)=>Object.assign(row(x),{done:!!x.done}));
@@ -10721,7 +10744,7 @@ const lnDo=(f)=>(e)=>{e.stopPropagation();f(e)},lnCap1=(s)=>s?s[0].toUpperCase()
 const lnPj=(t)=>{const p=t.project&&(S.projects||[]).find((x)=>x.id===t.project);return p?p.name:""};
 const lnBtn=(cls,ic,l,f)=>{const b=icoTxt(button("lv-b"+(cls?" "+cls:"")),ic,l,18);b.onclick=lnDo(f);return b};
 /* крупный таймер «Сейчас» тикает сам (data-tid не годится: по нему рисуются кнопки таймера) */
-setInterval(()=>{if(S)document.querySelectorAll(".hn-t[data-lntm]").forEach((x)=>{const t=byId(x.dataset.lntm);if(!t||t.done||!t.tm)return;const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v})},500);
+setInterval(()=>{if(S)document.querySelectorAll(".hn-t[data-lntm]").forEach((x)=>{const t=byId(x.dataset.lntm);if(!t||t.done||!t.tm)return;const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v;const b=dueOf(t)&&x.closest(".ln-now"),i=b&&b.querySelector(".ln-due i");if(i){i.style.width=((1-lnPart(t))*100).toFixed(1)+"%";b.classList.toggle("soon",showLeft(t)<=9e5);if(t.tm.run&&showLeft(t)<=0&&!b.classList.contains("out")&&!document.querySelector(".pop,#view input:focus,#view textarea:focus"))setTimeout(render,0)}})},500);
 
 function lnDay(v){const c=lnCalc(),w=el("div","ln-day"),cols=el("div","ln-cols"),left=el("div","ln-left"),under=el("div","ln-under");
   left.appendChild(lnNow(c));[lnHab(),lnSmoke(),lnWait(),lnMini()].forEach((b)=>{if(b)under.appendChild(b)});
@@ -10746,7 +10769,7 @@ function lnCapBar(c){const w=el("div","ln-cap");if(c.now>=c.end)return w;
 const lnStep=(t)=>t.box?kidsOf(t).find((k)=>k.tm&&k.tm.run)||kidsOf(t).find((k)=>!k.done)||t:t;
 function lnChip(t,x,c){const hot=x.till!=null&&c.now>=lnLast(x)-60,b=button("ln-chip"+(x.fix!=null?" fix":x.till!=null?(hot?" hot":""):" no"));
   icoTxt(b,x.fix!=null?"pin":"clock",x.fix!=null||x.till!=null?lnRuleTxt(t):"по очереди",14);b.title="Когда делать: ровно, успеть до или по очереди";b.onclick=lnDo(()=>{const r=b.getBoundingClientRect();popup(r.right-250,r.bottom+6,lnRuleItems(t,r.right-320,r.bottom+6))});return b}
-function lnSub(r,c,st){const x=r.x,t=x.t,run=!!(st.tm&&st.tm.run),over=run&&!st.tm.sw?-leftOf(st)/6e4:0,ks=t.box?kidsOf(t):[],base=(st!==t?"Шаг "+(ks.indexOf(st)+1)+" из "+ks.length+" · "+t.name:lnPj(t)||(t.type==="работа"?"Работа":"Дела")),from=x.fix!=null?x.fix:r.from;
+function lnSub(r,c,st){const x=r.x,t=x.t,run=!!(st.tm&&st.tm.run),over=run&&!st.tm.sw&&!dueOf(st)?-leftOf(st)/6e4:0,ks=t.box?kidsOf(t):[],base=(st!==t?"Шаг "+(ks.indexOf(st)+1)+" из "+ks.length+" · "+t.name:lnPj(t)||(t.type==="работа"?"Работа":"Дела")),from=x.fix!=null?x.fix:r.from;
   if(over>=1)return ["Идёт на "+icoMin(Math.floor(over))+" дольше плана, лента сдвинулась сама",1];
   if(r.clash)return ["Накладывается на другое дело",1];
   if(r.why)return [lnCap1(r.why),1];
@@ -10762,13 +10785,19 @@ function lnNow(c){const w=el("section","ln-now"),r=c.rows.find((x)=>x.x),ask=c.r
     :calm("На сегодня всё","Дальше только отдых","Новое дело можно записать в ленте, взять из «Дел» или надиктовать планировщику.",[]);
   const t=r.x.t,st=lnStep(t);
   if(c.rows[0].gap){const g=c.rows[0];return calm("Свободно "+icoMin(g.to-g.from),"До "+lnTm(g.to)+" ничего не горит","Дальше «"+t.name+"». Можно отдохнуть или начать раньше.",[lnBtn("main","play","Начать «"+lvCut(t.name,26)+"»",()=>{startT(st);render()})])}
-  const run=!!(st.tm&&st.tm.run),pau=!!(st.tm&&!run&&!st.tm.off),top=el("div","ln-k",run?"Идёт":pau?"На паузе":r.from>c.now?"Скоро":"Сейчас"),h=el("h2",null,st.name),[sub,hot]=lnSub(r,c,st);w.classList.toggle("run",run);w.dataset.ln=t.id;
+  const run=!!(st.tm&&st.tm.run),pau=!!(st.tm&&!run&&!st.tm.off),due=dueOf(st),out=run&&due&&due<=NOW(),nx=out&&[...c.miss.filter((y)=>y.till!=null&&y.till>c.now),...c.over.map((y)=>y.x).filter((y)=>y.till!=null&&y.till>c.now),...c.rows.filter((y)=>y.x).map((y)=>y.x),...c.over.map((y)=>y.x)].find((y)=>y.id!==t.id),   /* следующее: сначала то, у чего горит свой срок, даже если целиком уже не влезает */
+    top=el("div","ln-k",out?"Время вышло":run?"Идёт":pau?"На паузе":r.from>c.now?"Скоро":"Сейчас"),h=el("h2",null,st.name),[sub,hot]=out?[nx?"Дальше «"+nx.t.name+"», "+(nx.till!=null?"до "+lnTm(nx.till)+" — "+icoMin(Math.max(0,nx.till-c.now)):icoMin(nx.min)):"Дальше в ленте пусто",0]:lnSub(r,c,st);w.classList.toggle("run",run);w.classList.toggle("soon",!!due&&due-NOW()<=9e5);w.classList.toggle("out",!!out);w.dataset.ln=t.id;
   if(!lvDaily(t))top.appendChild(lnChip(t,r.x,c));h.title="Открыть задачу";h.onclick=()=>hOpenTask(t);
   const row=el("div","ln-tm"),pl=button("hero-play"),tx=el("div"),big=el("b","hn-t",st.tm?dlTimerTxt(st):st.min?(st.min>=60?Math.floor(st.min/60)+":"+pad2(st.min%60)+":00":st.min+":00"):"0:00");big.dataset.lntm=st.id;
   pl.innerHTML=ico(run?"pause":"play",26);pl.title=run?"Пауза":"Запустить таймер";pl.setAttribute("aria-label",pl.title);pl.onclick=lnDo(()=>{toggleT(st);render()});
-  tx.append(big,el("small",null,r.x.fix!=null&&!run?"с "+lnTm(r.x.fix)+" до "+lnTm(r.x.fix+r.x.min):!st.min&&!st.tm?"без длительности, в ленте считаю 15 мин":(run?"закончишь в ":"если начать сейчас, закончишь в ")+lnTm(c.now+r.x.min)));row.append(pl,tx);
-  if(run&&!st.tm.sw){const a=el("div","ln-add");[5,15].forEach((m)=>{const b=button("lv-b","+"+m);b.title="Добавить "+m+" минут";b.setAttribute("aria-label",b.title);b.onclick=lnDo(()=>{addT(st,m);render()});a.appendChild(b)});row.appendChild(a)}
-  w.append(top,h,el("p","ln-s"+(hot?" hot":""),sub),row,lvActs(st));return w}
+  tx.append(big,el("small",null,due?(out?"срок был ":"осталось до ")+t.till:r.x.fix!=null&&!run?"с "+lnTm(r.x.fix)+" до "+lnTm(r.x.fix+r.x.min):!st.min&&!st.tm?"без длительности, в ленте считаю 15 мин":(run?"закончишь в ":"если начать сейчас, закончишь в ")+lnTm(c.now+r.x.min)));row.append(pl,tx);
+  if(run&&!st.tm.sw&&!due){const a=el("div","ln-add");[5,15].forEach((m)=>{const b=button("lv-b","+"+m);b.title="Добавить "+m+" минут";b.setAttribute("aria-label",b.title);b.onclick=lnDo(()=>{addT(st,m);render()});a.appendChild(b)});row.appendChild(a)}
+  w.append(top,h,el("p","ln-s"+(hot?" hot":""),sub),row);
+  if(due){const b=el("div","ln-due"),i=el("i");i.style.width=((1-lnPart(st))*100).toFixed(1)+"%";b.appendChild(i);w.appendChild(b)}
+  const acts=lvActs(st);
+  if(out){const [,later,no]=acts.children,m=lnBtn("more15","clock","Ещё 15 мин",()=>{pushUndo();addT(t,15);logA("срок +15 "+nmq(t));render()});m.title="Срок сдвинется на 15 минут от сейчас";later.replaceWith(m);
+    if(nx){const n=lnBtn("nextup","next","К следующей",()=>lnPass2(t,nx.t));n.title="«"+t.name+"» — в конец очереди, запустить «"+nx.t.name+"»";no.replaceWith(n)}}
+  w.appendChild(acts);return w}
 
 /* ---------- под «Сейчас»: привычки, курение, «Жду», минутки ---------- */
 function lnBox(t,n,open){const b=el("section","ln-box"),h=button("ln-bh");h.append(el("b",null,t),el("span",null,n));h.title="Открыть";h.onclick=lnDo(open);b.appendChild(h);return b}

@@ -63,12 +63,16 @@ function routineHabits(){
 
 /* привычка со временем (h.at «ЧЧ:ММ», h.min): в свой день падает обычной задачей в «Сегодня» — один раз за день, не переносится.
    Отметка задачи отмечает привычку и наоборот (setHabit). Задача, удалённая руками, в этот день не возвращается (S.habMade) */
+/* 22.12 (OPEN п. 159): дело появляется за час до времени привычки. Отметил раньше — не появляется вовсе; снял отметку — встанет в свой час */
+const HAB_LEAD=60,habitSoon=(h)=>{const a=hmOf(h.at);return a==null||planNow()>=dlM(a)-HAB_LEAD};
+const habitWaits=(h,day)=>!!h.at&&!h.auto&&!h.daily&&habitApplies(h,day)&&!((S.habMade||{}).day===day&&S.habMade.ids.includes(h.id))&&!habitDone(h.id,day);
+setInterval(()=>{try{if(S&&!document.querySelector(".pop,#view input:focus,#view textarea:focus")&&(S.habits||[]).some((h)=>habitWaits(h,dayISO())&&habitSoon(h)))render()}catch(e){console.error(e)}},20000);
 function habitTasks(){
   if(!S||!Array.isArray(S.habits)||!Array.isArray(S.tasks))return false;const day=dayISO();let ch=false;
   const old=S.tasks.filter((t)=>t.habit&&t.hday<day&&!t.done);if(old.length){S.tasks=S.tasks.filter((t)=>!old.includes(t));ch=true}
   S.habMade=S.habMade&&S.habMade.day===day?S.habMade:{day,ids:[]};
-  S.habits.forEach((h)=>{if(!h.at||h.auto||h.daily||!habitApplies(h,day)||S.habMade.ids.includes(h.id))return;
+  S.habits.forEach((h)=>{if(!habitWaits(h,day)||!habitSoon(h))return;
     const id="hab-"+h.id+"-"+day;S.habMade.ids.push(h.id);ch=true;if(S.tasks.some((t)=>t.id===id))return;
     const t=Object.assign(task({name:h.name,min:h.min||15}),{id,type:"дела",where:"today",due:day,at:h.at,habit:h.id,hday:day});
-    if(habitDone(h.id,day)){t.done=true;t.doneAt=NOW()}S.tasks.push(t)});
+    S.tasks.push(t)});
   return ch}

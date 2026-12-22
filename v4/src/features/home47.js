@@ -11,13 +11,13 @@ function hNow(){const run=S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done),
   if(!t){b.appendChild(el("div","hn-e","Таймер не идёт"));const nx=homeNext();if(nx)b.appendChild(el("small","hn-x","Дальше · "+nx));return b}
   b.classList.toggle("paused",!run);
   const n=el("b","hn-n"+prioCls(t));n.textContent=t.name;n.onclick=(e)=>{if(UI.homeEdit)return;e.stopPropagation();hOpenTask(t)};
-  const l=leftOf(t),sw=t.tm.sw;
+  const sw=t.tm.sw;
   /* время — как в круге: больше часа «1:05:09», перебор «+3:10»; секундомер на паузе стоит */
   const s=el("div","hn-t");s.textContent=dlTimerTxt(t);
   const row=el("div","hn-row"),ps=button("hn-b"),ok=button("hn-b ok");ps.innerHTML=ico(run?"pause":"play",15);ok.innerHTML=ico("check",18);ps.title=run?"Пауза":"Продолжить";ok.title="Готово";ps.setAttribute("aria-label",ps.title);ok.setAttribute("aria-label",ok.title);
   ps.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit){toggleT(t);render()}};ok.onclick=(e)=>{e.stopPropagation();if(!UI.homeEdit)complete(t)};
   row.append(s,ps,ok);b.append(n,row);
-  if(!sw&&t.min){const f=Math.min(1,Math.max(0,1-(l||0)/(t.min*6e4))),p=el("div","hn-p"),i=el("i");i.style.width=(f*100).toFixed(1)+"%";p.appendChild(i);b.appendChild(p)}
+  if(!sw&&t.min){const f=lnPart(t),p=el("div","hn-p"),i=el("i");i.style.width=(f*100).toFixed(1)+"%";p.appendChild(i);b.appendChild(p)}
   return b}
 
 /* «Дальше»: сегодняшнее со временем, по порядку — время, название, длительность */

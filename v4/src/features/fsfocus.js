@@ -13,7 +13,7 @@ function fsPaint(){
   if(!w){w=el("div","fsf");w.id="fsf";w.innerHTML='<button class="fx" type="button" aria-label="Закрыть" title="Закрыть — вернуться к списку">×</button><div class="fn"></div><div class="ft"></div><div class="fb"></div>';
     w.querySelector(".fx").onclick=()=>{FS.id=null;fsPaint()};document.body.appendChild(w)}
   w.querySelector(".fn").textContent=t.name||"Задача";
-  w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",leftOf(t)<0&&!t.tm.sw);
+  w.querySelector(".ft").textContent=pillTime(t);w.classList.toggle("over",showLeft(t)<0&&!isSw(t));
   const b=w.querySelector(".fb");const run=!!t.tm.run;
   if(b.dataset.run!==String(run)){b.dataset.run=String(run);b.innerHTML="";
     const p=icoLabel(button("chipb"),run?"❚❚ Пауза":"▶ Продолжить");p.id="fspause";p.onclick=()=>{const c=FS.id&&byId(FS.id);if(c)toggleT(c);fsPaint()};

@@ -6,6 +6,12 @@ const byId=(id)=>S.tasks.find((t)=>t.id===id);
 const kidsOf=(t)=>S.tasks.filter((x)=>x.link===t.id);
 const hasKids=(t)=>S.tasks.some((x)=>x.link===t.id);
 const leftOf=(t)=>!t.tm?null:(t.tm.run?t.tm.end-NOW():t.tm.left);
+/* 22.12 (OPEN п. 160): у дела «успеть до» таймер показывает, сколько осталось до срока, — часы, а не минуты дела; пауза их не держит.
+   dueOf — срок в мс или 0. tm.dd — день запуска: забытый на ночь таймер не считает до завтрашнего срока. tm.nodl — с каким сроком запустили, когда он уже прошёл: тогда обычный таймер. Лента по-прежнему считает по минутам дела (leftOf) */
+function dueOf(t){const m=t&&t.tm;if(!m||m.off||!t.till||t.link||t.done||m.nodl===t.till||lvFixed(t)||t.due&&t.due>dayISO()||(m.dd||dayOf(m.seg))!==dayISO())return 0;
+  const a=lnTill(t);return a==null?0:fromISO(dayISO()).getTime()+a*60000}
+const showLeft=(t)=>{const d=dueOf(t);return d?d-NOW():leftOf(t)};
+const isSw=(t)=>!!t.tm.sw&&!dueOf(t);
 const spentOf=(t)=>t.done?(t.spent||0):(t.acc||0)+(t.tm&&t.tm.run?NOW()-t.tm.seg:0);
 let AC=null;
 function audio(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch{}}
@@ -28,12 +34,13 @@ function startT(t){if(t.box){const k=S.tasks.find((x)=>x.link===t.id&&!x.done);i
   if(!t.tm){const sw=!t.min;t.tm={run:true,sw,end:NOW()+(sw?0:t.min*60000),left:0,seg:NOW(),rang:false}}
   else if(!t.tm.run){t.tm.run=true;t.tm.end=NOW()+t.tm.left;t.tm.seg=NOW()}
   if(t.type==="работа"&&!t.done)t.status="doing";
-  t.tm.at=NOW();delete t.tm.off;save();tick();if(t.type==="работа")render();
+  t.tm.at=NOW();delete t.tm.off;delete t.tm.nodl;t.tm.dd=dayISO();if(dueOf(t)&&dueOf(t)<=NOW())t.tm.nodl=t.till;save();tick();if(t.type==="работа")render();
   else if(S&&UI.view==="home")render();   /* на Главной «Сейчас» и круг сразу показывают идущий таймер */
   try{nowPaint()}catch{}}
 function toggleT(t){logA((t.tm&&t.tm.run?"пауза ":"старт ")+nmq(t));if(t.tm&&t.tm.run){pauseT(t);save();tick();if(t.type==="работа")render()}else startT(t)}
 function addT(t,min){const add=min*60000;
   if(!t.tm){t.min=(t.min||0)+min;save();render();return}
+  if(dueOf(t)){t.till=heroHM(Math.min(1679,Math.max(planNow(),lnTill(t))+min));save();tick();return}   /* отсчёт до срока: прибавить — значит сдвинуть срок */
   if(t.tm.sw)return;
   const l=leftOf(t);const nl=l<0?add:l+add;t.tm.left=nl;if(t.tm.run)t.tm.end=NOW()+nl;t.tm.rang=false;t.tm.at=NOW();save();tick()}
 function markDone(t){const was=t.done;
@@ -56,13 +63,13 @@ function complete(t,quiet){
   if(fOn()){if(!quiet)nextInFocus(t)}else nextInRoutine(t)}
 function fmtSpent(ms){const s=Math.round(ms/1000);if(s<60)return s+" с";
   const m=Math.floor(s/60),r=s%60;if(m<60)return m+":"+String(r).padStart(2,"0")+" мин";return Math.floor(m/60)+" ч "+String(m%60).padStart(2,"0")+" мин"}
-function pillTime(t){const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}
+function pillTime(t){if(dueOf(t))return dlTimerTxt(t);const m=t.tm,l=leftOf(t);return m.sw?mmss(-l):(l<0?"+"+mmss(-l):mmss(l))}
 function pillText(t){
   /* значок ▶/❚❚ рисует стиль (кружок слева), в тексте только время */
   const m=t.tm;if(!m)return t.min?String(t.min):"старт";
   return pillTime(t)}
 function paintPill(b,t){
-  const m=t.tm,l=leftOf(t),over=!!m&&!m.sw&&l<0;
+  const m=t.tm,l=showLeft(t),over=!!m&&!isSw(t)&&l<0;
   b.classList.toggle("run",!!m&&m.run&&!over);b.classList.toggle("over",over);b.classList.toggle("pause",!!m&&!m.run);
   if(b.classList.contains("play")){const k=m&&m.run?"pause":"play";if(b.dataset.ic!==k||!b.firstElementChild){b.dataset.ic=k;b.innerHTML=ico(k,14)}return}
   if(!m){if(b.firstElementChild||!b.textContent)b.textContent=pillText(t);else if(b.textContent!==pillText(t))b.textContent=pillText(t);return}
@@ -71,7 +78,8 @@ function paintPill(b,t){
   if(!pi||!pt){b.textContent="";pi=el("span","pi");pt=el("span","pt");b.append(pi,pt)}
   const a=m.run?"pause":"play",x=pillTime(t);if(pi.dataset.ic!==a){pi.dataset.ic=a;pi.innerHTML=ico(a,10)}if(pt.textContent!==x)pt.textContent=x}
 function tick(){
-  S.tasks.forEach((t)=>{const m=t.tm;if(m&&m.run&&!m.sw&&!m.rang&&m.end-NOW()<=0){m.rang=true;save();ring()}});
+  S.tasks.forEach((t)=>{const m=t.tm,d=m&&m.run?dueOf(t):0;if(d){if(d<=NOW()&&m.rdl!==t.till){m.rdl=t.till;save();ring()}return}
+    if(m&&m.run&&!m.sw&&!m.rang&&m.end-NOW()<=0){m.rang=true;save();ring()}});
   document.querySelectorAll("[data-tid]").forEach((b)=>{const t=byId(b.dataset.tid);if(t&&!t.done)paintPill(b,t)})}
 setInterval(()=>{if(S){tick();const c=document.querySelector("#evb .cd");if(c)c.textContent=endOfDay();if(S.day&&S.day.iso!==dayISO())render()}},500);
 document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState==="visible")tick()});

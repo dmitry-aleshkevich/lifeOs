@@ -5,7 +5,11 @@
    На день: S.day.line {d, ids, at} — порядок руками (место держится, пока время дела не поменяли);
    S.day.hold {d, at:{id:«ЧЧ:ММ»}, by:{id:[после кого, «ЧЧ:ММ»]}} — «через 30 минут» держит место, «после такого-то» ждёт только его; S.day.ask {k:"back", since, rows} — «Что успел?». */
 const lnAt=(t)=>{const a=hmOf(t.at);return a==null?null:dlM(a)},lnTill=(t)=>{const a=hmOf(t.till);return a==null?null:dlM(a)};
-const lnEnd=()=>1260+eveRel(),lnCore=(t)=>!!(t.tpl||t.habit);
+/* 22.12 (п. 160): «успеть до 2 ночи» — значит, до двух работаю: день в ленте тянется до самого позднего ночного срока, даже если вечер обычно раньше */
+const lnEnd=()=>{const e=1260+eveRel();if(!HOME_DAY())return e;const n=planNow(),d=dayISO();return S.tasks.reduce((a,t)=>{const m=t.till&&!t.done&&!t.link&&!lvFixed(t)&&dlOnDay(t,d)?lnTill(t):null;return m!=null&&m>=1440&&m>n&&m>a?m:a},e)};
+/* сколько прошло, 0…1: до срока — от запуска, иначе — от минут дела */
+const lnPart=(t)=>{const d=dueOf(t),l=showLeft(t)||0,s=spentOf(t);return Math.min(1,Math.max(0,d?(l<=0?1:s/(s+l)):1-l/(t.min*6e4)))};
+const lnCore=(t)=>!!(t.tpl||t.habit);
 /* дело, за которое отвечает таймер: шаг → его задача; утро, вечер и сценарии — не из ленты */
 const lnTop=(x)=>{const t=x&&lvTop(x);return t&&!t.done&&!t.archived&&!t.routine&&!t.tplVer&&(t.type==="дела"||t.type==="работа")?t:null};
 const lnLive=()=>lnTop(S.tasks.find((x)=>x.tm&&x.tm.run&&!x.done));
@@ -104,7 +108,7 @@ function lnRebOpen(){closePop();const c=lnCalc();LN_DLG={order:lnRebuild(c.now,c
 /* tom — убрал сам, auto — не влезло: обратно само не прыгает, только когда вечер стал позже */
 function lnRebFix(){const d=LN_DLG;lnRebCalc().over.forEach((o)=>{if(!o.x.cont&&!d.tom.includes(o.x.id)&&!d.auto.includes(o.x.id))d.auto.push(o.x.id)})}
 function lnRebLate(on){const d=LN_DLG;d.late=on;d.note="";d.auto=[];lnRebFix();lnRebPaint()}
-function lnRebCalc(){const d=LN_DLG,now=planNow(),all=lnCalc().list,h=new Set([...d.tom,...d.auto]),ids=[...new Set([...d.order.filter((id)=>all.some((x)=>x.id===id)),...all.map((x)=>x.id)])],list=lnSort(all.filter((x)=>!h.has(x.id)),ids),end=lnEnd()+(d.late?lnLateBy():0),run=lnLive(),f=lnFlow(now,list,run&&run.id,end);
+function lnRebCalc(){const d=LN_DLG,now=planNow(),all=lnCalc().list,h=new Set([...d.tom,...d.auto]),ids=[...new Set([...d.order.filter((id)=>all.some((x)=>x.id===id)),...all.map((x)=>x.id)])],list=lnSort(all.filter((x)=>!h.has(x.id)),ids),end=d.late?Math.max(lnEnd(),1260+eveRel()+lnLateBy()):lnEnd(),run=lnLive(),f=lnFlow(now,list,run&&run.id,end);
   const out=new Set([...h,...f.over.map((o)=>o.x.id)]);return {now,end,run:run&&run.id,all,rows:f.rows.filter((r)=>r.x),out:ids.filter((id)=>out.has(id)).map((id)=>all.find((x)=>x.id===id)),over:f.over}}
 const lnLateBy=()=>Math.max(0,Math.min(60,bedRel()-15-eveRel()));
 /* нажатие на дело: сегодня → завтра и обратно; обратно встаёт как можно позже, но так, чтобы влезло */
@@ -113,6 +117,9 @@ function lnRebFlip(id){const d=LN_DLG,fits=()=>!lnRebCalc().over.some((o)=>o.x.i
   const was={order:d.order,tom:d.tom,auto:d.auto},rest=d.order.filter((x)=>x!==id);d.tom=d.tom.filter((x)=>x!==id);d.auto=d.auto.filter((x)=>x!==id);
   for(let i=rest.length;i>=0;i--){d.order=[...rest.slice(0,i),id,...rest.slice(i)];if(fits()){lnRebFix();const p=d.auto.slice(n0).map((x)=>"«"+byId(x).name+"»");if(p.length)d.note="Вместо него на завтра: "+p.join(", ");lnRebPaint();return}}
   Object.assign(d,was);d.note="«"+byId(id).name+"» сегодня не влезет";lnRebPaint()}
+/* срок вышел, «К следующей»: дело без срока уходит в конец очереди, следующее запускается */
+function lnPass2(t,nx){pushUndo();const ids=lnOrder(lnCalc()).filter((id)=>id!==t.id&&id!==nx.id);lvWas(t);lvStop(t);delete t.till;t.at="";delete t.aa;lnUnhold(t.id);lnSetLine([nx.id,...ids,t.id]);
+  logA("срок вышел: "+nmq(t)+" → "+nmq(nx));startT(nx);lvSay("«"+t.name+"» — в конец очереди")}
 function lnAway(list){const tom=dlTom();list.forEach((x)=>lvOut(x.t,x.core?"del":tom))}
 function lnRebOk(){const d=LN_DLG,c=lnRebCalc();LN_DLG=null;pushUndo();const b=BATCH;BATCH=true;
   try{lnAway(c.out);

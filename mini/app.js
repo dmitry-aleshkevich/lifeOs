@@ -46,7 +46,7 @@ function shown() {
     if (!cur || cur.id !== a.item) return;
     if (a.act === 'pause') cur.pausedAt = a.at;
     else if (a.act === 'resume') { const gap = a.at - cur.pausedAt; cur.startedAt += gap; if (cur.endsAt) cur.endsAt += gap; cur.pausedAt = 0; }
-    else if (a.act === 'add') { if (cur.endsAt) cur.endsAt = Math.max(cur.endsAt, cur.pausedAt || a.at) + a.min * 6e4; }
+    else if (a.act === 'add') { if (cur.dueAt) cur.dueAt = Math.max(cur.dueAt, a.at) + a.min * 6e4; else if (cur.endsAt) cur.endsAt = Math.max(cur.endsAt, cur.pausedAt || a.at) + a.min * 6e4; }
     else if (a.act === 'check') { const c = steps.find((x) => x.i === a.i); if (c) c.done = a.done; }
     else if (a.act === 'done') { const x = row(cur.id); if (x) x.done = true; const n = v.mode === 'day' ? steps.some((y) => y.id === (next[0] || {}).id && !y.done) && next[0] : next[0]; run(n && (row(n.id) || n), a.at); }
   });
@@ -54,6 +54,10 @@ function shown() {
 }
 function clock(c) {
   const t = c.pausedAt || now(), spent = t - c.startedAt;
+  if (c.dueAt) {   // 22.12 (п. 160): «успеть до» — отсчёт до срока, пауза его не держит
+    const left = c.dueAt - now(), s = Math.ceil(Math.abs(left) / 1000), h = Math.floor(s / 3600), hms = h ? h + ':' + mmss((s % 3600) * 1000).padStart(5, '0') : mmss(s * 1000);
+    return { text: (left < 0 ? '+' : '') + hms, over: left <= 0, soon: left > 0 && left <= 9e5, part: left <= 0 ? 1 : Math.max(0, Math.min(1, spent / Math.max(1, spent + left))) };
+  }
   if (!c.endsAt) return { text: mmss(spent), over: false, part: 0 };
   const left = c.endsAt - t;
   return { text: left < 0 ? '+' + mmss(-left) : mmss(left), over: left < 0, part: left < 0 ? 1 : Math.min(1, spent / Math.max(1, c.endsAt - c.startedAt)) };
@@ -240,7 +244,7 @@ function paint() {
   const s = gate ? null : shown(), c = s && s.cur, L = !gate && today ? laneNow(s) : null;
   const key = c ? c.id + ':' + c.startedAt : '';
   if (hiddenFor && c && !c.pausedAt && key !== hiddenFor) hiddenFor = '';
-  const late = c && !c.pausedAt && clock(c).over, upKey = late ? c.id + ':' + c.endsAt : '';
+  const late = c && !c.pausedAt && clock(c).over, upKey = late ? c.id + ':' + (c.dueAt || c.endsAt) : '';
   if (upKey && load('up', '') !== upKey) { store('up', upKey); hiddenFor = ''; wide = upKey; }   // время вышло: скрытое или свёрнутое окошко показывается снова, один раз
   if (wide && wide !== upKey) wide = '';
   const line = small && !wide;
@@ -251,9 +255,10 @@ function paint() {
     const k = clock(c);
     text('name', c.name); text('time', k.text); text('noteName', c.name); text('noteTime', k.text);
     $('fill').style.width = (k.part * 100).toFixed(1) + '%';
-    [['over', k.over], ['paused', !!c.pausedAt], ['small', line]].forEach(([n, on]) => $('card').classList.toggle(n, on));
+    [['over', k.over], ['soon', !!k.soon], ['paused', !!c.pausedAt], ['small', line]].forEach(([n, on]) => $('card').classList.toggle(n, on));
     text('pause', c.pausedAt ? '▶ Продолжить' : '❚❚ Пауза');
-    $('add5').hidden = $('add15').hidden = !c.endsAt;
+    $('add5').hidden = $('add15').hidden = c.dueAt ? !k.over : !c.endsAt;
+    $('time').title = c.dueAt ? 'Осталось до ' + hm(c.dueAt) : '';
     text('size', big ? '▴' : '▾'); $('size').title = big ? 'Только ближайшие' : 'Весь список'; $('size').setAttribute('aria-label', $('size').title);
     paintRows(s);
     $('up').hidden = !late; $('steps').hidden = $('next').hidden = late && !big;
@@ -279,7 +284,7 @@ function paint() {
   const t = top && top.getBoundingClientRect(), r = any ? $('all').getBoundingClientRect() : t, list = todays().tasks;
   const m = {
     show: !!r, top: t ? Math.ceil(t.height) : 0, w: r ? Math.ceil(r.width) : 0, h: r ? Math.ceil(r.height) : 0, gate, hidden: !!c && !!hiddenFor, typing: gate || writing === 1,
-    cur: c ? { name: c.name, startedAt: c.startedAt, endsAt: c.endsAt, pausedAt: c.pausedAt || 0 } : null,
+    cur: c ? { name: c.name, startedAt: c.startedAt, endsAt: c.dueAt || c.endsAt, pausedAt: c.pausedAt || 0 } : null,
     next: (s && s.next || []).map((n) => n.name),
     left: list.length, timed: (L ? L.rows : []).filter((r) => r.from > L.n && lnKey(r.x) != null).map((r) => ({ name: r.x.name, at: hhmm(r.from) })).slice(0, 12),
   };

@@ -60,7 +60,7 @@ function dlLate(f){const l=dlTasks(f.day).filter((t)=>!t.done&&t.at&&!(t.tm&&t.t
   return {move:l.filter((t)=>!dlFixed(t)),stay:l.filter(dlFixed)}}
 function dlLateApply(f,d){const l=dlLate(f);if(!l.move.length)return;pushUndo();l.move.forEach((t)=>{t.at=hmShift(t.at,d)});
   DIAL.open="";logA("опаздываю +"+d+" мин: "+l.move.length);save();render();note("Сдвинул на "+hmTxt(d)+": "+l.move.length+" · Cmd+Z вернёт")}
-function dlTimerTxt(t){const sw=t.tm.sw,ms=sw?(t.tm.run?NOW()-t.tm.seg:0)+(t.acc||0):(leftOf(t)||0),sec=Math.round(Math.abs(ms)/1000),
+function dlTimerTxt(t){const sw=isSw(t),ms=sw?(t.tm.run?NOW()-t.tm.seg:0)+(t.acc||0):(showLeft(t)||0),sec=Math.round(Math.abs(ms)/1000),
     h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (!sw&&ms<0?"+":"")+(h?h+":"+pad2(m):m)+":"+pad2(s)}
 /* таймер в центре — data-dtid: по data-tid общий тикер кнопок (core/timer.js) превращал текст в «таблетку» с паузой, время мигало */
 setInterval(()=>{document.querySelectorAll(".dl-tm[data-dtid]").forEach((x)=>{const t=S&&byId(x.dataset.dtid);if(t&&t.tm){const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v}})},1000);

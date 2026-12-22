@@ -1,7 +1,7 @@
 /* ---------- привычки ---------- */
 let habEdit=false,habArm=null;
 /* правка времени/длительности сразу видна в сегодняшней задаче привычки (если она ещё не сделана) */
-function habTaskSync(h){const t=S.tasks.find((x)=>x.habit===h.id&&x.hday===dayISO()&&!x.done);if(!t)return;if(h.at){t.at=h.at;t.min=h.min||15}else S.tasks=S.tasks.filter((x)=>x!==t)}
+function habTaskSync(h){const t=S.tasks.find((x)=>x.habit===h.id&&x.hday===dayISO()&&!x.done);if(!t)return;if(h.at&&(habitSoon(h)||t.tm)){t.at=h.at;t.min=h.min||15}else{S.tasks=S.tasks.filter((x)=>x!==t);if(h.at&&S.habMade)S.habMade.ids=S.habMade.ids.filter((id)=>id!==h.id)}}   /* время сдвинули на потом — дело вернётся за час до него */
 function renderHabits(v){ensureExtras();
   const col=xcol(),today=dayISO(),mon=mondayOf(today),days=[0,1,2,3,4,5,6].map((i)=>addDays(mon,i));
   const c=xcard("Эта неделя",fromISO(mon).getDate()+" "+MONN[fromISO(mon).getMonth()]+" – "+fromISO(days[6]).getDate()+" "+MONN[fromISO(days[6]).getMonth()]);
@@ -35,7 +35,7 @@ function renderHabits(v){ensureExtras();
         b.onclick=()=>{const cur=new Set(h.days&&h.days.length?h.days:PLAN_ALL);cur.has(d)?cur.delete(d):cur.add(d);
           if(cur.size===0||cur.size===7)delete h.days;else h.days=PLAN_DAYS.filter((x)=>cur.has(x));save();render()};dr.appendChild(b)});
       if(!h.auto){const tw=el("span","htime");tw.appendChild(el("span","muted","Время:"));
-        const ti=el("input","hin hat");ti.type="text";ti.maxLength=5;ti.placeholder="—";ti.value=h.at||"";ti.setAttribute("aria-label","Время привычки");ti.title="ЧЧ:ММ — в свой день привычка встанет задачей в «Сегодня»";
+        const ti=el("input","hin hat");ti.type="text";ti.maxLength=5;ti.placeholder="—";ti.value=h.at||"";ti.setAttribute("aria-label","Время привычки");ti.title="ЧЧ:ММ — за час до этого времени привычка встанет делом в «Сегодня»";
         ti.onchange=()=>{const m=/^(\d{1,2})[:.]?(\d{2})$/.exec(ti.value.trim());if(m&&+m[1]<24&&+m[2]<60)h.at=String(+m[1]).padStart(2,"0")+":"+m[2];else delete h.at;habTaskSync(h);save();render()};
         const mi=el("input","hin hmin");mi.type="number";mi.min=1;mi.max=600;mi.placeholder="мин";mi.value=h.at?(h.min||15):"";mi.disabled=!h.at;mi.setAttribute("aria-label","Длительность, минут");
         mi.onchange=()=>{const n=Math.round(+mi.value);if(n>0)h.min=n;else delete h.min;habTaskSync(h);save()};

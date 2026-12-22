@@ -7,7 +7,7 @@ const lnDo=(f)=>(e)=>{e.stopPropagation();f(e)},lnCap1=(s)=>s?s[0].toUpperCase()
 const lnPj=(t)=>{const p=t.project&&(S.projects||[]).find((x)=>x.id===t.project);return p?p.name:""};
 const lnBtn=(cls,ic,l,f)=>{const b=icoTxt(button("lv-b"+(cls?" "+cls:"")),ic,l,18);b.onclick=lnDo(f);return b};
 /* крупный таймер «Сейчас» тикает сам (data-tid не годится: по нему рисуются кнопки таймера) */
-setInterval(()=>{if(S)document.querySelectorAll(".hn-t[data-lntm]").forEach((x)=>{const t=byId(x.dataset.lntm);if(!t||t.done||!t.tm)return;const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v})},500);
+setInterval(()=>{if(S)document.querySelectorAll(".hn-t[data-lntm]").forEach((x)=>{const t=byId(x.dataset.lntm);if(!t||t.done||!t.tm)return;const v=dlTimerTxt(t);if(x.textContent!==v)x.textContent=v;const b=dueOf(t)&&x.closest(".ln-now"),i=b&&b.querySelector(".ln-due i");if(i){i.style.width=((1-lnPart(t))*100).toFixed(1)+"%";b.classList.toggle("soon",showLeft(t)<=9e5);if(t.tm.run&&showLeft(t)<=0&&!b.classList.contains("out")&&!document.querySelector(".pop,#view input:focus,#view textarea:focus"))setTimeout(render,0)}})},500);
 
 function lnDay(v){const c=lnCalc(),w=el("div","ln-day"),cols=el("div","ln-cols"),left=el("div","ln-left"),under=el("div","ln-under");
   left.appendChild(lnNow(c));[lnHab(),lnSmoke(),lnWait(),lnMini()].forEach((b)=>{if(b)under.appendChild(b)});
@@ -32,7 +32,7 @@ function lnCapBar(c){const w=el("div","ln-cap");if(c.now>=c.end)return w;
 const lnStep=(t)=>t.box?kidsOf(t).find((k)=>k.tm&&k.tm.run)||kidsOf(t).find((k)=>!k.done)||t:t;
 function lnChip(t,x,c){const hot=x.till!=null&&c.now>=lnLast(x)-60,b=button("ln-chip"+(x.fix!=null?" fix":x.till!=null?(hot?" hot":""):" no"));
   icoTxt(b,x.fix!=null?"pin":"clock",x.fix!=null||x.till!=null?lnRuleTxt(t):"по очереди",14);b.title="Когда делать: ровно, успеть до или по очереди";b.onclick=lnDo(()=>{const r=b.getBoundingClientRect();popup(r.right-250,r.bottom+6,lnRuleItems(t,r.right-320,r.bottom+6))});return b}
-function lnSub(r,c,st){const x=r.x,t=x.t,run=!!(st.tm&&st.tm.run),over=run&&!st.tm.sw?-leftOf(st)/6e4:0,ks=t.box?kidsOf(t):[],base=(st!==t?"Шаг "+(ks.indexOf(st)+1)+" из "+ks.length+" · "+t.name:lnPj(t)||(t.type==="работа"?"Работа":"Дела")),from=x.fix!=null?x.fix:r.from;
+function lnSub(r,c,st){const x=r.x,t=x.t,run=!!(st.tm&&st.tm.run),over=run&&!st.tm.sw&&!dueOf(st)?-leftOf(st)/6e4:0,ks=t.box?kidsOf(t):[],base=(st!==t?"Шаг "+(ks.indexOf(st)+1)+" из "+ks.length+" · "+t.name:lnPj(t)||(t.type==="работа"?"Работа":"Дела")),from=x.fix!=null?x.fix:r.from;
   if(over>=1)return ["Идёт на "+icoMin(Math.floor(over))+" дольше плана, лента сдвинулась сама",1];
   if(r.clash)return ["Накладывается на другое дело",1];
   if(r.why)return [lnCap1(r.why),1];
@@ -48,13 +48,19 @@ function lnNow(c){const w=el("section","ln-now"),r=c.rows.find((x)=>x.x),ask=c.r
     :calm("На сегодня всё","Дальше только отдых","Новое дело можно записать в ленте, взять из «Дел» или надиктовать планировщику.",[]);
   const t=r.x.t,st=lnStep(t);
   if(c.rows[0].gap){const g=c.rows[0];return calm("Свободно "+icoMin(g.to-g.from),"До "+lnTm(g.to)+" ничего не горит","Дальше «"+t.name+"». Можно отдохнуть или начать раньше.",[lnBtn("main","play","Начать «"+lvCut(t.name,26)+"»",()=>{startT(st);render()})])}
-  const run=!!(st.tm&&st.tm.run),pau=!!(st.tm&&!run&&!st.tm.off),top=el("div","ln-k",run?"Идёт":pau?"На паузе":r.from>c.now?"Скоро":"Сейчас"),h=el("h2",null,st.name),[sub,hot]=lnSub(r,c,st);w.classList.toggle("run",run);w.dataset.ln=t.id;
+  const run=!!(st.tm&&st.tm.run),pau=!!(st.tm&&!run&&!st.tm.off),due=dueOf(st),out=run&&due&&due<=NOW(),nx=out&&[...c.miss.filter((y)=>y.till!=null&&y.till>c.now),...c.over.map((y)=>y.x).filter((y)=>y.till!=null&&y.till>c.now),...c.rows.filter((y)=>y.x).map((y)=>y.x),...c.over.map((y)=>y.x)].find((y)=>y.id!==t.id),   /* следующее: сначала то, у чего горит свой срок, даже если целиком уже не влезает */
+    top=el("div","ln-k",out?"Время вышло":run?"Идёт":pau?"На паузе":r.from>c.now?"Скоро":"Сейчас"),h=el("h2",null,st.name),[sub,hot]=out?[nx?"Дальше «"+nx.t.name+"», "+(nx.till!=null?"до "+lnTm(nx.till)+" — "+icoMin(Math.max(0,nx.till-c.now)):icoMin(nx.min)):"Дальше в ленте пусто",0]:lnSub(r,c,st);w.classList.toggle("run",run);w.classList.toggle("soon",!!due&&due-NOW()<=9e5);w.classList.toggle("out",!!out);w.dataset.ln=t.id;
   if(!lvDaily(t))top.appendChild(lnChip(t,r.x,c));h.title="Открыть задачу";h.onclick=()=>hOpenTask(t);
   const row=el("div","ln-tm"),pl=button("hero-play"),tx=el("div"),big=el("b","hn-t",st.tm?dlTimerTxt(st):st.min?(st.min>=60?Math.floor(st.min/60)+":"+pad2(st.min%60)+":00":st.min+":00"):"0:00");big.dataset.lntm=st.id;
   pl.innerHTML=ico(run?"pause":"play",26);pl.title=run?"Пауза":"Запустить таймер";pl.setAttribute("aria-label",pl.title);pl.onclick=lnDo(()=>{toggleT(st);render()});
-  tx.append(big,el("small",null,r.x.fix!=null&&!run?"с "+lnTm(r.x.fix)+" до "+lnTm(r.x.fix+r.x.min):!st.min&&!st.tm?"без длительности, в ленте считаю 15 мин":(run?"закончишь в ":"если начать сейчас, закончишь в ")+lnTm(c.now+r.x.min)));row.append(pl,tx);
-  if(run&&!st.tm.sw){const a=el("div","ln-add");[5,15].forEach((m)=>{const b=button("lv-b","+"+m);b.title="Добавить "+m+" минут";b.setAttribute("aria-label",b.title);b.onclick=lnDo(()=>{addT(st,m);render()});a.appendChild(b)});row.appendChild(a)}
-  w.append(top,h,el("p","ln-s"+(hot?" hot":""),sub),row,lvActs(st));return w}
+  tx.append(big,el("small",null,due?(out?"срок был ":"осталось до ")+t.till:r.x.fix!=null&&!run?"с "+lnTm(r.x.fix)+" до "+lnTm(r.x.fix+r.x.min):!st.min&&!st.tm?"без длительности, в ленте считаю 15 мин":(run?"закончишь в ":"если начать сейчас, закончишь в ")+lnTm(c.now+r.x.min)));row.append(pl,tx);
+  if(run&&!st.tm.sw&&!due){const a=el("div","ln-add");[5,15].forEach((m)=>{const b=button("lv-b","+"+m);b.title="Добавить "+m+" минут";b.setAttribute("aria-label",b.title);b.onclick=lnDo(()=>{addT(st,m);render()});a.appendChild(b)});row.appendChild(a)}
+  w.append(top,h,el("p","ln-s"+(hot?" hot":""),sub),row);
+  if(due){const b=el("div","ln-due"),i=el("i");i.style.width=((1-lnPart(st))*100).toFixed(1)+"%";b.appendChild(i);w.appendChild(b)}
+  const acts=lvActs(st);
+  if(out){const [,later,no]=acts.children,m=lnBtn("more15","clock","Ещё 15 мин",()=>{pushUndo();addT(t,15);logA("срок +15 "+nmq(t));render()});m.title="Срок сдвинется на 15 минут от сейчас";later.replaceWith(m);
+    if(nx){const n=lnBtn("nextup","next","К следующей",()=>lnPass2(t,nx.t));n.title="«"+t.name+"» — в конец очереди, запустить «"+nx.t.name+"»";no.replaceWith(n)}}
+  w.appendChild(acts);return w}
 
 /* ---------- под «Сейчас»: привычки, курение, «Жду», минутки ---------- */
 function lnBox(t,n,open){const b=el("section","ln-box"),h=button("ln-bh");h.append(el("b",null,t),el("span",null,n));h.title="Открыть";h.onclick=lnDo(open);b.appendChild(h);return b}
