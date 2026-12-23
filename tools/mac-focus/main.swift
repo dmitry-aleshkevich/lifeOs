@@ -99,7 +99,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
 
   // MARK: страница
   func reload() { web.load(URLRequest(url: page, cachePolicy: .reloadRevalidatingCacheData)); reloadDesk() }
-  func reloadDesk() { deskReady = false; deskWeb.load(URLRequest(url: page.deletingLastPathComponent().appendingPathComponent("desk.html"), cachePolicy: .reloadRevalidatingCacheData)) }
+  func reloadDesk() { deskReady = false; deskWeb.load(URLRequest(url: URL(string: "desk.html", relativeTo: page)!.absoluteURL, cachePolicy: .reloadRevalidatingCacheData)) }
   func json(_ o: Any) -> String { (try? JSONSerialization.data(withJSONObject: o, options: .fragmentsAllowed)).flatMap { String(data: $0, encoding: .utf8) } ?? "null" }
   func feedDesk() { if deskReady, let m = deskModel { deskWeb.evaluateJavaScript("window.desk&&desk.set(\(json(m)))") { _, _ in } } }
   func js(_ s: String) { web.evaluateJavaScript("window.mini&&(\(s))") { _, _ in } }
