@@ -1,5 +1,5 @@
-// «LifeOS Фокус»: окошко фокуса поверх всех программ и строка рядом с часами (OPEN п. 143).
-// Вид и обмен с LifeOS — страница mini/ на сайте. Здесь только окно, строка меню и автозапуск.
+// «LifeOS Фокус»: окошко фокуса поверх всех программ (OPEN п. 143). Строки рядом с часами нет с 23.12 (п. 162).
+// Вид и обмен с LifeOS — страница mini/ на сайте. Здесь только окно, меню по правой кнопке, «Скрыть на время» и автозапуск.
 import AppKit
 import Carbon.HIToolbox
 import ServiceManagement
@@ -14,7 +14,9 @@ let testing = option("--url") != nil
 final class Panel: NSPanel { override var canBecomeKey: Bool { true } }
 /// Тянуть окошко можно за любое место; кнопки срабатывают с первого щелчка, не забирая фокус у программы, где работаешь.
 final class Web: WKWebView {
-  var draggable = true
+  var draggable = true, popup: ((NSEvent) -> Void)?
+  /// правая кнопка — меню программы; в полях ввода остаётся обычное («Вставить»)
+  override func rightMouseDown(with event: NSEvent) { if draggable, let p = popup { p(event) } else { super.rightMouseDown(with: event) } }
   private var down: NSPoint?
   override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
   override func mouseDown(with event: NSEvent) { down = event.locationInWindow; super.mouseDown(with: event) }
@@ -27,16 +29,15 @@ final class Web: WKWebView {
 
 /// Клавиши, которые работают в любой программе. Ctrl+Option + буква: в After Effects (сверено с его файлом клавиш) и в macOS эти сочетания свободны.
 struct Key { let id: UInt32, code: Int, sign: String, js: String }
-let keys = [Key(id: 1, code: kVK_ANSI_P, sign: "p", js: "mini.toggle()"), Key(id: 2, code: kVK_Return, sign: "\r", js: "mini.act('done')"), Key(id: 3, code: kVK_ANSI_N, sign: "n", js: "mini.note()")]
+let keys = [Key(id: 1, code: kVK_ANSI_P, sign: "p", js: "mini.toggle()"), Key(id: 2, code: kVK_Return, sign: "\r", js: "mini.act('done')"), Key(id: 3, code: kVK_ANSI_N, sign: "n", js: "mini.note()"), Key(id: 4, code: kVK_ANSI_H, sign: "h", js: "")]
 
 struct Run { var name = "", started = 0.0, ends = 0.0, paused = 0.0 }
 
-final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate, NSMenuDelegate {
+final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate {
   let panel = Panel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 120), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-  let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
   var web: Web!
   var run: Run?, next: [String] = [], timed: [(name: String, at: String)] = []
-  var left = 0, gate = false, tucked = false, shown = false, loaded = false, size = NSSize(width: 300, height: 120)
+  var left = 0, gate = false, tucked = false, wanted = false, shown = false, loaded = false, size = NSSize(width: 300, height: 120)
   var typing = false, cardHeight = 0.0, hovering = false, ticks = 0, activity: NSObjectProtocol?
 
   func applicationDidFinishLaunching(_ n: Notification) {
@@ -55,9 +56,8 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
     panel.title = "LifeOS Фокус"
     editMenu()
-    let m = NSMenu(); m.delegate = self; item.menu = m
-    item.button?.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
-    title(); reload(); hotkeys()
+    web.popup = { [weak self] e in guard let self else { return }; NSMenu.popUpContextMenu(self.menu(), with: e, for: self.web) }
+    reload(); hotkeys()
     Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }.tolerance = 0.1
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.js("mini.poke()") }
     if !testing, !UserDefaults.standard.bool(forKey: "loginAsked") {
@@ -72,7 +72,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
       var id = EventHotKeyID()
       GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
       let n = id.id
-      DispatchQueue.main.async { if let k = keys.first(where: { $0.id == n }) { delegate.js(k.js) } }
+      DispatchQueue.main.async { if let k = keys.first(where: { $0.id == n }) { if n == 4 { delegate.toggleHush() } else { delegate.js(k.js) } } }
       return noErr
     }, 1, &kind, nil, nil)
     if testing { return }   // проверочная копия не перехватывает клавиши у рабочей
@@ -104,14 +104,32 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     timed = (d["timed"] as? [[String: Any]] ?? []).map { ($0["name"] as? String ?? "", $0["at"] as? String ?? "") }
     left = Int(num(d["left"])); gate = d["gate"] as? Bool ?? false; tucked = d["hidden"] as? Bool ?? false
     web.draggable = !gate && !(d["typing"] as? Bool ?? false)
-    let show = d["show"] as? Bool ?? false
+    let show = d["show"] as? Bool ?? false; wanted = show
     if show { size = NSSize(width: max(60, min(400, num(d["w"]))), height: max(30, min(900, num(d["h"])))); place() }
     cardHeight = num(d["top"])
     let t = d["typing"] as? Bool ?? false, was = typing; typing = t
-    if show != shown { shown = show; if show { panel.orderFrontRegardless() } else { panel.orderOut(nil) } }
+    apply()
     // запись открыли клавишей — ввод сразу в окошке; закрыли — клавиатура возвращается программе, где работаешь
-    if !gate, t != was, show { if t { panel.makeKey(); panel.makeFirstResponder(web) } else if panel.isKeyWindow { panel.orderOut(nil); panel.orderFrontRegardless() } }
-    title()
+    if !gate, t != was, shown || !t { if t { panel.makeKey(); panel.makeFirstResponder(web) } else if shown, panel.isKeyWindow { panel.orderOut(nil); panel.orderFrontRegardless() } }
+  }
+
+  // MARK: скрыть на время. Страница работает и дальше: таймер, клавиши и «Записать дело» живы, молчит только окно
+  var hush: Double { get { UserDefaults.standard.double(forKey: "hush") } set { UserDefaults.standard.set(newValue, forKey: "hush"); apply() } }
+  var hushed: Bool { hush > Date().timeIntervalSince1970 }
+  func apply() {
+    let on = wanted && (!hushed || typing && !gate)
+    if on != shown { shown = on; if on { panel.orderFrontRegardless() } else { panel.orderOut(nil) } }
+  }
+  func toggleHush() { if hushed { hush = 0; js("mini.reveal()") } else { hush = Date().timeIntervalSince1970 + 3600 } }
+  /// до утра — до 04:00, когда начинается новый день, как у значка «Курение»
+  var morning: Double { Calendar.current.nextDate(after: Date(), matching: DateComponents(hour: 4, minute: 0), matchingPolicy: .nextTime)!.timeIntervalSince1970 }
+  @objc func hideFor(_ i: NSMenuItem) { hush = i.tag == 0 ? morning : Date().timeIntervalSince1970 + Double(i.tag) * 3600 }
+  @objc func unhide() { hush = 0; js("mini.reveal()") }
+  /// программу открыли ещё раз (Spotlight, Launchpad) — окошко возвращается; показывать нечего — меню у курсора
+  func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows f: Bool) -> Bool {
+    unhide()
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in guard let self, !self.shown else { return }; self.menu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil) }
+    return false
   }
 
   // MARK: место окошка — помним правый верхний угол, чтобы от кнопок и сворачивания оно не прыгало
@@ -137,7 +155,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   @objc func mouseMoved(with e: NSEvent) { if !hovering, panel.frame.height - e.locationInWindow.y < cardHeight { hovering = true; js("mini.hover(true)") } }
   @objc func mouseExited(with e: NSEvent) { hovering = false; js("mini.inside(false),mini.hover(false)") }
 
-  // MARK: строка рядом с часами
+  // MARK: меню
   func clock(_ r: Run) -> String {
     let t = r.paused > 0 ? r.paused : Date().timeIntervalSince1970 * 1000
     func f(_ ms: Double) -> String { let s = Int((max(0, ms) / 1000).rounded(.up)); return "\(s / 60):" + String(format: "%02d", s % 60) }
@@ -157,15 +175,14 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     if let t = upcoming.first { return short(t.name) + "  " + t.at }
     return left > 0 ? "Дел: \(left)" : "LifeOS"
   }
-  func title() { let t = titleText; if item.button?.title != t { item.button?.title = t } }
   func tick() {
-    ticks += 1; title()
+    ticks += 1; apply()
     if !loaded, ticks % 15 == 0 { reload() } else if !shown, ticks % 5 == 0 { js("mini.poke()") }
     if ticks % 21600 == 0, run == nil { reload() }   // раз в 6 часов — свежая страница с сайта
   }
 
-  func menuNeedsUpdate(_ m: NSMenu) {
-    m.removeAllItems(); m.autoenablesItems = false
+  func menu() -> NSMenu {
+    let m = NSMenu(); m.autoenablesItems = false
     func add(_ t: String, _ s: Selector? = nil, key: UInt32 = 0) {
       let k = keys.first { $0.id == key && !keysBusy.contains(key) }
       let i = NSMenuItem(title: t, action: s, keyEquivalent: k?.sign ?? ""); i.keyEquivalentModifierMask = [.control, .option]
@@ -184,8 +201,13 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     m.addItem(.separator())
     if !gate { add("Записать дело", #selector(note), key: 3) }
     add("Открыть LifeOS", #selector(open))
+    m.addItem(.separator())
+    if hushed { let f = DateFormatter(); f.dateFormat = "HH:mm"; add("Показать окошко (скрыто до \(f.string(from: Date(timeIntervalSince1970: hush))))", #selector(unhide), key: 4) }
+    else { for (t, h) in [("Скрыть на 1 час", 1), ("Скрыть на 3 часа", 3), ("Скрыть до утра", 0)] { add(t, #selector(hideFor), key: h == 1 ? 4 : 0); m.items.last!.tag = h } }
+    m.addItem(.separator())
     add("Запускать вместе с Mac", #selector(login)); m.items.last!.state = SMAppService.mainApp.status == .enabled ? .on : .off
     add("Выйти", #selector(quit))
+    return m
   }
   @objc func pause() { js("mini.toggle()") }
   @objc func done() { js("mini.act('done')") }
@@ -224,8 +246,9 @@ app.setActivationPolicy(.accessory)
 if let s = option("--report").flatMap(Double.init) {
   DispatchQueue.main.asyncAfter(deadline: .now() + s) {
     let d = delegate
-    print("строка: \(d.titleText) | окно: \(d.shown) \(d.panel.frame) уровень \(d.panel.level.rawValue) | страница: \(d.loaded) | вход: \(d.gate) | активна: \(app.isActive)")
-    let m = NSMenu(); d.menuNeedsUpdate(m); print(m.items.map { $0.isSeparatorItem ? "---" : $0.title }.joined(separator: "\n"))
+    if let h = option("--hush").flatMap(Double.init) { d.hush = h == 0 ? 0 : Date().timeIntervalSince1970 + h; print("скрыто \(d.hushed): окно \(d.shown), нужно \(d.wanted)"); d.toggleHush(); print("клавиша: скрыто \(d.hushed), окно \(d.shown)"); d.hush = 0 }
+    print("дело: \(d.titleText) | окно: \(d.shown) \(d.panel.frame) уровень \(d.panel.level.rawValue) | страница: \(d.loaded) | вход: \(d.gate) | активна: \(app.isActive)")
+    print(d.menu().items.map { $0.isSeparatorItem ? "---" : $0.title }.joined(separator: "\n"))
     guard let f = option("--shot") else { exit(0) }
     d.web.takeSnapshot(with: nil) { i, _ in
       if let t = i?.tiffRepresentation, let p = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { try? p.write(to: URL(fileURLWithPath: f)) }
