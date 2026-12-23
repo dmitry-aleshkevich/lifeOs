@@ -29,10 +29,11 @@ s = s.replace('/*@CSS*/', ''.join(rd(f) for f in files['css'])).replace('/*@LIB*
 (R / 'mini' / 'smoke-core.js').write_text('/* собрано build_v4.py из v4/src/features/smoke-core.js — править там */\n' + rd(d / 'features' / 'smoke-core.js'), 'utf8')
 import hashlib, json, re
 # номер версии у файлов окошка: страница и расчёт всегда приходят с сайта парой, а не один новый, другой из кэша
-mini = R / 'mini'; mv = hashlib.sha1(''.join(rd(mini / f) for f in ('style.css', 'lane-core.js', 'smoke-core.js', 'app.js')).encode('utf8')).hexdigest()[:8]
-html, n = re.subn(r'(href|src)="(style\.css|lane-core\.js|smoke-core\.js|app\.js)(?:\?v=\w+)?"', lambda x: '%s="%s?v=%s"' % (x[1], x[2], mv), rd(mini / 'index.html'))
-assert n == 4, n
-(mini / 'index.html').write_text(html, 'utf8')
+mini = R / 'mini'; mv = hashlib.sha1(''.join(rd(mini / f) for f in ('style.css', 'lane-core.js', 'smoke-core.js', 'clock.js', 'app.js', 'desk.css', 'desk.js')).encode('utf8')).hexdigest()[:8]
+for page, files in (('index.html', 5), ('desk.html', 3)):
+    html, n = re.subn(r'(href|src)="(style\.css|lane-core\.js|smoke-core\.js|clock\.js|app\.js|desk\.css|desk\.js)(?:\?v=\w+)?"', lambda x: '%s="%s?v=%s"' % (x[1], x[2], mv), rd(mini / page))
+    assert n == files, (page, n)
+    (mini / page).write_text(html, 'utf8')
 build = hashlib.sha1((s + rd(d / 'cloud.html')).encode('utf8')).hexdigest()[:10]   # версия сборки: вкладка со старой версией не пишет и перезагружается (v4/src/cloud.html)
 cloud = '<script>window.LIFEOS_BUILD=%s</script>\n' % json.dumps(build) + rd(d / 'cloud.html')
 assert s.count('</head>') == 1 and s.count('<title>') == 1

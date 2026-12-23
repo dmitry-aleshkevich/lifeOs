@@ -1,4 +1,4 @@
-// «LifeOS Фокус»: окошко фокуса поверх всех программ (OPEN п. 143). Строки рядом с часами нет с 23.12 (п. 162).
+// «LifeOS Фокус»: окошко фокуса поверх всех программ (OPEN п. 143) и виджет на рабочем столе под окнами (п. 163). Строки рядом с часами нет с 23.12 (п. 162).
 // Вид и обмен с LifeOS — страница mini/ на сайте. Здесь только окно, меню по правой кнопке, «Скрыть на время» и автозапуск.
 import AppKit
 import Carbon.HIToolbox
@@ -36,6 +36,9 @@ struct Run { var name = "", started = 0.0, ends = 0.0, paused = 0.0 }
 final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate {
   let panel = Panel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 120), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
   var web: Web!
+  /// виджет: своя страница desk.html, но данные и нажатия идут через основную (web) — пишет в облако она одна
+  let deskPanel = Panel(contentRect: NSRect(x: 0, y: 0, width: 330, height: 200), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+  var deskWeb: Web!, deskModel: Any?, deskSize = NSSize.zero, deskReady = false, deskShown = false
   var run: Run?, next: [String] = [], timed: [(name: String, at: String)] = []
   var left = 0, gate = false, tucked = false, wanted = false, shown = false, loaded = false, size = NSSize(width: 300, height: 120)
   var typing = false, cardHeight = 0.0, hovering = false, ticks = 0, activity: NSObjectProtocol?
@@ -57,6 +60,16 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     panel.title = "LifeOS Фокус"
     editMenu()
     web.popup = { [weak self] e in guard let self else { return }; NSMenu.popUpContextMenu(self.menu(), with: e, for: self.web) }
+    let dc = WKWebViewConfiguration()
+    dc.userContentController.add(self, name: "life")
+    deskWeb = Web(frame: deskPanel.contentView!.bounds, configuration: dc)
+    deskWeb.autoresizingMask = [.width, .height]; deskWeb.setValue(false, forKey: "drawsBackground"); deskWeb.navigationDelegate = self
+    deskPanel.contentView!.addSubview(deskWeb)
+    deskPanel.isOpaque = false; deskPanel.backgroundColor = .clear; deskPanel.hasShadow = true; deskPanel.hidesOnDeactivate = false; deskPanel.delegate = self
+    deskPanel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopIconWindow)) + 1)   // над обоями и значками, под окнами всех программ
+    deskPanel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
+    deskPanel.title = "LifeOS: виджет"
+    deskWeb.popup = { [weak self] e in guard let self else { return }; NSMenu.popUpContextMenu(self.menu(desk: true), with: e, for: self.deskWeb) }
     reload(); hotkeys()
     Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }.tolerance = 0.1
     NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in self?.js("mini.poke()") }
@@ -72,7 +85,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
       var id = EventHotKeyID()
       GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil, MemoryLayout<EventHotKeyID>.size, nil, &id)
       let n = id.id
-      DispatchQueue.main.async { if let k = keys.first(where: { $0.id == n }) { if n == 4 { delegate.toggleHush() } else { delegate.js(k.js) } } }
+      DispatchQueue.main.async { if let k = keys.first(where: { $0.id == n }) { if n == 4 { delegate.toggleAll() } else { delegate.js(k.js) } } }
       return noErr
     }, 1, &kind, nil, nil)
     if testing { return }   // проверочная копия не перехватывает клавиши у рабочей
@@ -85,12 +98,15 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   }
 
   // MARK: страница
-  func reload() { web.load(URLRequest(url: page, cachePolicy: .reloadRevalidatingCacheData)) }
+  func reload() { web.load(URLRequest(url: page, cachePolicy: .reloadRevalidatingCacheData)); reloadDesk() }
+  func reloadDesk() { deskReady = false; deskWeb.load(URLRequest(url: page.deletingLastPathComponent().appendingPathComponent("desk.html"), cachePolicy: .reloadRevalidatingCacheData)) }
+  func json(_ o: Any) -> String { (try? JSONSerialization.data(withJSONObject: o, options: .fragmentsAllowed)).flatMap { String(data: $0, encoding: .utf8) } ?? "null" }
+  func feedDesk() { if deskReady, let m = deskModel { deskWeb.evaluateJavaScript("window.desk&&desk.set(\(json(m)))") { _, _ in } } }
   func js(_ s: String) { web.evaluateJavaScript("window.mini&&(\(s))") { _, _ in } }
-  func webView(_ w: WKWebView, didFinish n: WKNavigation!) { loaded = true }
-  func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { loaded = false }
-  func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { loaded = false }
-  func webViewWebContentProcessDidTerminate(_ w: WKWebView) { loaded = false }
+  func webView(_ w: WKWebView, didFinish n: WKNavigation!) { if w === web { loaded = true } }
+  func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { if w === web { loaded = false } }
+  func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { if w === web { loaded = false } }
+  func webViewWebContentProcessDidTerminate(_ w: WKWebView) { if w === web { loaded = false } else { deskReady = false } }
   func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
     let u = a.request.url
     decisionHandler(u?.scheme == page.scheme && u?.host == page.host && u?.path.hasPrefix(page.deletingLastPathComponent().path) == true || u?.path == page.path ? .allow : .cancel)
@@ -99,6 +115,12 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     guard msg.frameInfo.isMainFrame, let d = msg.body as? [String: Any] else { return }
     if let a = d["app"] as? String { if a == "open" { open() } else { wake() }; return }
     func num(_ o: Any?) -> Double { (o as? NSNumber)?.doubleValue ?? 0 }
+    if msg.webView === deskWeb {
+      if d["ready"] != nil { deskReady = true; feedDesk() }
+      else if let a = d["act"] as? String { js("mini.desk(\(json(a)),\(json(d["id"] as? String ?? "")))") }
+      else { deskSize = NSSize(width: min(400, num(d["w"])), height: min(700, num(d["h"]))); if deskSize.height > 0 { placeDesk() }; apply() }
+      return
+    }
     if let r = d["cur"] as? [String: Any] { run = Run(name: r["name"] as? String ?? "", started: num(r["startedAt"]), ends: num(r["endsAt"]), paused: num(r["pausedAt"])) } else { run = nil }
     next = d["next"] as? [String] ?? []
     timed = (d["timed"] as? [[String: Any]] ?? []).map { ($0["name"] as? String ?? "", $0["at"] as? String ?? "") }
@@ -107,6 +129,7 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     let show = d["show"] as? Bool ?? false; wanted = show
     if show { size = NSSize(width: max(60, min(400, num(d["w"]))), height: max(30, min(900, num(d["h"])))); place() }
     cardHeight = num(d["top"])
+    deskModel = d["desk"] is [String: Any] ? d["desk"] : nil; feedDesk()
     let t = d["typing"] as? Bool ?? false, was = typing; typing = t
     apply()
     // запись открыли клавишей — ввод сразу в окошке; закрыли — клавиатура возвращается программе, где работаешь
@@ -119,16 +142,29 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   func apply() {
     let on = wanted && (!hushed || typing && !gate)
     if on != shown { shown = on; if on { panel.orderFrontRegardless() } else { panel.orderOut(nil) } }
+    let desk = deskModel != nil && !gate && deskReady && deskSize.height > 0 && !deskOff && !deskHushed
+    if desk != deskShown { deskShown = desk; if desk { placeDesk(); deskPanel.orderFrontRegardless() } else { deskPanel.orderOut(nil) } }
   }
-  func toggleHush() { if hushed { hush = 0; js("mini.reveal()") } else { hush = Date().timeIntervalSince1970 + 3600 } }
+  /// виджет скрывается отдельно от окошка; deskOff — убран совсем, пока не включат в меню
+  var deskHush: Double { get { UserDefaults.standard.double(forKey: "deskHush") } set { UserDefaults.standard.set(newValue, forKey: "deskHush"); apply() } }
+  var deskHushed: Bool { !deskOff && deskHush > Date().timeIntervalSince1970 }
+  var deskOff: Bool { get { UserDefaults.standard.bool(forKey: "deskOff") } set { UserDefaults.standard.set(newValue, forKey: "deskOff"); apply() } }
+  /// Ctrl+Option+H — убрать с экрана всё сразу на час или всё вернуть
+  func toggleAll() { if hushed || deskHushed { unhide() } else { let t = Date().timeIntervalSince1970 + 3600; hush = t; deskHush = t } }
   /// до утра — до 04:00, когда начинается новый день, как у значка «Курение»
   var morning: Double { Calendar.current.nextDate(after: Date(), matching: DateComponents(hour: 4, minute: 0), matchingPolicy: .nextTime)!.timeIntervalSince1970 }
-  @objc func hideFor(_ i: NSMenuItem) { hush = i.tag == 0 ? morning : Date().timeIntervalSince1970 + Double(i.tag) * 3600 }
-  @objc func unhide() { hush = 0; js("mini.reveal()") }
+  func until(_ h: Int) -> Double { h == 0 ? morning : Date().timeIntervalSince1970 + Double(h) * 3600 }
+  @objc func hideFor(_ i: NSMenuItem) { hush = until(i.tag) }
+  @objc func hideDesk(_ i: NSMenuItem) { deskHush = until(i.tag) }
+  @objc func hideAll(_ i: NSMenuItem) { hush = until(i.tag); deskHush = hush }
+  @objc func unhide() { hush = 0; deskHush = 0; js("mini.reveal()") }
+  @objc func unhideWindow() { hush = 0; js("mini.reveal()") }
+  @objc func unhideDesk() { deskHush = 0 }
+  @objc func switchDesk() { deskOff.toggle(); deskHush = 0 }
   /// программу открыли ещё раз (Spotlight, Launchpad) — окошко возвращается; показывать нечего — меню у курсора
   func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows f: Bool) -> Bool {
     unhide()
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in guard let self, !self.shown else { return }; self.menu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil) }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in guard let self, !self.shown, !self.deskShown else { return }; self.menu().popUp(positioning: nil, at: NSEvent.mouseLocation, in: nil) }
     return false
   }
 
@@ -147,7 +183,25 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     placing = false
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.panel.invalidateShadow() }
   }
+  /// виджет держит левый верхний угол: список под таймером растёт вниз. Первый раз — слева сверху, где macOS ставит свои виджеты
+  func placeDesk() {
+    var p = NSPoint.zero
+    if let s = UserDefaults.standard.array(forKey: "deskCorner") as? [Double], s.count == 2 { p = NSPoint(x: s[0], y: s[1]) }
+    let probe = NSPoint(x: p.x + 20, y: p.y - 10), saved = UserDefaults.standard.array(forKey: "deskCorner") != nil
+    let screen = saved ? NSScreen.screens.first { $0.frame.contains(probe) } : nil
+    let v = (screen ?? NSScreen.screens.first)?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+    if screen == nil { p = NSPoint(x: v.minX + 24, y: v.maxY - 24) }
+    let x = max(v.minX, min(p.x, v.maxX - deskSize.width)), y = max(v.minY, min(p.y - deskSize.height, v.maxY - deskSize.height))
+    placing = true
+    deskPanel.setFrame(NSRect(x: x, y: y, width: deskSize.width, height: deskSize.height), display: true)
+    placing = false
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in self?.deskPanel.invalidateShadow() }
+  }
   func windowDidMove(_ n: Notification) {
+    if n.object as? NSWindow === deskPanel {
+      if !placing, deskPanel.isVisible { UserDefaults.standard.set([Double(deskPanel.frame.minX), Double(deskPanel.frame.maxY)], forKey: "deskCorner") }
+      return
+    }
     if !placing, panel.isVisible { UserDefaults.standard.set([Double(panel.frame.maxX), Double(panel.frame.maxY)], forKey: "corner") }
   }
   @objc func mouseEntered(with e: NSEvent) { js("mini.inside(true)"); mouseMoved(with: e) }
@@ -177,11 +231,12 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   }
   func tick() {
     ticks += 1; apply()
+    if loaded, !deskReady, ticks % 15 == 0 { reloadDesk() }
     if !loaded, ticks % 15 == 0 { reload() } else if !shown, ticks % 5 == 0 { js("mini.poke()") }
     if ticks % 21600 == 0, run == nil { reload() }   // раз в 6 часов — свежая страница с сайта
   }
 
-  func menu() -> NSMenu {
+  func menu(desk: Bool = false) -> NSMenu {
     let m = NSMenu(); m.autoenablesItems = false
     func add(_ t: String, _ s: Selector? = nil, key: UInt32 = 0) {
       let k = keys.first { $0.id == key && !keysBusy.contains(key) }
@@ -202,8 +257,15 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     if !gate { add("Записать дело", #selector(note), key: 3) }
     add("Открыть LifeOS", #selector(open))
     m.addItem(.separator())
-    if hushed { let f = DateFormatter(); f.dateFormat = "HH:mm"; add("Показать окошко (скрыто до \(f.string(from: Date(timeIntervalSince1970: hush))))", #selector(unhide), key: 4) }
-    else { for (t, h) in [("Скрыть на 1 час", 1), ("Скрыть на 3 часа", 3), ("Скрыть до утра", 0)] { add(t, #selector(hideFor), key: h == 1 ? 4 : 0); m.items.last!.tag = h } }
+    let f = DateFormatter(); f.dateFormat = "HH:mm"
+    func back(_ t: Double) -> String { "скрыто до " + f.string(from: Date(timeIntervalSince1970: t)) }
+    func hours(_ what: String, _ s: Selector, key: UInt32 = 0) { for (t, h) in [("на 1 час", 1), ("на 3 часа", 3), ("до утра", 0)] { add("Скрыть \(what) \(t)", s, key: h == 1 ? key : 0); m.items.last!.tag = h } }
+    if hushed, deskHushed { add("Показать всё (\(back(min(hush, deskHush))))", #selector(unhide), key: 4) }
+    if hushed { add("Показать окошко (\(back(hush)))", #selector(unhideWindow), key: deskHushed ? 0 : 4) }
+    if deskHushed { add("Показать виджет (\(back(deskHush)))", #selector(unhideDesk), key: hushed ? 0 : 4) }
+    if desk, !deskHushed { hours("виджет", #selector(hideDesk)) } else if !desk, !hushed { hours("окошко", #selector(hideFor)) }
+    if !hushed, !deskHushed, !deskOff { hours("всё", #selector(hideAll), key: 4) }
+    add("Виджет на рабочем столе", #selector(switchDesk)); m.items.last!.state = deskOff ? .off : .on
     m.addItem(.separator())
     add("Запускать вместе с Mac", #selector(login)); m.items.last!.state = SMAppService.mainApp.status == .enabled ? .on : .off
     add("Выйти", #selector(quit))
@@ -246,11 +308,13 @@ app.setActivationPolicy(.accessory)
 if let s = option("--report").flatMap(Double.init) {
   DispatchQueue.main.asyncAfter(deadline: .now() + s) {
     let d = delegate
-    if let h = option("--hush").flatMap(Double.init) { d.hush = h == 0 ? 0 : Date().timeIntervalSince1970 + h; print("скрыто \(d.hushed): окно \(d.shown), нужно \(d.wanted)"); d.toggleHush(); print("клавиша: скрыто \(d.hushed), окно \(d.shown)"); d.hush = 0 }
+    if let h = option("--hush").flatMap(Double.init) { d.hush = h == 0 ? 0 : Date().timeIntervalSince1970 + h; print("скрыто \(d.hushed): окно \(d.shown), нужно \(d.wanted)"); print("виджет при скрытом окошке: \(d.deskShown)"); d.unhide()
+      d.toggleAll(); print("клавиша: окно \(d.shown), виджет \(d.deskShown)"); d.toggleAll(); print("клавиша ещё раз: окно \(d.shown), виджет \(d.deskShown)") }
     print("дело: \(d.titleText) | окно: \(d.shown) \(d.panel.frame) уровень \(d.panel.level.rawValue) | страница: \(d.loaded) | вход: \(d.gate) | активна: \(app.isActive)")
     print(d.menu().items.map { $0.isSeparatorItem ? "---" : $0.title }.joined(separator: "\n"))
+    print("виджет: \(d.deskShown) \(d.deskPanel.frame) уровень \(d.deskPanel.level.rawValue)\n" + d.menu(desk: true).items.map { $0.isSeparatorItem ? "---" : $0.title }.joined(separator: "\n"))
     guard let f = option("--shot") else { exit(0) }
-    d.web.takeSnapshot(with: nil) { i, _ in
+    (option("--of") == "desk" ? d.deskWeb! : d.web!).takeSnapshot(with: nil) { i, _ in
       if let t = i?.tiffRepresentation, let p = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) { try? p.write(to: URL(fileURLWithPath: f)) }
       exit(0)
     }

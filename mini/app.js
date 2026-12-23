@@ -4,9 +4,7 @@ const $ = (id) => document.getElementById(id);
 const native = (m) => { try { window.webkit.messageHandlers.life.postMessage(m); } catch { /* открыто в обычном браузере */ } };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('lifeos.mini.' + k)) ?? d; } catch { return d; } };
 const store = (k, v) => { try { localStorage.setItem('lifeos.mini.' + k, JSON.stringify(v)); } catch { /* места нет */ } };
-const now = () => Date.now();
 const dayOf = (ms) => { const d = new Date(ms - 4 * 36e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
 const dur = (ms) => { const m = Math.round(ms / 6e4); return (m >= 60 ? Math.floor(m / 60) + ' ч ' : '') + (m % 60 || m < 60 ? (m % 60) + ' мин' : ''); };
 
@@ -52,18 +50,7 @@ function shown() {
   });
   return { cur, next, list, steps, top, fin: cur ? null : v.fin, wait, mode: v.mode };
 }
-function clock(c) {
-  const t = c.pausedAt || now(), spent = t - c.startedAt;
-  if (c.dueAt) {   // 22.12 (п. 160): «успеть до» — отсчёт до срока, пауза его не держит
-    const left = c.dueAt - now(), s = Math.ceil(Math.abs(left) / 1000), h = Math.floor(s / 3600), hms = h ? h + ':' + mmss((s % 3600) * 1000).padStart(5, '0') : mmss(s * 1000);
-    return { text: (left < 0 ? '+' : '') + hms, over: left <= 0, soon: left > 0 && left <= 9e5, part: left <= 0 ? 1 : Math.max(0, Math.min(1, spent / Math.max(1, spent + left))) };
-  }
-  if (!c.endsAt) return { text: mmss(spent), over: false, part: 0 };
-  const left = c.endsAt - t;
-  return { text: left < 0 ? '+' + mmss(-left) : mmss(left), over: left < 0, part: left < 0 ? 1 : Math.min(1, spent / Math.max(1, c.endsAt - c.startedAt)) };
-}
 const text = (id, v) => { if ($(id).textContent !== v) $(id).textContent = v; };
-const hm = (ms) => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const item = (cls, label, onDot, name, onName, right) => {
   const l = document.createElement('div'); l.className = 'item' + cls;
   if (onDot) { const d = document.createElement('button'); d.type = 'button'; d.className = 'dot'; d.setAttribute('aria-label', label); d.onclick = onDot; l.append(d); }
@@ -288,8 +275,42 @@ function paint() {
     next: (s && s.next || []).map((n) => n.name),
     left: list.length, timed: (L ? L.rows : []).filter((r) => r.from > L.n && lnKey(r.x) != null).map((r) => ({ name: r.x.name, at: hhmm(r.from) })).slice(0, 12),
   };
+  m.desk = gate ? null : deskModel(s, L);
   const j = JSON.stringify(m);
   if (j !== sent) { sent = j; native(m); }
+}
+/* виджет на рабочем столе (23.12, п. 163): страница desk.html сама ничего не читает и не пишет, показывает то, что собрано здесь.
+   Идёт таймер — он; не идёт — первое в ленте; ниже два следующих и курение */
+function deskModel(s, L) {
+  if (!today && !(s && s.cur)) return null;
+  const c = s && s.cur, d = dayOf(now()), { phase, quiet } = todays(), o = { cur: null, first: null, rows: [], say: '', stale: false, status: '', smoke: deskSmoke(now()) };
+  const lane = quiet || !L ? [] : L.rows.filter((r) => !c || r.x.id !== c.id && r.x.id !== s.top), row = (r) => ({ name: r.x.name, side: hhmm(r.from) });
+  if (c) {
+    o.cur = { id: c.id, name: c.name, startedAt: c.startedAt, endsAt: c.endsAt || 0, dueAt: c.dueAt || 0, pausedAt: c.pausedAt || 0 };
+    o.rows = (s.mode === 'day' ? lane.map(row) : s.next.map((x) => ({ name: x.name, side: x.min ? x.min + ' мин' : '' }))).slice(0, 2);
+  } else if (lane.length) {
+    const r = lane[0]; o.first = { id: r.x.id, name: r.x.name, min: r.x.min, at: r.from > L.n ? hhmm(r.from) : '' }; o.rows = lane.slice(1, 3).map(row);
+  } else if (today.day !== d && plusDay(today.day, 1) !== d) { o.stale = true; o.say = 'Открой LifeOS, чтобы увидеть дела'; }
+  else o.say = phase === 'closed' ? 'День закрыт' : phase === 'evening' ? 'Идёт вечер' : 'На сегодня дел нет';
+  o.status = offline ? 'Нет связи с облаком' : s && s.wait && now() - s.wait > 12000 ? 'LifeOS не отвечает. Открой его, и отметка применится' : '';
+  return o;
+}
+function deskSmoke(n) {
+  if (!smoke || +smoke.hide > n) return null;
+  const d = smokeData(), s = d && skNow(d, n), st = s && s.st, pl = s && s.plan;
+  if (!st) return null;
+  if (st.k === 0) { const k = skCleanDays(d, s.day); return { name: s.gumOn ? 'Жвачка до ' + hm(s.lastGum + SK.gum * 6e4) : s.gumNext ? (s.gumNext <= n ? 'Пора жвачку' : 'Жвачка в ' + hm(s.gumNext)) : 'Без сигарет', side: k ? k + ' ' + skDays(k) : '' }; }
+  const side = st.k === 'm' ? s.n + ' ' + skCig(s.n) : s.n + ' из ' + st.n;
+  return { side, name: st.k === 'm' ? 'Курение сегодня' : s.gumOn ? 'Жвачка до ' + hm(s.lastGum + SK.gum * 6e4) : !s.wake || !pl ? 'Курение: день не начат' : !pl.k ? 'Курение: на сегодня всё'
+    : pl.k === 'c' ? (pl.due ? 'Курение: можно' : 'Курение: можно в ' + hm(pl.next)) : pl.due ? 'Курение: пора жвачку' : 'Жвачка в ' + hm(pl.next) };
+}
+/* нажатие в виджете: id — то дело, которое он показывал. Оно уже сменилось — чужое не трогаем */
+function deskAct(k, id) {
+  const s = shown(), c = s && s.cur;
+  if (gate) return;
+  if (c) { if (c.id !== id) return; if (k === 'done') act('done'); else if (k === 'pause') window.mini.toggle(); else if (k === 'add') act('add', { min: 15 }); return; }
+  const r = today && laneNow(s).rows.find((x) => x.x.id === id);
+  if (r && k === 'start') push({ act: 'start', item: id, name: r.x.name, min: r.x.min || 0 }); else if (r && k === 'done') push({ act: 'tick', item: id });
 }
 /* 21.12: курение. Тот же расчёт, что в LifeOS (smoke-core.js, копию кладёт build_v4.py); свои нажатия, которых LifeOS ещё не видел, — поверх */
 function smokeData() {
@@ -335,6 +356,7 @@ window.mini = {
   hover: (on) => { document.body.classList.toggle('hover', on); paint(); },
   reveal: () => { hiddenFor = ''; small = false; store('small', small); paint(); },
   poke: () => { paint(); pull(); },
+  desk: (k, id) => deskAct(k, id),
 };
 
 const sb = window.supabase?.createClient('https://grdmuoeqxdcovgmxahmv.supabase.co', 'sb_publishable_tf9GYeFiGu3cw6hbDzs1Pg_i5EujOM4');
