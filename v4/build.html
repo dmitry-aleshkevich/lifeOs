@@ -10475,10 +10475,12 @@ function mvSync(){if(!window.claude)return;clearTimeout(MV.t);MV.t=setTimeout(mv
     if(!on||mvCur())return;const l=mvList(top);if(l.some((x)=>!x.done&&x.min>0))return;
     const dn=l.filter((x)=>x.done);MV.fin={at:NOW(),mode:top.routine||"focus",n:dn.length,ms:Math.round(dn.reduce((a,x)=>a+(x.spent||0),0))};mvSync()}}
 /* нажатия из окошка. Опоздавшие (LifeOS был закрыт): «Готово» засчитываем, но следующую не запускаем; паузу ставим тем временем, когда нажали */
-function macActsApply(d){
+/* 24.12 (п. 163): нажатия виджета на iPhone — тот же разбор, документ phone-acts пишет функция lifeos-mcp. Только «Сделано» и «Позже», не старше трёх дней */
+const phActsApply=(d)=>d&&Array.isArray(d.items)&&macActsApply({items:d.items.filter((x)=>x&&/^p/.test(String(x.id))&&["done","tick","later"].includes(x.act)&&NOW()-x.at<2592e5)},true);
+function macActsApply(d,phone){
   if(!d||!Array.isArray(d.items)||!S||!S.day)return;const seen=S.macSeen||(S.macSeen=[]);
   const fresh=d.items.filter((x)=>x&&x.id&&+x.at>0&&!seen.includes(x.id)).sort((a,b)=>a.at-b.at);if(!fresh.length)return;
-  if(fresh.some((x)=>NOW()-x.at<3e5))lnTouch();   /* ответил в окошке — значит, за компьютером: «Что успел?» не нужно */
+  if(!phone&&fresh.some((x)=>NOW()-x.at<3e5))lnTouch();   /* ответил в окошке — значит, за компьютером: «Что успел?» не нужно */
   fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
     if(x.act==="evening"){if(NOW()-x.at<18e5&&S.day.phase!=="evening"&&S.day.phase!=="closed"){UI.view="tasks";eclStart()}return}
     if(x.act==="smoke"){const p=smokeOf();if(p&&Array.isArray(x.ev)){const d=smD(p);x.ev.slice(0,10).forEach((e)=>{if(e&&/^m/.test(String(e.id))&&["smoke","gum","skip"].includes(e.k))skApply(d,e)})}return}   /* 21.12: курение из окошка — время нажатия своё */
@@ -10505,7 +10507,8 @@ function mvNew(x){const id="mac-"+x.id,off=window.__off,sys=UI.sys;if(byId(id))r
 function mvPauseAt(t,at){const m=t.tm,n=Math.max(m.seg,Math.min(at,NOW()));
   pauseT(t);const over=NOW()-n;m.left+=over;t.acc=Math.max(0,(t.acc||0)-over);m.at=n}
 if(window.claude)setTimeout(async()=>{try{const db=await window.claude.use("db");if(!db)return;
-  db.collection().doc("mac-acts").onSnapshot((s)=>{if(s&&s.exists)try{macActsApply(s.data())}catch(e){console.error(e)}});mvSync()}catch{}},0);
+  db.collection().doc("mac-acts").onSnapshot((s)=>{if(s&&s.exists)try{macActsApply(s.data())}catch(e){console.error(e)}});
+  db.collection().doc("phone-acts").onSnapshot((s)=>{if(s&&s.exists)try{phActsApply(s.data())}catch(e){console.error(e)}});mvSync()}catch{}},0);
 /* ---------- 20.12 (OPEN п. 149, макет mockups/live-day-v1.html) · экран «День» вместо Главной ----------
    Слева «Сейчас» — одно дело и все ответы на него (или вопрос: вчера осталось, что успел, состоялось), под ним привычки, курение, «Жду».
    Справа — лента от «сейчас»: строки можно тянуть. Сверху — влезает ли день и «Перестроить».
