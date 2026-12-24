@@ -13,7 +13,7 @@ with sync_playwright() as p:
     pg.goto(URL + "/v4/build.html"); pg.wait_for_selector("#viewSeg button")
     assert pg.locator("#viewSeg button").count() >= 6, "нет вкладок"
     for name in ["Работа", "Сценарии", "Привычки", "Итоги", "Карта", "Дела"]:
-        pg.locator("#viewSeg button", has_text=name).dispatch_event("click"); pg.wait_for_timeout(150)
+        pg.locator("#viewSeg button", has_text=name).first.dispatch_event("click"); pg.wait_for_timeout(150)   # .first: «Работа» есть и в подписи «Работа бета»
     assert pg.locator("body").inner_text().strip(), "пустая страница"
     b.close()
 print("ERRORS:", errs); sys.exit(1 if errs else 0)

@@ -88,5 +88,6 @@ screens/day.js
 screens/stock.js
 screens/night.js
 screens/stats4.js
+features/workbeta.js
 core/backup.js
 core/boot.js

@@ -97,7 +97,7 @@ where id='planner-view' and t->>'project'=(select p->>'id' from lifeos_docs, jso
 
 ## Как писать
 
-Писать можно **только** документ `bot-plan-proposals`. JSON — в долларовых кавычках `$j$…$j$`, весь SQL записи — внутри `<<'SQL'` … `SQL` (команда — в «Как читать»). `<МС>` — сейчас в миллисекундах: `python3 -c "import time;print(int(time.time()*1000))"`.
+Писать можно **только** документ `bot-plan-proposals` (исключение одно, с 25.12: чаты пульта проектов пишут ещё `work-console` скриптом `project-console/tools/mirror.py`, см. `INTEGRATION.md` п. 0.18). JSON — в долларовых кавычках `$j$…$j$`, весь SQL записи — внутри `<<'SQL'` … `SQL` (команда — в «Как читать»). `<МС>` — сейчас в миллисекундах: `python3 -c "import time;print(int(time.time()*1000))"`.
 
 ```sql
 insert into lifeos_docs (user_id, id, data, updated_at)

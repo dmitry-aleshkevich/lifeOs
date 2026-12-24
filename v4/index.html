@@ -2187,6 +2187,75 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
   .ln-now.out .lv-acts .lv-b{flex:1 1 auto;padding:0 5px;font-size:13px}
 }
 @media (max-width:440px){.ln-now .lv-acts .lv-b .ico{display:none}.ln-now .lv-acts .lv-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+
+/* ---------- 25.12 · «Работа бета»: дублёр пульта проектов (features/workbeta.js) ---------- */
+#viewSeg button[data-k=wb]{--nc:#7aa7ff}
+@media (max-width:600px){#viewSeg button[data-k=wb]{display:none}}
+body.xview #view:has(.wb){max-width:1040px}
+.wb{display:flex;flex-direction:column;gap:var(--s4);padding-bottom:var(--s8)}
+.wb-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3)}
+.wb-k{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-radius:var(--r-card);background:var(--surface-2);border:1px solid var(--line);min-width:0}
+.wb-k b{font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.wb-k span{color:var(--muted);font-size:var(--fs-2)}
+.wb-k.need b{color:var(--accent)}.wb-k.wait b{color:#e8c547}.wb-k.done b{color:var(--done)}.wb-k.z b{color:var(--ring)}
+.wb-src{margin-left:auto;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:var(--fs-2);min-width:0}
+.wb-src.old span{color:#e8c547}
+.wb-a{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-weight:700;font-size:var(--fs-2);text-decoration:none;cursor:pointer;white-space:nowrap}
+.wb-a:hover{background:var(--surface-3)}
+.wb-a.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.wb-a.main:hover{background:var(--accent);filter:brightness(1.06)}
+.wb-a.in{color:var(--done);border-color:color-mix(in srgb,var(--done) 45%,transparent);background:transparent}
+.wb-a.off{cursor:default}
+.wb-a.fold.up svg{transform:rotate(180deg)}
+.wb-acts .dup{display:none}
+.wb-h{display:flex;align-items:baseline;gap:8px;margin-top:var(--s2)}
+.wb-h h2{margin:0;font-size:17px}.wb-h span{color:var(--muted);font-size:var(--fs-2)}
+.wb-list{display:flex;flex-direction:column;gap:6px}
+.wb-it{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.wb-it.open{border-color:var(--ring)}
+.wb-r{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;min-height:52px}
+.wb-r:hover{background:var(--soft)}
+.wb-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--muted);box-sizing:border-box}
+.wb-dot.need{background:var(--accent)}.wb-dot.wait{background:transparent;border:2px solid #e8c547}.wb-dot.done{background:var(--done)}.wb-dot.ok{background:transparent;border:2px solid var(--done)}.wb-dot.no{background:var(--ring)}
+.wb-code{flex:none;min-width:30px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.04em;padding:3px 6px;border-radius:8px;background:var(--soft);color:var(--muted)}
+.wb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wb-t b{font-weight:600;font-size:var(--fs-card);overflow-wrap:anywhere}
+.wb-t small{color:var(--muted);font-size:var(--fs-cap);overflow-wrap:anywhere}
+.wb-d{padding:2px 12px 12px 31px;display:flex;flex-direction:column;gap:10px;font-size:var(--fs-1)}
+.wb-d p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.wb-d .m,.wb-note{color:var(--muted);font-size:var(--fs-2)}
+.wb-acts{display:flex;flex-wrap:wrap;gap:8px}
+.wb-th{display:flex;flex-direction:column;gap:6px;border-left:2px solid var(--line);padding-left:10px}
+.wb-th div{font-size:var(--fs-2);overflow-wrap:anywhere;white-space:pre-wrap}.wb-th i{font-style:normal;color:var(--muted)}
+.wb-p{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-card);padding:14px;display:flex;flex-direction:column;gap:10px}
+.wb-ph{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.wb-ph .n{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wb-ph h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.wb-ph .w{color:var(--muted);font-size:var(--fs-2);overflow-wrap:anywhere}
+.wb-chat{font-size:var(--fs-cap);color:var(--muted)}.wb-chat.on{color:var(--done)}
+.wb-cnt{flex:none;display:flex;gap:14px;font-variant-numeric:tabular-nums}
+.wb-cnt span{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.wb-cnt b{font-size:22px;line-height:1.1;color:var(--ink)}
+.wb-cnt .wait b{color:#e8c547}.wb-cnt .done b{color:var(--done)}.wb-cnt .z b{color:var(--ring)}
+.wb-st{display:flex;flex-direction:column;gap:6px}
+.wb-bar{display:flex;gap:4px}.wb-bar i{flex:1;height:5px;border-radius:3px;background:var(--soft)}.wb-bar i.p{background:var(--muted)}.wb-bar i.c{background:var(--ink)}
+.wb-st span{font-size:var(--fs-2);color:var(--muted)}.wb-st span b{color:var(--ink);font-weight:600}
+.wb-bl{padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e8c547 9%,transparent);border:1px solid color-mix(in srgb,#e8c547 32%,transparent);font-size:var(--fs-1);overflow-wrap:anywhere}
+.wb-bl small{display:block;color:#e8c547;font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.wb-g{font-size:var(--fs-cap);color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:6px}
+.wb-gb{border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:6px 0;cursor:pointer}
+.wb-gb:hover{color:var(--ink)}
+@media (max-width:600px){
+  .wb-k{flex:1;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px}.wb-k b{font-size:22px}
+  .wb-src{margin-left:0;width:100%;justify-content:space-between;flex-wrap:wrap}
+  .wb-ph{flex-wrap:wrap}.wb-cnt{width:100%;gap:22px}.wb-cnt span{align-items:flex-start}
+  .wb-d{padding-left:12px}
+  .wb{padding-bottom:140px}
+  .wb-a{min-height:44px}
+  .wb-r .wb-a{width:44px;padding:0;justify-content:center}.wb-r .wb-a span{display:none}
+  .wb-acts .dup{display:inline-flex}
+}
+@media (min-width:601px) and (max-width:1099px){#viewSeg button[data-k=wb]{letter-spacing:-.4px}}
 /* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
 .sk{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sk p{margin:0;color:var(--muted);line-height:1.35}
@@ -2228,7 +2297,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="4c046384d0"</script>
+<script>window.LIFEOS_BUILD="48b84d8801"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -2385,7 +2454,7 @@ body.xview #view:has(.st5){max-width:1240px}.st5{gap:12px}.st5 .st4-row{gap:12px
     try {
       if (await verCheck(true)) return;
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-finance", "bot-smoke-log", "smoke-phone", "phone-acts", "bot-inbox", "bot-ops"])).data;
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-finance", "bot-smoke-log", "smoke-phone", "phone-acts", "bot-inbox", "bot-ops", "work-console"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }
@@ -5568,6 +5637,7 @@ const NAV_ICO=(()=>{const I=(d)=>'<svg viewBox="0 0 24 24" width="20" height="20
   return{home:I('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'),
     "дела":I('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>'),
     "работа":I('<rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/>'),
+    wb:I('<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M7.5 9.8h.01M12 9.8h.01M16.5 9.8h.01M7.5 14.5h9"/>'),
     scen:I('<path d="M5 20V5"/><path d="M5 5h11l-2 3.5 2 3.5H5"/>'),
     habits:I('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4h-4"/><path d="m9 12 2 2 4-4"/>'),
     stats:I('<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="15.5" y="4.5" width="3" height="12.5" rx="1"/>'),
@@ -6163,7 +6233,7 @@ function habitTasks(){
     S.tasks.push(t)});
   return ch}
 /* ---------- вкладки Beta 2.0 ---------- */
-const VIEWS_NAV=[["home","Главная"],["дела","Дела"],["работа","Работа"],["scen","Сценарии"],["habits","Привычки"],["stats","Итоги"],["map","Карта"]];
+const VIEWS_NAV=[["home","Главная"],["дела","Дела"],["работа","Работа"],["wb","Работа бета"],["scen","Сценарии"],["habits","Привычки"],["stats","Итоги"],["map","Карта"]];
 const _I=(d)=>'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 const ENV_ICO={list:_I('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),kanban:_I('<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>'),
  timeline:_I('<path d="M12 3v18M12 7h7M12 14h-7M12 19h5"/>'),calendar:_I('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')};
@@ -10110,7 +10180,7 @@ document.addEventListener("keydown",(e)=>{if(e.key!=="Escape"||!document.body.cl
 addEventListener("resize",()=>{if(UI.open&&(!!document.getElementById("peek")!==tpeekNeed()||document.body.classList.contains("lnpk")))render()});
 /* ---------- 08.12 · телефон: нижняя панель (Главная, Дела, Работа, Привычки, «Ещё») и круглая «＋» ----------
    На компьютере и планшете всё как раньше: «Ещё» и «＋» спрятаны стилями (theme.css, max-width:600px). */
-const TAB_MORE=["scen","stats","map"];
+const TAB_MORE=["wb","scen","stats","map"];   /* 25.12: «Работа бета» на телефоне живёт в «Ещё» */
 function tabMore(onT){
   const vs=document.getElementById("viewSeg");if(!vs)return;
   [...vs.children].forEach((b,i)=>{const k=VIEWS_NAV[i]&&VIEWS_NAV[i][0];if(k)b.dataset.k=k});
@@ -11017,6 +11087,158 @@ function stDay(v){const w=el("section","st4 st5"),d14=statsDays(14),wk=d14.slice
   const row=el("div","st4-row");row.append(ch,stLog(wk));w.append(row,finStatsBox());
   const hd=el("div","st5-h"),ed=icoBtn("hw-edit","edit","Какие плитки показывать",16);ed.onclick=lnDo(hbPanel);hd.append(el("h3",null,"Плитки"),ed);
   const grid=el("div","hgrid"),wrap=el("div","hbwrap");renderHomeGrid(grid,ST_BANDS);wrap.appendChild(grid);w.append(hd,el("div","hbsense"),wrap);v.appendChild(w);hgWatch(grid)}
+/* ---------- 25.12 · «Работа бета»: дублёр пульта проектов (документ work-console, INTEGRATION.md п. 0.18) ----------
+   Пульт проектов — отдельная страница Claude: там Дмитрий сидит и работает сразу с несколькими чатами.
+   Здесь то же самое можно посмотреть, когда планируешь день или просто хочешь понять, что в работе:
+   что нужно от него, чего ждём от других, что готово, на каком этапе проект и что мешает сдать.
+   Отсюда можно: положить пункт в сегодняшний день или на завтра, скопировать напоминание,
+   открыть папку и чат проекта (на Mac), открыть сам пульт. Отвечать чатам и принимать работу — только в пульте.
+   Документ пишут чаты пульта, приложение его только читает. Прежняя «Работа» не тронута.
+   Всё, что пришло из документа, идёт на экран только текстом; ссылки проходят проверку (piChatUrl, piFiles, WB_URL). */
+const WB={doc:null,open:{},item:"",all:{}};
+const WB_URL=/^https:\/\/claude\.ai\/artifact\/[\w-]+$/,WB_ID=/^[\w-]{1,40}$/;
+const WB_ST={need:"нужен ты",todo:"делает чат",wait:"ждём",done:"готово, прими в пульте",ok:"принято",no:"не делаем"};
+const WB_GR=[["need","Нужен ты"],["todo","Делает чат"],["wait","Ждём других"],["done","Готово, прими в пульте"],["ok","Принято"],["no","Не делаем"]];
+const wbOk=(d)=>!!(d&&d.schema===1&&Array.isArray(d.projects)&&Array.isArray(d.items));
+{const d=read("lifeos.v4.wb");if(wbOk(d))WB.doc=d}
+const wbStr=(x,n)=>typeof x==="string"?x.slice(0,n||4000):typeof x==="number"?String(x):"";
+const wbProj=()=>WB.doc.projects.filter((p)=>p&&typeof p.id==="string"&&wbStr(p.name));
+const wbItems=(pid)=>WB.doc.items.filter((i)=>i&&typeof i.id==="string"&&wbStr(i.t)&&(!pid||i.project===pid)).sort((a,b)=>(+a.n||0)-(+b.n||0));
+const wbKind=(i)=>i.g==="todo"?(i.you===true?"need":"todo"):["wait","done","ok","no"].includes(i.g)?i.g:"todo";
+const wbMsgs=(id)=>(Array.isArray(WB.doc.msgs)?WB.doc.msgs:[]).filter((m)=>m&&m.item===id&&wbStr(m.text));
+const wbWide=()=>innerWidth>600;
+function wbWhen(ts){const d=new Date(ts);if(isNaN(d))return "";
+  const hm=pad2(d.getHours())+":"+pad2(d.getMinutes());
+  return isoOf(d)===isoOf(new Date(NOW()))?"сегодня "+hm:pad2(d.getDate())+"."+pad2(d.getMonth()+1)+" "+hm}
+const wbCount=(l)=>({need:l.filter((i)=>wbKind(i)==="need").length,todo:l.filter((i)=>i.g==="todo").length,
+  wait:l.filter((i)=>i.g==="wait").length,done:l.filter((i)=>i.g==="done"||i.g==="ok").length});
+const wbTaskId=(i)=>"wc-"+i.id;
+function wbCopy(text,ok){const done=()=>note(ok);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>note("Не удалось скопировать"));else note("Буфер недоступен")}
+/* пункт пульта → обычное дело LifeOS: сегодня или завтра. id дела постоянный, второй раз то же дело не создаётся */
+function wbToDay(i,p,tom){
+  if(!WB_ID.test(i.id))return;
+  if(byId(wbTaskId(i))){note("Это дело уже есть в LifeOS");return}
+  pushUndo();
+  const own=(S.projects||[]).find((x)=>x.type==="работа"&&String(x.name||"").toLowerCase()===wbStr(p.name).toLowerCase());
+  const t=task({id:wbTaskId(i),name:wbStr(p.name,60)+": "+wbStr(i.t,200),min:0,due:tom?dlTom():"",
+    desc:[wbStr(i.d,600),"Из пульта проектов, пункт "+i.id].filter(Boolean).join("\n\n")},
+    {type:"работа",project:own?own.id:"",status:"todo",where:"",ord:S.tasks.length});
+  t.look=1;
+  const fs=piFiles(wbStr(i.path,600)),ch=piChatUrl(p.chat);
+  if(fs.length)t.files=fs;
+  if(ch)t.chat=ch;
+  S.tasks.push(t);logA("работа бета: "+(tom?"на завтра ":"в день ")+nmq(t));save();render();
+  note((tom?"Поставил на завтра":"Добавил в сегодняшний день")+" · Cmd+Z вернёт")}
+const wbLink=(href,ic,txt,cls)=>{const a=el("a","wb-a"+(cls?" "+cls:""));a.href=href;icoTxt(a,ic,txt,15);a.onclick=(e)=>e.stopPropagation();return a};
+const wbBtn=(ic,txt,f,cls)=>{const b=icoTxt(button("wb-a"+(cls?" "+cls:"")),ic,txt,15);b.title=txt;b.setAttribute("aria-label",txt);b.onclick=(e)=>{e.stopPropagation();f()};return b};
+/* кнопка «В день»: нет дела — создаёт; есть — показывает, где оно */
+function wbDayBtn(i,p){
+  if(!WB_ID.test(i.id))return null;
+  const t=byId(wbTaskId(i));
+  if(!t)return wbBtn("sun","В день",()=>wbToDay(i,p,false),"main");
+  if(t.done)return icoTxt(el("span","wb-a in off"),"check","Сделано в LifeOS",15);
+  return wbBtn("check",t.due&&t.due>dayISO()?"В плане":"В дне",()=>{UI.view="home";UI.open=null;render()},"in")}
+function wbMeta(i,p,code){const a=[],k=wbKind(i);
+  if(code)a.push(wbStr(p.name,60));
+  if(wbStr(i.w))a.push("ролик "+wbStr(i.w,20));
+  if(wbStr(i.tc))a.push(wbStr(i.tc,30));
+  if(k==="wait"&&wbStr(i.who))a.push("ждём: "+wbStr(i.who,60));
+  if(k==="ok"&&wbStr(i.pick))a.push(wbStr(i.pick,80));
+  return a.join(" · ")}
+/* строка пункта; key — где она стоит (один и тот же пункт виден и в «Нужен ты», и в проекте) */
+function wbRow(i,p,key,code){
+  const k=wbKind(i),open=WB.item===key,w=el("div","wb-it"+(open?" open":"")),r=el("div","wb-r"),tx=el("div","wb-t");
+  w.dataset.item=i.id;r.setAttribute("role","button");r.tabIndex=0;r.setAttribute("aria-expanded",open?"true":"false");
+  r.appendChild(el("span","wb-dot "+k));
+  if(code)r.appendChild(el("span","wb-code",wbStr(p.code,4)||wbStr(p.name,2).toUpperCase()));
+  tx.appendChild(el("b",null,wbStr(i.t,300)));
+  {const m=wbMeta(i,p,code);if(m)tx.appendChild(el("small",null,m))}
+  r.appendChild(tx);
+  if(k==="need"){const b=wbDayBtn(i,p);if(b)r.appendChild(b)}
+  const tg=()=>{WB.item=open?"":key;render()};
+  r.onclick=tg;r.onkeydown=(e)=>{if(e.target===r&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tg()}};
+  w.appendChild(r);
+  if(!open)return w;
+  const d=el("div","wb-d");
+  if(wbStr(i.d))d.appendChild(el("p",null,wbStr(i.d,4000)));
+  {const a=[];if(wbStr(i.src))a.push("Откуда: "+wbStr(i.src,120));if(+i.att)a.push("ролик или картинки лежат в пульте");
+    if(a.length)d.appendChild(el("div","m",a.join(" · ")))}
+  const ms=wbMsgs(i.id);
+  if(ms.length){const th=el("div","wb-th");
+    ms.slice(-3).forEach((m)=>{const x=el("div");x.append(el("i",null,wbStr(m.by,30)+" · "+wbWhen(m.at)+" "),document.createTextNode(wbStr(m.text,1200)));th.appendChild(x)});
+    if(ms.length>3)th.appendChild(el("div","m","ещё "+(ms.length-3)+" в пульте"));
+    d.appendChild(th)}
+  const acts=el("div","wb-acts"),t=byId(wbTaskId(i)),live=k==="need"||k==="todo"||k==="wait";
+  if(live){const b=wbDayBtn(i,p);if(b){if(k==="need")b.classList.add("dup");acts.appendChild(b)}}
+  if(live&&!t&&WB_ID.test(i.id))acts.appendChild(wbBtn("calPlus","На завтра",()=>wbToDay(i,p,true)));
+  if(wbStr(i.copy))acts.appendChild(wbBtn("copy","Скопировать напоминание"+(wbStr(i.to)?" "+wbStr(i.to,30):""),()=>wbCopy(wbStr(i.copy,2000),"Напоминание скопировано")));
+  if(wbWide()){const fs=piFiles(wbStr(i.path,600));
+    if(fs.length)acts.appendChild(wbLink("lifeos-finder://show?p="+encodeURIComponent(fs[0]),"folder","Показать в Finder"))}
+  if(acts.children.length)d.appendChild(acts);
+  if(k==="done"||k==="need"&&!wbStr(i.d))d.appendChild(el("div","m",k==="done"?"Принять или вернуть в работу можно в пульте.":"Ответить чату можно в пульте."));
+  w.appendChild(d);return w}
+function wbChatLine(p){const s=el("span","wb-chat"),at=p.seen?wbWhen(p.seen):"";
+  if(p.live===true){s.classList.add("on");s.textContent="чат на связи"+(at?" · обновил "+at:"")}
+  else s.textContent=(piChatUrl(p.chat)?"чат не подключён к пульту":"чата нет")+(at?" · данные на "+at:"");
+  return s}
+function wbProject(p){
+  const l=wbItems(p.id),c=wbCount(l),open=!!WB.open[p.id],w=el("section","wb-p"),h=el("div","wb-ph"),n=el("div","n"),cnt=el("div","wb-cnt");
+  w.dataset.project=p.id;h.setAttribute("role","button");h.tabIndex=0;h.setAttribute("aria-expanded",open?"true":"false");
+  n.append(el("h3",null,wbStr(p.name,80)));
+  if(wbStr(p.what))n.appendChild(el("span","w",wbStr(p.what,200)));
+  n.appendChild(wbChatLine(p));
+  [["todo","надо",""],["wait","ждём","wait"],["done","готово","done"]].forEach(([k,lab,cls])=>{const s=el("span",(cls+(c[k]?"":" z")).trim());s.append(el("b",null,String(c[k])),document.createTextNode(lab));cnt.appendChild(s)});
+  h.append(n,cnt);
+  const tg=()=>{WB.open[p.id]=!open;render()};
+  h.onclick=tg;h.onkeydown=(e)=>{if(e.target===h&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tg()}};
+  w.appendChild(h);
+  const st=Array.isArray(p.stages)?p.stages.map((x)=>wbStr(x,60)).filter(Boolean).slice(0,12):[];
+  if(st.length){const cur=Math.max(0,Math.min(st.length-1,+p.stage||0)),b=el("div","wb-st"),bar=el("div","wb-bar"),cap=el("span");
+    st.forEach((x,k)=>bar.appendChild(el("i",k<cur?"p":k===cur?"c":"")));
+    cap.append(document.createTextNode("этап "+(cur+1)+" из "+st.length+" · "),el("b",null,st[cur]));b.append(bar,cap);w.appendChild(b)}
+  if(wbStr(p.block)){const b=el("div","wb-bl");b.append(el("small",null,"Мешает сдать"),document.createTextNode(wbStr(p.block,400)));w.appendChild(b)}
+  const foot=el("div","wb-acts");
+  foot.appendChild(wbBtn("chev",open?"Свернуть":"Пункты · "+l.filter((i)=>i.g!=="no").length,tg,"fold"+(open?" up":"")));
+  if(wbWide()){const fs=piFiles(wbStr(p.dir,600)),ch=piChatUrl(p.chat);
+    if(fs.length)foot.appendChild(wbLink("lifeos-finder://show?p="+encodeURIComponent(fs[0]),"folder","Папка"));
+    if(ch)foot.appendChild(wbLink(ch,"chat","Открыть чат"))}
+  w.appendChild(foot);
+  if(!open)return w;
+  if(!l.length)w.appendChild(el("div","wb-note","Пунктов пока нет."));
+  WB_GR.forEach(([k,label])=>{const g=l.filter((i)=>wbKind(i)===k);if(!g.length)return;
+    const fold=(k==="ok"||k==="no")&&!WB.all[p.id+":"+k];
+    const gh=el("div","wb-g");
+    if(k==="ok"||k==="no"){const b=button("wb-gb",label+" · "+g.length+(fold?" · показать":" · скрыть"));b.onclick=()=>{WB.all[p.id+":"+k]=fold;render()};gh.appendChild(b)}
+    else gh.textContent=label+" · "+g.length;
+    w.appendChild(gh);
+    if(fold)return;
+    const box=el("div","wb-list");g.forEach((i)=>box.appendChild(wbRow(i,p,"p:"+i.id,false)));w.appendChild(box)});
+  return w}
+function renderWorkBeta(v){
+  const w=el("div","wb");v.appendChild(w);
+  if(!wbOk(WB.doc)){w.appendChild(el("div","empty","Пульт проектов ещё не прислал данные. Они появятся здесь, когда чат любого проекта обновит пульт."));return}
+  const ps=wbProj(),all=wbItems().filter((i)=>ps.some((p)=>p.id===i.project)),c=wbCount(all),top=el("div","wb-top");
+  [["need","Нужен ты"],["wait","Ждём других"],["done","Готово"]].forEach(([k,lab])=>{const b=el("div","wb-k "+k+(c[k]?"":" z"));b.append(el("b",null,String(c[k])),el("span",null,lab));top.appendChild(b)});
+  const src=el("div","wb-src"),old=NOW()-(+WB.doc.updatedAt||0)>864e5;
+  if(old)src.classList.add("old");
+  src.appendChild(el("span",null,"Данные пульта: "+(wbWhen(+WB.doc.updatedAt)||"время не указано")+(old?" · давно не обновлялись":"")));
+  if(WB_URL.test(WB.doc.url||"")){const a=wbLink(WB.doc.url,"toRight","Открыть пульт");a.target="_blank";a.rel="noopener";src.appendChild(a)}
+  top.appendChild(src);w.appendChild(top);
+  const need=all.filter((i)=>wbKind(i)==="need"),hn=el("div","wb-h");
+  hn.append(el("h2",null,"Нужен ты"),el("span",null,need.length?need.length+" "+plRu(need.length,["пункт","пункта","пунктов"]):"сейчас ничего"));w.appendChild(hn);
+  if(need.length){const box=el("div","wb-list");
+    ps.forEach((p)=>need.filter((i)=>i.project===p.id).forEach((i)=>box.appendChild(wbRow(i,p,"n:"+i.id,true))));w.appendChild(box)}
+  else w.appendChild(el("div","wb-note","От тебя ничего не ждут. Что в работе и чего ждём от других, видно в проектах ниже."));
+  const hp=el("div","wb-h");hp.append(el("h2",null,"Проекты"),el("span",null,String(ps.length)));w.appendChild(hp);
+  ps.forEach((p)=>w.appendChild(wbProject(p)));
+  w.appendChild(el("div","wb-note","Это дублёр для просмотра. Ответить чату, принять работу и посмотреть ролик можно в пульте."))}
+/* документ приходит из облака; последний удачный лежит в памяти браузера, чтобы экран не был пустым без связи */
+async function wbInit(){
+  try{const db=await window.claude?.use("db");if(!db)return;
+    db.collection().doc("work-console").onSnapshot((snap)=>{if(!(snap&&snap.exists))return;const d=snap.data();if(!wbOk(d))return;
+      WB.doc=d;write("lifeos.v4.wb",d);if(UI.view==="wb")render()})}catch{}}
+if(window.claude)setTimeout(wbInit,0);
 /* ---------- 13.12 · копии данных на этом компьютере ----------
    Раз в день, при первой загрузке, состояние как есть (до разовых переделок при старте) кладётся в
    localStorage «lifeos.v4.bak.ГГГГ-ММ-ДД»; хранятся 3 последние. Переделки данных (флажки вида S.rtHab) остаются там, где были.
@@ -11052,7 +11274,7 @@ async function restoreBackup(k){const raw=localStorage.getItem(k),s=parseState(r
   location.reload();return true}
 function restoreOpen(x,y){const list=backupList();if(!list.length){note("Копий пока нет");return}
   popup(x,y,list.map((c)=>[c.name+" · задач: "+c.n,()=>{if(confirm("Восстановить копию «"+c.name+"» (задач: "+c.n+")? Текущее состояние отложится в «До восстановления»."))restoreBackup(c.k)}]))}
-const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage};
+const VIEWS={home:renderHome,habits:renderHabits,stats:renderStats,plan:renderPlan,scen:renderScenTabs,map:renderMap,prog:renderProgPage,wb:renderWorkBeta};
 function boot(){
   const v1=read(V1);
   if(!v1){document.getElementById("view").innerHTML=

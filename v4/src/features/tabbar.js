@@ -1,6 +1,6 @@
 /* ---------- 08.12 · телефон: нижняя панель (Главная, Дела, Работа, Привычки, «Ещё») и круглая «＋» ----------
    На компьютере и планшете всё как раньше: «Ещё» и «＋» спрятаны стилями (theme.css, max-width:600px). */
-const TAB_MORE=["scen","stats","map"];
+const TAB_MORE=["wb","scen","stats","map"];   /* 25.12: «Работа бета» на телефоне живёт в «Ещё» */
 function tabMore(onT){
   const vs=document.getElementById("viewSeg");if(!vs)return;
   [...vs.children].forEach((b,i)=>{const k=VIEWS_NAV[i]&&VIEWS_NAV[i][0];if(k)b.dataset.k=k});

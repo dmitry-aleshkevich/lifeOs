@@ -10,6 +10,7 @@ const NAV_ICO=(()=>{const I=(d)=>'<svg viewBox="0 0 24 24" width="20" height="20
   return{home:I('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>'),
     "дела":I('<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>'),
     "работа":I('<rect x="3.5" y="7.5" width="17" height="12" rx="3"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/>'),
+    wb:I('<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M7.5 9.8h.01M12 9.8h.01M16.5 9.8h.01M7.5 14.5h9"/>'),
     scen:I('<path d="M5 20V5"/><path d="M5 5h11l-2 3.5 2 3.5H5"/>'),
     habits:I('<path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4.5v4h-4"/><path d="m9 12 2 2 4-4"/>'),
     stats:I('<path d="M4 20h16"/><rect x="5.5" y="12" width="3" height="5" rx="1"/><rect x="10.5" y="8" width="3" height="9" rx="1"/><rect x="15.5" y="4.5" width="3" height="12.5" rx="1"/>'),
