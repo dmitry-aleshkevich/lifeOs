@@ -5,6 +5,7 @@ const WINDOW_MS = 8000;
 const MIN_RANGE = 10;  // дБ: голос громче фона меньше чем на 10 дБ — паузы не различить
 const SAME_VOICE = 10; // тише самой громкой речи не больше чем на 10 дБ — похоже, это снова он, а не голоса вокруг
 const BLIP_MS = 100;   // щелчок короче этого — не речь
+const WINDOW_HALF_MS = 40; // громкость измерена за последние 85 мс, её середина — чуть раньше
 const FLOOR_DB = -75;  // первые мгновения микрофон отдаёт нули, они не должны сдвигать черту
 const QUIET_DB = -55;  // тише этого — просто тихая комната, речи нет
 export function createVad() {
@@ -14,6 +15,10 @@ export function createVad() {
     let run = 0, end = before;
     for (const f of frames) { run = f.db > edge ? run + f.ms : 0; if (run >= BLIP_MS) end = Math.max(end, f.end); }
     return end;
+  };
+  const quietest = (from, to) => { // самое тихое место между from и to: там фразу можно разделить, не разрезав слово
+    const near = frames.filter((f) => f.end >= from && f.end <= to), sum = near.map((f, i) => (near[i - 1] ?? f).db + 2 * f.db + (near[i + 1] ?? f).db);
+    return near.length ? near.at(sum.lastIndexOf(Math.min(...sum))).end - WINDOW_HALF_MS : to;
   };
   return (db, ms) => {
     now += ms;
@@ -30,6 +35,6 @@ export function createVad() {
     }
     // now — мс от начала записи. Когда кончилось (0 — ещё не было): heard — любая речь, даже тихий конец фразы; voice — уверенный голос, громче шума вокруг;
     // loud — звук, такой же громкий, как сама речь. quiet — в комнате тихо; clear — голос отличим от фона
-    return { now, heard, voice, loud, quiet, clear, range, low, high };
+    return { now, heard, voice, loud, quiet, clear, range, low, high, quietest };
   };
 }

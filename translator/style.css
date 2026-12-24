@@ -5,6 +5,7 @@
   --live: #ea6530; --on-live: #fff; --err: #ff9184;
   --a: #2f6fe0; --on-a: #fff; --b: #f1f4f3; --on-b: #101212;
   --say-a: #234a8e; --say-b: #f1f4f3; /* фразы спокойнее кнопок: на них долго смотрят */
+  --big: clamp(24px, 7vw, 28px); /* последняя фраза: один размер, пока она растёт и когда закончена */
   color-scheme: dark;
 }
 .s0, .msg.a { --side: var(--a); --on: var(--on-a); }
@@ -90,9 +91,11 @@ svg { display: block; }
 .aside .keys { opacity: 0; pointer-events: none; }
 
 /* ---------- разговор ---------- */
-#chat { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: calc(14px + env(safe-area-inset-top)) 12px 10px; }
-#chat::before { content: ""; margin-top: auto; } /* мало фраз — прижимаем к кнопкам */
+#chat { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: calc(14px + env(safe-area-inset-top)) 12px 18px; }
+#chat::after { content: ""; flex: none; height: var(--room, 0px); margin-top: -8px; } /* запас снизу: фраза растёт вниз, а начало стоит на месте */
 #table.one::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: calc(14px + env(safe-area-inset-top)); background: linear-gradient(var(--ground) 45%, transparent); pointer-events: none; }
+/* длинная фраза уходит за нижний край: растворяется, а не упирается в кнопки */
+#table.one::after { content: ""; z-index: 1; grid-area: 1 / 1 / 2 / 4; align-self: end; height: 18px; margin: 0 -12px; background: linear-gradient(transparent, var(--ground) 85%); pointer-events: none; }
 #talk, #draft, #status { display: flex; flex-direction: column; gap: 8px; }
 #talk:empty, #draft:empty, #status:empty { display: none; }
 .msg { align-self: flex-start; max-width: 93%; padding: 11px 16px; border-radius: 24px 24px 24px 8px; background: var(--side); color: var(--on); }
@@ -103,7 +106,9 @@ svg { display: block; }
 .foot { display: flex; align-items: flex-end; gap: 6px; margin-top: 4px; }
 .foot .sub { flex: 1; min-width: 0; }
 .say { flex: none; width: 44px; height: 40px; margin: -10px -12px -9px 0; display: grid; place-items: center; color: color-mix(in srgb, var(--on) 64%, var(--side)); }
-#draft .own, #chat:not(:has(#draft .msg, #status .now)) #talk .msg:last-child .own { font-size: var(--big); line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
+/* последняя фраза крупно и во всю ширину с первого слова: иначе короткое начало сдвигалось бы, когда допишется остальное */
+.msg.now, #draft .msg, #chat:not(:has(#draft .msg, #status .msg)) #talk .msg:last-child { width: 93%; }
+#draft .own, #chat:not(:has(#draft .msg, #status .msg)) #talk .msg:last-child .own { font-size: var(--big); line-height: 1.22; font-weight: 700; letter-spacing: -.01em; }
 .foot .dots { flex: none; width: 44px; height: 40px; margin: -10px -12px -9px 0; justify-content: center; align-items: center; gap: 4px; }
 .word { animation: word .45s ease both; }
 @keyframes word { from { opacity: 0; } }
@@ -127,14 +132,13 @@ svg { display: block; }
 /* у верхнего края айфон размывает полосу под часами, она выше самого выреза — отступаем с запасом */
 #table .half.flip { order: 1; transform: rotate(180deg); padding-bottom: calc(12px + env(safe-area-inset-top) * 1.7); border-radius: 32px 32px 0 0; }
 .half.open { flex-grow: 2.6; }
-.text { flex: 1; min-height: 0; display: flex; overflow-y: auto; text-align: center; }
-.text > div { margin: auto; width: 100%; }
+.text { flex: 1; min-height: 0; overflow-y: auto; padding: 0 6px; } /* с начала строки и сверху вниз: дописанные слова не двигают прежние */
 .text p { overflow-wrap: anywhere; white-space: pre-wrap; }
-.half .own { font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
+.half .own { font-size: 30px; line-height: 1.22; font-weight: 700; letter-spacing: -.01em; }
 .half .sub { margin-top: 10px; color: var(--muted); font-size: 16px; }
-.mini .own { font-weight: 500 !important; }
-.mini .sub, .note:empty { display: none; }
-.note { text-align: center; color: var(--muted); font-size: 18px; }
+.mini .own { font-weight: 500; line-height: 1.35; letter-spacing: 0; }
+.mini .sub { display: none; }
+.note { min-height: 24px; text-align: center; color: var(--muted); font-size: 18px; line-height: 24px; } /* место есть всегда: строка появилась — текст не сдвинулся */
 .note.error { color: var(--err); }
 #table:not(.one) .mic:disabled:not(.wait) { background: color-mix(in srgb, var(--raised) 45%, var(--block)); }
 #table:not(.one) :is(.keys, .play) { width: 60px; height: 56px; border-radius: 28px; background: var(--raised); }
@@ -146,7 +150,6 @@ svg { display: block; }
 .logo g { stroke: var(--live); }
 .hello { flex: 1; display: grid; place-items: center; padding: 16px 0; }
 #status:has(.hello) { flex: 1 0 auto; justify-content: flex-end; }
-#chat:has(.hello)::before { display: none; }
 
 /* ---------- переключение «сплита»: половины сходятся от своих краёв, назад — разговор и кнопки проявляются ---------- */
 #table:not(.one) .half { animation: from-below .34s cubic-bezier(.2,.8,.2,1); }

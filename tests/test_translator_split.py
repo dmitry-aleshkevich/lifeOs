@@ -13,7 +13,8 @@ with sync_playwright() as p:
     assert abs(h(0) - h(1)) < 60 and "flip" in pg.get_attribute(".half.s1", "class") and pg.inner_text(".s0 .mic") == "Говорить" and pg.inner_text(".s1 .mic") == "Nói"
     tap(0); assert pg.is_disabled(".s1 .mic") and pg.is_disabled(".s1 .keys"); ev("voice(true)"); wait(1200); ev("voice(false)")
     pg.wait_for_function("document.querySelector('.s1 .own').textContent.startsWith('Ngày mai')"); assert pg.locator(".s0 .mic.rec").count() == 1; shot("7-split-draft")
-    pg.wait_for_selector(".s1.open"); wait(400); assert h(1) > h(0) * 1.8; shot("8-split-read")
+    pg.wait_for_selector(".s1.open"); assert pg.locator(".s0 .mic.rec").count() == 1, "половина собеседника раскрывается с первых слов, а не в конце"
+    idle(); wait(400); assert h(1) > h(0) * 1.8; shot("8-split-read")
     wait(700); hold(1); ev("voice(true)"); wait(700); pg.mouse.up(); ev("voice(false)"); pg.wait_for_selector(".s0.open"); assert last()["from"] == "vi"
     wait(400); pg.click(".s0 .text"); assert pg.locator(".open").count() == 0
     # собеседник пишет: он становится нижней стороной, перевод повёрнут ко мне

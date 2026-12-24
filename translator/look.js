@@ -30,17 +30,23 @@ export function el(tag, cls, text) {
 export const calm = matchMedia('(prefers-reduced-motion: reduce)'); // в телефоне включено «Уменьшение движения»
 export const put = (node, text, lang) => { node.textContent = text; node.lang = lang; };
 
-/** Черновик растёт: прежние слова стоят на месте, новые проявляются. */
-export function grow(node, text, lang, before = '') {
-  const parts = (s) => [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(s)].map((x) => x.segment);
-  const a = parts(before), b = parts(text);
+/** Текст растёт: показанные слова стоят на месте, новые проявляются в конце. Изменилось начало — меняется только то, что отличается. */
+export function grow(node, text, lang) {
+  const old = node.textContent, words = [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(text)];
   let same = 0;
-  while (same < a.length && a[same] === b[same]) same++;
-  put(node, b.slice(0, same).join(''), lang);
-  b.slice(same).forEach((word, i) => {
-    const w = el('span', 'word', word);
-    w.style.animationDelay = `${Math.min(i * 28, 420)}ms`;
-    node.append(w);
+  while (same < old.length && old[same] === text[same]) same++;
+  const next = same === text.length ? text.length : words.findLast((w) => w.index <= same)?.index ?? 0; // слово целиком: либо прежнее, либо новое
+  let left = next;
+  for (const part of [...node.childNodes]) {
+    const size = part.textContent.length;
+    if (!left) part.remove(); else if (size > left) part.textContent = part.textContent.slice(0, left);
+    left = Math.max(0, left - size);
+  }
+  node.lang = lang;
+  words.filter((w) => w.index >= next).forEach(({ segment }, i) => {
+    const word = el('span', 'word', segment);
+    word.style.animationDelay = `${Math.min(i * 28, 420)}ms`;
+    node.append(word);
   });
 }
 

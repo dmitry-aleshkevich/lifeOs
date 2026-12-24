@@ -1,10 +1,10 @@
-import { UI, LANGS } from './strings.js?v=4';
-import { log, buildReport } from './report.js?v=4';
-import { createTurn } from './turn.js?v=4';
-import { prepare, attach } from './capture.js?v=4';
-import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=4';
+import { UI, LANGS } from './strings.js?v=5';
+import { log, buildReport } from './report.js?v=5';
+import { createTurn } from './turn.js?v=5';
+import { prepare, attach } from './capture.js?v=5';
+import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=5';
 
-const VERSION = '2026-12-24.1';
+const VERSION = '2026-12-24.2';
 const MAX_SECONDS = 120;
 const HOLD_MS = 400;
 const TALK_GAP = 2 * 3600_000; // молчали дольше двух часов — это новый разговор, прежний остаётся в «Ленте»
@@ -24,6 +24,7 @@ let history = load('history', []);
 let split = load('split', false);
 let voiceOn = load('autoVoice', false); // 24.12: вслух — только если включить
 let rec = null, take = null, ctx = null, playing = null, playToken = 0;
+let phrase = 0; // номер фразы: у каждой своё место на экране и свой размер текста, пока она растёт, они не меняются
 log('open', { v: VERSION });
 
 // ---------- половины ----------
@@ -37,19 +38,20 @@ const halves = [0, 1].map((side) => {
   const q = (s) => root.querySelector(s);
   const h = { root, text: q('.text'), own: q('.own'), sub: q('.sub'), note: q('.note'), mic: q('.mic'), micIcon: q('.disc i'), micText: q('.mic span'), time: q('.time'), wave: wave(q('canvas')), keys: q('.keys'), play: q('.play') };
   $('table').append(root);
-  new ResizeObserver(() => fit(h)).observe(h.text);
+  new ResizeObserver(() => { if (split) fit(h); }).observe(h.text);
   h.text.onclick = () => { if (S.mode === 'idle' && S.message) { S.reader = S.reader === null ? side : null; render(); } };
   h.keys.onclick = (e) => { if (S.mode === 'recording') cancelRecording(); else if (!late(side, e)) openComposer(side); };
   h.play.onclick = () => { if (S.mode === 'idle' && S.message) speak(S.message); };
   bindMic(h.mic, side);
   return h;
 });
-function fit(h) { // текст как можно крупнее; не влез — прокрутка
-  const open = h.root.classList.contains('open'), mini = h.root.classList.contains('mini');
-  for (let size = mini ? 20 : open ? 46 : 32; size >= 18; size -= 2) {
-    h.own.style.fontSize = `${size}px`;
-    if (h.text.scrollHeight <= h.text.clientHeight + 1) break;
-  }
+const SIZES = { open: [30, 22], even: [30, 22], mini: [18] }, SHARE = { open: 2.6 / 3.6, even: 1 / 2, mini: 1 / 3.6 }; // доли — как flex-grow в style.css
+function fit(h) { // крупно, а перевод не влез — один раз мельче, дальше прокрутка. Обратно не увеличиваем: фразу уже читают
+  const kind = ['open', 'mini'].find((x) => h.root.classList.contains(x)) ?? 'even', key = `${h.phrase} ${kind} ${innerWidth}x${innerHeight}`;
+  if (h.key !== key) Object.assign(h, { key, step: 0 });
+  // половина раскрывается плавно, а размер текста нужен сразу для раскрытой
+  const both = halves[0].root.offsetHeight + halves[1].root.offsetHeight, room = h.text.clientHeight + both * SHARE[kind] - h.root.offsetHeight;
+  while (h.own.style.fontSize = `${SIZES[kind][h.step]}px`, h.step < SIZES[kind].length - 1 && h.own.offsetHeight > room + 1) h.step++;
 }
 const pen = el('canvas').getContext('2d');
 function sizeNames() { // ширина названий языков — чтобы оба поместились в кнопки одним размером
@@ -79,8 +81,11 @@ function render() {
     h.root.lang = langs[side];
     const same = m && (side === m.from);
     const hint = !m && !working && !S.error; // разговора ещё нет: каждому — подсказка на его языке
-    put(h.own, m ? (same ? m.original : m.translation) : hint ? ui.hint : '', m ? (same ? m.source : m.target) : langs[side]);
-    put(h.sub, m ? (same ? m.translation : m.original) : hint ? ui.after : '', m ? (same ? m.target : m.source) : langs[side]);
+    const next = h.phrase !== phrase && (S.draft || !working); // прежняя фраза стоит нетронутой, пока у новой не появились слова: её ещё могут читать
+    if (next) h.phrase = phrase;
+    const set = S.draft || !next ? grow : put; // показанное стоит, новое проявляется в конце
+    set(h.own, m ? (same ? m.original : m.translation) : hint ? ui.hint : '', m ? (same ? m.source : m.target) : langs[side]);
+    set(h.sub, m ? (same ? m.translation : m.original) : hint ? ui.after : '', m ? (same ? m.target : m.source) : langs[side]);
     let note = '';
     if (S.error) note = side === 0 ? S.error : S.active === 1 ? ui.retry : '';
     if (working) note = status(side);
@@ -100,9 +105,10 @@ function render() {
     h.play.disabled = working;
     h.play.setAttribute('aria-label', 'Повторить вслух');
     if (split) fit(h);
-    if (S.mode === 'starting' || S.mode === 'typing') h.text.scrollTop = 0; // новая фраза появится с начала
+    if (next) h.text.scrollTop = 0;
+    if (S.draft && S.reader === 1 - side) h.text.scrollTop = h.text.scrollHeight; // говорящему важны последние слова: верно ли расслышано
   });
-  if (split) placed = null; else renderChat();
+  if (split) place = null; else renderChat();
   setIcon($('voice').firstElementChild, voiceOn ? 'sound' : 'mute');
   $('voice').setAttribute('aria-pressed', voiceOn);
   $('split').setAttribute('aria-pressed', split);
@@ -112,24 +118,26 @@ function render() {
 
 // ---------- разговор на одном экране ----------
 const dots = () => { const d = el('span', 'dots'); d.append(el('i'), el('i'), el('i')); return d; };
-function bubble(m, before) { // before — что из перевода уже было на экране: только у черновика
+function bubble(m, live = false) { // live — фраза ещё растёт
   const box = el('article', `msg ${m.side}`), translation = el('p', 'own'), foot = el('div', 'foot'), original = el('p', 'sub');
-  if (before === undefined) put(translation, m.translation, m.target); else grow(translation, m.translation, m.target, before);
-  put(original, m.original, m.source);
   original.dir = translation.dir = 'auto';
-  const n = m.translation.length;
-  translation.style.setProperty('--big', `${n <= 50 ? 34 : n <= 150 ? 29 : n <= 350 ? 24 : 20}px`); // последняя фраза — крупно
   foot.append(original);
-  if (before === undefined) {
+  if (live) foot.append(dots()); // точки на месте кнопки, чтобы потом ничего не сдвинулось
+  else {
     const play = el('button', 'say');
     play.type = 'button';
     play.innerHTML = ICONS.say;
     play.setAttribute('aria-label', 'Озвучить');
     play.onclick = () => { if (S.mode === 'idle') speak(m); };
     foot.append(play);
-  } else foot.append(dots()); // фраза ещё растёт: точки на месте кнопки, чтобы потом ничего не сдвинулось
+  }
   box.append(translation, foot); // сначала перевод: длинную фразу читают с него
+  write(box, m, live ? grow : put);
   return box;
+}
+function write(box, m, how = grow) {
+  how(box.querySelector('.own'), m.translation, m.target);
+  how(box.querySelector('.sub'), m.original, m.source);
 }
 function currentTalk() {
   let next = Date.now(), from = history.length;
@@ -138,47 +146,75 @@ function currentTalk() {
 }
 const lastPhrase = () => { const m = currentTalk().at(-1); return m && langs.includes(m.source) && langs.includes(m.target) ? { from: m.side === 'b' ? 1 : 0, ...m } : null; };
 let drawn = null, shown = null; // какой разговор уже нарисован; какой черновик сейчас на экране
-let placed = null, stage = ''; // куда мы сами прокрутили разговор и что тогда было на экране
-const phrases = () => [...document.querySelectorAll('#talk .msg, #draft .msg')].map((e) => e.getBoundingClientRect().top);
+let place = null;               // место фразы, которую сейчас говорят или читают: phrase — её номер, at — где она в разговоре, top — куда прокручен разговор
+const rows = () => [...document.querySelectorAll('#talk .msg, #draft .msg')];
+/* Фраза стоит на месте и растёт вниз: собеседник читает начало, пока говорят конец. Новая встаёт в верхней трети, над ней — столько прежних, сколько там помещается.
+   Не влезла до низа — один раз поднимаем её к верхнему краю. Дальше листают пальцем, сам экран больше не двигается. */
 function renderChat() {
-  const list = currentTalk(), key = `${list.length} ${list.at(-1)?.at}`, chat = $('chat'), box = $('status'), was = phrases(), first = placed === null;
-  const grows = shown && (S.draft || key !== drawn); // черновик подрос или стал готовой фразой
-  if (key !== drawn) { drawn = key; $('talk').replaceChildren(...list.map((m) => bubble(m))); }
-  if (S.draft !== shown) $('draft').replaceChildren(...(S.draft ? [bubble(S.draft, S.mode === 'idle' ? undefined : shown?.translation ?? '')] : []));
-  shown = S.draft;
-  const note = (side, cls, ...parts) => { // строка вместо фразы: подсказка, «Слушаю…», ошибка
+  const list = currentTalk(), key = `${list.length} ${list.at(-1)?.at}`, chat = $('chat'), box = $('status'), parts = [$('talk'), $('draft'), box];
+  const was = rows().map((e) => e.getBoundingClientRect().top), first = place === null, old = $('draft').firstElementChild;
+  parts.forEach((x) => x.getAnimations().forEach((a) => a.cancel())); // место считаем без незаконченного движения
+  if (key !== drawn) {
+    drawn = key;
+    $('talk').replaceChildren(...list.map((m) => bubble(m)));
+    if (old && !S.draft && list.length) { // черновик стал готовой фразой: его слова переносим как есть (Safari иначе чуть сдвигает буквы), последние проявляются
+      const last = $('talk').lastElementChild;
+      for (const part of ['.own', '.sub']) last.querySelector(part).replaceChildren(...[...old.querySelector(part).childNodes].map((word) => Object.assign(word, { className: '' })));
+      write(last, list.at(-1));
+    }
+  }
+  if (S.draft !== shown) {
+    if (S.draft && old && S.mode !== 'idle') write(old, S.draft); else $('draft').replaceChildren(...(S.draft ? [bubble(S.draft, S.mode !== 'idle')] : []));
+    shown = S.draft;
+  }
+  const note = (side, cls, ...content) => { // строка вместо фразы: подсказка, «Слушаю…», ошибка
     const p = el('div', `msg ${side ? 'b' : 'a'} ${cls}`);
     p.lang = langs[side];
-    p.append(...parts.map((x, i) => { if (typeof x !== 'string') return x; const line = el('p', i ? 'sub' : 'own', x); line.dir = 'auto'; return line; }));
+    p.append(...content.map((x, i) => { if (typeof x !== 'string') return x; const line = el('p', i ? 'sub' : 'own', x); line.dir = 'auto'; return line; }));
     return p;
   };
-  const lines = [];
+  const lines = [], hello = !list.length && !S.draft && !S.error && S.mode === 'idle';
   if (S.mode !== 'idle' && S.mode !== 'typing') { if (!S.draft) lines.push(note(S.active, 'now', ...[S.mode === 'starting' ? '' : status(S.active).replace('…', '')].filter(Boolean), dots())); }
   else if (S.error) lines.push(...(S.active === 1 ? [note(1, 'error', UI[langs[1]].retry)] : []), note(0, 'error', S.error));
-  else if (!list.length && !S.draft) { // начало разговора: каждому — подсказка на его языке, над его кнопкой
+  else if (hello) { // начало разговора: каждому — подсказка на его языке, над его кнопкой
     const logo = el('div', 'hello');
     logo.innerHTML = LOGO;
     lines.push(logo, ...[1, 0].map((side) => note(side, 'hint', UI[langs[side]].hint, UI[langs[side]].after)));
   }
   box.replaceChildren(...lines);
-  // длинную фразу показываем с начала; если её уже листают — не возвращаем
-  const before = stage;
-  stage = [key, Boolean(S.draft), box.textContent].join('|');
-  if (first || (grows ? Math.abs(chat.scrollTop - placed) < 8 : stage !== before)) {
-    const top = S.draft ? $('draft') : lines.length ? box : $('talk').lastElementChild;
-    chat.scrollTop = top ? top.offsetTop - chat.offsetTop - parseFloat(getComputedStyle(chat).paddingTop) : 0; // ниже часов
-    placed = chat.scrollTop;
+
+  const css = getComputedStyle(chat), pad = parseFloat(css.paddingTop), view = chat.clientHeight, all = [...rows(), ...lines];
+  const top = (e) => e.offsetTop - chat.offsetTop - pad, bottom = (e) => top(e) + pad + e.offsetHeight + parseFloat(css.paddingBottom);
+  const now = all[S.draft ? rows().length - 1 : lines.length ? all.length - lines.length : all.length - 1];
+  if (hello || !now) {
+    place = { phrase, at: 0, top: 0 };
+    chat.style.removeProperty('--room');
+    chat.scrollTop = 0;
   }
-  // фраза подросла или добавилась новая — остальные не прыгают, а съезжают
-  const now = phrases(), i = Math.min(was.length, now.length) - 1, shift = i < 0 || first || calm.matches ? 0 : was[i] - now[i];
-  if (Math.abs(shift) > 2) for (const part of [$('talk'), $('draft'), box]) part.animate([{ transform: `translateY(${shift}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  else {
+    const same = place?.phrase === phrase, still = same && Math.abs(chat.scrollTop - place.top) < 8; // still — разговор не листали
+    if (!same) { // новая фраза
+      const third = view * 0.35, above = all.slice(0, all.indexOf(now)).find((e) => top(now) - top(e) <= third);
+      place = { phrase, top: Math.max(0, above ? top(above) : top(now) - third) };
+    } else place.top = Math.max(0, place.top + top(now) - place.at); // над ней что-то изменилось — сама она остаётся на месте
+    if ((!same || still) && bottom(now) > place.top + view) place.top = Math.max(place.top, top(now)); // не влезла — поднимаем к верхнему краю
+    if (S.error) place.top = Math.max(place.top, bottom(all.at(-1)) - view); // ошибку должно быть видно
+    const to = !same || still || S.error ? place.top : chat.scrollTop + top(now) - place.at;
+    place.at = top(now);
+    chat.style.setProperty('--room', `${Math.max(0, place.top + view - bottom(all.at(-1)))}px`); // пустое место снизу: фразе есть куда расти
+    chat.scrollTop = to;
+  }
+  // остальное не прыгает, а съезжает
+  const is = rows().map((e) => e.getBoundingClientRect().top), i = Math.min(was.length, is.length) - 1, shift = i < 0 || first || calm.matches ? 0 : was[i] - is[i];
+  if (Math.abs(shift) > 2) for (const part of parts) part.animate([{ transform: `translateY(${shift}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
+new ResizeObserver(() => { if (!split && place) { place = null; renderChat(); } }).observe($('chat'));
 
 // ---------- сервер ----------
 // Ключ Gemini лежит только в облачной функции translate (репозиторий morning-bot). Она пускает вошедшего в LifeOS.
 const sb = window.supabase?.createClient('https://grdmuoeqxdcovgmxahmv.supabase.co', 'sb_publishable_tf9GYeFiGu3cw6hbDzs1Pg_i5EujOM4');
 const ERRORS = {
-  limit: 'Дневной лимит переводов исчерпан.', busy: 'Лимит запросов Google исчерпан. Подожди немного.',
+  limit: 'Дневной лимит переводов исчерпан.', credits: 'На счёте Gemini кончились деньги. Пополни его на aistudio.google.com.', busy: 'Лимит запросов Google исчерпан. Подожди немного.',
   timeout: 'Google не ответил вовремя. Попробуй ещё раз.', format: 'Не удалось разобрать ответ. Повтори фразу.',
   payload: 'Слишком длинная фраза.', 'no-key': 'На сервере нет ключа Gemini.', 'bad-key': 'Google не принял ключ на сервере.',
 };
@@ -308,16 +344,26 @@ async function run(side, getReply) {
 }
 
 // ---------- запись ----------
-/* Пока человек говорит, на каждой паузе всё сказанное с начала уходит переводиться: черновик виден сразу, запись идёт дальше.
-   Замолчал — последний черновик уже покрывает всю речь, он и есть готовый перевод, второй раз не спрашиваем. Правила — в turn.js. */
-function sendDraft(t, copy) {
-  const got = t.turn.draft();
-  t.flying++;
-  t.last = toWav(copy.buffer()).then(({ wav }) => toBase64(wav)).then((audio) => ask(t.side, { audio })).finally(() => { t.flying--; });
-  t.last.then((r) => {
-    got(r);
+/* Пока человек говорит, на паузах всё сказанное уходит переводиться, а запись идёт дальше. Вместе со звуком сервер получает то, что уже на экране,
+   и только дописывает: собеседник читает начало, пока говорят конец. Замолчал — последний ответ покрывает всю речь, он и есть готовый перевод. Правила — в turn.js. */
+function question(t, sound, end, whole = false) { // sound — звук с начала записи до места end; whole — запись кончилась, это она вся
+  const got = t.turn.draft(end), { original, translation } = t.turn.said;
+  t.last = (async () => {
+    const { wav, peak } = await sound;
+    if (peak < 0.005) throw new Error('Не расслышал речь. Говори ближе к телефону.'); // в тишине модель выдумывает слова
+    if (whole) log('send', { sec: (end / 1000).toFixed(1), peak: peak.toFixed(3) });
+    got(await ask(t.side, { audio: await toBase64(wav), ...(translation && { shown: { original, translation } }) }));
+    log('heard', { upto: (end / 1000).toFixed(1), words: t.turn.said.original.split(/\s+/).length, ...(t.turn.said.done === false && { done: 0 }) });
+  })();
+  t.last.catch(() => got(null));
+  return t.last;
+}
+function sendDraft(t, copy, end) {
+  const sound = toWav(copy.buffer(copy.seconds() - (t.turn.now - end) / 1000));
+  question(t, sound, end).then(() => {
     if (take !== t || t.dropped || !['recording', 'busy'].includes(S.mode) || !t.turn.said.translation) return;
     S.draft = message(t.side, t.turn.said);
+    if (split) S.reader = 1 - t.side; // половина собеседника раскрывается с первых слов
     render();
   }, () => { /* в конце спросим ещё раз */ });
 }
@@ -326,7 +372,8 @@ async function startRecording(side) {
   stopPlayback();
   keepAwake();
   post('ping').catch(() => { /* сервер просыпается и проверяет вход, пока человек говорит */ });
-  const turn = createTurn(langs[side]), t = take = { side, turn, last: null, flying: 0, why: 'tap', dropped: false };
+  const turn = createTurn(langs[side]), t = take = { side, turn, last: null, why: 'tap', dropped: false, before: { reader: S.reader, place, phrase } };
+  phrase++;
   Object.assign(S, { mode: 'starting', active: side, draft: null, error: null });
   render();
   const pressed = performance.now();
@@ -360,7 +407,8 @@ async function startRecording(side) {
       mic.style.setProperty('--rest', held ? 0 : turn.rest.toFixed(2));
       if (time.textContent !== clock(sec)) time.textContent = clock(sec);
       if (sec >= MAX_SECONDS) { stopRecording('limit'); return; }
-      if (copy && t.flying < 3 && turn.due()) sendDraft(t, copy);
+      const end = copy && turn.due();
+      if (end) sendDraft(t, copy, end);
       const over = held ? null : turn.over(); // кнопку держат: закончит отпускание
       if (over) stopRecording(over);
     }, 50);
@@ -374,13 +422,27 @@ async function startRecording(side) {
       stream.getTracks().forEach((x) => x.stop());
       if (t.why !== 'next') audioMode('playback');
       rec = null;
-      const sec = (performance.now() - began) / 1000, covered = turn.covered;
+      const sec = (performance.now() - began) / 1000, covered = turn.stop();
       log('rec.stop', { side, why: t.dropped ? 'cancel' : t.why, sec: sec.toFixed(1), ...turn.info, drafts: turn.drafts, copy: copy ? copy.seconds().toFixed(1) : 'нет' });
-      if (t.dropped) { Object.assign(S, { mode: 'idle', draft: null }); render(); return; }
+      if (t.dropped) { // запись выбросили — экран возвращается, каким был
+        ({ place, phrase } = t.before);
+        halves.forEach((h) => { h.phrase = null; });
+        Object.assign(S, { mode: 'idle', draft: null, reader: t.before.reader });
+        render();
+        return;
+      }
+      const finish = async () => { // перевести то, чего ещё нет на экране
+        if (sec < 0.3) throw new Error('Запись слишком короткая. Попробуй ещё раз.');
+        if (t.why === 'same' || (covered && await t.last.then(() => true, () => false))) return turn.said;
+        const sound = toWav(copy && copy.seconds() > sec * 0.8 ? copy.buffer() : await decode(new Blob(chunks, { type: recorder.mimeType })));
+        await question(t, sound, turn.now, true);
+        return turn.said;
+      };
       if (t.why === 'next') { // собеседник прочитал перевод и уже отвечает
         const m = keep(side, turn.said);
-        t.last.then(() => { // последний черновик мог быть ещё в пути: тогда дополняем фразу
-          Object.assign(m, { original: turn.said.original, translation: turn.said.translation });
+        finish().then((r) => { // конец фразы мог быть ещё в пути: тогда дополняем её
+          if (r.original === m.original) return;
+          Object.assign(m, { original: r.original, translation: r.translation });
           save('history', history);
           drawn = null;
           render();
@@ -388,15 +450,7 @@ async function startRecording(side) {
         startRecording(1 - side);
         return;
       }
-      run(side, async () => {
-        if (sec < 0.3) throw new Error('Запись слишком короткая. Попробуй ещё раз.');
-        if (t.why === 'same' || (covered && await t.last.then(() => true, () => false))) return turn.said;
-        const { wav, peak } = await toWav(copy && copy.seconds() > sec * 0.8 ? copy.buffer() : await decode(new Blob(chunks, { type: recorder.mimeType })));
-        if (peak < 0.005) throw new Error('Не расслышал речь. Говори ближе к телефону.');
-        log('send', { kb: Math.round(wav.size / 1024), peak: peak.toFixed(3) });
-        turn.learn(await ask(side, { audio: await toBase64(wav) }));
-        return turn.said;
-      });
+      run(side, finish);
     };
     recorder.start();
     rec = recorder;
@@ -530,6 +584,7 @@ composer.onsubmit = async (e) => {
   closeComposer();
   log('type.send', { side: S.active, len: text.length });
   const side = S.active;
+  phrase++;
   if (await run(side, () => ask(side, { text }))) textEl.value = ''; // при ошибке набранное остаётся
 };
 textEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) composer.requestSubmit(); });
@@ -565,6 +620,7 @@ $('clear').onclick = () => {
   if (!history.length || !confirm('Удалить всю переписку?')) return;
   history = [];
   save('history', history);
+  phrase++;
   Object.assign(S, { message: null, draft: null, reader: null });
   stopPlayback();
   renderFeed();
@@ -586,6 +642,7 @@ $('clear').onclick = () => {
     save('langs', langs);
     $(`lang${other}`).value = langs[other];
     sizeNames();
+    phrase++;
     Object.assign(S, { message: null, draft: null, reader: null, error: null });
     render();
   };

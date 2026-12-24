@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from paths import ROOT
 import sys; sys.path.append(str(ROOT / "tests"))
 from translator_page import Translator
-RULES = """async()=>{const {createTurn}=await import('./turn.js?v=4'),out={};
+RULES = """async()=>{const {createTurn}=await import('./turn.js?v=5'),out={};
  const make=(...list)=>{const t=createTurn('ru');t.go=(db,ms)=>{for(let i=0;i<ms/50;i++){t.hear(typeof db==='function'?db(i):db,50);const o=t.over();if(o)return `${o} ${(i+1)*50}`}return null};for(const [db,ms] of list)t.go(db,ms);return t};
  const say=(original,translation='x',extra={})=>({original,translation,...extra}),talk=(i)=>i%4?-15:-30,cafe=(i)=>[-45,-28,-30,-27,-29,-31][i%6];
  let t=make([-60,300],[talk,2000],[-60,250]);out.early=t.due();t.go(-60,100);out.pause=t.due();                       // пауза 0,3 с — пора переводить
@@ -17,13 +17,23 @@ RULES = """async()=>{const {createTurn}=await import('./turn.js?v=4'),out={};
  out.cafe=[t.go(cafe,100),t.said.translation];                                                                          // шумно, слова те же — закончил; перевод на экране не меняем
  t=make([-46,300],[talk,2000],[-46,350]);t.draft()(say('раз два три'));t.go(cafe,2000);t.draft()(say('раз два три четыре пять','y'));out.more=[t.go(cafe,1000),t.said.translation]; // появились новые слова — слушаем дальше
  t=make([-60,300],[talk,2000],[-60,350]);const a=t.draft(),b=t.draft();b(say('раз два три','новый'));a(say('раз','старый'));out.order=t.said.translation;t.draft()(say('',''));out.keep=t.said.original;
+ // один вопрос за раз: свежий заменяем более полным, на старый ждём ответа 4 с, потом спрашиваем снова
+ t=make([-60,300],[talk,2000],[-60,300]);const first=t.draft(t.due());t.go(talk,400);t.go(-60,300);const full=t.due(),second=t.draft(full);first(say('раз','мимо'));out.one=[full,t.said.original];
+ t.go(talk,1200);t.go(-60,300);const wait=t.due();second(say('раз два','x'));out.one.push(wait,t.said.original,t.due());
+ t.draft(t.due());t.go(talk,1500);t.go(-60,300);t.go(talk,1900);out.one.push(t.due());t.go(-60,350);out.one.push(t.due()>0);
+ // запись кончилась: ответ на прежний вопрос уже не нужен, ждём ответа на последний
+ t=make([-60,300],[talk,2000],[-60,300]);const p1=t.draft(t.due());t.go(talk,1500);const covers=t.stop(),p2=t.draft();p1(say('раз','x'));out.stop=[covers,t.said.original];p2(say('раз два','x y'));out.stop.push(t.said.original);
+ // без пауз: переводим до самого тихого места, а в комнате без звука не спрашиваем
+ t=make([-60,300]);t.go((i)=>i===62?-40:-15,4000);out.force=t.due();out.quiet=make([-60,5000]).due();
  return out}"""
 with sync_playwright() as p:
     T = Translator(p); pg, ev, wait, idle, tap = T.pg, T.ev, T.wait, T.idle, T.tap
     r = ev(RULES)
+    one, stop = r.pop("one"), r.pop("stop"); assert one == [3200, "", 0, "раз два", 4700, 0, True], one; assert stop == [False, "", "раз два"], stop
     ring = r.pop("ring"); assert ring[0] == ring[4] == 0 and 0 < ring[1] < ring[2] < ring[3] < 1, ring
-    assert r == dict(early=False, pause=True, sent=[False, True], end="silence 1250", late="silence 2150", broken="silence 3150", soft=[None, True, False],
-                     empty=[True, "silence 100"], again=True, before=None, cafe=["same 50", "x"], more=[None, "y"], order="новый", keep="раз два три"), r
+    assert 2300 < r["soft"].pop(1) and 3300 <= r.pop("force") <= 3500 and r.pop("again") > 2600, r
+    assert r == dict(early=0, pause=2500, sent=[0, True], end="silence 1250", late="silence 2150", broken="silence 3150", soft=[None, False], quiet=0,
+                     empty=[True, "silence 100"], before=None, cafe=["same 50", "x"], more=[None, "y"], order="новый", keep="раз два три"), r
 
     # в кафе: чужие голоса не дают тишины, но новых слов нет — запись кончается сама, лишней отправки целиком нет
     tap(0); ev("voice(true)"); wait(1500); ev("voice('cafe')"); pg.wait_for_selector("#draft .msg"); idle(); ev("voice(false)")

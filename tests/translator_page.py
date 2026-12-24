@@ -9,6 +9,7 @@ STUB = """window.calls=[];window.reply=null;window.delay=150;window.done=true;wi
   const fin=done,own=typeof reply==='function'?reply(body):reply;await new Promise(r=>setTimeout(r,window.delay));if(own||window.reply)return{data:own||window.reply};
   const to=body.from===body.a?body.b:body.a,v={ru:'Давай завтра встретимся в семь?',vi:'Ngày mai mình gặp nhau lúc bảy giờ nhé?'};
   return{data:{ok:true,source:body.from,target:to,original:body.text||v[body.from],translation:v[to],t:[40,80,1500],...(fin?{}:{done:false})}}}}})};
+ window.story=(o,t,end=true)=>{let k=0;window.reply=(b)=>{const n=Math.min(k++,o.length-1),original=o.slice(0,n+1).join(' ');return{ok:true,original,translation:t.slice(0,n+1).join(' '),...(n<o.length-1||!end?{done:false}:{})}}};
  window.gains=new Set();window.level=false;window.voice=on=>{window.level=on};
  const loudness=()=>{const r=Math.random();return level===null?.3:level==='cafe'?(r<.3?.008:.03+r*.05):level?(r<.25?.01:.2+r*.4):.0006};
  setInterval(()=>gains.forEach(g=>{g.gain.value=loudness()}),40);
