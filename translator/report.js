@@ -1,5 +1,5 @@
 // Журнал для кнопки BUG. Текст фраз, почта и ключи сюда не пишутся: только события и числа.
-const KEY = 'lifeos.translator.log', MAX = 120;
+const KEY = 'lifeos.translator.log', MAX = 300;
 let items = [];
 try { items = JSON.parse(localStorage.getItem(KEY)) || []; } catch { /* начнём с пустого */ }
 export function log(event, data) {
@@ -29,6 +29,6 @@ export function buildReport({ version, note, settings, now, phrases }) {
     ...(phrases.length ? ['', 'Последние фразы:', ...phrases.map((m) => `- ${m.source}→${m.target}: «${m.original}» → «${m.translation}»`)] : []),
     '',
     'Журнал:',
-    ...items.slice(-60).map(([t, e, d]) => `${time(t)} ${e}${d ? ` ${safe(d)}` : ''}`),
+    ...items.slice(-120).map(([t, e, d]) => `${time(t)} ${e}${d ? ` ${safe(d)}` : ''}`),
   ].join('\n');
 }

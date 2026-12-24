@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#101212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)">
 <title>Переводчик</title>
 <script>
 /* 17.12 (п. 135): на Mac переводчик не отдаёт свой manifest — иначе Safari записывал его приложению LifeOS из дока, и то открывало переводчик.
@@ -17,54 +19,62 @@
 </script>
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <main id="table">
+  <section id="chat" aria-label="Разговор">
+    <div id="talk"></div>
+    <div id="draft"></div>
+    <div id="status" role="status"></div>
+  </section>
   <nav id="bar">
-    <button id="openFeed" type="button">Лента</button>
-    <button id="openSetup" type="button" aria-label="Языки и собеседники"></button>
-    <button id="swap" type="button" aria-label="Поменять стороны местами">⇅</button>
-    <button id="voice" type="button">Звук</button>
-    <button id="openBug" type="button">BUG</button>
+    <button id="openFeed" type="button" title="Все разговоры"><i data-icon="feed"></i><span class="sr">Лента</span></button>
+    <button id="openSetup" type="button" title="Языки и собеседники"><i data-icon="langs"></i><span class="sr">Языки</span></button>
+    <button id="swap" type="button" title="Поменять стороны местами"><i data-icon="flip"></i><span class="sr">Поворот</span></button>
+    <button id="voice" type="button" title="Читать перевод вслух"><i data-icon="mute"></i><span class="sr">Звук</span></button>
+    <button id="split" type="button" title="Экран пополам: телефон лежит на столе между вами"><i data-icon="split"></i><span class="sr">Сплит</span></button>
+    <button id="openBug" type="button" title="Собрать сообщение о сбое"><i data-icon="bug"></i><span class="sr">BUG</span></button>
   </nav>
 </main>
 
 <form id="composer" hidden>
   <p id="turn"></p>
+  <p id="reply" dir="auto"></p>
   <textarea id="text" maxlength="4000" enterkeyhint="enter"></textarea>
-  <div class="row"><button id="typeCancel" type="button"></button><button id="typeSend" type="submit" class="main"></button></div>
+  <div class="act"><button id="typeCancel" type="button"></button><button id="typeSend" type="submit" class="main"></button></div>
 </form>
 
 <dialog id="feedBox" aria-labelledby="feedTitle">
-  <div class="head"><h2 id="feedTitle">Лента</h2><button id="clear" type="button">Очистить</button><button type="button" data-close>Закрыть</button></div>
+  <div class="head"><h2 id="feedTitle">Лента</h2><button id="clear" type="button">Очистить</button><button type="button" class="x" data-close aria-label="Закрыть" data-icon="cancel"></button></div>
   <div id="feed"></div>
 </dialog>
 
 <dialog id="setup" aria-labelledby="setupTitle">
-  <div class="head"><h2 id="setupTitle">Стороны</h2><button type="button" data-close>Готово</button></div>
-  <fieldset><legend>Я</legend>
+  <div class="head"><h2 id="setupTitle">Кто говорит</h2><button type="button" data-close>Готово</button></div>
+  <fieldset class="s0"><legend>Я</legend>
     <select id="lang0" aria-label="Мой язык"></select>
-    <select id="sex0" aria-label="Как обо мне говорить"><option value="">Не указано</option><option value="m">Он</option><option value="f">Она</option></select>
+    <div class="seg" id="sex0" role="radiogroup" aria-label="Как обо мне говорить"></div>
   </fieldset>
-  <fieldset><legend>Собеседник</legend>
+  <fieldset class="s1"><legend>Собеседник</legend>
     <select id="lang1" aria-label="Язык собеседника"></select>
-    <select id="sex1" aria-label="Как говорить о собеседнике"><option value="">Не указано</option><option value="m">Он</option><option value="f">Она</option></select>
+    <div class="seg" id="sex1" role="radiogroup" aria-label="Как говорить о собеседнике"></div>
   </fieldset>
   <p class="muted">«Он» и «она» помогают не путать «устал» и «устала» и точнее обращаться к человеку.</p>
 </dialog>
 
 <dialog id="bug" aria-labelledby="bugTitle">
-  <div class="head"><h2 id="bugTitle">Что не так?</h2><button type="button" data-close>Закрыть</button></div>
-  <textarea id="bugNote" rows="3" aria-label="Что не так" placeholder="Например: не слышно перевод"></textarea>
-  <label class="check"><input id="bugPhrases" type="checkbox" checked> Добавить последние 3 фразы</label>
-  <div class="row"><button id="bugCopy" type="button" class="main">Скопировать</button><button id="bugShare" type="button">Отправить…</button></div>
+  <div class="head"><h2 id="bugTitle">Что не так?</h2><button type="button" class="x" data-close aria-label="Закрыть" data-icon="cancel"></button></div>
+  <textarea id="bugNote" rows="2" aria-label="Что не так" placeholder="Например: не слышно перевод"></textarea>
+  <label class="check">Добавить последние 3 фразы<input id="bugPhrases" type="checkbox" switch checked></label>
+  <div class="act"><button id="bugCopy" type="button" class="main">Скопировать</button><button id="bugShare" type="button">Отправить…</button></div>
   <p id="bugStatus" class="muted" role="status"></p>
   <pre id="bugPreview" tabindex="0" aria-label="Текст сообщения"></pre>
 </dialog>
 
 <div id="gate" hidden>
   <form id="login">
+    <div class="logo"></div>
     <h1>Переводчик</h1>
     <p>Вход тот же, что в LifeOS.</p>
     <input id="email" type="email" autocomplete="username" placeholder="Почта" aria-label="Почта" required>
@@ -74,6 +84,6 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

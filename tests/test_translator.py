@@ -1,76 +1,60 @@
-# Переводчик · 18.12 (OPEN п. 133) · телефон на столе: сторона задаёт язык, раскрытие, клавиатура, BUG. Сеть и вход подменены.
-from urllib.parse import urlparse
+# Переводчик · 24.12 (п. 131, 145, 166) · «рядом»: отправка по тишине, черновик во время речи, удержание, отмена, клавиатура, лента. Сеть, вход и микрофон подменены.
 from playwright.sync_api import sync_playwright
 from paths import ROOT
-import os
-SHOTS = os.environ.get("TR_SHOTS")
-STUB = """window.calls=[];window.reply=null;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{}}})},
- functions:{invoke:async(n,{body})=>{calls.push(body);if(body.mode==='speak')return{data:{ok:false,error:'server'}};
-  await new Promise(r=>setTimeout(r,150));if(window.reply)return{data:window.reply};
-  const to=body.from===body.a?body.b:body.a,v={ru:'Давай завтра встретимся в семь?',vi:'Ngày mai mình gặp nhau lúc bảy giờ nhé?'};
-  return{data:{ok:true,source:body.from,target:to,original:body.text||v[body.from],translation:v[to],tries:1}}}}})};
- navigator.mediaDevices.getUserMedia=async()=>{const c=new AudioContext();await c.resume();const o=c.createOscillator(),d=c.createMediaStreamDestination();o.connect(d);o.start();return d.stream};
- Object.defineProperty(window,'speechSynthesis',{value:undefined});"""
-TYPES = dict(html="text/html", js="text/javascript", css="text/css", png="image/png", json="application/json")
-def serve(route):
-    u = urlparse(route.request.url)
-    if u.netloc != "tr.test": return route.fulfill(body=STUB, content_type="text/javascript")
-    f = ROOT / "translator" / (u.path.lstrip("/") or "index.html")
-    route.fulfill(body=f.read_bytes(), content_type=TYPES[f.suffix[1:]]) if f.exists() else route.fulfill(status=404)
+import sys; sys.path.append(str(ROOT / "tests"))
+from translator_page import Translator
 with sync_playwright() as p:
-    br = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
-    cx = br.new_context(viewport=dict(width=390, height=780), has_touch=True, permissions=["clipboard-read", "clipboard-write"])
-    pg = cx.new_page(); errs = []
-    pg.on("pageerror", lambda e: errs.append(str(e)))
-    cx.route("**/*", serve)
-    pg.add_init_script("localStorage.getItem('lifeos.translator.langs')||localStorage.setItem('lifeos.translator.langs','[\"ru\",\"vi\"]')")
-    pg.goto("https://tr.test/"); pg.wait_for_selector(".s0 .mic")
-    ev = pg.evaluate; n = [0]
-    def shot(name):
-        if SHOTS: pg.wait_for_timeout(350); pg.screenshot(path=f"{SHOTS}/tr-{name}.png")
-    h = lambda s: pg.locator(f".half.s{s}").bounding_box()["height"]
-    idle = lambda: pg.wait_for_function("!document.querySelector('.s0 .keys').disabled")
-    def talk(side):
-        pg.click(f".s{side} .mic"); pg.wait_for_selector(f".s{side} .mic.rec"); pg.wait_for_timeout(700)
-    shot("1-idle")
-    assert abs(h(0) - h(1)) < 60 and "flip" in pg.get_attribute(".half.s1", "class")
-    assert pg.inner_text(".s0 .mic") == "Говорить" and pg.inner_text(".s1 .mic") == "Nói"
-    # я говорю: вторая сторона молчит, язык берётся из стороны, раскрывается половина собеседника
-    talk(0); assert pg.is_disabled(".s1 .mic") and pg.is_disabled(".s1 .keys"); shot("2-rec")
-    pg.click(".s0 .mic"); pg.wait_for_selector(".s1.open"); pg.wait_for_timeout(400)
-    c = ev("calls.filter(c=>c.mode=='translate').at(-1)"); assert c["from"] == "ru" and c["audio"] and "me" not in c, c["from"]
-    assert h(1) > h(0) * 1.8 and pg.inner_text(".s1 .own").startswith("Ngày mai"); shot("3-read")
-    # ответ удержанием кнопки
-    idle(); b = pg.locator(".s1 .mic").bounding_box(); pg.mouse.move(b["x"] + 40, b["y"] + 20); pg.mouse.down(); pg.wait_for_selector(".s1 .mic.rec"); pg.wait_for_timeout(700); pg.mouse.up()
-    pg.wait_for_selector(".s0.open"); assert ev("calls.filter(c=>c.mode=='translate').at(-1).from") == "vi"; shot("4-answer")
-    pg.wait_for_timeout(400); pg.click(".s0 .text"); assert pg.locator(".open").count() == 0
-    # собеседник пишет: он становится нижней стороной, перевод повёрнут ко мне
-    pg.click(".s1 .keys"); assert ev("document.activeElement.id") == "text" and pg.inner_text("#turn") == "Xoay điện thoại về phía bạn"; shot("5-type")
-    pg.click("#typeCancel"); assert "flip" in pg.get_attribute(".half.s1", "class")
-    pg.click(".s1 .keys"); pg.fill("#text", "Được, gặp ở quán cũ nhé"); pg.click("#typeSend"); pg.wait_for_selector(".s0.open")
-    assert "flip" in pg.get_attribute(".half.s0", "class") and ev("calls.filter(c=>c.mode=='translate').at(-1).text") == "Được, gặp ở quán cũ nhé"
-    pg.wait_for_timeout(400); pg.click("#swap"); assert "flip" not in pg.get_attribute(".half.s0", "class")
-    # он / она и обмен языков
-    pg.click("#openSetup"); pg.select_option("#sex0", "m"); pg.select_option("#sex1", "f"); shot("6-setup")
-    pg.select_option("#lang0", "vi"); assert pg.input_value("#lang1") == "ru"; pg.select_option("#lang0", "ru"); pg.click("#setup [data-close]")
-    pg.click(".s1 .keys"); pg.fill("#text", "Chào anh"); pg.click("#typeSend"); pg.wait_for_selector(".s0.open")
-    c = ev("calls.filter(c=>c.mode=='translate').at(-1)"); assert (c["me"], c["you"], c["from"]) == ("f", "m", "vi")
-    # ошибка: набранное не теряется, BUG собирает журнал без текста фраз
-    ev("reply={ok:false,error:'format'}"); idle(); pg.click(".s0 .keys"); pg.fill("#text", "СЕКРЕТНАЯ фраза"); pg.click("#typeSend")
-    pg.wait_for_selector(".s0 .note.error"); pg.click(".s0 .keys"); assert pg.input_value("#text") == "СЕКРЕТНАЯ фраза"; pg.click("#typeCancel")
-    pg.click("#openBug"); pg.fill("#bugNote", "Не перевёл"); shot("7-bug"); pg.click("#bugCopy"); pg.wait_for_function("document.querySelector('#bugStatus').textContent.startsWith('Скопировано')")
-    t = ev("navigator.clipboard.readText()")
-    for x in ("БАГ в переводчике LifeOS", "Что не так: Не перевёл", "translate.fail", "error=format", "rec.stop", "ru-vi", "Chào anh"): assert x in t, x
-    assert "СЕКРЕТНАЯ" not in t
-    pg.uncheck("#bugPhrases"); assert "Chào anh" not in pg.inner_text("#bugPreview"); pg.click("#bug [data-close]")
-    # BUG во время записи: запись бросаем, экран не застревает
-    ev("reply=null"); k = ev("calls.length"); talk(0); pg.click("#openBug"); pg.click("#bug [data-close]"); idle(); assert ev("calls.length") == k
-    # длинный текст и узкий экран
-    pg.click(".s0 .keys"); pg.fill("#text", "Очень длинная фраза про завтрашний день. " * 25); pg.click("#typeSend"); pg.wait_for_selector(".s1.open"); pg.wait_for_timeout(400)
-    pg.set_viewport_size(dict(width=320, height=568)); pg.wait_for_timeout(300); shot("8-small")
-    assert ev("document.documentElement.scrollWidth<=innerWidth&&document.querySelector('#bar').scrollWidth<=innerWidth")
-    for s in (0, 1):
-        b = pg.locator(f".s{s} .mic").bounding_box(); assert b["y"] >= 0 and b["y"] + b["height"] <= 568, b
-    pg.click("#openFeed"); assert pg.locator(".msg").count() == 5, pg.locator(".msg").count(); pg.click("#feedBox [data-close]")
-    print("ERRORS:", errs)
-    br.close()
+    T = Translator(p); pg, ev, wait, shot, box, idle, sent, whole, last, tap, hold = T.pg, T.ev, T.wait, T.shot, T.box, T.idle, T.sent, T.whole, T.last, T.tap, T.hold
+
+    # ---- рядом (по умолчанию): две низкие кнопки в ряд, экран отдан тексту (24.12), ничего не перевёрнуто, вслух не говорит
+    shot("1-start")
+    a, b = box(".s0 .mic"), box(".s1 .mic"); assert abs(a["y"] - b["y"]) < 2 and a["x"] < b["x"] and 44 <= a["height"] <= 60 and box("#chat")["height"] > 780 * .8
+    assert pg.locator(".flip,.open,.mini").count() == 0 and not pg.is_visible("#swap") and pg.is_visible("#chat")
+    assert pg.inner_text(".s0 .mic") == "Русский" and pg.inner_text(".s1 .mic") == "Tiếng Việt" and (pg.inner_text("#voice"), pg.get_attribute("#voice", "aria-pressed")) == ("Звук", "false")
+    assert ev("[...document.querySelectorAll('#bar button')].every(b=>b.querySelector('svg')&&b.title&&b.innerText.trim())") and ev("[...document.querySelectorAll('.keys,.play')].every(b=>b.ariaLabel)")
+    assert ev("import('./strings.js?v=4').then(({UI,LANGS})=>Object.keys(LANGS).filter(l=>['name','speak','hint','after','listen','busy','other','done','cancel','retry','send','turn'].some(k=>!UI[l]?.[k])))") == []
+    assert "Замолчишь" in pg.inner_text("#status") and "Khi bạn ngừng nói" in pg.inner_text("#status")
+    # нажал, сказал, замолчал: перевод виден ещё во время записи, запись кончается сама, второго запроса нет
+    tap(0); assert pg.is_disabled(".s1 .mic") and pg.is_disabled("#split"); ev("voice(true)"); wait(1500); assert (pg.inner_text(".s0 .time"), pg.get_attribute(".s0 .mic", "aria-label")) == ("0:01", "Готово") and "Слушаю" in pg.inner_text("#status"); shot("2-listen")
+    a, b = box(".s0 .mic"), box(".s1 .mic"); assert a["width"] > 280 and b["width"] == b["height"] == 56 and b["x"] + b["width"] <= 390, "кто говорит, у того кнопка — полоса записи" # другая сжата до круга
+    # палец шёл к ✓, а запись кончилась сама и под ним уже кнопка собеседника: такое нажатие ничего не включает
+    after = """x=>{window.stray=null;const m=document.querySelector('.s0 .mic'),o=new MutationObserver(()=>{if(m.matches('.rec'))return;o.disconnect();setTimeout(()=>{
+      const b=document.querySelector('.s1 .mic'),e={bubbles:true,button:0,pointerId:9,clientX:x,clientY:b.getBoundingClientRect().top+20};b.dispatchEvent(new PointerEvent('pointerdown',e));b.dispatchEvent(new PointerEvent('pointerup',e));stray=document.querySelector('#openFeed').disabled},120)});o.observe(m,{attributeFilter:['class']})}"""
+    ev(after, 230); ev("voice(false)"); pg.wait_for_selector("#draft .msg"); assert pg.locator(".s0 .mic.rec").count() == 1, "черновик раньше конца записи"; shot("3-draft")
+    pg.wait_for_function("stray!==null"); assert ev("stray") is False; idle(); assert whole() == 0 and sent() <= 3, (whole(), sent())
+    assert pg.locator("#talk .msg.a").count() == 1 and pg.locator("#draft .msg").count() == 0 and pg.inner_text("#talk .own").startswith("Ngày mai")
+    c = last(); assert c["from"] == "ru" and c["audio"] and "me" not in c
+    assert ev("calls.some(c=>c.mode=='ping')") and not ev("calls.some(c=>c.mode=='speak')")
+    pg.click(".s0 .mic"); wait(150); assert ev("document.querySelector('.s0 .mic.rec')") is None, "опоздавшее «Готово» не начинает новую запись"
+    # удержание: тишина не заканчивает, отпускание — заканчивает
+    hold(1); ev("voice(true)"); wait(900); ev("voice(false)"); wait(2600); assert pg.locator(".s1 .mic.rec").count() == 1
+    pg.mouse.up(); idle(); assert last()["from"] == "vi" and pg.locator("#talk .msg").count() == 2; shot("4-talk")
+    assert ev("getComputedStyle(document.querySelector('#talk .msg:last-child .own')).fontSize") == "34px"
+    assert ev("getComputedStyle(document.querySelector('#talk .msg .own')).fontSize") == "19px"
+    # оборвал на полуслове — ждём дольше; договорил — уходит всё целиком
+    ev("done=false"); tap(0); ev("voice(true)"); wait(1000); ev("voice(false)"); wait(2300); assert pg.locator(".s0 .mic.rec").count() == 1
+    n = sent(); ev("done=true;voice(true)"); wait(900); ev("voice(false)"); idle(); assert sent() > n and pg.locator("#talk .msg").count() == 3
+    # а нажатие там, где у собеседника и была его кнопка, — настоящее: его запись пошла сразу
+    wait(700); tap(0); ev(after, 370); ev("voice(true)"); wait(900); ev("voice(false)"); pg.wait_for_selector(".s1 .mic.rec"); assert pg.locator("#talk .msg").count() == 4 and box(".s1 .mic")["width"] > 250; pg.wait_for_timeout(300); pg.click(".s1 .keys"); idle(); assert pg.locator("#talk .msg").count() == 4
+    ev("(()=>{const k='lifeos.translator.history';localStorage.setItem(k,JSON.stringify(JSON.parse(localStorage.getItem(k)).slice(0,3)))})()"); pg.reload(); pg.wait_for_selector("#talk .msg"); assert pg.locator("#talk .msg").count() == 3
+    # отмена: ничего не попало в разговор
+    wait(700); tap(1); ev("voice(true)"); wait(700); assert pg.get_attribute(".s1 .keys", "aria-label") == "Hủy"; pg.click(".s1 .keys"); idle(); ev("voice(false)")
+    wait(400); assert pg.locator("#talk .msg").count() == 3 and pg.locator("#draft .msg").count() == 0
+    # ничего не сказал — запись кончилась сама и на сервер не ушла
+    n = sent(); tap(0); idle(); assert sent() == n and "Не расслышал" in pg.inner_text("#status"); shot("5-silence")
+    # шумно, паузы не различить: заканчивает кнопка
+    wait(700); ev("voice(null)"); tap(0); wait(3200); assert pg.locator(".s0 .mic.rec").count() == 1; pg.click(".s0 .mic"); idle(); assert sent() == n + 1 and whole() == 1 and pg.locator("#talk .msg").count() == 4; ev("voice(false)")
+    # черновик не дошёл — в конце спрашиваем ещё раз
+    n = sent(); tap(0); ev("reply={ok:false,error:'server'}"); ev("voice(true)"); wait(900); ev("voice(false)"); wait(900); ev("reply=null"); idle(); assert sent() >= n + 2 and pg.locator("#talk .msg").count() == 5
+    # начало фразы перевелось, а конец не дошёл: переведённое остаётся на экране уже без точек «перевожу», рядом ошибка; новая запись его убирает
+    wait(700); tap(0); ev("voice(true)"); wait(900); ev("voice(false)"); pg.wait_for_selector("#draft .msg"); assert pg.locator("#draft .dots").count() == 1; ev("reply={ok:false,error:'server'};voice(true)"); wait(900); ev("voice(false)"); idle(); ev("reply=null")
+    assert (pg.locator("#draft .msg").count(), pg.locator("#draft .dots").count(), pg.locator("#draft .say").count(), pg.locator("#talk .msg").count()) == (1, 0, 1, 5) and "не ответил" in pg.inner_text("#status")
+    wait(700); tap(0); assert pg.locator("#draft .msg").count() == 0; pg.click(".s0 .keys"); idle()
+    # пишем: экран не переворачивается
+    pg.click(".s1 .keys"); assert ev("document.activeElement.id") == "text" and pg.inner_text("#turn") == "Tiếng Việt" and pg.inner_text("#reply").startswith("Ngày mai"); pg.fill("#text", "Được, gặp ở quán cũ nhé"); pg.click("#typeSend"); idle()
+    assert pg.locator("#talk .msg.b").count() == 2 and last()["text"] == "Được, gặp ở quán cũ nhé"
+    # старый разговор на экране не показываем, он остаётся в ленте
+    ev("""()=>{const k='lifeos.translator.history',h=JSON.parse(localStorage.getItem(k));h.slice(0,4).forEach(m=>m.at-=3*3600e3);localStorage.setItem(k,JSON.stringify(h))}""")
+    pg.reload(); pg.wait_for_selector("#talk .msg"); assert pg.locator("#talk .msg").count() == 2; pg.click("#openFeed"); assert pg.locator("#feed .msg").count() == 6 and pg.locator("#feed h3").count() == 2 and all("Сегодня" in x or "Вчера" in x for x in pg.locator("#feed h3").all_inner_texts()); pg.click("#feedBox [data-close]")
+    print("ERRORS:", T.errs)
+    T.br.close()
