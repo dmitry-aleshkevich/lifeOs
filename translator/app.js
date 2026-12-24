@@ -1,10 +1,10 @@
-import { UI, LANGS } from './strings.js?v=5';
-import { log, buildReport } from './report.js?v=5';
-import { createTurn } from './turn.js?v=5';
-import { prepare, attach } from './capture.js?v=5';
-import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=5';
+import { UI, LANGS } from './strings.js?v=6';
+import { log, buildReport } from './report.js?v=6';
+import { createTurn } from './turn.js?v=6';
+import { prepare, attach } from './capture.js?v=6';
+import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=6';
 
-const VERSION = '2026-12-24.2';
+const VERSION = '2026-12-24.3';
 const MAX_SECONDS = 120;
 const HOLD_MS = 400;
 const TALK_GAP = 2 * 3600_000; // молчали дольше двух часов — это новый разговор, прежний остаётся в «Ленте»
@@ -201,7 +201,8 @@ function renderChat() {
     if (S.error) place.top = Math.max(place.top, bottom(all.at(-1)) - view); // ошибку должно быть видно
     const to = !same || still || S.error ? place.top : chat.scrollTop + top(now) - place.at;
     place.at = top(now);
-    chat.style.setProperty('--room', `${Math.max(0, place.top + view - bottom(all.at(-1)))}px`); // пустое место снизу: фразе есть куда расти
+    // пустое место снизу: фразе есть куда расти. +2 — размеры округлены: впритык прокрутка упиралась в край, и фраза дрожала на 1 px
+    chat.style.setProperty('--room', `${place.top ? Math.max(0, place.top + view - bottom(all.at(-1)) + 2) : 0}px`);
     chat.scrollTop = to;
   }
   // остальное не прыгает, а съезжает
