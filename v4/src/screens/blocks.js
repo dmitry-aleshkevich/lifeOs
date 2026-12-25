@@ -140,7 +140,7 @@ function bkShSplit(sh,o){const b=byId(o.id);if(!b||b.done)return false;const l=b
     y.onclick=()=>{o.pick=on?o.pick.filter((id)=>id!==t.id):[...o.pick,t.id];bkPaint(true)};sh.appendChild(y)});
   const two=el("div","bk-two"),cell=(k,v)=>{const d=el("div");d.append(el("small",null,k),el("b",null,v));two.appendChild(d)};
   cell("Сейчас",now.length?bkPl(now.length)+" · "+icoMin(bkSum(now)):"ничего");cell("Потом",rest.length?bkPl(rest.length)+" · "+icoMin(bkSum(rest)):"ничего");sh.appendChild(two);
-  if(sim){const ch=el("div","bk-chips");[["today",sim.from!=null?"Сегодня в "+lnTm(sim.from):"Сегодня не влезет"],["tom","Завтра"],["none",real?"Без даты":"Не нужно"]].forEach(([k,t])=>{
+  if(sim){const ch=el("div","bk-chips dest");[["today",sim.from!=null?"Сегодня в "+lnTm(sim.from):"Сегодня не влезет"],["tom","Завтра"],["none",real?"Без даты":"Не нужно"]].forEach(([k,t])=>{
       const y=button("bk-chip"+(o.dest===k?" on":""),t);y.disabled=k==="today"&&sim.from==null;y.setAttribute("aria-pressed",o.dest===k?"true":"false");y.onclick=()=>{o.dest=k;bkPaint(true)};ch.appendChild(y)});sh.appendChild(ch)}
   sh.appendChild(bkGo("play",!now.length?"Отметь хотя бы одно":!rest.length?"Начать весь блок":"Начать "+bkPl(now.length)+" · "+icoMin(bkSum(now)),()=>bkSplitGo(b,o.pick,o.dest),!now.length))}
 /* пустой блок, который сам берёт дела: до трёх из запаса */

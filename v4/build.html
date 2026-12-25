@@ -2312,6 +2312,8 @@ body.xview #view:has(.wb){max-width:1040px}
 .bk-two{display:flex;gap:8px;margin:12px 0 10px}.bk-two div{flex:1;min-width:0;background:var(--surface-3);border-radius:16px;padding:9px 12px}.bk-two small{display:block;color:var(--muted);font-size:12.5px}.bk-two b{font-size:15px;white-space:nowrap}
 .bk-chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}.bk-chip{height:36px;padding:0 14px;border:0;border-radius:18px;background:var(--surface-3);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}.bk-chip:hover{background:#363d3c}
 .bk-chips.days{flex-wrap:nowrap;gap:6px}.bk-chips.days .bk-chip{flex:1 1 0;min-width:0;padding:0}
+/* «куда остаток» — всегда один ряд, при любом шрифте и на узком телефоне: кнопки ужимаются, а не переносятся */
+.bk-chips.dest{flex-wrap:nowrap}.bk-chips.dest .bk-chip{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .bk-chip.on,.bk-chip.on:hover{background:var(--ink);color:#101212}.bk-chip:disabled{opacity:.45;cursor:default}
 .bk-chip.dot{width:36px;padding:0;background:var(--c);opacity:.5}.bk-chip.dot:hover{background:var(--c);opacity:.8}.bk-chip.dot.on,.bk-chip.dot.on:hover{background:var(--c);opacity:1;box-shadow:0 0 0 2px #1b1f1f,0 0 0 4px var(--ink)}
 .bk-list{margin:8px 0 0}
@@ -2330,6 +2332,7 @@ body.xview #view:has(.wb){max-width:1040px}
   .ln-r.bk-r{padding-top:10px;padding-bottom:10px}
   .bk-ia .lv-b{height:40px;flex:1 1 auto}
   .bk-nb{min-height:46px}
+  .bk-chips.dest .bk-chip{flex:1 1 auto;padding:0 8px}
   /* листы — снизу, во всю ширину, поверх нижнего меню */
   .bk-veil{place-items:end stretch;padding:0}
   .bk-sh{width:100%;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);border-radius:28px 28px 0 0;border-bottom:0;padding:10px 16px calc(22px + env(safe-area-inset-bottom))}
@@ -11253,7 +11256,7 @@ function bkShSplit(sh,o){const b=byId(o.id);if(!b||b.done)return false;const l=b
     y.onclick=()=>{o.pick=on?o.pick.filter((id)=>id!==t.id):[...o.pick,t.id];bkPaint(true)};sh.appendChild(y)});
   const two=el("div","bk-two"),cell=(k,v)=>{const d=el("div");d.append(el("small",null,k),el("b",null,v));two.appendChild(d)};
   cell("Сейчас",now.length?bkPl(now.length)+" · "+icoMin(bkSum(now)):"ничего");cell("Потом",rest.length?bkPl(rest.length)+" · "+icoMin(bkSum(rest)):"ничего");sh.appendChild(two);
-  if(sim){const ch=el("div","bk-chips");[["today",sim.from!=null?"Сегодня в "+lnTm(sim.from):"Сегодня не влезет"],["tom","Завтра"],["none",real?"Без даты":"Не нужно"]].forEach(([k,t])=>{
+  if(sim){const ch=el("div","bk-chips dest");[["today",sim.from!=null?"Сегодня в "+lnTm(sim.from):"Сегодня не влезет"],["tom","Завтра"],["none",real?"Без даты":"Не нужно"]].forEach(([k,t])=>{
       const y=button("bk-chip"+(o.dest===k?" on":""),t);y.disabled=k==="today"&&sim.from==null;y.setAttribute("aria-pressed",o.dest===k?"true":"false");y.onclick=()=>{o.dest=k;bkPaint(true)};ch.appendChild(y)});sh.appendChild(ch)}
   sh.appendChild(bkGo("play",!now.length?"Отметь хотя бы одно":!rest.length?"Начать весь блок":"Начать "+bkPl(now.length)+" · "+icoMin(bkSum(now)),()=>bkSplitGo(b,o.pick,o.dest),!now.length))}
 /* пустой блок, который сам берёт дела: до трёх из запаса */

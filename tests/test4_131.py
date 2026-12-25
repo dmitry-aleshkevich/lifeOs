@@ -34,7 +34,7 @@ with sync_playwright() as p:
     row(CB).tap(); w(); assert pg.locator('.bk-in .bk-m').count() == 3 and pg.locator('.bk-in .bk-ia .lv-b').all_inner_texts() == ['Начать блок', 'Разбить', 'Не сегодня'] and wide()
     # «Разбить» — лист снизу во всю ширину, поверх нижнего меню
     pg.locator('.bk-in .bk-ia .lv-b', has_text='Разбить').tap(); w(); ev("()=>Promise.all(document.querySelector('.bk-sh').getAnimations().map(a=>a.finished.catch(()=>0))).then(()=>0)"); r = ev(RECT, '.bk-sh'); assert r[0] == 0 and r[2] == 390 and r[3] == 844 and ev("()=>+getComputedStyle(document.querySelector('.bk-veil')).zIndex") > 100, r
-    sheet().locator('.bk-opt').nth(1).tap(); w(); assert sheet().locator('.bk-go').inner_text() == 'Начать 1 дело · 10 мин' and len(set(tops('.bk-sh .bk-chip'))) == 1
+    sheet().locator('.bk-opt').nth(1).tap(); w(); g, tp = sheet().locator('.bk-go').inner_text(), tops('.bk-sh .bk-chip'); assert g == 'Начать 1 дело · 10 мин' and len(tp) == 3 and len(set(tp)) == 1, (g, tp)
     pg.locator('.bk-x').tap(); w(); assert sheet().count() == 0 and T(CB, 'ko') == [['bki-k-2026-12-21', 'bki-r-2026-12-21', 'bki-o-2026-12-21']]
     # идёт блок: «Сделано», «Пропустить», «Хватит» в один ряд; крупный таймер; список «Дальше в блоке»
     pg.locator('.ln-now .bk-go').tap(); w(); assert now()[:4] == ['Работа', '1 из 3', 'Идёт', 'Смонтировать ролик'] and len(set(tops('.ln-now .lv-acts .lv-b'))) == 1 and wide(), now()
