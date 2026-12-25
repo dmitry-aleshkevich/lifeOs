@@ -17,16 +17,16 @@ const code = `registerProcessor('capture', class extends AudioWorkletProcessor {
     return this.on;
   }
 })`;
-let loading = null;
+const loading = new WeakMap(); // у каждого звукового движка обработчик свой
 /** Загрузить обработчик заранее. false — браузер так не умеет: перевод пойдёт только после конца записи. */
 export function prepare(ctx) {
-  loading ??= (async () => {
+  if (!loading.has(ctx)) loading.set(ctx, (async () => {
     try {
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
       return true;
     } catch { return false; }
-  })();
-  return loading;
+  })());
+  return loading.get(ctx);
 }
 export function attach(ctx, source) {
   const blocks = [], node = new AudioWorkletNode(ctx, 'capture');

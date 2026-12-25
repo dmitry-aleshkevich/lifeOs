@@ -1,10 +1,10 @@
-import { UI, LANGS } from './strings.js?v=6';
-import { log, buildReport } from './report.js?v=6';
-import { createTurn } from './turn.js?v=6';
-import { prepare, attach } from './capture.js?v=6';
-import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=6';
+import { UI, LANGS } from './strings.js?v=7';
+import { log, buildReport } from './report.js?v=7';
+import { createTurn } from './turn.js?v=7';
+import { prepare, attach } from './capture.js?v=7';
+import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=7';
 
-const VERSION = '2026-12-24.3';
+const VERSION = '2026-12-25.1';
 const MAX_SECONDS = 120;
 const HOLD_MS = 400;
 const TALK_GAP = 2 * 3600_000; // молчали дольше двух часов — это новый разговор, прежний остаётся в «Ленте»
@@ -260,6 +260,26 @@ function unlockAudio() { // вызывать из нажатия, иначе б�
   prepare(ctx);
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
+/* 25.12 (п. 172): после звонка или другого приложения айфон усыпляет звук страницы, и resume() его не будит. Запись при этом идёт,
+   но страница не слышит ни речи, ни пауз: перевода по ходу нет, сама запись не кончается. Проверяем, идут ли у звука часы; стоят — берём новый. */
+let deaf = false; // прошлая запись не услышала ни звука
+const ticking = async (c) => {
+  const from = c.currentTime, till = performance.now() + 700;
+  while (performance.now() < till) {
+    if (c.state === 'running' && c.currentTime > from) return true;
+    await new Promise((ok) => setTimeout(ok, 20));
+  }
+  return false;
+};
+async function liveAudio() {
+  if (!deaf && await ticking(ctx)) return;
+  log('audio.new', { why: deaf ? 'deaf' : 'asleep', was: ctx.state });
+  deaf = false;
+  ctx.close().catch(() => {});
+  ctx = new AudioContext();
+  ctx.resume().catch(() => {});
+  await ticking(ctx);
+}
 function audioMode(type) { // iPhone: громкий динамик и звук даже в беззвучном режиме
   try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* не поддерживается */ }
 }
@@ -383,6 +403,7 @@ async function startRecording(side) {
     if (!navigator.mediaDevices) throw new Error('Микрофон доступен только по HTTPS.');
     audioMode('play-and-record');
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    await liveAudio();
     const canCopy = await prepare(ctx);
     const recorder = new MediaRecorder(stream);
     const chunks = [];
@@ -424,6 +445,7 @@ async function startRecording(side) {
       if (t.why !== 'next') audioMode('playback');
       rec = null;
       const sec = (performance.now() - began) / 1000, covered = turn.stop();
+      deaf = sec > 1 && turn.deaf;
       log('rec.stop', { side, why: t.dropped ? 'cancel' : t.why, sec: sec.toFixed(1), ...turn.info, drafts: turn.drafts, copy: copy ? copy.seconds().toFixed(1) : 'нет' });
       if (t.dropped) { // запись выбросили — экран возвращается, каким был
         ({ place, phrase } = t.before);
@@ -435,7 +457,7 @@ async function startRecording(side) {
       const finish = async () => { // перевести то, чего ещё нет на экране
         if (sec < 0.3) throw new Error('Запись слишком короткая. Попробуй ещё раз.');
         if (t.why === 'same' || (covered && await t.last.then(() => true, () => false))) return turn.said;
-        const sound = toWav(copy && copy.seconds() > sec * 0.8 ? copy.buffer() : await decode(new Blob(chunks, { type: recorder.mimeType })));
+        const sound = toWav(copy && !turn.deaf && copy.seconds() > sec * 0.8 ? copy.buffer() : await decode(new Blob(chunks, { type: recorder.mimeType })));
         await question(t, sound, turn.now, true);
         return turn.said;
       };
@@ -689,6 +711,14 @@ $('bugShare').onclick = () => {
     if (e.name !== 'AbortError') $('bugStatus').textContent = 'Отправить не удалось. Нажми «Скопировать».';
   });
 };
+
+// Полоса над страницей: айфон читает её цвет один раз при запуске, поэтому при смене темы ставим новый
+const light = matchMedia('(prefers-color-scheme: light)');
+function paintBar() {
+  document.querySelectorAll('meta[name=theme-color]').forEach((m) => m.remove());
+  document.head.append(Object.assign(document.createElement('meta'), { name: 'theme-color', content: light.matches ? '#eef1f3' : '#101212' }));
+}
+light.addEventListener('change', paintBar);
 
 audioMode('playback');
 if (split) S.message = lastPhrase();
