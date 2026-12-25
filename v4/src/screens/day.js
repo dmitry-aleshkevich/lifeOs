@@ -18,7 +18,7 @@ function lnDay(v){const c=lnCalc(),w=el("div","ln-day"),cols=el("div","ln-cols")
 /* ---------- сверху: день, влезает ли он, «Перестроить» ---------- */
 function lnTopBar(c){const w=el("div","ln-top"),d=fromISO(dayISO()),h=el("h2",null,lnCap1(WDF[d.getDay()]));h.title=d.getDate()+" "+MONN[d.getMonth()];h.appendChild(el("small",null,heroHM(c.now)));
   const b=lnBtn("ln-reb"+(c.over.length&&c.now<c.end?" hot":""),"auto","Перестроить",lnRebOpen);b.title="Лишнее на завтра или вечер на час позже";b.disabled=!c.list.length||c.now>=c.end;
-  const m=icoBtn("ln-more","more","Ещё",18);m.onclick=lnDo(()=>{const r=m.getBoundingClientRect();popup(r.right-240,r.bottom+6,[["Прежняя Главная",()=>{write("lifeos.v4.homeday","off");render()},null,{ic:"home"}],["Закрыть день",eclStart,null,{ic:"moon"}],["Дела со временем — в Google Календарь",gcalDay,null,{ic:"calPlus"}]])});
+  const m=icoBtn("ln-more","more","Ещё",18);m.onclick=lnDo(()=>{const r=m.getBoundingClientRect();popup(r.right-240,r.bottom+6,[["Прежняя Главная",()=>{write("lifeos.v4.homeday","off");render()},null,{ic:"home"}],["Закрыть день",eclStart,null,{ic:"moon"}],["Уведомления на телефон",wpOpen,null,{ic:"bell"}],["Дела со временем — в Google Календарь",gcalDay,null,{ic:"calPlus"}]])});
   w.append(h,bkStrip(c)||lnCapBar(c),b,pencilBtn(),m);return w}
 function lnCapBar(c){const w=el("div","ln-cap");if(c.now>=c.end)return w;
   const L=c.rows.filter((r)=>r.x),sum=(l)=>l.reduce((a,r)=>a+r.to-r.from,0),wk=sum(L.filter((r)=>r.x.t.bk?bkCol(r.x.t)==="work":r.x.t.type==="работа")),de=sum(L)-wk,x=c.over.reduce((a,o)=>a+o.x.min,0);if(!L.length&&!x)return w;

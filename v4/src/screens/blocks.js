@@ -128,7 +128,7 @@ function bkShClose(){UI.bkSh=null;bkPaint(true)}
 function bkPaint(force){if(UI.bkAddFoc){const i=document.querySelector(".bk-add");UI.bkAddFoc=0;if(i)i.focus()}
   const old=document.getElementById("bksh"),o=UI.bkSh;if(!o||!S){if(old)old.remove();return}if(old&&old._o===o&&!force)return;
   const veil=el("div","bk-veil"),sh=el("div","bk-sh"+(old?" re":"")),x=icoBtn("bk-x","close","Закрыть",18);veil.id="bksh";veil._o=o;veil.onclick=(e)=>{if(e.target===veil)bkShClose()};x.onclick=bkShClose;sh.appendChild(x);
-  const f={split:bkShSplit,pick:bkShPick,list:bkShList,edit:bkShEdit,intro:bkShIntro}[o.k];if(!f||f(sh,o)===false){UI.bkSh=null;if(old)old.remove();return}
+  const f={split:bkShSplit,pick:bkShPick,list:bkShList,edit:bkShEdit,intro:bkShIntro,push:wpSh}[o.k];if(!f||f(sh,o)===false){UI.bkSh=null;if(old)old.remove();return}
   veil.appendChild(sh);if(old){const y=old.firstChild?old.firstChild.scrollTop:0;old.replaceWith(veil);sh.scrollTop=y}else document.body.appendChild(veil)}
 document.addEventListener("keydown",(e)=>{if(e.key==="Escape"&&UI.bkSh&&!document.querySelector(".pop")){e.stopPropagation();bkShClose()}},true);
 const bkTick=(on)=>{const c=el("i","bk-o"+(on?" on":""));if(on)c.innerHTML=ico("check",12);return c};
@@ -160,11 +160,12 @@ function bkShIntro(sh){const st=Array.isArray(S.blocksOff)&&S.blocksOff.length?S
   sh.append(el("h3",null,"День из блоков"),el("p",null,"День соберётся из нескольких блоков. У блока одна кнопка — «Начать блок», дела внутри идут по одному. Не доделал — остаток сам встанет позже."));
   st.forEach((B)=>box.appendChild(bkTplRow(B)));
   sh.append(box,el("p","bk-hint","Утро и вечер — твои рутины, они остаются как есть. Дни, время и дела блоков меняются здесь же, кнопкой «Блоки»."),bkGo("check","Собрать день из блоков",bkEnable))}
-function bkShList(sh){const box=el("div","bk-list"),a=el("div","bk-foot"),nw=icoTxt(button("lv-b"),"plus","Новый блок",16),off=button("bk-off","Выключить блоки");
+function bkShList(sh){const box=el("div","bk-list"),a=el("div","bk-foot"),nw=icoTxt(button("lv-b"),"plus","Новый блок",16),off=button("bk-off","Выключить блоки"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);
+  pu.onclick=lnDo(wpOpen);   /* 26.12 (п. 177): телефон зовёт сам */
   sh.append(el("h3",null,"Мои блоки"),el("p",null,"Блок сам встаёт в ленту в свои дни. Нажми на блок, чтобы поменять дни, время и дела."));
   S.blocks.forEach((B)=>{if(B&&B.id)box.appendChild(bkTplRow(B,()=>bkShOpen({k:"edit",id:B.id})))});if(!box.children.length)box.appendChild(el("p","bk-e","Блоков пока нет."));
   nw.onclick=()=>bkShOpen({k:"edit",id:""});off.onclick=lnDo(()=>{const q=off.getBoundingClientRect();popup(q.left,q.top-96,[{head:"Лента снова станет списком дел. Набор блоков сохранится."},["Выключить блоки",bkDisable,null,{ic:"close"}]])});
-  a.append(nw,off);sh.append(box,a)}
+  a.append(nw,pu,off);sh.append(box,a)}
 const BK_COLS=[["work","Синий"],["home","Зелёный"],["body","Жёлтый"],["rout","Сиреневый"],["food","Серый"]];
 function bkShEdit(sh,o){const B0=o.id?bkTpl(o.id):null;if(o.id&&!B0)return false;
   const d=o.d||(o.d=B0?JSON.parse(JSON.stringify(B0)):{id:"",name:"",col:"home",days:[fromISO(dayISO()).getDay()],at:"",take:"",items:[]});d.items=d.items||[];d.days=d.days||[];

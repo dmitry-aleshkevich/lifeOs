@@ -89,6 +89,7 @@ screens/stock.js
 screens/night.js
 features/blocks.js
 screens/blocks.js
+features/push.js
 screens/stats4.js
 features/workbeta.js
 core/backup.js

@@ -1881,5 +1881,14 @@ body.xview #view:has(.wb){max-width:1040px}
   .bk-sh::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:#ffffff33;margin:0 auto 14px}
   .bk-x{top:20px;right:12px}
 }
+/* 26.12 (п. 177): лист «Уведомления» */
+.pu-r{display:flex;align-items:center;gap:12px;min-height:56px;padding:9px 2px;border-top:1px solid var(--line)}
+.pu-r>div{flex:1;min-width:0}.pu-r b{display:block;font-size:16px;font-weight:650}.pu-r small{display:block;color:var(--muted);font-size:13px;line-height:18px}.pu-r small.bad{color:var(--accent)}.pu-r small.good{color:var(--done)}
+.pu-sw{flex:none;position:relative;width:52px;height:32px;border:0;border-radius:16px;background:#ffffff26;cursor:pointer;padding:0;transition:background .18s}
+.pu-sw::before{content:"";position:absolute;inset:-8px -6px}   /* палец попадает в 48 px, сам переключатель остаётся 32 */
+.pu-sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .18s}
+.pu-sw[aria-checked="true"]{background:var(--done)}.pu-sw[aria-checked="true"]::after{transform:translateX(20px)}.pu-sw:disabled{opacity:.5;cursor:default}
+.pu-at{display:inline-flex;align-items:center;gap:6px}.pu-time{height:30px;padding:0 8px;border:1px solid #ffffff24;border-radius:9px;background:#141717;color:var(--ink);font-size:14px!important;outline:0;color-scheme:dark}.pu-time:focus{border-color:var(--accent)}
+.bk-foot .bk-bell{width:44px;padding:0;flex:none}
 @media (max-width:480px){.ln-now.bk-now .lv-acts .lv-b{padding:0 6px}.bk-rt b{font-size:17px}.bk-go{height:52px;margin-top:14px}.bk-two b{font-size:14px}}
 @media (hover:none){.ln-r.bk-r .ln-q{display:none!important}.ln-r.bk-r:hover .ln-e2>span{display:inline-flex!important}}

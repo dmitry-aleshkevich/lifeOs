@@ -16,6 +16,7 @@ function botDocs(){
   const d=Object.assign(cfg,{"bot-plan":{schema:1,updatedAt:now,day:day,pushes:botPushes(day)},"bot-app":botApp(now,day)});
   try{d["planner-view"]=plannerView(Date.now())}catch(e){console.error(e)}
   const sm=smBotDoc();if(sm)d["bot-smoke"]=sm;
+  if(S.push)try{d["push-cfg"]=wpDoc(now)}catch(e){console.error(e)}   /* 26.12 (п. 177): подписки и настройки уведомлений — функции lifeos-push (INTEGRATION.md п. 0.19) */
   return d}
 /* 12.12 (OPEN п. 56): витрина для Mini App в Telegram — дела на сегодня, фокус и идущий таймер (формат — INTEGRATION.md п. 0.16) */
 function botApp(now,day){

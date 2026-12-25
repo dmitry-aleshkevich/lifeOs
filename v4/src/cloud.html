@@ -154,7 +154,7 @@
     try {
       if (await verCheck(true)) return;
       if (takeRemote((await sb.from(T).select("id,data").eq("id", DOC).maybeSingle()).data)) return;
-      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-finance", "bot-smoke-log", "smoke-phone", "phone-acts", "bot-inbox", "bot-ops", "work-console"])).data;
+      var c = (await sb.from(T).select("id,data").in("id", ["bot-checkins", "bot-plan-proposals", "bot-finance", "bot-smoke-log", "smoke-phone", "phone-acts", "bot-inbox", "bot-ops", "work-console", "push-log"])).data;
       (c || []).forEach(function (row) { subs.forEach(function (f) { f("UPDATE", row); }); });
     } catch (x) {} finally { resyncing = false; }
   }
@@ -196,6 +196,17 @@
     return r.data;
   };
   window.lifeosLogout = async function () { await sb.auth.signOut(); location.reload(); };
+  /* 26.12 (OPEN п. 177): уведомления на телефон. key — открытый ключ отправителя (облачная функция lifeos-push), с ним устройство оформляет подписку;
+     test — проверочное уведомление на эту подписку, просит вошедший владелец. Закрытый ключ есть только у функции */
+  var PUSH_FN = URL_ + "/functions/v1/lifeos-push";
+  window.lifeosPush = {
+    key: async function () { var r = await fetch(PUSH_FN + "/key", { cache: "no-store" }); if (!r.ok) throw new Error("key " + r.status); var j = await r.json(); return (j && j.key) || ""; },
+    test: async function (sub) {
+      await ready; var s = (await sb.auth.getSession()).data.session; if (!s) return { ok: false, why: "auth" };
+      var r = await fetch(PUSH_FN + "/test", { method: "POST", headers: { authorization: "Bearer " + s.access_token, "content-type": "application/json" }, body: JSON.stringify(sub) });
+      try { return await r.json(); } catch (x) { return { ok: false, why: "http " + r.status }; }
+    }
+  };
   function snapDoc(id, row) { return { id: id, exists: !!row, data: function () { return row ? row.data : undefined; }, metadata: { fromCache: false, hasPendingWrites: false } }; }
   function docRef(id) {
     return {
