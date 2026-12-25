@@ -13,16 +13,16 @@ const mvDay=(t)=>HOME_DAY()&&!fsMode(t)&&!!lnTop(t);
 function macEve(){const l=rItems("evening").filter((t)=>!t.done),c=S.day&&S.day.close;
   return {on:notifyCfg().evening.on&&!!S.day&&S.day.phase!=="evening"&&S.day.phase!=="closed",at:eveHm(eveRel()),usual:eveHm(eveDef()),bed:eveHm(bedRel()),n:l.length,
     min:l.reduce((a,t)=>a+(t.min||0),0)+(c&&c.done?0:eclSteps().reduce((a,x)=>a+x[2],0))}}
-function mvList(top){if(mvDay(top))return lnCalc().rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x.t);return macOwn(top)&&!fsMode(top)&&!fOn()?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
+function mvList(top){if(mvDay(top))return lnCalc().rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x.t).filter((t)=>!(t.bk&&!bkTodo(t).length));return macOwn(top)&&!fsMode(top)&&!fOn()?[]:top.routine?rItems(top.routine):(F.ids[top.type]||[]).map(byId).filter(Boolean)}
 function mvDoc(){
   const t=mvCur(),d={schema:1,day:dayISO(),mode:"",cur:null,next:[],fin:MV.fin,seen:(S.macSeen||[]).slice(-150),list:[],steps:[]};
   if(!t)return d;
-  const top=t.link&&byId(t.link)||t,row=(x)=>({id:x.id,name:String(x.name||"Задача").slice(0,80),min:x.min||0});
+  const top0=t.link&&byId(t.link)||t,blk=bkUp(top0),top=blk.bk?blk:top0,row=(x)=>Object.assign({id:x.id,name:String(x.name||"Задача").slice(0,80),min:x.bk?bkLen(x):x.min||0},x.bk?{block:bkTodo(x).length}:null);
   const lane=mvDay(top);d.mode=top.routine||(lane?"day":"focus");d.cur=Object.assign(row(t),timerOf(t));{const du=dueOf(t);if(du)d.cur.dueAt=du}d.fin=null;
-  const steps=top!==t&&top.box?kidsOf(top).filter((x)=>!x.done&&x!==t):[];
+  const kids=top.bk?bkKids(top):top!==t&&top.box?kidsOf(top):null,steps=kids?kids.filter((x)=>!x.done&&x!==t&&x!==top0):[];
   /* 19.12: весь набор с галочками и шаги текущей задачи — чек-лист или подзадачи оболочки */
   d.list=mvList(top).filter((x)=>!x.archived&&(lane||x.min>0||x.done)).slice(0,20).map((x)=>Object.assign(row(x),{done:!!x.done}));
-  d.steps=top!==t&&top.box?kidsOf(top).map((x)=>({id:x.id,text:String(x.name||"").slice(0,80),done:!!x.done})):(t.check||[]).map((c,i)=>({i,text:String(c.text||"").slice(0,80),done:!!c.done}));
+  d.steps=kids?kids.map((x)=>({id:x.id,text:String(x.name||"").slice(0,80),done:!!x.done})):(t.check||[]).map((c,i)=>({i,text:String(c.text||"").slice(0,80),done:!!c.done}));
   d.steps=d.steps.filter((c)=>c.text).slice(0,30);d.top=top.id;
   d.next=steps.concat(mvList(top).filter((x)=>!x.done&&!x.archived&&x!==top&&(lane||x.min>0))).slice(0,2).map(row);
   return d}
@@ -48,10 +48,11 @@ function macActsApply(d,phone){
   fresh.forEach((x)=>{seen.push(x.id);if(x.act==="new"){mvNew(x);return}
     if(x.act==="evening"){if(NOW()-x.at<18e5&&S.day.phase!=="evening"&&S.day.phase!=="closed"){UI.view="tasks";eclStart()}return}
     if(x.act==="smoke"){const p=smokeOf();if(p&&Array.isArray(x.ev)){const d=smD(p);x.ev.slice(0,10).forEach((e)=>{if(e&&/^m/.test(String(e.id))&&["smoke","gum","skip"].includes(e.k))skApply(d,e)})}return}   /* 21.12: курение из окошка — время нажатия своё */
-    const t=byId(x.item),late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
+    let t=byId(x.item);const late=NOW()-x.at>120000;if(t&&x.act==="check"){const c=(t.check||[])[x.i];if(c&&String(c.text||"").slice(0,80)===x.text){c.done=!!x.done;logA("шаг в окошке "+nmq(t))}return}
     if(t&&x.act==="untick"){if(t.done)reopen(t);return}
     if(!t||t.done)return;
     if(x.act==="later"||x.act==="out"){lvMacAct(t,x);return}   /* 20.12 (п. 149): «Позже» и «Не сегодня» */
+    if(t.bk&&(x.act==="tick"||x.act==="done")){const m=bkStep(t);if(!m)return;t=m}   /* 25.12 (п. 175): «Сделано» у блока — его текущее дело; несколько рабочих дел одним нажатием не закрываем */
     if(late&&dayOf(+x.at)!==dayISO()){   /* «Сделано» вчера при закрытом LifeOS засчитывается вчерашним днём, остальное устарело */
       if((x.act==="tick"||x.act==="done")&&lvOk(t)&&!t.link){kidsOf(t).forEach((k)=>{if(!k.done)markDone(k)});markDone(t);t.doneAt=+x.at;logA("готово вчера в окошке "+nmq(t))}return}
     if(x.act==="done"){if(late&&t.tm&&t.tm.run)mvPauseAt(t,+x.at);if(late&&!t.box){markDone(t);logA("готово в окошке "+nmq(t))}else complete(t)}

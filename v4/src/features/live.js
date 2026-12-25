@@ -35,7 +35,7 @@ function lvLaterOpts(t){return [["30","Через 30 минут"],["after","По
   return Object.assign({k,l:n?"После «"+lvCut(n.name,22)+"»":l},o)})}
 
 /* остановить таймер отложенного дела: «В процессе» остаётся как было (пауза кнопкой переводит Работу в «Жду») */
-function lvStop(t){[t,...kidsOf(t)].forEach((x)=>{if(!x.tm)return;const st=x.status;if(x.tm.run)pauseT(x);x.status=st;x.tm.off=1})}
+function lvStop(t){[t,...kidsOf(t),...(t.bk?bkKids(t).flatMap((m)=>[m,...kidsOf(m)]):[])].forEach((x)=>{if(!x.tm)return;const st=x.status;if(x.tm.run)pauseT(x);x.status=st;x.tm.off=1})}
 /* время из плана: «Позже» его меняет, а на другой день дело уходит с прежним */
 function lvWas(t){const d=dayISO(),w=S.day.was&&S.day.was.d===d?S.day.was:S.day.was={d,at:{}};if(!(t.id in w.at))w.at[t.id]=t.at||""}
 const lvAskDrop=(id)=>{const a=S.day.ask;if(a&&a.rows.some((r)=>r.id===id)){a.rows=a.rows.filter((r)=>r.id!==id);if(!a.rows.length)S.day.ask=null}};
@@ -57,7 +57,7 @@ function lvLater(t,hm,o){t=lvTop(t);if(!lvOk(t)||hmOf(hm)==null)return false;o=o
   if(!aft&&HOME_DAY()){const of=(l)=>l.filter((x)=>!lvFixed(t)||x!==t.id).join();if(of(lnCalc().list.map((x)=>x.id))!==of(ids))lnSetLine(ids)}
   lvAskDrop(t.id);logA("позже: "+nmq(t)+" → "+hm);lvSay("«"+t.name+"» — в "+hm);return true}
 /* to: день ГГГГ-ММ-ДД, "none" — без даты, "wait" — «Жду», "del" — не нужно */
-function lvOut(t,to,e){t=lvTop(t);if(!lvOk(t))return false;const day=dayISO(),work=t.type==="работа",nm="«"+t.name+"» — ";
+function lvOut(t,to,e){t=lvTop(t);if(!lvOk(t))return false;if(t.bk)return bkOut(t,to);const day=dayISO(),work=t.type==="работа",nm="«"+t.name+"» — ";
   if(lvSelf(t)){pushUndo();progSkip(t);lvAskDrop(t.id);S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;logA("пропуск "+nmq(t));lvSay(nm+"сегодня пропускаем");return true}
   if(to==="del"){lvAskDrop(t.id);if(!BATCH&&hasKids(t)){delTask(t,e);return true}
     pushUndo();S.tasks=S.tasks.filter((x)=>x!==t&&x.link!==t.id);if(UI.open===t.id)UI.open=null;logA("не нужно "+nmq(t));lvSay(nm+"убрал");return true}
@@ -115,7 +115,7 @@ function lvAskRows(){const a=S.day&&S.day.ask,day=dayISO();if(!S.day)return [];
   return out.concat(lnMissRows(out.map(({t})=>t.id)))}
 function lvAskApply(rows){const back=!!S.day.ask&&S.day.ask.k==="back";pushUndo();const b=BATCH,n={done:0,today:0,out:0,step:0};BATCH=true;
   try{rows.forEach(({r,t})=>{const v=r.v,day=dayISO();
-      if(v==="done"){if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});markDone(t);n.done++}
+      if(v==="done"){if(t.bk)bkDoneAll(t);if(t.box)S.tasks.forEach((k)=>{if(k.link===t.id&&!k.done)markDone(k)});markDone(t);n.done++}
       else if(v==="today"||v==="small"||v==="split"){if(v==="split"&&r.x)lvSplit(t,r.x);else if(v==="small")lvSmall(t);
         /* «Сегодня» — осознанный ответ: метка «просрочено» снимается, прошедший час тоже (будущий остаётся планом) */
         if(v==="today"&&!back&&!r.k)lvSlip(t);if(t.due&&t.due<day||t.type==="дела"&&t.where!=="today")dueSync(t,day);

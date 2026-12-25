@@ -47,5 +47,5 @@ function boxSegs(slot,t,k){if(!t.box)return;let cur=0;
 const isMinT=(t)=>!!t&&t.min===1&&!t.link&&!t.routine&&!t.tpl&&!t.tplVer&&(t.type==="дела"||t.type==="работа");
 const MZ_PL={"дом":"🏠","комп":"💻","путь":"🚶"};
 const placeOf=(t)=>MZ_PL[t.place]?t.place:t.type==="работа"?"комп":"дом";
-const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&!t.tplVer&&(CORE.show||!t.tpl));   /* рутины живут в своих группах «Утро»/«Вечер» */
+const mine=()=>S.tasks.filter((t)=>t.type===UI.sys&&!t.routine&&!t.tplVer&&(!t.tpl||CORE.show&&!/^bki?:/.test(t.tpl)));   /* рутины живут в своих группах «Утро»/«Вечер»; блоки дня и их постоянные дела — только в ленте */
 

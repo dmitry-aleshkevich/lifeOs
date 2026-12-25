@@ -137,7 +137,7 @@ function dtBlocksFor(iso){
 /* кладёт блоки на день iso: прежние невыполненные блоки этого дня заменяются, выполненные и идущие остаются */
 function tplPlace(iso,force){const today=dayISO(),isToday=iso===today;
   const busy=new Set(S.tasks.filter((t)=>t.tpl&&t.tplDay===iso&&(t.done||t.tm&&t.tm.run)).map((t)=>t.tpl));
-  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&((t.tplDay||"")<today||force&&t.tplDay===iso&&!busy.has(t.tpl))&&!(t.tm&&t.tm.run)));
+  S.tasks=S.tasks.filter((t)=>!(t.tpl&&!t.done&&((t.tplDay||"")<today||force&&t.tplDay===iso&&!busy.has(t.tpl)&&!t.bk&&!t.blk)&&!(t.tm&&t.tm.run)));
   /* сделанные пред- и постзадачи убранного блока остаются сами по себе */
   const ids=new Set(S.tasks.map((t)=>t.id));S.tasks.forEach((t)=>{if(t.tpl&&t.link&&!ids.has(t.link)){t.link="";t.rel=""}});
   dtBlocksFor(iso).forEach((b)=>{

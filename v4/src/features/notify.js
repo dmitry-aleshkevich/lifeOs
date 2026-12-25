@@ -29,6 +29,7 @@ function taskMenu(t,x,y){
     if(pick&&!d)items.push(["Убрать из важных",()=>setPick(t,null,false,on)]);
     if(eve&&!t.done)items.push(["Убрать из планов",()=>eclDrop(t,dlOnDay(t,dlTom()))]);
     items.push("-")}
+  if(plain)items.push(...bkTaskItems(t));   /* 25.12 (п. 175): в блок и из блока */
   if(plain&&!t.link&&(!HOME_DAY()||tagAll().some((g)=>!g.done))){const cur=t.prio||"",mk=(v)=>cur===v?"✓ ":"    ";
     if(!HOME_DAY())items.push(["Важность: "+PRIO_TXT[cur]+" ›",null,()=>[[mk("hi")+"Высокая",()=>setPrio(t,"hi")],[mk("")+"Обычная",()=>setPrio(t,"")],[mk("lo")+"Низкая",()=>setPrio(t,"lo")]]]);
     {const gs=tagsOf(t);items.push(["Теги: "+(gs.length?gs.map((g)=>"#"+g.name).join(" "):"нет")+" ›",null,()=>tagMenuItems(t)])}}   /* 12.12 (п. 78) */

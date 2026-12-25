@@ -26,7 +26,10 @@ function pvTask(t){const o={id:t.id,name:String(t.name||"").slice(0,120),type:t.
   {const gs=tagsOf(t);if(gs.length)o.tags=gs.map((g)=>g.name)}
   return o}
 /* сегодняшняя лента: когда вечер, очередь и что не влезает */
-function pvLane(){const c=lnCalc();return {evening:lnTm(c.end),order:lnOrder(c),over:c.over.map((o)=>o.x.id)}}
+function pvLane(){const c=lnCalc();if(!bkOn())return {evening:lnTm(c.end),order:lnOrder(c),over:c.over.map((o)=>o.x.id)};
+  /* 25.12 (п. 175): день из блоков — чат видит дела по порядку (блок раскрыт), а сами блоки — в blocks */
+  const over=[...new Set(c.over.flatMap((o)=>bkRowIds({x:o.x})))];
+  return {evening:lnTm(c.end),order:[...new Set([...c.rows.filter((r)=>r.x).flatMap(bkRowIds),...over])],over,blocks:bkView()}}
 function plannerView(now){
   const from=addDays(dayISO(),-PV_DAYS);
   const want=(t)=>(t.type==="дела"||t.type==="работа")&&!t.archived&&!t.routine&&!t.tpl&&!t.tplVer&&

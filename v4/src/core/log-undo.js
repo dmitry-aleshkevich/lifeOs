@@ -7,10 +7,11 @@ const nmq=(t)=>"«"+String(t&&t.name||"").slice(0,40)+"»";
 let BATCH=false;
 const undo=[];
 /* 13.12: в снимке и порядок этапов проектов (p.parts) — перестановку этапов тоже отменяет Cmd+Z */
-const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null]),dy:S.day?{i:S.day.iso,ask:S.day.ask||null,line:S.day.line||null,hold:S.day.hold||null,was:S.day.was||null,eve:S.eve||null}:null});   /* 14.12: и страница проекта (p.info) */
+const snap=()=>JSON.stringify({t:S.tasks,pp:(S.projects||[]).map((p)=>[p.id,p.parts||null,p.info||null]),dy:S.day?{i:S.day.iso,ask:S.day.ask||null,line:S.day.line||null,hold:S.day.hold||null,was:S.day.was||null,eve:S.eve||null}:null,bk:[S.blocks||null,S.blocksOff||null]});   /* 14.12: и страница проекта (p.info); 25.12: и набор блоков дня */
 function pushUndo(){if(BATCH)return;const j=snap();if(undo[undo.length-1]!==j){undo.push(j);if(undo.length>20)undo.shift()}}
 function undoNow(){const j=undo.pop();if(!j)return;logA("отмена");const o=JSON.parse(j);
   if(Array.isArray(o))S.tasks=o;else{S.tasks=o.t;(o.pp||[]).forEach(([id,pa,inf])=>{const p=(S.projects||[]).find((x)=>x.id===id);if(!p)return;if(pa)p.parts=pa;else delete p.parts;if(inf!==undefined){if(inf)p.info=inf;else delete p.info}});
+  if(o.bk)["blocks","blocksOff"].forEach((k,i)=>{if(o.bk[i])S[k]=o.bk[i];else delete S[k]});
   /* 20.12: и день — вопрос «Вчера осталось», порядок ленты, сдвиг вечера */
   if(o.dy&&S.day&&o.dy.i===S.day.iso){["ask","line","hold","was"].forEach((k)=>{S.day[k]=o.dy[k]||null});
     if(JSON.stringify(S.eve||null)!==JSON.stringify(o.dy.eve||null)){if(o.dy.eve)S.eve=o.dy.eve;else delete S.eve;eveSyncPush()}}}save();render()}

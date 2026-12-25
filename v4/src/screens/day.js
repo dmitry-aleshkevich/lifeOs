@@ -13,15 +13,15 @@ function lnDay(v){const c=lnCalc(),w=el("div","ln-day"),cols=el("div","ln-cols")
   left.appendChild(lnNow(c));[lnHab(),lnSmoke(),lnWait(),lnMini()].forEach((b)=>{if(b)under.appendChild(b)});
   {const q=dailyBanners();if(q){q.classList.add("ln-qd");left.appendChild(q)}}
   if(under.children.length)left.appendChild(under);
-  cols.append(left,lnLane(c));w.append(lnTopBar(c),cols);v.appendChild(w);if(LN_DLG)lnRebPaint()}
+  cols.append(left,lnLane(c));w.append(lnTopBar(c),cols);v.appendChild(w);if(LN_DLG)lnRebPaint();bkPaint()}
 
 /* ---------- сверху: день, влезает ли он, «Перестроить» ---------- */
 function lnTopBar(c){const w=el("div","ln-top"),d=fromISO(dayISO()),h=el("h2",null,lnCap1(WDF[d.getDay()]));h.title=d.getDate()+" "+MONN[d.getMonth()];h.appendChild(el("small",null,heroHM(c.now)));
   const b=lnBtn("ln-reb"+(c.over.length&&c.now<c.end?" hot":""),"auto","Перестроить",lnRebOpen);b.title="Лишнее на завтра или вечер на час позже";b.disabled=!c.list.length||c.now>=c.end;
   const m=icoBtn("ln-more","more","Ещё",18);m.onclick=lnDo(()=>{const r=m.getBoundingClientRect();popup(r.right-240,r.bottom+6,[["Прежняя Главная",()=>{write("lifeos.v4.homeday","off");render()},null,{ic:"home"}],["Закрыть день",eclStart,null,{ic:"moon"}],["Дела со временем — в Google Календарь",gcalDay,null,{ic:"calPlus"}]])});
-  w.append(h,lnCapBar(c),b,pencilBtn(),m);return w}
+  w.append(h,bkStrip(c)||lnCapBar(c),b,pencilBtn(),m);return w}
 function lnCapBar(c){const w=el("div","ln-cap");if(c.now>=c.end)return w;
-  const L=c.rows.filter((r)=>r.x),sum=(l)=>l.reduce((a,r)=>a+r.to-r.from,0),wk=sum(L.filter((r)=>r.x.t.type==="работа")),de=sum(L)-wk,x=c.over.reduce((a,o)=>a+o.x.min,0);if(!L.length&&!x)return w;
+  const L=c.rows.filter((r)=>r.x),sum=(l)=>l.reduce((a,r)=>a+r.to-r.from,0),wk=sum(L.filter((r)=>r.x.t.bk?bkCol(r.x.t)==="work":r.x.t.type==="работа")),de=sum(L)-wk,x=c.over.reduce((a,o)=>a+o.x.min,0);if(!L.length&&!x)return w;
   const spare=c.rows.filter((r)=>r.gap).reduce((a,r)=>a+r.to-r.from,0)+Math.max(0,c.end-c.last),tot=Math.max(1,c.end-c.now,wk+de+x),p=el("p"),bar=el("div"),a=el("span",null,"Дел на "),z=el("span",x?"bad":null,x?"не влезает "+icoMin(x):"запас ");
   a.appendChild(el("b",null,icoMin(wk+de+x)));if(!x)z.appendChild(el("b",null,icoMin(spare)));p.append(a,z);
   [["w",wk],["d",de],["x",x]].forEach(([k,n])=>{const i=el("i",k);i.style.width=(100*n/tot).toFixed(1)+"%";bar.appendChild(i)});
@@ -29,7 +29,7 @@ function lnCapBar(c){const w=el("div","ln-cap");if(c.now>=c.end)return w;
 
 /* ---------- «Сейчас» ---------- */
 /* у оболочки делаешь шаг: тот, у которого таймер, иначе первый несделанный */
-const lnStep=(t)=>t.box?kidsOf(t).find((k)=>k.tm&&k.tm.run)||kidsOf(t).find((k)=>!k.done)||t:t;
+const lnStep=(t)=>t.bk?bkStep(t)||t:t.box?kidsOf(t).find((k)=>k.tm&&k.tm.run)||kidsOf(t).find((k)=>!k.done)||t:t;
 function lnChip(t,x,c){const hot=x.till!=null&&c.now>=lnLast(x)-60,b=button("ln-chip"+(x.fix!=null?" fix":x.till!=null?(hot?" hot":""):" no"));
   icoTxt(b,x.fix!=null?"pin":"clock",x.fix!=null||x.till!=null?lnRuleTxt(t):"по очереди",14);b.title="Когда делать: ровно, успеть до или по очереди";b.onclick=lnDo(()=>{const r=b.getBoundingClientRect();popup(r.right-250,r.bottom+6,lnRuleItems(t,r.right-320,r.bottom+6))});return b}
 function lnSub(r,c,st){const x=r.x,t=x.t,run=!!(st.tm&&st.tm.run),over=run&&!st.tm.sw&&!dueOf(st)?-leftOf(st)/6e4:0,ks=t.box?kidsOf(t):[],base=(st!==t?"Шаг "+(ks.indexOf(st)+1)+" из "+ks.length+" · "+t.name:lnPj(t)||(t.type==="работа"?"Работа":"Дела")),from=x.fix!=null?x.fix:r.from;
@@ -40,6 +40,7 @@ function lnSub(r,c,st){const x=r.x,t=x.t,run=!!(st.tm&&st.tm.run),over=run&&!st.
   return [base+(from>c.now?" · через "+icoMin(from-c.now):"")+(x.star?" · главное на сегодня":"")]}
 function lnNow(c){const w=el("section","ln-now"),r=c.rows.find((x)=>x.x),ask=c.run?null:lvAskCard();
   if(ask){w.classList.add("asking");w.appendChild(ask);return w}
+  {const f=bkFinCard(w,c);if(f)return f}
   const calm=(k,t,s,bs)=>{w.classList.add("calm");w.append(el("div","ln-k",k),el("h2",null,t),el("p","ln-s",s));if(bs.length){const a=el("div","lv-acts");a.append(...bs);w.appendChild(a)}return w},n=c.over.length,nd=n+" "+plRu(n,["дело","дела","дел"]);
   if(!c.run&&c.now>=c.end){const b=[lnBtn("main","moon",eclOpen()?"Продолжить вечер":"Начать вечер",eclStart)];
     if(n)b.push(lnBtn("","next","Всё на завтра",()=>lnAwayAll(c.over.map((o)=>o.x))));if(n&&c.end+lnLateBy()>c.now+15)b.push(lnBtn("","clock","Ещё час",()=>lnEve("day",eveRel()+lnLateBy())));
@@ -47,6 +48,7 @@ function lnNow(c){const w=el("section","ln-now"),r=c.rows.find((x)=>x.x),ask=c.r
   if(!r)return n?calm("До вечера "+icoMin(c.end-c.now),"Сегодня "+nd+" уже не влезет","Можно отдохнуть, взять что-то короткое или перестроить день.",[lnBtn("main","next","На завтра",()=>lnAwayAll(c.over.map((o)=>o.x))),lnBtn("","auto","Перестроить",lnRebOpen)])
     :calm("На сегодня всё","Дальше только отдых","Новое дело можно записать в ленте, взять из «Дел» или надиктовать планировщику.",[]);
   const t=r.x.t,st=lnStep(t);
+  if(t.bk&&!(c.rows[0].gap&&c.run!==t.id))return bkNow(w,c,r);
   if(c.rows[0].gap){const g=c.rows[0];return calm("Свободно "+icoMin(g.to-g.from),"До "+lnTm(g.to)+" ничего не горит","Дальше «"+t.name+"». Можно отдохнуть или начать раньше.",[lnBtn("main","play","Начать «"+lvCut(t.name,26)+"»",()=>{startT(st);render()})])}
   const run=!!(st.tm&&st.tm.run),pau=!!(st.tm&&!run&&!st.tm.off),due=dueOf(st),out=run&&due&&due<=NOW(),nx=out&&[...c.miss.filter((y)=>y.till!=null&&y.till>c.now),...c.over.map((y)=>y.x).filter((y)=>y.till!=null&&y.till>c.now),...c.rows.filter((y)=>y.x).map((y)=>y.x),...c.over.map((y)=>y.x)].find((y)=>y.id!==t.id),   /* следующее: сначала то, у чего горит свой срок, даже если целиком уже не влезает */
     top=el("div","ln-k",out?"Время вышло":run?"Идёт":pau?"На паузе":r.from>c.now?"Скоро":"Сейчас"),h=el("h2",null,st.name),[sub,hot]=out?[nx?"Дальше «"+nx.t.name+"», "+(nx.till!=null?"до "+lnTm(nx.till)+" — "+icoMin(Math.max(0,nx.till-c.now)):icoMin(nx.min)):"Дальше в ленте пусто",0]:lnSub(r,c,st);w.classList.toggle("run",run);w.classList.toggle("soon",!!due&&due-NOW()<=9e5);w.classList.toggle("out",!!out);w.dataset.ln=t.id;
@@ -82,9 +84,10 @@ function lnMini(){const l=S.tasks.filter((t)=>isMinT(t)&&!t.done&&!t.archived&&!
 /* ---------- лента ---------- */
 /* cls "morn" — лента на утреннем экране: время от конца рутины, у строк звёздочки (screens/night.js) */
 function lnLane(c,cls){const s=el("section","ln-lane"+(cls?" "+cls:""));s.setAttribute("aria-label","Лента дня");lnFill(s,c);return s}
-function lnFill(s,c){const day=dayISO(),dn=S.tasks.filter((t)=>t.done&&t.doneAt&&dayOf(t.doneAt)===day&&!t.link&&!t.routine&&!t.tplVer&&(t.type==="дела"||t.type==="работа")).sort((a,b)=>a.doneAt-b.doneAt),old=s.querySelector(".ln-add-in"),txt=old?old.value:UI.lnTxt||"",mr=s.classList.contains("morn");
+function lnFill(s,c){const day=dayISO(),dn=S.tasks.filter((t)=>t.done&&t.doneAt&&dayOf(t.doneAt)===day&&!t.link&&!t.routine&&!t.tplVer&&!t.bk&&(t.type==="дела"||t.type==="работа")).sort((a,b)=>a.doneAt-b.doneAt),old=s.querySelector(".ln-add-in"),txt=old?old.value:UI.lnTxt||"",mr=s.classList.contains("morn");
   s.innerHTML="";const hd=el("header");hd.appendChild(el("b",null,"Лента дня"));if(mr)hd.appendChild(lnCapBar(c));
-  else if(dn.length){const b=icoTxt(button("ln-dn"),"check","сделано "+dn.length,15);b.setAttribute("aria-expanded",UI.lnDone?"true":"false");b.onclick=lnDo(()=>{UI.lnDone=!UI.lnDone;render()});hd.appendChild(b)}s.appendChild(hd);
+  else if(dn.length){const b=icoTxt(button("ln-dn"),"check","сделано "+dn.length,15);b.setAttribute("aria-expanded",UI.lnDone?"true":"false");b.onclick=lnDo(()=>{UI.lnDone=!UI.lnDone;render()});hd.appendChild(b)}
+  if(!mr)hd.appendChild(bkHeadBtn());s.appendChild(hd);
   if(UI.lnDone&&dn.length){const l=el("div","ln-dl");dn.forEach((t)=>{const r=el("div"),u=button("ln-un");u.innerHTML=ico("check",12);u.title="Снять отметку";u.setAttribute("aria-label",u.title+": "+t.name);u.onclick=lnDo(()=>{pushUndo();reopen(t);save();render()});
     r.append(el("span",null,clock(t.doneAt)),el("b",null,t.name),u);l.appendChild(r)});s.appendChild(l)}
   s.appendChild(el("div","ln-line",heroHM(c.now)+(mr&&c.now>planNow()?", после рутины":"")));
@@ -93,7 +96,7 @@ function lnFill(s,c){const day=dayISO(),dn=S.tasks.filter((t)=>t.done&&t.doneAt&
   s.appendChild(lnAddBox(txt));
   {const e=icoTxt(button("ln-eve"),"moon",lnTm(c.end)+" вечер",14);e.title="Когда начинать вечер";e.setAttribute("aria-haspopup","menu");e.onclick=lnDo(()=>{const r=e.getBoundingClientRect();popup(r.left+60,r.bottom+4,lnEveItems())});s.appendChild(e)}
   if(c.over.length)s.appendChild(lnOver(c));const ask=new Set(S.day.ask?S.day.ask.rows.map((r)=>r.id):[]),lost=c.lost.filter((x)=>!ask.has(x.id));if(lost.length)s.appendChild(lnLost(lost))}
-function lnRow(r,i,c,mr){const x=r.x,t=x.t,cur=!mr&&i===0&&r.from<=c.now,lock=x.id===c.run||r.cont||x.fix!=null,w=el("div","ln-r"+(t.type==="работа"?" work":"")+(x.fix!=null?" fix":"")+(cur?" cur":"")+(lock?" lock":"")+(r.cont?" cont":"")+(UI.open===t.id&&!r.cont?" open":""));
+function lnRow(r,i,c,mr){if(r.x.t.bk)return bkRow(r,i,c,mr);const x=r.x,t=x.t,cur=!mr&&i===0&&r.from<=c.now,lock=x.id===c.run||r.cont||x.fix!=null,w=el("div","ln-r"+(t.type==="работа"?" work":"")+(x.fix!=null?" fix":"")+(cur?" cur":"")+(lock?" lock":"")+(r.cont?" cont":"")+(UI.open===t.id&&!r.cont?" open":""));
   w.dataset.lk=x.id+(r.cont?"-c":"");w.dataset.ln=x.id;w.style.minHeight=Math.round(Math.min(72,40+(r.to-r.from)*.22))+"px";
   const tb=button("ln-t",lnTm(r.from));tb.title="Когда делать: ровно, успеть до или по очереди";tb.onclick=lnDo(()=>{if(lvDaily(t))return;const q=tb.getBoundingClientRect();popup(q.left,q.bottom+4,lnRuleItems(t,q.left,q.bottom+4))});
   const n=el("div","ln-n"),nm=el("b");if(mr&&!lvDaily(t)&&!r.cont){const z=button("ln-sb"+(x.star?" on":""));z.innerHTML=ico(x.star?"starF":"star",15);z.title=x.star?"Снять звёздочку":"Главное на сегодня";z.setAttribute("aria-label",z.title+": "+t.name);z.onclick=lnDo(()=>setMain(t));nm.appendChild(z)}else if(x.star)nm.appendChild(icoEl("starF",13,"ln-st"));nm.appendChild(document.createTextNode(t.name+(r.cont?": остаток":"")));n.appendChild(nm);
@@ -104,7 +107,7 @@ function lnRow(r,i,c,mr){const x=r.x,t=x.t,cur=!mr&&i===0&&r.from<=c.now,lock=x.
     b("check","Сделано",()=>{pushUndo();complete(t,true);note("«"+t.name+"» — сделано · Cmd+Z вернёт")});if(!mr)b("play","Начать сейчас",()=>{startT(lnStep(t));render()});b(x.core?"skip":"next",x.core?"Пропустить сегодня":"На завтра",()=>{if(x.core)lvOut(t,"del");else{const q2=q.getBoundingClientRect();lvMove(t,dlTom(),q2.left,q2.bottom+4)}});e.appendChild(q)}
   w.append(tb,el("i"),n,e);w.title=lnTm(r.from)+"–"+lnTm(r.to)+(lock?"":" · потяни, чтобы переставить");w.onclick=(ev)=>{if(ev.target.closest("button")||Date.now()-LN_UP<300)return;hOpenTask(t)};onMenu(w,(mx,my)=>taskMenu(t,mx,my));return w}
 function lnOver(c){const w=el("div","ln-over"),h=el("h4",null,c.now>=c.end?"Не успел сегодня":"Не влезает сегодня"),b=button("lv-b","На завтра");b.onclick=lnDo(()=>lnAwayAll(c.over.map((o)=>o.x)));h.appendChild(b);w.appendChild(h);
-  c.over.forEach((o)=>{const r=button("ln-ov");r.append(el("span",null,o.x.t.name),el("small",null,o.late?"не успеть до "+lnTm(o.x.till):icoMin(o.x.min)));r.onclick=lnDo(()=>{const q=r.getBoundingClientRect();popup(q.left+20,q.bottom+2,lnOverItems(o.x.t,q.left+20,q.bottom+2))});onMenu(r,(mx,my)=>taskMenu(o.x.t,mx,my));w.appendChild(r)});return w}
+  c.over.forEach((o)=>{const r=button("ln-ov");r.append(el("span",null,o.x.t.name+(o.x.cont&&o.x.t.bk?": остаток":"")),el("small",null,o.late?"не успеть до "+lnTm(o.x.till):icoMin(o.x.min)));r.onclick=lnDo(()=>{const q=r.getBoundingClientRect();if(o.x.t.bk)bkMenu(o.x.t,q.left+20,q.bottom+2);else popup(q.left+20,q.bottom+2,lnOverItems(o.x.t,q.left+20,q.bottom+2))});onMenu(r,(mx,my)=>o.x.t.bk?bkMenu(o.x.t,mx,my):taskMenu(o.x.t,mx,my));w.appendChild(r)});return w}
 const lnOverItems=(t,x,y)=>[["Сделано",()=>{pushUndo();complete(t,true)},null,{ic:"check"}],["Начать сейчас",()=>{startT(lnStep(t));render()},null,{ic:"play"}],"-",...lvOutItems(t,x,y),"-",["Открыть",()=>hOpenTask(t),null,{ic:"eye"}]];
 /* обед, зал: про них забыли, в ленте они уже не мешают */
 function lnLost(l){const w=el("div","ln-lost");w.appendChild(el("small",null,"Не отмечено"));l.forEach(({t})=>{const r=el("div"),b=(l,f)=>{const y=button(null,l);y.onclick=lnDo(f);r.appendChild(y)};r.append(el("b",null,t.name),el("span",null,t.at||""));

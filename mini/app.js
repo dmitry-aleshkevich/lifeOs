@@ -120,8 +120,8 @@ function notices(s, L) {
   const n = now(), day = dayOf(n), { eve, quiet, old, phase } = todays(), out = [];
   if (memo.day !== day) memo = { day };
   const seen = new Set(view && view.seen || []), busy = new Set(acts.filter((a) => a.act === 'start' && !seen.has(a.id) && n - a.at < 13e4).map((a) => a.item));
-  const cur = s && s.cur, talk = !!(cur && !cur.pausedAt), say = talk ? 'Сейчас идёт «' + cur.name + '»' : '', ms = (m) => msAt(day, hhmm(m)), len = (x) => dur(x.min * 6e4);
-  const put = (k, x, o) => { if (!busy.has(x.id) && !(cur && (cur.id === x.id || s.top === x.id)) && !out.some((y) => y.task.id === x.id)) out.push({ id: x.id + '@' + k, k, task: x, name: x.name, ok: '▶ Начать', until: n + HOUR, ...o }); };
+  const cur = s && s.cur, talk = !!(cur && !cur.pausedAt), say = talk ? 'Сейчас идёт «' + cur.name + '»' : '', ms = (m) => msAt(day, hhmm(m)), len = (x) => (x.block > 1 ? x.block + ' ' + plural(x.block, 'дело', 'дела', 'дел') + ' · ' : '') + dur(x.min * 6e4);   // 25.12 (п. 175): блок — сколько в нём дел
+  const put = (k, x, o) => { if (!busy.has(x.id) && !(cur && (cur.id === x.id || s.top === x.id)) && !out.some((y) => y.task.id === x.id)) out.push({ id: x.id + '@' + k, k, task: x, name: x.name, ok: x.block > 1 ? '▶ Начать блок' : '▶ Начать', until: n + HOUR, ...o }); };
   const inTime = (x) => (x.pin != null ? 'Отложено на ' : 'По плану в ') + hhmm(lnKey(x));   // pin: сам отложил «через 30 минут»
   /* за 10 минут: карточка с «Напомнить в …», в своё время — ещё раз. id один и тот же: ответ «не сейчас» помнится */
   const soon = (x, m, sub) => { const at = ms(m), left = Math.ceil((at - n) / 6e4), t = hhmm(m); put('time', x, { id: x.id + '@' + t, at, head: left > 0 ? 'Через ' + left + ' ' + plural(left, 'минуту', 'минуты', 'минут') + ' · ' + t : 'Начало в ' + t, sub: say || sub, side: 'в ' + t, later: left > 0 ? 'Напомнить в ' + t : '', until: left > 0 ? at : n + HOUR }); };
@@ -201,7 +201,7 @@ function paintNotes(list) {
     if (x.later) { const l = el('button', '', x.later); l.onclick = () => { keep(x.id, { until: x.until, open: 0 }); menu = null; paint(); }; b.append(l, ok); }
     else {
       const say = (label, cls, a) => { const d = el('button', cls, label); d.onclick = () => { menu = null; push({ item: x.task.id, ...a }); }; return d; }, done = say(x.met ? '✓ Состоялось' : '✓ Сделано', x.met ? 'ok' : '', { act: 'tick' });
-      if (x.met) b.append(done, say('Отменилось', '', { act: 'out', to: 'del' })); else b.append(ok, done);
+      if (x.met) b.append(done, say('Отменилось', '', { act: 'out', to: 'del' })); else if (x.task.block > 1) b.append(ok); else b.append(ok, done);   // блок из нескольких дел одной кнопкой не закрываем
     }
     r.append(el('span', '', x.head), no); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b);
     if (x.task) {

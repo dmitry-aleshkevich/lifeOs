@@ -67,6 +67,7 @@ const ICO={
  chev:'<path d="m7 10 5 5 5-5"/>',
  pin:'<path d="M9 4h6l-.8 6.2 3 2.8H6.8l3-2.8zM12 13v7"/>',
  toRight:'<path d="m10 6 6 6-6 6"/>',toLeft:'<path d="m14 6-6 6 6 6"/>',
+ blocks:'<rect x="3.5" y="4.5" width="17" height="6" rx="2"/><rect x="3.5" y="13.5" width="8" height="6" rx="2"/><rect x="14.5" y="13.5" width="6" height="6" rx="2"/>',
  more:'<circle cx="6" cy="12" r="1.4" '+ICF+'/><circle cx="12" cy="12" r="1.4" '+ICF+'/><circle cx="18" cy="12" r="1.4" '+ICF+'/>'
 };
 /* иконка строкой (для innerHTML) и узлом */

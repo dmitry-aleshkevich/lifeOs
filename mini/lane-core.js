@@ -3,7 +3,9 @@
    Этот же файл build_v4.py кладёт окошку на Mac (mini/lane-core.js): время там и тут считается одинаково.
    Дело здесь — {id, min, …}. Время — минуты «дня LifeOS» (после полуночи больше 1440), порядок в списке — порядок очереди.
      fix — ровно в это время; till — успеть до; pin — место держим («через 30 минут»); from — не раньше (время из плана); ничего — по очереди;
-     after — поставили «после такого-то»: from действует, пока то дело в очереди. */
+     after — поставили «после такого-то»: from действует, пока то дело в очереди;
+     parts — блок (25.12, п. 175): длины его дел по порядку. Блок, который целиком не помещается, встаёт частью: столько дел, сколько влезает
+     до ближайшего занятого времени (строка с part — сколько дел в ней), остаток — дальше отдельной строкой (cont). */
 const LN_TOL=15;   /* дело, стоящее позже в очереди, может подвинуть чужое «не раньше» не больше чем на столько */
 const lnUp5=(m)=>Math.ceil(m/5)*5,lnAir=(x)=>x.min>=30?10:5,lnLast=(x)=>x.till-x.min;
 const lnTm=(m)=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
@@ -22,7 +24,7 @@ function lnPass(now,list,run,end){
   const slot=(z,len)=>{for(const h of hard){const e=lnUp5(h.at+h.x.min+lnAir(h.x));if(z+len>h.at&&z<e)z=e}return z};
   /* то, что делаешь сейчас; созвон разрезает его, остаток встаёт сразу после */
   if(r){const h=hard.find((y)=>y.at>now&&y.at<now+r.min);
-    if(h){rows.push({x:r,from:now,to:h.at});rest=Object.assign({},r,{min:Math.max(5,r.min-(h.at-now)),cont:true,till:null,pin:null,from:null,fix:null});t=h.at}else put(r,now)}
+    if(h){rows.push({x:r,from:now,to:h.at});rest=Object.assign({},r,{min:Math.max(5,r.min-(h.at-now)),cont:true,till:null,pin:null,from:null,fix:null,parts:null});t=h.at}else put(r,now)}
   /* созвон, который уже идёт */
   while(hard.length&&hard[0].at<=now){const h=hard.shift(),to=h.at+h.x.min;rows.push({x:h.x,from:now,to,clash:rows.length>0});if(!r)t=Math.max(t,lnUp5(to+lnAir(h.x)))}
   const q=list.filter((x)=>x!==r&&x.fix==null);if(rest)q.unshift(rest);
@@ -43,6 +45,13 @@ function lnPass(now,list,run,end){
     let x=can[0],why="";
     if(x?!ok(x):nx<Infinity&&!allIn(nx,null)){const u=urg(can)[0],f=Math.min(...q.filter((c)=>c.till!=null&&fr(c)>t).map(fr)),w=f<Infinity&&allIn(f,null);
       const y=u&&u!==x&&ok(u)?u:can.find(ok)||(w?null:urg(all).find(ok)||u);if(y&&y!==x&&y.till!=null)why="поднял: иначе не успеешь до "+lnTm(y.till);x=y}
+    /* блок целиком не помещается: ставим столько его дел, сколько влезает до жёсткого времени, вечера или дела со временем, стоящего в очереди раньше.
+       Очередь при этом твоя: часть блока идёт раньше дел, которые стоят после него и просто помещаются целиком; срочное («успеть до») — важнее.
+       Короткий блок (до 45 минут) не дробим, и кусок меньше 15 минут не ставим: проще сделать целиком потом */
+    {const s=q.find((y)=>y.parts&&y.parts.length>1&&y.min>=45&&fr(y)<=t&&y.till==null&&!all.includes(y)),i=s?q.indexOf(s):-1;
+      if(s&&(!x||x.till==null&&!why&&q.indexOf(x)>i)){const lim2=Math.min(lim,end,...q.slice(0,i).filter((y)=>fr(y)>t).map((y)=>fr(y)+LN_TOL));let k=0,p=0;
+        while(k<s.parts.length-1&&t+p+s.parts[k]<=lim2){p+=s.parts[k];k++}
+        if(k&&p>=15&&allIn(lnUp5(t+p+(p>=30?10:5)),null)){rows.push(Object.assign({x:s,from:t,to:t+p,part:k},s.cont?{cont:true}:null));q[i]=Object.assign({},s,{min:s.min-p,parts:s.parts.slice(k),cont:true,from:null,pin:null,after:""});t=lnUp5(t+p+(p>=30?10:5));continue}}}
     if(x){q.splice(q.indexOf(x),1);put(x,t,why?{why}:null);continue}
     if(nx<Infinity&&(nx<end||nx===lim)){if(nx-t>=15)rows.push({gap:true,from:t,to:nx});t=nx;continue}
     q.forEach((c)=>over.push({x:c,late:c.till!=null&&t+c.min>c.till&&c.till<end}));q.length=0}

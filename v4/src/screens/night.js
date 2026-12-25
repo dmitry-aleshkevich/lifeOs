@@ -4,8 +4,8 @@
    Утро: слева рутина, справа «Вчера осталось» и лента дня, в которой можно расставить звёздочки.
    Прежняя Главная возвращает и прежний вечер в три шага (features/evening.js), и «Важное» утром. */
 /* всё, что ещё стоит на сегодня; еда, зал, привычки и шаги программ не в счёт — завтра они появятся сами */
-const ntLeft=()=>{const c=lnCalc();return [...c.rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x),...c.over.map((o)=>o.x),...c.miss].filter((x)=>!x.core&&!x.t.prog).map((x)=>x.t).filter((t,i,a)=>a.indexOf(t)===i)};
-const ntDone=()=>S.tasks.filter((t)=>!t.routine&&!t.link&&!t.tplVer&&t.done&&t.doneAt&&dayOf(t.doneAt)===S.day.iso);
+const ntLeft=()=>{const c=lnCalc();return [...c.rows.filter((r)=>r.x&&!r.cont).map((r)=>r.x),...c.over.map((o)=>o.x),...c.miss].filter((x)=>!x.core&&!x.t.prog).flatMap((x)=>x.t.bk?bkTodo(x.t).filter((m)=>!m.tpl):[x.t]).filter((t,i,a)=>a.indexOf(t)===i)};
+const ntDone=()=>S.tasks.filter((t)=>!t.routine&&!t.link&&!t.tplVer&&!t.bk&&t.done&&t.doneAt&&dayOf(t.doneAt)===S.day.iso);
 const ntMs=()=>{const d=S.day.iso;return S.log.filter((e)=>e.d===d).reduce((a,e)=>a+e.ms,0)};
 const ntSum=()=>{const n=ntDone().length,m=Math.round(ntMs()/6e4);return "Сделано "+(n?n+" "+plRu(n,["дело","дела","дел"]):"пока ничего")+(m?" · "+icoMin(m)+" по таймеру":"")};
 function ntTom(){const l=dlTasks(dlTom()).filter((t)=>!t.done),a=l.filter((t)=>hmOf(t.at)!=null).sort((x,y)=>lnAt(x)-lnAt(y))[0];
