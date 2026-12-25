@@ -48,8 +48,8 @@ function smBars(p,days,edit){const g=el("div","smw-g"),today=dayISO(),top=Math.m
     x.title=skDm(day)+(c.fut?c.plan==null?"":" · по плану "+c.plan:c.kn?" · "+c.n+" "+skCig(c.n)+(c.plan==null?"":", по плану "+c.plan):" · не отмечен");
     if(edit&&!c.fut)x.onclick=()=>smSetTotal(p,day);g.appendChild(x)});return g}
 /* ---------- страница программы ---------- */
-function smQr(url){const b=el("div","sm-qr");try{const q=qrcode(0,"M");q.addData(url);q.make();const n=q.getModuleCount(),sz=n+4;let d="";
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+="M"+(x+2)+" "+(y+2)+"h1v1h-1z";b.innerHTML='<svg viewBox="0 0 '+sz+" "+sz+'" role="img" aria-label="QR-код страницы «Курение»"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}catch(e){console.error(e)}return b}
+function smQr(url,label){const b=el("div","sm-qr");try{const q=qrcode(0,"M");q.addData(url);q.make();const n=q.getModuleCount(),sz=n+4;let d="";
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+="M"+(x+2)+" "+(y+2)+"h1v1h-1z";b.innerHTML='<svg viewBox="0 0 '+sz+" "+sz+'" role="img" aria-label="'+(label||"QR-код страницы «Курение»")+'"><rect width="'+sz+'" height="'+sz+'" fill="#fff"/><path d="'+d+'" fill="#000"/></svg>'}catch(e){console.error(e)}return b}
 function smokePage(v,p,w,top){const d=smD(p),today=dayISO(),st=skStage(d,today);
   const ti=el("div","pg-ti");ti.append(icoLabel(el("h2"),"🚭 "+p.name,22),el("small",null,"первый день без сигарет — "+skDm(d.quit)));top.appendChild(ti);w.appendChild(top);
   const cols=el("div","sm-cols"),L=el("div","pgc smc"),R=el("div","stat");L.appendChild(smPanel(p));
