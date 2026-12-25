@@ -19,6 +19,8 @@ PUSH = """(()=>{const st=window.__push={sub:null,regs:0,subs:0,unsubs:0,asked:0,
 SAFARI = "delete window.PushManager;window.lifeosPush={async key(){return 'BKEY'},async test(){return {ok:true}}}"   # вкладка Safari на iPhone: уведомлений сайтам там нет
 ALONE = "Object.defineProperty(Navigator.prototype,'standalone',{get(){return true},configurable:true})"            # открыто со значка на экране «Домой»
 IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1'
+# компьютер в тестах — всегда Mac, где бы тесты ни шли (на GitHub это Linux): от этого зависит имя устройства в листе («на этом Mac»)
+MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15'
 SEED = """()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();S.tasks=[];S.habits=[];S.projects=[{id:'p1',name:'Ролик',color:'blue',type:'работа'}];delete S.blocksOff;delete S.push;S.day.line=null;S.day.ask=null;S.dayTpl=[];S.macSeen=[];
  const T=(id,n,at,mn,x)=>{const t=Object.assign(task({name:n,min:mn,at:at||''}),{id,type:'дела',where:'today'},x||{});S.tasks.push(t);return t},W={type:'работа',where:'',status:'todo',project:'p1'};
  T('cut','Смонтировать ролик','',120,W);T('thumb','Обложка','',40,W);T('call','Созвон с Ильёй','16:30',30,W);T('mail','Письма','',20);
@@ -30,7 +32,7 @@ WHY_TEST = 'Подписка оформлена, но проверочное у�
 with sync_playwright() as p:
     br = p.chromium.launch(); errs = []
     def page(phone=True, alone=True, push=PUSH, seed=True, hash_=''):
-        cx = br.new_context(viewport=dict(width=390, height=844), is_mobile=True, has_touch=True, user_agent=IPHONE) if phone else br.new_context(viewport=dict(width=1280, height=800))
+        cx = br.new_context(viewport=dict(width=390, height=844), is_mobile=True, has_touch=True, user_agent=IPHONE) if phone else br.new_context(viewport=dict(width=1280, height=800), user_agent=MAC)
         pg = cx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text) if m.type == "error" and not m.text.startswith('Error: no') else None)   # 'no' — нарочный отказ подписки ниже
         for s in [CLOUD, push] + ([ALONE] if alone else []): pg.add_init_script(s)
         pg.clock.install(time=datetime.datetime(2026, 12, 21, 13, 10)); pg.goto(URL + "/v4/build.html" + hash_); pg.wait_for_selector('#viewSeg button'); pg.clock.run_for(800); pg.set_default_timeout(6000)
