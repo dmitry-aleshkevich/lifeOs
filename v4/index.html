@@ -2382,7 +2382,7 @@ body.xview #view:has(.wb){max-width:1040px}
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="624fd34f3f"</script>
+<script>window.LIFEOS_BUILD="19a1dbc0a7"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -9179,12 +9179,14 @@ const lnTm=(m)=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/6
 /* rows: {x, from, to} — дело на своём месте (clash — накладывается, cont — остаток после созвона, why — почему поднято), {gap, from, to} — свободно;
    over: {x, late} — сегодня не влезает. run — id того, что делаешь сейчас: оно всегда первое */
 function lnFlow(now,list,run,end){
-  const a=lnPass(now,list,run,end),miss=(f)=>f.over.filter((o)=>o.x.till!=null).length,n=miss(a);if(!n)return a;
   /* кто-то не успевает к сроку: вдруг помогает поставить срочные подряд, раньше всего остального */
-  const b=lnPass(now,list.map((x,i)=>({x,i})).sort((p,q)=>(p.x.till!=null?0:1)-(q.x.till!=null?0:1)||(p.x.till!=null?lnLast(p.x)-lnLast(q.x):p.i-q.i)).map((y)=>y.x),run,end);
-  return miss(b)<n?b:a}
-function lnPass(now,list,run,end){
-  const rows=[],over=[],r=run&&list.find((x)=>x.id===run),late=new Set(),fr=(x)=>late.has(x)?x.pin:x.from||0;let t=now,rest=null;
+  let used=false;const miss=(f)=>f.over.filter((o)=>o.x.till!=null).length,urg=()=>list.map((x,i)=>({x,i})).sort((p,q)=>(p.x.till!=null?0:1)-(q.x.till!=null?0:1)||(p.x.till!=null?lnLast(p.x)-lnLast(q.x):p.i-q.i)).map((y)=>y.x),
+    two=(soft)=>{const a=lnPass(now,list,run,end,soft);if(a.soft)used=true;const n=miss(a);if(!n)return a;const b=lnPass(now,urg(),run,end,soft);if(b.soft)used=true;return miss(b)<n?b:a};
+  /* 26.12: блок начинается в свободное время перед делом со временем (soft). Страховка: если так сегодня не влезает больше, чем без этого, — считаем как раньше */
+  const s=two(true);if(!used)return s;
+  const h=two(false),bad=(f)=>f.over.reduce((v,o)=>v+o.x.min+(o.x.till!=null?1e4:0),0);return bad(s)>bad(h)?h:s}
+function lnPass(now,list,run,end,softOk){
+  const rows=[],over=[],r=run&&list.find((x)=>x.id===run),late=new Set(),fr=(x)=>late.has(x)?x.pin:x.from||0;let t=now,rest=null,soft=false;
   const hard=list.filter((x)=>x.fix!=null&&x!==r).map((x)=>({x,at:x.fix})).sort((a,b)=>a.at-b.at);
   const put=(x,at,o)=>{rows.push(Object.assign({x,from:at,to:at+x.min},x.cont?{cont:true}:null,o));t=Math.max(t,lnUp5(at+x.min+lnAir(x)))};
   /* первое место, где дело длиной len помещается между жёсткими (после жёсткого — тоже воздух) */
@@ -9214,15 +9216,19 @@ function lnPass(now,list,run,end){
       const y=u&&u!==x&&ok(u)?u:can.find(ok)||(w?null:urg(all).find(ok)||u);if(y&&y!==x&&y.till!=null)why="поднял: иначе не успеешь до "+lnTm(y.till);x=y}
     /* блок целиком не помещается: ставим столько его дел, сколько влезает до жёсткого времени, вечера или дела со временем, стоящего в очереди раньше.
        Очередь при этом твоя: часть блока идёт раньше дел, которые стоят после него и просто помещаются целиком; срочное («успеть до») — важнее.
-       Короткий блок (до 45 минут) не дробим, и кусок меньше 15 минут не ставим: проще сделать целиком потом */
-    {const s=q.find((y)=>y.parts&&y.parts.length>1&&y.min>=45&&fr(y)<=t&&y.till==null&&!all.includes(y)),i=s?q.indexOf(s):-1;
+       Короткий блок (до 45 минут) не дробим, и кусок меньше 15 минут не ставим: проще сделать целиком потом.
+       26.12: до вечера блок помещается, но мешает дело со временем, стоящее раньше («Зал не раньше 12:00» перед «Работой») — раньше лента показывала
+       «свободно». Теперь блок от часа длиной начинается сразу (кусок от получаса), остаток идёт после того дела */
+    {const big=(y,m)=>y.parts&&y.parts.length>1&&y.min>=m&&fr(y)<=t&&y.till==null;let s=q.find((y)=>big(y,45)&&!all.includes(y)),sf=false;
+      if(!s&&softOk){s=q.find((y)=>big(y,60)&&!can.includes(y));sf=!!s}
+      const i=s?q.indexOf(s):-1;
       if(s&&(!x||x.till==null&&!why&&q.indexOf(x)>i)){const lim2=Math.min(lim,end,...q.slice(0,i).filter((y)=>fr(y)>t).map((y)=>fr(y)+LN_TOL));let k=0,p=0;
         while(k<s.parts.length-1&&t+p+s.parts[k]<=lim2){p+=s.parts[k];k++}
-        if(k&&p>=15&&allIn(lnUp5(t+p+(p>=30?10:5)),null)){rows.push(Object.assign({x:s,from:t,to:t+p,part:k},s.cont?{cont:true}:null));q[i]=Object.assign({},s,{min:s.min-p,parts:s.parts.slice(k),cont:true,from:null,pin:null,after:""});t=lnUp5(t+p+(p>=30?10:5));continue}}}
+        if(k&&p>=(sf?30:15)&&allIn(lnUp5(t+p+(p>=30?10:5)),null)){rows.push(Object.assign({x:s,from:t,to:t+p,part:k},s.cont?{cont:true}:null));q[i]=Object.assign({},s,{min:s.min-p,parts:s.parts.slice(k),cont:true,from:null,pin:null,after:""});t=lnUp5(t+p+(p>=30?10:5));if(sf)soft=true;continue}}}
     if(x){q.splice(q.indexOf(x),1);put(x,t,why?{why}:null);continue}
     if(nx<Infinity&&(nx<end||nx===lim)){if(nx-t>=15)rows.push({gap:true,from:t,to:nx});t=nx;continue}
     q.forEach((c)=>over.push({x:c,late:c.till!=null&&t+c.min>c.till&&c.till<end}));q.length=0}
-  return {rows,over,end:t}}
+  return soft?{rows,over,end:t,soft}:{rows,over,end:t}}
 /* время прошло, а ответа нет: «ровно» — закончилось, «успеть до» — уже не влезает */
 const lnGone=(x,now)=>x.fix!=null?now>=x.fix+x.min:x.till!=null&&now+x.min>x.till;
 /* обед или зал, про которые забыли: через два часа после своего времени уходят из ленты в строку «Не отмечено» */
