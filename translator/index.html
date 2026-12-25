@@ -19,7 +19,7 @@
 </script>
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <main id="table">
@@ -32,7 +32,6 @@
     <button id="openFeed" type="button" title="Все разговоры"><i data-icon="feed"></i><span class="sr">Лента</span></button>
     <button id="openSetup" type="button" title="Языки и собеседники"><i data-icon="langs"></i><span class="sr">Языки</span></button>
     <button id="swap" type="button" title="Поменять стороны местами"><i data-icon="flip"></i><span class="sr">Поворот</span></button>
-    <button id="voice" type="button" title="Читать перевод вслух"><i data-icon="mute"></i><span class="sr">Звук</span></button>
     <button id="split" type="button" title="Экран пополам: телефон лежит на столе между вами"><i data-icon="split"></i><span class="sr">Сплит</span></button>
     <button id="openBug" type="button" title="Собрать сообщение о сбое"><i data-icon="bug"></i><span class="sr">BUG</span></button>
   </nav>
@@ -61,6 +60,8 @@
     <div class="seg" id="sex1" role="radiogroup" aria-label="Как говорить о собеседнике"></div>
   </fieldset>
   <p class="muted">«Он» и «она» помогают не путать «устал» и «устала» и точнее обращаться к человеку.</p>
+  <label class="check">Переводить, пока говорят<input id="eager" type="checkbox" switch></label>
+  <p class="muted">Начало длинной фразы видно сразу, но расход в 4–5 раз больше. Выключено — один перевод, когда человек замолчал.</p>
 </dialog>
 
 <dialog id="bug" aria-labelledby="bugTitle">
@@ -84,6 +85,6 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

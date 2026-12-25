@@ -24,13 +24,14 @@ def serve(route):
     route.fulfill(body=f.read_bytes(), content_type=TYPES[f.suffix[1:]]) if f.exists() else route.fulfill(status=404)
 
 class Translator:
-    def __init__(self, p):
+    def __init__(self, p, eager=True):  # eager — «переводить, пока говорят»; в приложении по умолчанию выключено
         self.br = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
         cx = self.br.new_context(viewport=dict(width=390, height=780), has_touch=True, permissions=["clipboard-read", "clipboard-write"])
         self.pg = pg = cx.new_page(); self.errs = []; pg.set_default_timeout(12000)
         pg.on("pageerror", lambda e: self.errs.append(str(e)))
         cx.route("**/*", serve)
         pg.add_init_script("localStorage.getItem('lifeos.translator.langs')||localStorage.setItem('lifeos.translator.langs','[\"ru\",\"vi\"]')")
+        if eager: pg.add_init_script("localStorage.getItem('lifeos.translator.eager')||localStorage.setItem('lifeos.translator.eager','true')")
         pg.goto("https://tr.test/"); pg.wait_for_selector(".s0 .mic")
         self.ev, self.wait = pg.evaluate, pg.wait_for_timeout
     def shot(self, name):

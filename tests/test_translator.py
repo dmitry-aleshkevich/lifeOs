@@ -10,7 +10,7 @@ with sync_playwright() as p:
     wait(400); shot("1-start")
     a, b = box(".s0 .mic"), box(".s1 .mic"); assert abs(a["y"] - b["y"]) < 2 and a["x"] < b["x"] and 44 <= a["height"] <= 60 and box("#chat")["height"] > 780 * .8
     assert pg.locator(".flip,.open,.mini").count() == 0 and not pg.is_visible("#swap") and pg.is_visible("#chat")
-    assert pg.inner_text(".s0 .mic") == "Русский" and pg.inner_text(".s1 .mic") == "Tiếng Việt" and (pg.inner_text("#voice"), pg.get_attribute("#voice", "aria-pressed")) == ("Звук", "false")
+    assert pg.inner_text(".s0 .mic") == "Русский" and pg.inner_text(".s1 .mic") == "Tiếng Việt" and pg.locator("#voice").count() == 0
     assert ev("[...document.querySelectorAll('#bar button')].every(b=>b.querySelector('svg')&&b.title&&b.innerText.trim())") and ev("[...document.querySelectorAll('.keys,.play')].every(b=>b.ariaLabel)")
     assert ev("import('./strings.js?v=5').then(({UI,LANGS})=>Object.keys(LANGS).filter(l=>['name','speak','hint','after','listen','busy','other','done','cancel','retry','send','turn'].some(k=>!UI[l]?.[k])))") == []
     assert "Замолчишь" in pg.inner_text("#status") and "Khi bạn ngừng nói" in pg.inner_text("#status")

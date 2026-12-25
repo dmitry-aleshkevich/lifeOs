@@ -1,10 +1,10 @@
-import { UI, LANGS } from './strings.js?v=7';
-import { log, buildReport } from './report.js?v=7';
-import { createTurn } from './turn.js?v=7';
-import { prepare, attach } from './capture.js?v=7';
-import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=7';
+import { UI, LANGS } from './strings.js?v=8';
+import { log, buildReport } from './report.js?v=8';
+import { createTurn } from './turn.js?v=8';
+import { prepare, attach } from './capture.js?v=8';
+import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=8';
 
-const VERSION = '2026-12-25.1';
+const VERSION = '2026-12-25.2';
 const MAX_SECONDS = 120;
 const HOLD_MS = 400;
 const TALK_GAP = 2 * 3600_000; // молчали дольше двух часов — это новый разговор, прежний остаётся в «Ленте»
@@ -22,7 +22,7 @@ const sexes = load('sexes', ['', '']);
 const S = { mode: 'idle', active: null, reader: null, bottom: 0, message: null, draft: null, error: null };
 let history = load('history', []);
 let split = load('split', false);
-let voiceOn = load('autoVoice', false); // 24.12: вслух — только если включить
+let eager = load('eager', false); // 25.12: переводить по ходу речи — только если включить: запросов в 4–5 раз больше. Вслух — только кнопкой у фразы
 let rec = null, take = null, ctx = null, playing = null, playToken = 0;
 let phrase = 0; // номер фразы: у каждой своё место на экране и свой размер текста, пока она растёт, они не меняются
 log('open', { v: VERSION });
@@ -109,8 +109,6 @@ function render() {
     if (S.draft && S.reader === 1 - side) h.text.scrollTop = h.text.scrollHeight; // говорящему важны последние слова: верно ли расслышано
   });
   if (split) place = null; else renderChat();
-  setIcon($('voice').firstElementChild, voiceOn ? 'sound' : 'mute');
-  $('voice').setAttribute('aria-pressed', voiceOn);
   $('split').setAttribute('aria-pressed', split);
   $('swap').hidden = !split;
   for (const id of ['openFeed', 'openSetup', 'swap', 'split']) $(id).disabled = working;
@@ -354,8 +352,7 @@ async function run(side, getReply) {
   try {
     const r = await getReply();
     if (!r.original || !r.translation) throw new Error('Не расслышал речь. Попробуй ещё раз.');
-    const m = keep(side, r);
-    if (voiceOn) speak(m);
+    keep(side, r);
   } catch (e) {
     log('fail', { side, msg: e.message });
     Object.assign(S, { mode: 'idle', error: e.message, draft: S.draft && { ...S.draft } }); // что успели перевести, остаётся на экране
@@ -393,7 +390,7 @@ async function startRecording(side) {
   stopPlayback();
   keepAwake();
   post('ping').catch(() => { /* сервер просыпается и проверяет вход, пока человек говорит */ });
-  const turn = createTurn(langs[side]), t = take = { side, turn, last: null, why: 'tap', dropped: false, before: { reader: S.reader, place, phrase } };
+  const turn = createTurn(langs[side], !eager), t = take = { side, turn, last: null, why: 'tap', dropped: false, before: { reader: S.reader, place, phrase } };
   phrase++;
   Object.assign(S, { mode: 'starting', active: side, draft: null, error: null });
   render();
@@ -615,12 +612,6 @@ textEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey 
 // ---------- полоса посередине ----------
 document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
 $('swap').onclick = () => { S.bottom = 1 - S.bottom; render(); };
-$('voice').onclick = () => {
-  voiceOn = !voiceOn;
-  save('autoVoice', voiceOn);
-  if (!voiceOn) stopPlayback();
-  render();
-};
 $('split').onclick = () => {
   split = !split;
   save('split', split);
@@ -672,15 +663,18 @@ $('clear').onclick = () => {
 });
 $('openSetup').onclick = () => {
   [0, 1].forEach((side) => { $(`lang${side}`).value = langs[side]; document.querySelector(`[name=sex${side}][value="${sexes[side]}"]`).checked = true; });
+  $('eager').checked = eager;
   $('setup').showModal();
 };
+
+$('eager').onchange = () => { eager = $('eager').checked; save('eager', eager); };
 
 // ---------- BUG ----------
 let snapshot = null;
 function report() {
   return buildReport({
     version: VERSION, note: $('bugNote').value,
-    settings: { langs: langs.join('-'), sexes, voice: voiceOn, split },
+    settings: { langs: langs.join('-'), sexes, eager, split },
     now: snapshot, phrases: $('bugPhrases').checked ? history.slice(-3) : [],
   });
 }

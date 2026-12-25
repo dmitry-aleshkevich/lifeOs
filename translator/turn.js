@@ -1,7 +1,7 @@
 // Очередь говорящего: когда отправлять сказанное на перевод и когда он закончил.
 // Чистая логика без сети и микрофона: на входе громкость и то, что расслышал сервер.
 // 24.12: показанный перевод не переписывается, сервер его только дописывает. Поэтому вопрос один за раз: следующему нужен ответ на прежний.
-import { createVad } from './vad.js?v=7';
+import { createVad } from './vad.js?v=8';
 // Короткая пауза — переводим всё сказанное, запись идёт дальше. Вокруг шумно — ждём чуть дольше: тихий слог легко принять за паузу. После 20 с речи — ещё дольше: запись большая
 const PAUSE_MS = 300, NOISE_PAUSE_MS = 400, LONG_PAUSE_MS = 700;
 const CUT_MS = 200;                        // фразу делим через столько после последнего звука: ни конец слова, ни начало следующего не задеты
@@ -11,14 +11,18 @@ const YOUNG_MS = 1000, SLOW_MS = 4000;     // ответа ещё нет: спр
 const END_MS = 1600;   // перевод готов, мысль закончена
 const LATE_MS = 2500;  // перевод ещё в пути — микрофон больше не держим
 const WAIT_MS = 3500;  // оборвал на полуслове — ждём продолжения
+const ONCE_MS = 2000;  // экономно: по ходу не спрашиваем, поэтому не знаем, закончена ли мысль
+const ALONE_MS = 5000; // экономно и вокруг голоса: сам он молчит уже столько
 const EMPTY_MS = 8000; // так ничего и не сказал
 const NOISE_RANGE = 30; // дБ: в тихом месте речь громче фона больше чем на 30 дБ
-const enough = (r) => !r ? LATE_MS : !r.original ? EMPTY_MS : r.done === false ? WAIT_MS : END_MS;
+const long = (r) => !r ? LATE_MS : !r.original ? EMPTY_MS : r.done === false ? WAIT_MS : END_MS;
 
 const plain = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const words = (lang, s) => [...new Intl.Segmenter(lang, { granularity: 'word' }).segment(s)].filter((x) => x.isWordLike).length;
 
-export function createTurn(lang) {
+/** once — экономный режим (25.12, п. 173): один запрос на всю фразу, когда человек замолчал. */
+export function createTurn(lang, once = false) {
+  const enough = (r) => once ? ONCE_MS : long(r);
   const vad = createVad();
   let v = { now: 0, heard: 0, voice: 0, loud: 0, quiet: true, clear: false, range: 0, low: 0, high: 0 }, alive = false;
   let cut = 0, at = 0;                   // cut — последняя пауза, где фразу можно разделить; at — докуда дошёл последний вопрос
@@ -51,6 +55,7 @@ export function createTurn(lang) {
     },
     /** Пора ли переводить. Возвращает, до какого места записи (мс от начала), 0 — ещё рано. */
     due() {
+      if (once) return 0;
       if (open && v.now - open.first >= YOUNG_MS && v.now - open.at < SLOW_MS) return 0;
       if (cut > at) return cut;
       const he = v.clear && v.loud > at; // это говорит он сам, а не голоса вокруг
@@ -83,6 +88,7 @@ export function createTurn(lang) {
     /** Закончил ли. silence — замолчал. same — вокруг шумно, но новых слов в записи больше нет. */
     over() {
       if (v.heard ? v.clear && v.now - v.heard >= enough(fresh() ? null : result) : v.now >= EMPTY_MS && turn.nothing) return 'silence';
+      if (once) return v.heard && v.clear && v.now - v.loud >= ALONE_MS ? 'silence' : null;
       const still = till - since;
       // в тихом месте громкий звук после последнего ответа — это он заговорил снова: ждём следующий ответ. В шуме так не различить
       return still >= enough(said) && (v.loud <= till || v.range < NOISE_RANGE || still >= WAIT_MS) ? 'same' : null;

@@ -8,8 +8,6 @@ export const ICONS = {
   cancel: icon('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'),
   keys: icon('<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M10.3 10h.01M13.7 10h.01M17 10h.01M8.5 14.2h7"/>'),
   say: icon(`${SPEAKER}<path d="M15.5 9.2a4 4 0 0 1 0 5.6"/>`, 22),
-  sound: icon(`${SPEAKER}<path d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/>`),
-  mute: icon(`${SPEAKER}<path d="m15.8 9.8 4.4 4.4M20.2 9.8l-4.4 4.4"/>`),
   feed: icon('<path d="M4.4 9.6A8 8 0 1 1 4 12"/><path d="M4 5v4.6h4.6M12 7.8V12l2.8 1.8"/>'),
   langs: icon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5z"/>'),
   split: icon('<rect x="5.5" y="3" width="13" height="18" rx="3.2"/><path d="M5.5 12h13"/>'),

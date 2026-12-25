@@ -36,8 +36,9 @@ with sync_playwright() as p:
     pg.uncheck("#bugPhrases"); assert "Chào anh" not in pg.inner_text("#bugPreview"); pg.click("#bug [data-close]")
     # BUG во время записи: запись бросаем, экран не застревает
     ev("reply=null"); k = sent(); tap(0); pg.click("#openBug"); pg.click("#bug [data-close]"); idle(); assert sent() == k
-    # вслух — только если включить
-    assert not ev("calls.some(c=>c.mode=='speak')"); pg.click("#voice"); pg.click(".s0 .keys"); pg.fill("#text", "Привет"); pg.click("#typeSend"); pg.wait_for_function("calls.some(c=>c.mode=='speak')"); idle()
+    # вслух — только кнопкой у фразы
+    pg.click(".s0 .keys"); pg.fill("#text", "Привет"); pg.click("#typeSend"); idle(); wait(300); assert not ev("calls.some(c=>c.mode=='speak')")
+    pg.click(".half.open .play"); pg.wait_for_function("calls.some(c=>c.mode=='speak')")
     # длинный текст и узкий экран, оба режима
     pg.click(".s0 .keys"); pg.fill("#text", "Очень длинная фраза про завтрашний день. " * 25); pg.click("#typeSend"); idle(); wait(400)
     pg.set_viewport_size(dict(width=320, height=568)); wait(300); shot("9-split-small")
