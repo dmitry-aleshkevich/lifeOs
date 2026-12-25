@@ -1,0 +1,22 @@
+<!doctype html><html lang=ru><meta charset=utf-8><title>Виджет: три ближайших дела</title><style>
+*{box-sizing:border-box;margin:0}body{width:1500px;height:1000px;background:#2b3231;color:#f1f4f3;font:15px -apple-system,sans-serif;padding:44px 50px}
+h1{font-size:30px}.sub{color:#b4bdbb;margin:6px 0 30px;font-size:17px}h2{font-size:19px;margin-bottom:14px}.note{color:#d5dcda;font-size:16px;line-height:1.45;margin-top:14px;width:600px}
+.cols{display:flex;gap:80px}.w{background:#171c1b;border-radius:24px;width:342px;padding:20px 16px 20px 20px;zoom:1.75;overflow:hidden}
+.m{height:162px}.l{height:358px}.row{display:flex;align-items:center;gap:8px;height:40px}.m .row+.row{margin-top:1px}
+.n{flex:1;min-width:0}.n b,.n i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}.n b{font-size:15px;font-weight:600}.n i{font-style:normal;font-size:13px;color:#f2f4f3b8;font-variant-numeric:tabular-nums}.n .now{color:#ffa77f}
+.k{height:32px;border-radius:16px;background:#2b3130;display:grid;place-items:center;font-size:13px;font-weight:600;padding:0 10px;white-space:nowrap}.k.on{background:#f2f4f3;color:#171c1b}
+.bar{display:flex;gap:8px}.bar .k{flex:1;height:36px;padding:0}.l .item{height:98px}.l .item+.item{margin-top:12px}.l .n{height:44px}.l .n b{font-size:17px;line-height:22px}
+.pick{display:flex;flex-direction:column;justify-content:space-between}.back{color:#ffa77f;font-size:13px;font-weight:600}
+</style><h1>Виджет iPhone: три ближайших дела</h1><p class=sub>Дела выдуманы.</p>
+<div class=cols><div>
+<h2>Средний: три дела, по две кнопки</h2><div class="w m">
+<div class=row><div class=n><b>Монтаж ролика</b><i class=now>сейчас, до 17:00</i></div><div class="k on">Сделано</div><div class=k>Позже</div></div>
+<div class=row><div class=n><b>Покупки</b><i>17:10</i></div><div class="k on">Сделано</div><div class=k>Позже</div></div>
+<div class=row><div class=n><b>Зал</b><i>18:00</i></div><div class="k on">Сделано</div><div class=k>Позже</div></div></div>
+<h2 style="margin-top:34px">Нажал «Позже» у «Покупок»</h2><div class="w m pick"><div class=row><div class=n><b>Покупки</b><i>17:10</i></div><div class=back>Назад</div></div>
+<div class=bar><div class=k>+30 мин</div><div class=k>Завтра</div><div class=k>Не сегодня</div></div></div>
+</div><div><h2>Большой: все кнопки сразу</h2><div class="w l">
+<div class=item><div class=n><b>Монтаж ролика</b><i class=now>сейчас, до 17:00</i></div><div class=bar style="margin-top:8px"><div class="k on">Сделано</div><div class=k>Позже</div><div class=k>Не сегодня</div></div></div>
+<div class=item><div class=n><b>Покупки</b><i>17:10</i></div><div class=bar style="margin-top:8px"><div class="k on">Сделано</div><div class=k>Позже</div><div class=k>Не сегодня</div></div></div>
+<div class=item><div class=n><b>Зал</b><i>18:00</i></div><div class=bar style="margin-top:8px"><div class="k on">Сделано</div><div class=k>Позже</div><div class=k>Не сегодня</div></div></div></div>
+<p class=note>«Не сегодня» убирает дело с сегодня и оставляет его в запасе.<br>После любой кнопки на место дела встаёт следующее.</p></div></div>
