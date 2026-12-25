@@ -21,7 +21,7 @@ DOC = {"schema": 1, "updatedAt": AT, "by": "pult", "url": "https://claude.ai/art
            {"id": "mc5", "project": "mc", "n": 5, "g": "todo", "t": "Собрать лупы", "at": "2026-12-24"},
            {"id": "rm1", "project": "rm", "n": 1, "g": "todo", "you": True, "t": "Посмотреть плавную камеру", "d": "Пэкшот отдельным роликом.\nДлина не изменится.", "src": "чат проекта",
             "path": "/Users/d/Export/Пэкшот.mp4", "kind": "video", "att": 1, "at": "2026-12-24"},
-           {"id": "rm2", "project": "rm", "n": 2, "g": "todo", "you": True, "t": "Ответить Елене " + BAD, "d": BAD, "at": "2026-12-24"},
+           {"id": "rm2", "project": "rm", "n": 2, "g": "todo", "you": True, "t": "Ответить Елене " + BAD, "d": BAD, "to": "Елене", "copy": "Елена, привет! Продлеваем.", "at": "2026-12-24"},
            {"id": "zz", "project": "нет такого", "n": 1, "g": "todo", "you": True, "t": "Пункт без проекта", "at": "2026-12-24"}],
        "msgs": [{"id": "m1", "item": "rm1", "project": "rm", "text": "Камера готова, посмотри", "by": "Чат", "at": "2026-12-24T20:00:00Z", "sent": True},
                 {"id": "m2", "item": "rm1", "project": "rm", "text": BAD, "by": "Дмитрий", "at": "2026-12-24T20:05:00Z", "sent": True}]}
@@ -66,6 +66,12 @@ with sync_playwright() as p:
     pg.locator('.wb-it[data-item=rm1] .wb-r .wb-a.in').click(); pg.clock.run_for(300)
     assert ev("()=>UI.view") == 'home' and ev("()=>S.tasks.filter(x=>x.id==='wc-rm1').length") == 1 and 'Посмотреть плавную камеру' in pg.locator('#view').inner_text()
     ev("()=>{UI.view='wb';render()}"); pg.clock.run_for(200)
+    # у пункта «нужен ты» кнопка копирует готовый текст, это не напоминание
+    need = pg.locator('.wb-h + .wb-list').first
+    need.locator('.wb-it[data-item=rm2] .wb-r').click(); pg.clock.run_for(200)
+    assert 'Скопировать напоминание' not in need.inner_text(), need.inner_text()
+    need.locator('.wb-it[data-item=rm2] .wb-a', has_text='Скопировать текст Елене').click(); pg.wait_for_timeout(200); pg.clock.run_for(200)
+    assert ev("()=>navigator.clipboard.readText()") == 'Елена, привет! Продлеваем.' and 'Текст скопирован' in pg.locator('#note2').inner_text()
     # проект: этап, что мешает, счёт; чат проверяется, плохая ссылка не становится кнопкой
     mc = pg.locator('.wb-p[data-project=mc]'); txt = mc.inner_text()
     assert 'этап 3 из 4 · Правки' in txt and 'МЕШАЕТ СДАТЬ' in txt.upper() and 'Не готов ролик 06' in txt and 'чат не подключён к пульту · данные на сегодня 02:20' in txt, txt

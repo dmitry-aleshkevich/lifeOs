@@ -83,7 +83,9 @@ function wbRow(i,p,key,code){
   const acts=el("div","wb-acts"),t=byId(wbTaskId(i)),live=k==="need"||k==="todo"||k==="wait";
   if(live){const b=wbDayBtn(i,p);if(b){if(k==="need")b.classList.add("dup");acts.appendChild(b)}}
   if(live&&!t&&WB_ID.test(i.id))acts.appendChild(wbBtn("calPlus","На завтра",()=>wbToDay(i,p,true)));
-  if(wbStr(i.copy))acts.appendChild(wbBtn("copy","Скопировать напоминание"+(wbStr(i.to)?" "+wbStr(i.to,30):""),()=>wbCopy(wbStr(i.copy,2000),"Напоминание скопировано")));
+  /* у пункта «ждём» это напоминание, у пункта «нужен ты» — готовый текст, который он отправит сам */
+  if(wbStr(i.copy)){const rm=k==="wait";
+    acts.appendChild(wbBtn("copy",(rm?"Скопировать напоминание":"Скопировать текст")+(wbStr(i.to)?" "+wbStr(i.to,30):""),()=>wbCopy(wbStr(i.copy,2000),rm?"Напоминание скопировано":"Текст скопирован")))}
   if(wbWide()){const fs=piFiles(wbStr(i.path,600));
     if(fs.length)acts.appendChild(wbLink("lifeos-finder://show?p="+encodeURIComponent(fs[0]),"folder","Показать в Finder"))}
   if(acts.children.length)d.appendChild(acts);
