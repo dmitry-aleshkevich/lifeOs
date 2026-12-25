@@ -46,6 +46,10 @@ with sync_playwright() as p:
     pg = page(); ev, w, sh, rows, bell = tools(pg)
     # колокольчик — в «Моих блоках», в один ряд с остальными кнопками; пока ничего не включали, настроек и витрины нет
     pg.locator('.bk-hb').tap(); w(); t = ev("()=>[...document.querySelectorAll('.bk-sh .bk-foot > *')].map(b=>Math.round(b.getBoundingClientRect().top+b.getBoundingClientRect().height/2))"); assert len(t) == 3 and max(t) - min(t) <= 1, t
+    # узкий телефон (и широкий шрифт, как на GitHub): низ листа — всё равно одна строка, сжимается только подпись «Выключить блоки»
+    foot = "()=>{const s=document.querySelector('.bk-sh'),f=[...s.querySelectorAll('.bk-foot > *')].map(b=>b.getBoundingClientRect());return [f.map(r=>Math.round(r.top+r.height/2)),Math.round(f[1].width),f[2].right<=s.getBoundingClientRect().right-15,f[2].width>=70,document.documentElement.scrollWidth<=innerWidth]}"
+    pg.set_viewport_size(dict(width=340, height=844)); pg.add_style_tag(content='.bk-sh *{letter-spacing:.05em!important}'); w(); t = ev(foot); assert max(t[0]) - min(t[0]) <= 1 and t[1:] == [44, True, True, True], t
+    ev("()=>document.head.lastElementChild.remove()"); pg.set_viewport_size(dict(width=390, height=844)); w(); t = ev(foot); assert max(t[0]) - min(t[0]) <= 1 and t[1:] == [44, True, True, True], t
     r = ev("()=>{const b=document.querySelector('.bk-bell').getBoundingClientRect();return [Math.round(b.width),Math.round(b.height),document.querySelector('.bk-bell').getAttribute('aria-label')]}"); assert r[0] == 44 and r[1] >= 44 and r[2] == 'Уведомления на телефон', r
     bell(); assert sh.locator('h3').inner_text() == 'Уведомления' and ev("()=>document.documentElement.scrollWidth<=innerWidth")
     assert rows() == [['Звать на этом iPhone', 'выключено', 'false', ''], ['Блоку пора', 'и один повтор через 20 минут', 'true', ''], ['Созвон через 10 минут', 'дела со временем «ровно»', 'true', ''], ['Утром: день собран', 'в ', 'true', '']], rows()

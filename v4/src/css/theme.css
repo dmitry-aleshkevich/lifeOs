@@ -1890,5 +1890,8 @@ body.xview #view:has(.wb){max-width:1040px}
 .pu-sw[aria-checked="true"]{background:var(--done)}.pu-sw[aria-checked="true"]::after{transform:translateX(20px)}.pu-sw:disabled{opacity:.5;cursor:default}
 .pu-at{display:inline-flex;align-items:center;gap:6px}.pu-time{height:30px;padding:0 8px;border:1px solid #ffffff24;border-radius:9px;background:#141717;color:var(--ink);font-size:14px!important;outline:0;color-scheme:dark}.pu-time:focus{border-color:var(--accent)}
 .bk-foot .bk-bell{width:44px;padding:0;flex:none}
+/* низ листа «Мои блоки» — всегда одна строка: при широком шрифте и на узком телефоне сжимается подпись «Выключить блоки», кнопки на вторую строку не уходят */
+.bk-foot.one{flex-wrap:nowrap}.bk-foot.one>*{flex:none}.bk-foot.one .bk-off{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:480px){.bk-foot.one>.lv-b:not(.bk-bell){padding:0 14px}.bk-foot.one .bk-off{padding:8px 6px;font-size:13px}}
 @media (max-width:480px){.ln-now.bk-now .lv-acts .lv-b{padding:0 6px}.bk-rt b{font-size:17px}.bk-go{height:52px;margin-top:14px}.bk-two b{font-size:14px}}
 @media (hover:none){.ln-r.bk-r .ln-q{display:none!important}.ln-r.bk-r:hover .ln-e2>span{display:inline-flex!important}}

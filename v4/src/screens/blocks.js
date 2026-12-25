@@ -160,7 +160,7 @@ function bkShIntro(sh){const st=Array.isArray(S.blocksOff)&&S.blocksOff.length?S
   sh.append(el("h3",null,"День из блоков"),el("p",null,"День соберётся из нескольких блоков. У блока одна кнопка — «Начать блок», дела внутри идут по одному. Не доделал — остаток сам встанет позже."));
   st.forEach((B)=>box.appendChild(bkTplRow(B)));
   sh.append(box,el("p","bk-hint","Утро и вечер — твои рутины, они остаются как есть. Дни, время и дела блоков меняются здесь же, кнопкой «Блоки»."),bkGo("check","Собрать день из блоков",bkEnable))}
-function bkShList(sh){const box=el("div","bk-list"),a=el("div","bk-foot"),nw=icoTxt(button("lv-b"),"plus","Новый блок",16),off=button("bk-off","Выключить блоки"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);
+function bkShList(sh){const box=el("div","bk-list"),a=el("div","bk-foot one"),nw=icoTxt(button("lv-b"),"plus","Новый блок",16),off=button("bk-off","Выключить блоки"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);
   pu.onclick=lnDo(wpOpen);   /* 26.12 (п. 177): телефон зовёт сам */
   sh.append(el("h3",null,"Мои блоки"),el("p",null,"Блок сам встаёт в ленту в свои дни. Нажми на блок, чтобы поменять дни, время и дела."));
   S.blocks.forEach((B)=>{if(B&&B.id)box.appendChild(bkTplRow(B,()=>bkShOpen({k:"edit",id:B.id})))});if(!box.children.length)box.appendChild(el("p","bk-e","Блоков пока нет."));
