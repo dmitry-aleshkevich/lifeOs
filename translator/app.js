@@ -1,10 +1,10 @@
-import { UI, LANGS } from './strings.js?v=8';
-import { log, buildReport } from './report.js?v=8';
-import { createTurn } from './turn.js?v=8';
-import { prepare, attach } from './capture.js?v=8';
-import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=8';
+import { UI, LANGS } from './strings.js?v=9';
+import { log, buildReport } from './report.js?v=9';
+import { createTurn } from './turn.js?v=9';
+import { prepare, attach } from './capture.js?v=9';
+import { ICONS, LOGO, el, put, grow, wave, calm } from './look.js?v=9';
 
-const VERSION = '2026-12-25.2';
+const VERSION = '2026-12-25.3';
 const MAX_SECONDS = 120;
 const HOLD_MS = 400;
 const TALK_GAP = 2 * 3600_000; // молчали дольше двух часов — это новый разговор, прежний остаётся в «Ленте»
@@ -111,7 +111,7 @@ function render() {
   if (split) place = null; else renderChat();
   $('split').setAttribute('aria-pressed', split);
   $('swap').hidden = !split;
-  for (const id of ['openFeed', 'openSetup', 'swap', 'split']) $(id).disabled = working;
+  for (const id of ['openFeed', 'openSetup', 'openMoney', 'swap', 'split']) $(id).disabled = working;
 }
 
 // ---------- разговор на одном экране ----------
@@ -218,7 +218,7 @@ const ERRORS = {
   payload: 'Слишком длинная фраза.', 'no-key': 'На сервере нет ключа Gemini.', 'bad-key': 'Google не принял ключ на сервере.',
 };
 const showGate = (on) => { $('gate').hidden = !on; };
-const LIMIT_MS = { ping: 10_000, translate: 30_000, speak: 45_000 };
+const LIMIT_MS = { ping: 10_000, translate: 30_000, speak: 45_000, usage: 10_000 };
 async function post(mode, body) {
   const began = performance.now();
   const ms = () => Math.round(performance.now() - began);
@@ -668,6 +668,36 @@ $('openSetup').onclick = () => {
 };
 
 $('eager').onchange = () => { eager = $('eager').checked; save('eager', eager); };
+
+// ---------- расход ----------
+const usd = (x) => x > 0 && x < 0.01 ? 'меньше 0,01 $' : `${x.toFixed(2).replace('.', ',')} $`;
+const requests = new Intl.PluralRules('ru'), times = (n) => `${n} ${{ one: 'запрос', few: 'запроса' }[requests.select(n)] ?? 'запросов'}`;
+function drawMoney({ today, days, balance }) {
+  const back = (n) => new Date(Date.parse(today) - n * 864e5).toISOString().slice(0, 10), known = Object.keys(days).sort();
+  const sum = (list) => list.reduce((a, d) => ({ n: a.n + (days[d]?.n ?? 0), usd: a.usd + (days[d]?.usd ?? 0) }), { n: 0, usd: 0 });
+  $('moneyLeft').textContent = balance ? usd(balance.left) : '—';
+  $('moneyAt').textContent = balance ? `от суммы, вписанной ${dayOf.format(Date.parse(balance.at))}` : 'впиши остаток ниже, дальше посчитаю сам';
+  $('moneyDays').replaceChildren(...[['Сегодня', [today]], ['Вчера', [back(1)]], ['За 30 дней', known.filter((d) => d > back(30))]].map(([name, list]) => {
+    const row = el('div'), s = sum(list), blank = known[0] === undefined || list.every((d) => d < known[0]); // до начала учёта — прочерк, а не ноль
+    row.append(el('dt', '', name), ...(blank && name !== 'Сегодня' ? [el('dd', '', 'нет данных')] : [el('dd', 'n', times(s.n)), el('dd', '', usd(s.usd))]));
+    return row;
+  }));
+}
+async function money(balance) {
+  $('moneyNote').textContent = 'Считаю…';
+  try {
+    drawMoney(await post('usage', balance === undefined ? {} : { balance }));
+    $('moneyNote').textContent = '';
+    return true;
+  } catch (e) { $('moneyNote').textContent = e.message; return false; }
+}
+$('openMoney').onclick = () => { $('moneyLeft').textContent = '…'; $('moneyAt').textContent = ''; $('moneyDays').replaceChildren(); $('money').showModal(); $('money').focus(); money(); };
+$('moneyForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $('moneySum').value.replace(',', '.').replace(/[$\s]/g, ''), n = Number(text);
+  if (!text || !(n >= 0 && n <= 10_000)) { $('moneyNote').textContent = 'Впиши число, например 4,50.'; return; }
+  if (await money(n)) { $('moneySum').value = ''; $('moneySum').blur(); }
+};
 
 // ---------- BUG ----------
 let snapshot = null;

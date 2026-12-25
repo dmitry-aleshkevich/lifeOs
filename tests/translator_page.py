@@ -5,7 +5,7 @@ from paths import ROOT
 SHOTS = os.environ.get("TR_SHOTS")
 # микрофон — тон, которым управляет voice(): true — речь (дрожит по громкости), false — тишина комнаты, null — ровный громкий гул, "cafe" — голоса вокруг, тише речи
 STUB = """window.calls=[];window.reply=null;window.delay=150;window.done=true;window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{}}})},
- functions:{invoke:async(n,{body})=>{calls.push(body);if(body.mode==='ping')return{data:{ok:true,t:[1]}};if(body.mode==='speak')return{data:{ok:false,error:'server'}};
+ functions:{invoke:async(n,{body})=>{calls.push(body);if(body.mode==='ping')return{data:{ok:true,t:[1]}};if(body.mode==='usage'){if(window.usage?.error)return{data:usage};if(body.balance!==undefined)usage.balance={left:body.balance,at:new Date().toISOString()};return{data:{ok:true,...usage}}}if(body.mode==='speak')return{data:{ok:false,error:'server'}};
   const fin=done,own=typeof reply==='function'?reply(body):reply;await new Promise(r=>setTimeout(r,window.delay));if(own||window.reply)return{data:own||window.reply};
   const to=body.from===body.a?body.b:body.a,v={ru:'Давай завтра встретимся в семь?',vi:'Ngày mai mình gặp nhau lúc bảy giờ nhé?'};
   return{data:{ok:true,source:body.from,target:to,original:body.text||v[body.from],translation:v[to],t:[40,80,1500],...(fin?{}:{done:false})}}}}})};

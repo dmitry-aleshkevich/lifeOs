@@ -19,7 +19,7 @@
 </script>
 <link rel="icon" href="icon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="table">
@@ -33,6 +33,7 @@
     <button id="openSetup" type="button" title="Языки и собеседники"><i data-icon="langs"></i><span class="sr">Языки</span></button>
     <button id="swap" type="button" title="Поменять стороны местами"><i data-icon="flip"></i><span class="sr">Поворот</span></button>
     <button id="split" type="button" title="Экран пополам: телефон лежит на столе между вами"><i data-icon="split"></i><span class="sr">Сплит</span></button>
+    <button id="openMoney" type="button" title="Сколько потрачено"><i data-icon="money"></i><span class="sr">Расход</span></button>
     <button id="openBug" type="button" title="Собрать сообщение о сбое"><i data-icon="bug"></i><span class="sr">BUG</span></button>
   </nav>
 </main>
@@ -64,6 +65,18 @@
   <p class="muted">Начало длинной фразы видно сразу, но расход в 4–5 раз больше. Выключено — один перевод, когда человек замолчал.</p>
 </dialog>
 
+<dialog id="money" aria-labelledby="moneyTitle">
+  <div class="head"><h2 id="moneyTitle">Расход</h2><button type="button" data-close>Готово</button></div>
+  <div class="left"><span>Осталось примерно</span><b id="moneyLeft"></b><small id="moneyAt"></small></div>
+  <dl id="moneyDays"></dl>
+  <form id="moneyForm">
+    <label for="moneySum">Пополнил? Впиши остаток из Google, $</label>
+    <div class="act"><input id="moneySum" inputmode="decimal" autocomplete="off" placeholder="5,00"><button type="submit">Сохранить</button></div>
+  </form>
+  <p id="moneyNote" class="muted" role="status"></p>
+  <p class="muted"><a href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Точный остаток в Google</a>. Сам Google его приложениям не отдаёт, поэтому здесь считаем по ценам каждого ответа.</p>
+</dialog>
+
 <dialog id="bug" aria-labelledby="bugTitle">
   <div class="head"><h2 id="bugTitle">Что не так?</h2><button type="button" class="x" data-close aria-label="Закрыть" data-icon="cancel"></button></div>
   <textarea id="bugNote" rows="2" aria-label="Что не так" placeholder="Например: не слышно перевод"></textarea>
@@ -85,6 +98,6 @@
   </form>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>

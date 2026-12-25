@@ -192,6 +192,20 @@ select { clear: both; display: block; width: 100%; min-height: 48px; padding: 0 
 .check { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 0 6px; font-weight: 500; }
 .check input { flex: none; width: 24px; height: 24px; accent-color: var(--a); }
 @supports (-webkit-touch-callout: none) { .check input { width: auto; height: auto; } } /* на айфоне это системный переключатель */
+#money .left { display: flex; flex-direction: column; padding: 16px 18px; border-radius: 26px; background: var(--card); color: var(--muted); font-size: 15px; font-weight: 600; }
+#money .left b { color: var(--ink); font-size: 40px; line-height: 1.2; letter-spacing: -.02em; }
+#money small { font-size: 14px; font-weight: 500; }
+#moneyDays { margin: 10px 0; padding: 4px 18px; border-radius: 26px; background: var(--card); }
+#moneyDays div { display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 11px 0; }
+#moneyDays div + div { border-top: 1px solid var(--block); }
+#moneyDays dt { flex: 1; font-weight: 600; }
+#moneyDays dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#moneyDays .n { color: var(--muted); font-size: 14px; font-weight: 500; }
+#moneyForm label { display: block; margin: 14px 6px 8px; font-size: 15px; font-weight: 600; }
+#moneyForm input { flex: 1; min-width: 0; min-height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--card); font-size: 17px; }
+#money > .muted { margin: 10px 6px 0; }
+#moneyNote:empty { display: none; }
+#money a { color: inherit; font-weight: 600; }
 #bug[open] { display: flex; flex-direction: column; height: 100dvh; } /* поле и кнопки вверху: клавиатура их не закроет */
 #bug > * { flex: none; }
 #bug textarea { font-size: 17px; }

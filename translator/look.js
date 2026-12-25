@@ -10,6 +10,7 @@ export const ICONS = {
   say: icon(`${SPEAKER}<path d="M15.5 9.2a4 4 0 0 1 0 5.6"/>`, 22),
   feed: icon('<path d="M4.4 9.6A8 8 0 1 1 4 12"/><path d="M4 5v4.6h4.6M12 7.8V12l2.8 1.8"/>'),
   langs: icon('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5z"/>'),
+  money: icon('<rect x="3" y="6" width="18" height="13" rx="3.2"/><path d="M3 10.2h18M7 15h3.5"/>'),
   split: icon('<rect x="5.5" y="3" width="13" height="18" rx="3.2"/><path d="M5.5 12h13"/>'),
   flip: icon('<path d="M8 19.5V5M4.5 8.5 8 5l3.5 3.5M16 4.5V19M12.5 15.5 16 19l3.5-3.5"/>'),
   bug: icon('<path d="M8.8 9.2a3.2 3.2 0 0 1 6.4 0"/><rect x="7" y="9.2" width="10" height="11" rx="5"/><path d="M12 12.5v7.7M7 14.5H3.5M17 14.5h3.5M7.6 11 4.8 8.8M16.4 11l2.8-2.2M7.8 17.8 5 19.8M16.2 17.8l2.8 2M9.8 6.3 8.6 4.3M14.2 6.3l1.2-2"/>'),
