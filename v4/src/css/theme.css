@@ -1893,5 +1893,8 @@ body.xview #view:has(.wb){max-width:1040px}
 /* низ листа «Мои блоки» — всегда одна строка: при широком шрифте и на узком телефоне сжимается подпись «Выключить блоки», кнопки на вторую строку не уходят */
 .bk-foot.one{flex-wrap:nowrap}.bk-foot.one>*{flex:none}.bk-foot.one .bk-off{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:480px){.bk-foot.one>.lv-b:not(.bk-bell){padding:0 14px}.bk-foot.one .bk-off{padding:8px 6px;font-size:13px}}
+/* лист «День из блоков» (блоки ещё не включены): главная кнопка и колокольчик в один ряд */
+.bk-row{display:flex;align-items:center;gap:8px;margin-top:18px}.bk-row .bk-go{margin-top:0;flex:1 1 0;min-width:0;width:auto;overflow:hidden}.bk-row .bk-bell{width:52px;height:52px;border-radius:26px;padding:0;flex:none}
+@media (max-width:480px){.bk-row{margin-top:14px}.bk-row .bk-go{margin-top:0}}
 @media (max-width:480px){.ln-now.bk-now .lv-acts .lv-b{padding:0 6px}.bk-rt b{font-size:17px}.bk-go{height:52px;margin-top:14px}.bk-two b{font-size:14px}}
 @media (hover:none){.ln-r.bk-r .ln-q{display:none!important}.ln-r.bk-r:hover .ln-e2>span{display:inline-flex!important}}

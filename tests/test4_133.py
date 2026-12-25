@@ -119,6 +119,19 @@ with sync_playwright() as p:
     # открыто со значка, а уведомлений iPhone всё равно не даёт (старый значок) — сказано, что значок надо поставить заново
     pg = page(alone=True, push=SAFARI); ev, w, sh, rows, bell = tools(pg); bell(); r = rows(); assert r[0][2] is None and r[0][1].startswith('iPhone не даёт этому значку уведомления') and 'Дела лежат в облаке' in r[0][1], r
 
+    # ---------- iPhone, блоки ещё не включены (26.12: так было у Дмитрия — «Блоки» открывают знакомство, колокольчика там не было) ----------
+    pg = page(); ev, w, sh, rows, bell = tools(pg); ev("()=>{delete S.blocks;delete S.blocksOff;save();render()}"); w(1200); assert ev("()=>bkOn()") is False
+    row = "()=>{const s=document.querySelector('.bk-sh'),f=[...s.querySelectorAll('.bk-row > *')].map(b=>b.getBoundingClientRect()),g=s.querySelector('.bk-go');return [f.map(r=>Math.round(r.top+r.height/2)),f.map(r=>Math.round(r.height)),Math.round(f[1].width),g.scrollWidth<=g.clientWidth,f[1].right<=s.getBoundingClientRect().right-15,document.documentElement.scrollWidth<=innerWidth]}"
+    pg.locator('.bk-hb').tap(); w(); assert sh.locator('h3').inner_text() == 'День из блоков' and sh.locator('.bk-row > *').count() == 2, sh.inner_text()
+    t = ev(row); assert max(t[0]) - min(t[0]) <= 1 and t[1:] == [[52, 52], 52, True, True, True], t
+    pg.set_viewport_size(dict(width=340, height=844)); pg.add_style_tag(content='.bk-sh *{letter-spacing:.05em!important}'); w(); t = ev(row); assert max(t[0]) - min(t[0]) <= 1 and t[1:3] == [[52, 52], 52] and t[4:] == [True, True], t
+    ev("()=>document.head.lastElementChild.remove()"); pg.set_viewport_size(dict(width=390, height=844)); w()
+    sh.locator('.bk-bell').tap(); w(); r = rows(); assert r[0][:3] == ['Звать на этом iPhone', 'выключено', 'false'] and len(r) == 4, r
+    sh.locator('.pu-sw').first.tap(); w(900); assert rows()[0] == ['Звать на этом iPhone', 'Проверочное уведомление отправлено', 'true', 'good'] and ev("()=>[S.push.subs.length,bkOn()]") == [1, False], rows()
+    w(2500); assert ev(cfg)['blocks'] == [] and len(ev(cfg)['subs']) == 1, ev(cfg)   # блоков нет — функция зовёт на дела из ленты
+    # тот же лист — из «⋯» на «Дне»
+    ev("()=>{UI.bkSh=null;render()}"); w(); pg.locator('.ln-more').tap(); w(); pg.locator('.pop button', has_text='Уведомления на телефон').tap(); w(); assert rows()[0][:3] == ['Звать на этом iPhone', 'включено', 'true'], rows()
+
     # ---------- Mac: телефон подключается на телефоне, здесь — только что и когда ----------
     pg = page(phone=False, alone=False); ev, w, sh, rows, bell = tools(pg)
     pg.locator('.ln-more').click(); w(); pg.locator('.pop button', has_text='Уведомления на телефон').click(); w(); r = rows()

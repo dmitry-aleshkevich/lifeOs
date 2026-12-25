@@ -159,7 +159,9 @@ function bkTplRow(B,f){const y=f?button("bk-tr"):el("div","bk-tr"),t=el("div");b
 function bkShIntro(sh){const st=Array.isArray(S.blocksOff)&&S.blocksOff.length?S.blocksOff:bkStarter(),box=el("div","bk-list");
   sh.append(el("h3",null,"День из блоков"),el("p",null,"День соберётся из нескольких блоков. У блока одна кнопка — «Начать блок», дела внутри идут по одному. Не доделал — остаток сам встанет позже."));
   st.forEach((B)=>box.appendChild(bkTplRow(B)));
-  sh.append(box,el("p","bk-hint","Утро и вечер — твои рутины, они остаются как есть. Дни, время и дела блоков меняются здесь же, кнопкой «Блоки»."),bkGo("check","Собрать день из блоков",bkEnable))}
+  /* 26.12 (п. 178): колокольчик «Уведомления» есть и здесь — «Блоки» → колокольчик работает, включены блоки или нет */
+  const a=el("div","bk-row"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);pu.onclick=lnDo(wpOpen);a.append(bkGo("check","Собрать день из блоков",bkEnable),pu);
+  sh.append(box,el("p","bk-hint","Утро и вечер — твои рутины, они остаются как есть. Дни, время и дела блоков меняются здесь же, кнопкой «Блоки»."),a)}
 function bkShList(sh){const box=el("div","bk-list"),a=el("div","bk-foot one"),nw=icoTxt(button("lv-b"),"plus","Новый блок",16),off=button("bk-off","Выключить блоки"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);
   pu.onclick=lnDo(wpOpen);   /* 26.12 (п. 177): телефон зовёт сам */
   sh.append(el("h3",null,"Мои блоки"),el("p",null,"Блок сам встаёт в ленту в свои дни. Нажми на блок, чтобы поменять дни, время и дела."));

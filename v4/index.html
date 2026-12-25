@@ -2351,6 +2351,9 @@ body.xview #view:has(.wb){max-width:1040px}
 /* низ листа «Мои блоки» — всегда одна строка: при широком шрифте и на узком телефоне сжимается подпись «Выключить блоки», кнопки на вторую строку не уходят */
 .bk-foot.one{flex-wrap:nowrap}.bk-foot.one>*{flex:none}.bk-foot.one .bk-off{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:480px){.bk-foot.one>.lv-b:not(.bk-bell){padding:0 14px}.bk-foot.one .bk-off{padding:8px 6px;font-size:13px}}
+/* лист «День из блоков» (блоки ещё не включены): главная кнопка и колокольчик в один ряд */
+.bk-row{display:flex;align-items:center;gap:8px;margin-top:18px}.bk-row .bk-go{margin-top:0;flex:1 1 0;min-width:0;width:auto;overflow:hidden}.bk-row .bk-bell{width:52px;height:52px;border-radius:26px;padding:0;flex:none}
+@media (max-width:480px){.bk-row{margin-top:14px}.bk-row .bk-go{margin-top:0}}
 @media (max-width:480px){.ln-now.bk-now .lv-acts .lv-b{padding:0 6px}.bk-rt b{font-size:17px}.bk-go{height:52px;margin-top:14px}.bk-two b{font-size:14px}}
 @media (hover:none){.ln-r.bk-r .ln-q{display:none!important}.ln-r.bk-r:hover .ln-e2>span{display:inline-flex!important}}
 /* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
@@ -2394,7 +2397,7 @@ body.xview #view:has(.wb){max-width:1040px}
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}
 </style>
-<script>window.LIFEOS_BUILD="2b9f99a4a0"</script>
+<script>window.LIFEOS_BUILD="381168b701"</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <style>
 #sbGate{position:fixed;inset:0;z-index:100;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-family:Manrope,system-ui,sans-serif}
@@ -11534,7 +11537,9 @@ function bkTplRow(B,f){const y=f?button("bk-tr"):el("div","bk-tr"),t=el("div");b
 function bkShIntro(sh){const st=Array.isArray(S.blocksOff)&&S.blocksOff.length?S.blocksOff:bkStarter(),box=el("div","bk-list");
   sh.append(el("h3",null,"День из блоков"),el("p",null,"День соберётся из нескольких блоков. У блока одна кнопка — «Начать блок», дела внутри идут по одному. Не доделал — остаток сам встанет позже."));
   st.forEach((B)=>box.appendChild(bkTplRow(B)));
-  sh.append(box,el("p","bk-hint","Утро и вечер — твои рутины, они остаются как есть. Дни, время и дела блоков меняются здесь же, кнопкой «Блоки»."),bkGo("check","Собрать день из блоков",bkEnable))}
+  /* 26.12 (п. 178): колокольчик «Уведомления» есть и здесь — «Блоки» → колокольчик работает, включены блоки или нет */
+  const a=el("div","bk-row"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);pu.onclick=lnDo(wpOpen);a.append(bkGo("check","Собрать день из блоков",bkEnable),pu);
+  sh.append(box,el("p","bk-hint","Утро и вечер — твои рутины, они остаются как есть. Дни, время и дела блоков меняются здесь же, кнопкой «Блоки»."),a)}
 function bkShList(sh){const box=el("div","bk-list"),a=el("div","bk-foot one"),nw=icoTxt(button("lv-b"),"plus","Новый блок",16),off=button("bk-off","Выключить блоки"),pu=icoBtn("lv-b bk-bell","bell","Уведомления на телефон",18);
   pu.onclick=lnDo(wpOpen);   /* 26.12 (п. 177): телефон зовёт сам */
   sh.append(el("h3",null,"Мои блоки"),el("p",null,"Блок сам встаёт в ленту в свои дни. Нажми на блок, чтобы поменять дни, время и дела."));
