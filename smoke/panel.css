@@ -1,15 +1,11 @@
 /* собрано build_v4.py из v4/src/css/smoke.css — править там */
-/* ---------- «Курение 2.0»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
+/* ---------- «Не курю»: панель (общая с телефоном — build_v4.py копирует в smoke/panel.css), виджет и страница ---------- */
 .sk{display:flex;flex-direction:column;gap:10px;min-width:0}
 .sk p{margin:0;color:var(--muted);line-height:1.35}
 .sk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.sk-h small{color:var(--muted);text-align:right}
 .sk-big{font-size:48px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .sk-mid{font-size:20px;font-weight:700;line-height:1.25}
 .sk-bar{height:8px;border-radius:8px;background:var(--surface-3);overflow:hidden;flex:none}.sk-bar i{display:block;height:100%;border-radius:8px;background:var(--accent)}.sk.good .sk-bar i{background:var(--done)}
-.sk-path{display:flex;align-items:center;justify-content:space-between;height:26px;flex:none;padding:0 2px}
-.sk-path i,.sk-list i{display:block;flex:none;width:7px;height:20px;border-radius:4px;background:#e0b92f}.sk-path i.g,.sk-list i.g{width:13px;height:13px;border-radius:50%;background:#2fb585}
-.sk-path i.ok{opacity:.4}.sk-path i.miss{opacity:.15}.sk-path i.now{box-shadow:0 0 0 2px var(--surface-2,var(--bg)),0 0 0 4px var(--ink)}
-.sk-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px}.sk-list>span{display:flex;align-items:center;gap:10px;height:24px}.sk-list b{width:44px;font-variant-numeric:tabular-nums}.sk-list i{height:16px;margin:0 3px}.sk-list i.g{margin:0}.sk-list span span{color:var(--muted)}
 .sk-card{background:var(--surface);border-radius:var(--r-card);padding:10px 14px}.sk-card b{display:block;font-weight:600}.sk-card small{color:var(--muted)}
 .sk-chips,.sk-btns{display:flex;flex-wrap:wrap;gap:8px}
 .sk-chip,.sk-btn{font:inherit;font-weight:700;color:var(--ink);background:var(--surface-3);border:0;border-radius:var(--r-pill);min-height:40px;padding:0 14px;cursor:pointer;white-space:nowrap}
@@ -20,22 +16,22 @@
 /* виджет: высота плитки задана доской, поэтому плотнее */
 .hsmoke .sk{flex:1;min-height:0;gap:5px;font-size:13px}.hsmoke .sk-host .sk-big{font-size:38px}.hsmoke .sk-mid{font-size:17px}
 .hsmoke .sk-btn,.hsmoke .sk-chip{min-height:34px;padding:0 10px;font-size:13px}.hsmoke .sk-chips,.hsmoke .sk-btns{gap:6px}
-.hsmoke .sk-list{display:none}.hsmoke .sk-path{height:22px}
 .hsmoke .sk-card{padding:6px 12px}.hsmoke .sk-foot{gap:2px}
+/* у виджета и страницы своё имя сверху: второй раз «Не курю» не пишем */
+.hsmoke .sk.named .sk-h b,.smc .sk.named .sk-h b{display:none}
 /* страница программы */
 .sm-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);align-items:stretch}@media (max-width:900px){.sm-cols{grid-template-columns:minmax(0,1fr)}}
-.pgc.smc{cursor:default;align-items:stretch;padding:var(--s5)}.smc>.sk{flex:1}.smc .sk-big{font-size:64px}
+.sm-left{display:flex;flex-direction:column;gap:var(--s4);min-width:0}.pgc.smc{cursor:default;align-items:stretch;padding:var(--s5);flex:1}.smc>.sk{flex:1}.smc .sk-big{font-size:64px}
 .sm-l{display:flex;width:100%;gap:12px;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;align-items:baseline}
 .sm-l b{flex:0 0 132px;font-weight:600}.sm-l span{flex:1;min-width:0;color:var(--muted)}.sm-l small{color:var(--muted)}button.sm-l{cursor:pointer}button.sm-l:hover span{color:var(--ink)}
-.sm-l.past{opacity:.5}.sm-l.now b{color:var(--accent)}.sm-l.now span{color:var(--ink)}
-.sm-wh{display:flex;align-items:center;gap:8px}.sm-wh h3{margin:0}.sm-wh small{flex:1;color:var(--muted)}
-.smw-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;flex:1;min-height:0}
-.smw-d{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;min-width:0;background:none;border:0;padding:0;color:var(--ink);font:inherit}button.smw-d{cursor:pointer}
-.smw-d b{font-variant-numeric:tabular-nums}.smw-d small{color:var(--muted);font-size:12px;white-space:nowrap}
-.smw-b{flex:1;min-height:48px;width:100%;max-width:36px;border-radius:8px;background:var(--surface-3);display:flex;align-items:flex-end;overflow:hidden}.smw-b i{width:100%;background:var(--muted)}
-.smw-d.good .smw-b{box-shadow:inset 0 -3px var(--done)}.smw-d.good .smw-b i,.smw-d.good b{background-color:var(--done)}.smw-d.good b{background:none;color:var(--done)}
-.smw-d.today small{color:var(--accent);font-weight:700}.smw-d.fut{opacity:.5}.smw-d.none b{color:var(--muted)}
-.stat.sm-week .smw-b{min-height:110px}.stat.sm-week .sm-wh{margin-bottom:12px}
-.smw-ft{color:var(--muted);font-size:13px}
+.sm-l small{flex:none;text-align:right}.sm-l.ok b,.sm-l.ok small{color:var(--done)}.sm-l.now b{color:var(--accent)}.sm-l.now span,.sm-l.now small{color:var(--ink)}
+@media (max-width:640px){.sm-l b{flex-basis:88px}.pgw .prg-btns{flex-wrap:wrap}}
+.sm-wh{display:flex;align-items:center;gap:8px}.sm-wh h3{margin:0;flex:1}
+.smw-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.smw-d{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;background:none;border:0;padding:0;color:var(--ink);font:inherit}button.smw-d{cursor:pointer}
+.smw-t{width:100%;max-width:48px;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:var(--surface-3);color:var(--muted);font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.smw-d.good .smw-t{background:var(--done);color:#10231a}.smw-d.go .smw-t{color:var(--done)}.smw-d.fut{opacity:.45}.smw-d small{color:var(--muted);font-size:12px;white-space:nowrap}.smw-d.today small{color:var(--ink);font-weight:700}
+.stat.sm-week .sm-wh{margin-bottom:12px}.stat.sm-week p{margin:12px 0 0;font-size:13px}
+.smw-ft{display:flex;flex-direction:column;gap:4px;margin-top:auto;color:var(--muted);font-size:13px}.smw-ft b{color:var(--done);font-size:17px}.smw-ft.wait b{color:var(--ink)}
 .pg-ti h2.icl{margin-right:10px}
 .sm-qr svg{display:block;width:160px;height:160px;border-radius:12px;margin:8px 0}.sm-ws{color:var(--muted);user-select:text}

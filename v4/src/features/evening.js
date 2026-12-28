@@ -51,7 +51,7 @@ function eclHab(){const day=dayISO(),l=(S.habits||[]).filter((h)=>habitApplies(h
 function eclStats(){const day=dayISO(),p=typeof smokeOf==="function"?smokeOf():null,out=[];
   out.push(["star",pickStats("all").done+"/3","тройка"]);out.push(["work",hmTxt(eclWorkMin()),"работа"]);
   const h=eclHab();if(h.all)out.push(["habits",h.done+"/"+h.all,"привычки"]);
-  if(p){try{const s=smNow(p);out.push(["cig",s.n+(s.cap!=null?"/"+s.cap:""),"сигарет"])}catch{}}
+  if(p){try{const s=smNow(p);if(s.on||s.n)out.push(s.on?["ban",s.run,"не курю"]:["cig",String(s.n),"сигарет"])}catch{}}
   return out}
 /* серия закрытых вечеров: сегодня считается, если закрыт или идёт закрытие */
 function eclStreak(){let n=0,d=dayISO();if(!((S.days||{})[d]||{}).closed&&!eclOpen())d=addDays(d,-1);else if(!((S.days||{})[d]||{}).closed){n=1;d=addDays(d,-1)}
@@ -158,8 +158,8 @@ function eclTom(b,view){const tom=dlTom(),cols=el("div","ecl-cols");b.appendChil
 /* шаг 2 «Отметить»: сигареты, крутое и тупое, привычки без ответа */
 function eclMark(b){const day=dayISO(),card=el("div","ecl-card");b.appendChild(card);card.appendChild(el("h3",null,"Отметить день"));
   const p=typeof smokeOf==="function"?smokeOf():null;
-  if(p){const r=el("div","ecl-sm");r.appendChild(smStepper(p,true));const tx=el("div","tx");tx.appendChild(icoTxt(el("b"),"cig","Сигарет сегодня",15));
-    let s=null;try{s=smNow(p)}catch{}tx.appendChild(el("small",null,s&&s.cap!=null?(s.cap?"по плану около "+s.cap:"по плану ноль"):"замер: отмечай каждую"));r.appendChild(tx);card.appendChild(r)}
+  /* программа ждёт кнопку и сигарет не отмечал — не спрашиваем */
+  const s=p?smNow(p):null;if(s&&(s.on||s.n)){const r=el("div","ecl-sm");r.appendChild(smStepper(p,true));const tx=el("div","tx"),z=s.on;tx.append(icoTxt(el("b"),z?"ban":"cig",z?(s.from?"Не курю "+s.from:"Сегодня без сигарет"):"Сигарет сегодня",15),el("small",null,z?"если была — нажми «+»":"следующую можно не курить"));r.appendChild(tx);card.appendChild(r)}
   const ans=(k)=>{const x=dailyOf(day,k);return habitDone(DQ[k].id,day)?true:x&&x.doneAt?false:null};
   [["cool","spark","Крутое сегодня","Сделал","Нет"],["dumb","ban","Тупое сегодня","Удержался","Сорвался"]].forEach(([k,ic,lab,yes,no])=>{const txt=dailyText(day,k);if(!txt)return;
     const a=ans(k),r=el("div","ecl-q");r.dataset.q=k;r.appendChild(icoEl(ic,18,"qi "+k));const tx=el("div","tx");tx.append(el("small",null,lab),el("b",null,"«"+txt+"»"));r.appendChild(tx);

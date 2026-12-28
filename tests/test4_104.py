@@ -18,6 +18,7 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{S.programs=S.programs.filter(p=>p.kind!=='smoke');save();sknClose()}")      # карточки «Не курю» зависят от времени суток, здесь они лишние
     ev = pg.evaluate
     get = lambda i, k: ev("a=>byId(a[0])[a[1]]", [i, k]) or ''
     kids = lambda i: ev("i=>S.tasks.filter((x)=>x.link===i).map((x)=>x.id)", i)

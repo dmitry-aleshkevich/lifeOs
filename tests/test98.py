@@ -10,6 +10,7 @@ with sync_playwright() as p:
     pg.on("pageerror",lambda e:errs.append(str(e)))
     pg.goto(URL+"/tests/blank.html");pg.evaluate("v=>{localStorage.clear();localStorage.setItem('lifeos.v4.wkstat','1');localStorage.setItem('lifeos.v1',v)}",json.dumps(V1))
     pg.goto(URL+"/v4/build.html");pg.wait_for_selector('#viewSeg button');pg.wait_for_timeout(300)
+    pg.evaluate("()=>{S.programs=S.programs.filter(p=>p.kind!=='smoke');save();sknClose()}")      # карточки «Не курю» зависят от времени суток, здесь они лишние
     # предзадача лежит в конце массива (как после «+ до»), родитель — раньше
     pg.evaluate("""()=>{const mk=(n,o)=>task({name:n},Object.assign({type:'работа',status:'todo'},o));
       const P=mk('Парент',{}),T=mk('Другая',{status:'wait'}),K=mk('Пред',{link:P.id,rel:'pre'});

@@ -1,5 +1,5 @@
 /* Окошко фокуса на Mac (OPEN п. 143, INTEGRATION.md п. 0.17). Живёт внутри программы «LifeOS Фокус» (tools/mac-focus).
-   Читает mac-view (фокус), bot-app (дела на сегодня) и bot-smoke (курение) — их пишет LifeOS. Пишет только mac-acts — свои нажатия. */
+   Читает mac-view (фокус), bot-app (дела на сегодня) и bot-smoke («Не курю») — их пишет LifeOS. Пишет только mac-acts — свои нажатия. */
 const $ = (id) => document.getElementById(id);
 const native = (m) => { try { window.webkit.messageHandlers.life.postMessage(m); } catch { /* открыто в обычном браузере */ } };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('lifeos.mini.' + k)) ?? d; } catch { return d; } };
@@ -10,7 +10,7 @@ const dur = (ms) => { const m = Math.round(ms / 6e4); return (m >= 60 ? Math.flo
 
 let view = null;                      // mac-view
 let today = null;                     // bot-app
-let smoke = null;                     // bot-smoke: v2 — данные программы «Курение», hide — значок скрыт до (мс)
+let smoke = null;                     // bot-smoke: v2 — данные программы «Не курю», hide — значок скрыт до (мс)
 let acts = load('acts', []);          // свои нажатия
 let small = load('small', false);
 let big = load('big', false);           // «Весь список»
@@ -144,7 +144,6 @@ function notices(s, L) {
     const at = msAt(day, eve.at);
     if (n >= at && n < at + 108e5) dusk = { id: 'eve@' + eve.at, at, hm: eve.at, name: 'Пора начинать вечер', head: eve.at, sub: eve.n ? eve.n + ' ' + plural(eve.n, 'дело', 'дела', 'дел') + ', примерно ' + dur(eve.min * 6e4) : 'Закрыть день и отдыхать', side: 'в ' + eve.at, ok: 'Начать вечер', later: 'Через 15 минут', until: n + 9e5 };
   }
-  const sm = smokeCard(n);
   const mine = out.filter(free).sort((a, b) => KIND[a.k] - KIND[b.k] || b.at - a.at), opened = (x) => (memo[x.id] || {}).open || 0, fresh = (x) => n - opened(x) < 6e4;
   /* «Сейчас» раскрывается, когда дело постояло первым минуту: пока отмечаешь подряд несколько, карточки не мелькают */
   const first = out.find((x) => x.k === 'now'), fid = first ? first.id : '';
@@ -157,7 +156,8 @@ function notices(s, L) {
     if (!card && !talk && n - (memo.last || 0) >= HOUR) { card = mine.filter((x) => x.again && opened(x) && n - opened(x) >= HOUR).sort((a, b) => opened(a) - opened(b))[0]; if (card) memo.last = n; }
     if (card) keep(card.id, { open: n });
   }
-  const eveCard = dusk && free(dusk) ? dusk : null, smCard = sm && free(sm) ? sm : null;
+  /* отметка пути («12 часов без сигарет») через 10 минут уходит сама: ответа она не ждёт */
+  const eveCard = dusk && free(dusk) ? dusk : null, smCard = smokeCards(n).find((x) => free(x) && !(x.smk !== 'gum' && opened(x) && n - opened(x) > 6e5)) || null;
   if (eveCard && !opened(eveCard)) keep(eveCard.id, { open: n });
   if (smCard && !opened(smCard)) keep(smCard.id, { open: n });
   [card, eveCard, smCard].forEach((x) => { if (x && (inside || menu && menu.id === x.id) && fresh(x)) memo[x.id].open = Math.max(memo[x.id].open, n - 5e4); });   // указатель на окошке — не сворачиваем под рукой
@@ -186,11 +186,10 @@ function paintNotes(list) {
     const eve = x.task ? '' : x.smk ? ' smk' : ' eve', hide = () => { keep(x.id, x.task ? { until: x.until } : { closed: true }); menu = null; paint(); };
     if (x.fold) { const b = el('button', 'note fold' + eve); b.append(el('i'), el('span', '', x.name), el('small', '', x.side)); b.onclick = () => { keep(x.id, { open: now() }); paint(); }; return b; }
     const c = el('section', 'note' + eve), r = el('div', 'row'), b = el('div', 'btns'), no = el('button', 'ic', '×'), ok = el('button', 'ok', x.ok);
-    if (x.smk) {   // курение: «Покурил» / «Взял жвачку» и «Пропущу» — события того же вида, что у телефона, LifeOS применит их один раз
-      const tap = (key) => () => { keep(x.id, { closed: true }); menu = null; const d = smokeData(); if (d) push({ act: 'smoke', ev: skAct(d, key, now(), null, 'm').ev }); };
-      no.title = 'Убрать напоминание'; no.setAttribute('aria-label', no.title); no.onclick = hide; ok.onclick = tap(x.smk === 'go' ? 'smoke' : 'gum');
-      const skip = el('button', '', 'Пропущу'); skip.onclick = tap('skip'); b.append(ok, skip);
-      r.append(el('span', '', x.head), no); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b);
+    if (x.smk) {   // «Не курю»: «Взял жвачку» — событие того же вида, что у телефона, LifeOS применит его один раз; «Хорошо» просто закрывает
+      const gum = () => { keep(x.id, { closed: true }); menu = null; const d = smokeData(); if (d) push({ act: 'smoke', ev: skAct(d, 'gum', now(), null, 'm').ev }); };
+      no.title = 'Убрать'; no.setAttribute('aria-label', no.title); no.onclick = hide; ok.onclick = x.smk === 'gum' ? gum : hide;
+      b.append(ok); r.append(el('span', '', x.head), no); c.append(r, el('b', '', x.name)); if (x.sub) c.append(el('p', '', x.sub)); c.append(b);
       return c;
     }
     no.title = x.task ? (x.later ? 'Спрятать до ' + hm(x.until) : 'Спрятать на час') : 'Убрать напоминание'; no.setAttribute('aria-label', no.title); no.onclick = hide;
@@ -280,7 +279,7 @@ function paint() {
   if (j !== sent) { sent = j; native(m); }
 }
 /* виджет на рабочем столе (23.12, п. 163): страница desk.html сама ничего не читает и не пишет, показывает то, что собрано здесь.
-   Идёт таймер — он; не идёт — первое в ленте; ниже два следующих и курение */
+   Идёт таймер — он; не идёт — первое в ленте; ниже два следующих и «Не курю» */
 function deskModel(s, L) {
   if (!today && !(s && s.cur)) return null;
   const c = s && s.cur, d = dayOf(now()), { phase, quiet } = todays(), o = { cur: null, first: null, rows: [], say: '', stale: false, status: '', smoke: deskSmoke(now()) };
@@ -297,22 +296,21 @@ function deskModel(s, L) {
 }
 function deskSmoke(n) {
   if (!smoke || +smoke.hide > n) return null;
-  const d = smokeData(), s = d && skNow(d, n), st = s && s.st, pl = s && s.plan;
-  if (!st) return null;
-  if (st.k === 0) { const k = skCleanDays(d, s.day); return { name: s.gumOn ? 'Жвачка до ' + hm(s.lastGum + SK.gum * 6e4) : s.gumNext ? (s.gumNext <= n ? 'Пора жвачку' : 'Жвачка в ' + hm(s.gumNext)) : 'Без сигарет', side: k ? k + ' ' + skDays(k) : '' }; }
-  const side = st.k === 'm' ? s.n + ' ' + skCig(s.n) : s.n + ' из ' + st.n;
-  return { side, name: st.k === 'm' ? 'Курение сегодня' : s.gumOn ? 'Жвачка до ' + hm(s.lastGum + SK.gum * 6e4) : !s.wake || !pl ? 'Курение: день не начат' : !pl.k ? 'Курение: на сегодня всё'
-    : pl.k === 'c' ? (pl.due ? 'Курение: можно' : 'Курение: можно в ' + hm(pl.next)) : pl.due ? 'Курение: пора жвачку' : 'Жвачка в ' + hm(pl.next) };
+  const d = smokeData(), s = d && skNow(d, n);
+  if (!s) return null;
+  if (!s.on) return { name: '', side: '', go: 'Хочу бросить курить' };   // ждёт: счёт пойдёт с нажатия
+  return { name: s.gumDue ? 'Пора жвачку' : 'Не курю', side: skRun(s.run) };
 }
 /* нажатие в виджете: id — то дело, которое он показывал. Оно уже сменилось — чужое не трогаем */
 function deskAct(k, id) {
   const s = shown(), c = s && s.cur;
   if (gate) return;
+  if (k === 'quit') { const d = smokeData(); if (d && !skNow(d, now()).on) push({ act: 'smoke', ev: skAct(d, 'quit', now(), null, 'm').ev }); return; }
   if (c) { if (c.id !== id) return; if (k === 'done') act('done'); else if (k === 'pause') window.mini.toggle(); else if (k === 'add') act('add', { min: 15 }); return; }
   const r = today && laneNow(s).rows.find((x) => x.x.id === id);
   if (r && k === 'start') push({ act: 'start', item: id, name: r.x.name, min: r.x.min || 0 }); else if (r && k === 'done') push({ act: 'tick', item: id });
 }
-/* 21.12: курение. Тот же расчёт, что в LifeOS (smoke-core.js, копию кладёт build_v4.py); свои нажатия, которых LifeOS ещё не видел, — поверх */
+/* «Не курю» (21.12, 28.12). Тот же расчёт, что в LifeOS (smoke-core.js, копию кладёт build_v4.py); свои нажатия, которых LifeOS ещё не видел, — поверх */
 function smokeData() {
   const v = smoke && smoke.v2;
   if (!v || typeof skInit !== 'function') return null;
@@ -320,19 +318,10 @@ function smokeData() {
   acts.filter((a) => a.act === 'smoke' && !seen.has(a.id)).forEach((a) => (a.ev || []).forEach((e) => skApply(d, e)));
   return d;
 }
-/* карточка «Можно курить» / «Пора жвачку» — один раз на шаг плана; в замер, пока не нажато «Проснулся» и когда значок в LifeOS скрыт — молчим */
-function smokeCard(n) {
-  if (!smoke || +smoke.hide > n) return null;
-  const d = smokeData();
-  if (!d) return null;
-  const s = skNow(d, n), pl = s.plan, st = s.st;
-  if (!st || st.k === 'm' || s.ask || s.gumOn) return null;
-  const card = (k, step, name, sub) => ({ id: 'smk@' + s.day + ':' + step, at: n, smk: k, name, head: 'Курение', sub, side: k === 'go' ? 'можно' : 'жвачка', ok: k === 'go' ? 'Покурил' : 'Взял жвачку' });
-  if (st.k === 0) return s.gumNext && s.gumNext <= n ? card('gum', 'z' + s.gumNext, 'Пора взять жвачку', 'Не жди, пока потянет') : null;
-  if (!s.wake || s.lapse || !pl || !pl.k || !pl.due) return null;
-  const next = pl.q[pl.i + 1] ? skHm(pl.k === 'c' ? n + pl.gap : pl.next + pl.gap) : '';
-  if (pl.k === 'c') return card('go', pl.i, 'Можно курить', next ? 'Потом ' + (pl.q[pl.i + 1] === 'g' ? 'жвачка' : 'сигарета') + ' в ' + next : 'Это последняя на сегодня');
-  return card('gum', pl.i, 'Пора жвачку', pl.nextC ? 'Сигарета в ' + skHm(pl.nextC) : 'Сигарет на сегодня больше нет');
+/* что сказать самому: отметка пути, утренняя жвачка, «Пора жвачку», праздник (skTell). Каждая один раз; значок в LifeOS скрыт — молчим */
+function smokeCards(n) {
+  const d = smoke && !(+smoke.hide > n) && smokeData();
+  return d ? skTell(d, n).map((x) => ({ id: 'smk@' + x.id, at: n, smk: x.k, name: x.b, head: 'Не курю', sub: x.s, side: x.k === 'gum' ? 'жвачка' : '', ok: x.k === 'gum' ? 'Взял жвачку' : 'Хорошо' })) : [];
 }
 function push(a) {
   const both = new Set(today && today.seen || view && view.seen || []), seen = new Set((view && view.seen || []).filter((id) => both.has(id)));

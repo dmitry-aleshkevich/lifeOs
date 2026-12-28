@@ -21,6 +21,7 @@ with sync_playwright() as p:
     pg.add_init_script("localStorage.setItem('lifeos.v4.wkstat','1');/* ряд статусов Работы: с 15.12 по умолчанию скрыт */if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.goto(URL + "/v4/build.html")
     pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{S.programs=S.programs.filter(p=>p.kind!=='smoke');save();sknClose()}")      # карточки «Не курю» зависят от времени суток, здесь они лишние
     ev = pg.evaluate
     ev(SEED); pg.wait_for_timeout(200)
     get = lambda i, k: ev("a=>byId(a[0])[a[1]]", [i, k])

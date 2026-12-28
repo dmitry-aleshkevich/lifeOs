@@ -20,7 +20,7 @@ function paint() {
     const head = c || !f || !f.at ? 'Дальше' : 'Потом', key = head + JSON.stringify(m.rows);
     if (key !== was) { was = key; $('rows').replaceChildren(...(m.rows.length ? [Object.assign(document.createElement('div'), { className: 'g', textContent: head })] : []), ...m.rows.map((x) => { const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('small'); r.className = 'r'; a.textContent = x.name; b.textContent = x.side; r.append(a, b); return r; })); }
     text('status', m.status); $('status').hidden = !m.status;
-    $('smoke').hidden = !m.smoke; if (m.smoke) { text('smName', m.smoke.name); text('smSide', m.smoke.side); }
+    $('smoke').hidden = !m.smoke; if (m.smoke) { text('smName', m.smoke.name); text('smSide', m.smoke.side); $('smName').hidden = $('smSide').hidden = !!m.smoke.go; button('smGo', m.smoke.go, 'quit', 'smoke'); }
   }
   size();
 }

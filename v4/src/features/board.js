@@ -10,7 +10,7 @@ const HB_BANDS=[
   [2,[["hab",2],["smoke",2],["cal",2]]],     /* ежедневное */
   [1,[["days",3],["prog",3]]],               /* оценка и планы */
   [1,[["fin",6]]]];                          /* деньги */
-const HB_NAMES={now:"Сейчас",next:"Дальше",cnt:"Счётчик",dial:"Круг «День»",pk:"Тройка дня",hab:"Привычки",smoke:"Курение",cal:"Календарь",days:"Мои дни",prog:"Программы",fin:"Финансы"};
+const HB_NAMES={now:"Сейчас",next:"Дальше",cnt:"Счётчик",dial:"Круг «День»",pk:"Тройка дня",hab:"Привычки",smoke:"Не курю",cal:"Календарь",days:"Мои дни",prog:"Программы",fin:"Финансы"};
 const hbSize=(cw,h)=>h>=2?(cw>=4?"XL":"L"):(cw>=2?"M":"S");
 
 function renderHomeGrid(grid,bands){const ws=hwList(),first={};ws.forEach((w)=>{if(!first[w.kind])first[w.kind]=w});
