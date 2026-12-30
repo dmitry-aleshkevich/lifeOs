@@ -5,6 +5,7 @@ css/card.css
 css/envs.css
 css/extra.css
 css/theme.css
+css/grid.css
 css/smoke.css
 [lib]
 lib/qrcode.js
@@ -84,7 +85,10 @@ features/tags.js
 features/pencil.js
 features/projinfo.js
 features/macfocus.js
+features/emoji.js
+features/grid.js
 screens/day.js
+screens/grid.js
 screens/stock.js
 screens/night.js
 features/blocks.js

@@ -18,6 +18,7 @@ function tabMore(onT){
 /* «＋»: открыть поле «Новая задача» в списке текущей системы (с Главной и других экранов — в Делах).
    На экране «День» (21.12) — поле «Новое дело» в ленте: сегодняшнее живёт в ленте дня, переход в запас только сбивал */
 function addFab(){
+  if(UI.view==="home"&&HOME_DAY()&&GRID_ON()){if(gdPhone())GD.sheet=1;render();const i=document.getElementById("gdinp");if(i)i.focus();return}
   const ln=UI.view==="home"&&document.querySelector(".ln-lane .ln-add-in");
   if(ln){ln.scrollIntoView({block:"center"});ln.focus();return}
   if(!(UI.view==="tasks"&&UI.env==="list")){if(UI.view!=="tasks"){UI.sys=UI.sys==="работа"?"работа":"дела";UI.view="tasks"}UI.env="list";setEnvBy(UI.sys,"list");render()}
