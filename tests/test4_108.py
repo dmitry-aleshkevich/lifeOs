@@ -8,6 +8,7 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.add_init_script("if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('lifeos.v1',JSON.stringify({tasks:[],routines:{morning:[],evening:[]}}))}")
     pg.goto(URL + "/v4/build.html"); pg.wait_for_selector('#viewSeg button'); pg.wait_for_timeout(300)
+    pg.evaluate("()=>{S.programs=S.programs.filter(p=>p.kind!=='smoke');save();sknClose()}")      # карточки «Не курю» зависят от времени суток, здесь они лишние
     ev = pg.evaluate; w = lambda: pg.wait_for_timeout(150)
     # старые данные: вопрос без ответа и уже отвеченный
     ev("""()=>{S.morningOnly=false;S.day.phase='day';S.projects.push({id:'mc',name:'Майн',color:'yellow',type:'работа',info:{st:'',cols:[],rows:[],log:[],asks:[{id:'old',t:'Старый вопрос?',opts:['Да'],files:['/Users/d/a.mp4']},{id:'ans',t:'Отвечен',ans:'Да'}]}},

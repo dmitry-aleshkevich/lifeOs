@@ -1,4 +1,4 @@
-/* «Курение» на телефоне (OPEN п. 132): отдельная страница с иконкой. Расчёт и панель — core.js (собирается из v4/src/features/smoke-core.js).
+/* «Не курю» на телефоне (OPEN п. 132, 182): отдельная страница с иконкой. Расчёт и панель — core.js (собирается из v4/src/features/smoke-core.js).
    Читает bot-smoke (пишет LifeOS), пишет только smoke-phone — свои события. Без сети нажатия лежат в телефоне и уходят позже. INTEGRATION.md п. 0.13. */
 const $ = (id) => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('lifeos.smoke.' + k)) ?? d; } catch { return d; } };
@@ -20,8 +20,6 @@ function paint() { skPaint($('panel'), skView(d, now(), crave), tap); }
 function setStatus(t) { if ($('status').textContent !== t) $('status').textContent = t; }
 
 function tap(key) {
-  key = skMore(key);
-  if (!key) return;
   const r = skAct(d, key, now(), crave, 'f');
   crave = r.c; save('crave', crave);
   if (r.ev.length) {

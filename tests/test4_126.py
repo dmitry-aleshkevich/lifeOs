@@ -38,9 +38,11 @@ with sync_playwright() as p:
     n = t('#name'); assert n != 'Монтаж ролика' and t('#b2') == 'Сделано', t('#desk')
     k.click('#b2'); k.wait_for_timeout(1000); assert ev("(n)=>S.tasks.find(t=>t.name===n).done", n) is True and t('#name') != n
     assert ev("()=>S.macSeen.length") == len(set(ev("()=>S.macSeen")))
-    # курение: строка есть, пока значок не скрыт
-    smk = "(h)=>{const d={updatedAt:Date.now(),hide:h,v2:{ev:[],log:[{id:'w',k:'wake',ts:Date.now()-6e5}],ses:[],quit:skAdd(skDay(Date.now()),9),v3:1}};smoke=d;paint()}"
-    m.evaluate(smk, 0); k.wait_for_timeout(600); assert 'можно в 12:20' in t('#smName') and t('#smSide') == '0 из 13', t('#smoke')
+    # «Не курю»: ждёт — одна кнопка, нажатие доходит до LifeOS; потом строка со счётом; значок скрыт — ничего нет
+    assert t('#smoke') == 'Хочу бросить курить' and not k.locator('#smName').is_visible() and ev("()=>smNow(smokeOf()).on") is False, t('#smoke')
+    if os.environ.get('SHOT'): k.screenshot(path=os.environ['SHOT'].replace('.png', '-wait.png'), omit_background=True)
+    k.click('#smGo'); k.wait_for_timeout(1500); assert ev("()=>smNow(smokeOf()).on") is True and t('#smName') == 'Не курю' and t('#smSide') == '0 мин' and not k.locator('#smGo').is_visible(), t('#smoke')
+    m.evaluate("()=>{const t=Date.now();smoke={updatedAt:t,hide:0,v2:{ev:[],log:[{id:'q',k:'quit',ts:t-8*36e5}],ses:[],v3:1,v4:1}};paint()}"); k.wait_for_timeout(600); assert t('#smName') == 'Не курю' and t('#smSide').startswith('8 ч'), t('#smoke')
     m.evaluate("()=>{smoke.hide=Date.now()+36e5;paint()}"); k.wait_for_timeout(600); assert not k.locator('#smoke').is_visible()
     # дела кончились, вечер, LifeOS давно не открывали, вход
     st = lambda js: (m.evaluate("()=>{%s;const x=deskModel(null,laneNow(null));today=window.__t;return x}" % js))

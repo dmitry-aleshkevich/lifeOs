@@ -16,7 +16,7 @@ with sync_playwright() as p:
     cx.add_init_script("localStorage.setItem('lifeos.v4.homeday','\"off\"')")   # 20.12 (п. 149): здесь окошко Фокуса с прежней Главной; с лентой дня — test4_115
     cx.route("**/cdn.jsdelivr.net/**", lambda r: r.fulfill(body="", content_type="text/javascript")); errs = []
     a = cx.new_page(); a.on("pageerror", lambda e: errs.append("app " + str(e))); a.goto(URL + "/v4/build.html"); a.wait_for_selector('#viewSeg button'); a.wait_for_timeout(500)
-    a.evaluate("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();const T=(id,n,m,x)=>Object.assign(task({name:n,min:m}),{id,type:'дела',where:'today'},x||{});
+    a.evaluate("""()=>{S.morningOnly=false;S.day.phase='day';CORE.show=false;S.planGen=dayISO();S.programs=S.programs.filter(p=>p.kind!=='smoke');const T=(id,n,m,x)=>Object.assign(task({name:n,min:m}),{id,type:'дела',where:'today'},x||{});
       S.tasks=[T('a','Монтаж',60),T('b','Обложка',30),T('c','Покупки',40),T('d','Вне фокуса',5)];F.on=true;F.preset='n3';UI.sys='дела';focusCompute('дела');save();render()}""")
     m = cx.new_page(); m.on("pageerror", lambda e: errs.append("mini " + str(e))); m.set_viewport_size(dict(width=320, height=260)); m.goto(URL + "/mini/index.html"); m.wait_for_timeout(600)
     ev = a.evaluate; card = m.locator('#card'); cloud = lambda k: ev("(k)=>__cloud.get(k)", k)

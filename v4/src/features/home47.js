@@ -92,7 +92,7 @@ function hDial(w){const b=hBox("День","○ тяни: подъём, вече�
   const col=(arr)=>{const c=el("div","hd-col");arr.forEach(([v,s,cls])=>{const d=el("div",cls||null);d.append(el("b",null,v),el("small",null,s));c.appendChild(d)});return c};
   const L=[[hmTxt(free),"свободно до вечера"],[done+" / "+today.length,"дел сделано"]];
   const Rr=[[hm2(bed).slice(0,2)+"–"+hm2(wake).replace(":00",""),"сон"],[hm2(eve),"вечер"]];
-  if(typeof smokeOf==="function"){const p=smokeOf();if(p){try{Rr.splice(1,0,[String(smN(p,day)),"сигареты"])}catch{}}}
+  if(typeof smokeOf==="function"){const p=smokeOf();if(p){try{const s=smNow(p);if(s.on||s.n)Rr.splice(1,0,s.on?[s.run,"не курю"]:[String(s.n),"сигареты"])}catch{}}}
   const body=el("div","hd-b"),mid=el("div","hd-m");mid.appendChild(svg);body.append(col(L),mid,col(Rr));
   const tip=el("div","hd-tip");tip.hidden=true;b.append(body,tip);
   return b}
